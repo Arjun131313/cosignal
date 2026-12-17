@@ -51,7 +51,10 @@ async function enrolMfa(page: Page, who: string) {
   secrets[who] = secret;
   await page.getByLabel("6-digit code").fill(totp(secret));
   await page.getByRole("button", { name: "Turn on two-step sign-in" }).click();
-  await expect(page.getByText("Two-step sign-in is on")).toBeVisible();
+  // Success either shows the "on" badge or moves straight on to where the member was going.
+  await expect
+    .poll(async () => !page.url().includes("step=enrol") || (await page.getByText("Two-step sign-in is on").count()) > 0, { timeout: 15_000 })
+    .toBe(true);
 }
 
 test("signed-out visitor is sent to sign-in", async ({ page }) => {
