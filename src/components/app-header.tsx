@@ -1,0 +1,75 @@
+import Link from "next/link";
+import { BRAND } from "@/lib/brand";
+import { ROLE_LABELS } from "@/lib/roles";
+import { getSession } from "@/lib/session";
+import { setActiveRoleAction } from "@/app/app/actions";
+import { Logo, buttonClass, cx } from "./ui";
+
+export function AppHeaderShell({ children }: { children?: React.ReactNode }) {
+  return (
+    <header className="border-b border-line bg-white">
+      <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-3 px-6 py-3">
+        <Link href="/app" className="flex items-center gap-2 text-ink-900">
+          <Logo />
+          <span className="font-display text-xl">{BRAND}</span>
+        </Link>
+        {children}
+      </div>
+    </header>
+  );
+}
+
+/** Header for signed-in pages: navigation, role switcher (when several roles) and sign out. */
+export async function AppHeader() {
+  const session = await getSession();
+  if (!session) return <AppHeaderShell />;
+  const { ctx } = session;
+  const isStaff = ctx.staffRoles.length > 0;
+  const nav = isStaff
+    ? [
+        { href: "/admin", label: "Staff" },
+        { href: "/app/account/security", label: "Security" },
+      ]
+    : [
+        { href: "/app", label: "Dashboard" },
+        { href: "/app/profile", label: "Profile" },
+        ...(ctx.roles.includes("operator") ? [{ href: "/app/company", label: "Company" }] : []),
+        { href: "/app/account/security", label: "Security" },
+      ];
+  return (
+    <AppHeaderShell>
+      <nav aria-label="Account" className="flex flex-wrap items-center gap-1 text-sm">
+        {nav.map((n) => (
+          <Link key={n.href} href={n.href} className="rounded-md px-2 py-1 text-ink-700 hover:bg-ink-100 hover:text-ink-900">
+            {n.label}
+          </Link>
+        ))}
+      </nav>
+      <div className="flex flex-wrap items-center gap-2">
+        {ctx.roles.length > 1 && (
+          <form action={setActiveRoleAction} aria-label="Switch role" className="flex items-center gap-1 rounded-lg bg-paper p-1 text-xs">
+            <span className="px-1 text-ink-500">Viewing as</span>
+            {ctx.roles.map((r) => (
+              <button
+                key={r}
+                type="submit"
+                name="role"
+                value={r}
+                aria-pressed={ctx.activeRole === r}
+                className={cx("rounded-md px-2 py-1 font-medium", ctx.activeRole === r ? "bg-ink-900 text-white" : "text-ink-700 hover:bg-white")}
+              >
+                {ROLE_LABELS[r].label}
+              </button>
+            ))}
+          </form>
+        )}
+        {ctx.roles.length === 1 && <span className="rounded-full bg-paper px-2 py-1 text-xs text-ink-700">{ROLE_LABELS[ctx.roles[0]].label}</span>}
+        <form action="/auth/sign-out" method="post">
+          <button type="submit" className={buttonClass("ghost", "sm")}>
+            Sign out
+          </button>
+        </form>
+      </div>
+    </AppHeaderShell>
+  );
+}

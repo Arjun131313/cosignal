@@ -1,0 +1,102 @@
+"use server";
+
+import { headers } from "next/headers";
+import { redirect } from "next/navigation";
+import { safeNextPath } from "@/lib/access";
+import { isSupabaseConfigured, siteUrl } from "@/lib/env";
+import { createClient } from "@/lib/supabase/server";
+import {
+  fieldErrorsFrom,
+  newPasswordSchema,
+  resetRequestSchema,
+  signInSchema,
+  signUpSchema,
+  type FormState,
+} from "@/lib/validation";
+
+const NOT_CONFIGURED: FormState = {
+  ok: false,
+  message: "Accounts are switched off because Supabase is not configured yet. Your details were not sent anywhere.",
+};
+
+async function origin() {
+  const h = await headers();
+  const o = h.get("origin");
+  return siteUrl(o ?? undefined);
+}
+
+export async function signUpAction(_prev: FormState, formData: FormData): Promise<FormState> {
+  const raw = {
+    fullName: String(formData.get("fullName") ?? ""),
+    email: String(formData.get("email") ?? ""),
+    password: String(formData.get("password") ?? ""),
+    terms: formData.get("terms") ?? undefined,
+  };
+  const values = { fullName: raw.fullName, email: raw.email };
+  const parsed = signUpSchema.safeParse(raw);
+  if (!parsed.success) return { ok: false, message: "Please fix the highlighted fields.", fieldErrors: fieldErrorsFrom(parsed.error), values };
+  if (!isSupabaseConfigured()) return { ...NOT_CONFIGURED, values };
+
+  const supabase = (await createClient())!;
+  const { error } = await supabase.auth.signUp({
+    email: parsed.data.email,
+    password: parsed.data.password,
+    options: {
+      data: { full_name: parsed.data.fullName },
+      emailRedirectTo: `${await origin()}/auth/confirm?next=${encodeURIComponent("/app/onboarding")}`,
+    },
+  });
+  if (error) {
+    // Do not reveal whether an account already exists.
+    if (error.code === "weak_password") return { ok: false, message: "Choose a stronger password.", fieldErrors: { password: [error.message] }, values };
+    return { ok: false, message: "We could not create your account just now. Please try again in a few minutes.", values };
+  }
+  return { ok: true, message: "Check your email. We have sent a link to confirm your address. The link works once." };
+}
+
+export async function signInAction(_prev: FormState, formData: FormData): Promise<FormState> {
+  const raw = { email: String(formData.get("email") ?? ""), password: String(formData.get("password") ?? "") };
+  const next = safeNextPath(String(formData.get("next") ?? ""));
+  const values = { email: raw.email };
+  const parsed = signInSchema.safeParse(raw);
+  if (!parsed.success) return { ok: false, message: "Please fix the highlighted fields.", fieldErrors: fieldErrorsFrom(parsed.error), values };
+  if (!isSupabaseConfigured()) return { ...NOT_CONFIGURED, values };
+
+  const supabase = (await createClient())!;
+  const { error } = await supabase.auth.signInWithPassword(parsed.data);
+  if (error) {
+    if (error.code === "email_not_confirmed") return { ok: false, message: "Please confirm your email address first. Check your inbox for our link.", values };
+    return { ok: false, message: "That email and password do not match an account.", values };
+  }
+  redirect(next);
+}
+
+export async function resetRequestAction(_prev: FormState, formData: FormData): Promise<FormState> {
+  const raw = { email: String(formData.get("email") ?? "") };
+  const parsed = resetRequestSchema.safeParse(raw);
+  if (!parsed.success) return { ok: false, message: "Please fix the highlighted fields.", fieldErrors: fieldErrorsFrom(parsed.error), values: raw };
+  if (!isSupabaseConfigured()) return { ...NOT_CONFIGURED, values: raw };
+
+  const supabase = (await createClient())!;
+  await supabase.auth.resetPasswordForEmail(parsed.data.email, {
+    redirectTo: `${await origin()}/auth/confirm?next=${encodeURIComponent("/update-password")}`,
+  });
+  // Same answer whether or not the account exists.
+  return { ok: true, message: "If an account uses that address, we have emailed a link to choose a new password." };
+}
+
+export async function updatePasswordAction(_prev: FormState, formData: FormData): Promise<FormState> {
+  const raw = { password: String(formData.get("password") ?? ""), confirm: String(formData.get("confirm") ?? "") };
+  const parsed = newPasswordSchema.safeParse(raw);
+  if (!parsed.success) return { ok: false, message: "Please fix the highlighted fields.", fieldErrors: fieldErrorsFrom(parsed.error) };
+  const supabase = await createClient();
+  if (!supabase) return NOT_CONFIGURED;
+  const { data } = await supabase.auth.getUser();
+  if (!data.user) return { ok: false, message: "Your reset link has expired. Request a new one." };
+  const { error } = await supabase.auth.updateUser({ password: parsed.data.password });
+  if (error) {
+    if (error.code === "insufficient_aal") return { ok: false, message: "Complete two-step sign-in first, then change your password from Security." };
+    return { ok: false, message: "We could not change your password. Try a different one, or request a new link." };
+  }
+  redirect("/app");
+}

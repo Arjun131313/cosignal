@@ -1,0 +1,93 @@
+"use client";
+
+import Link from "next/link";
+import { useActionState } from "react";
+import { BRAND } from "@/lib/brand";
+import type { FormState } from "@/lib/validation";
+import { Button, Field, FormMessage } from "@/components/ui";
+import { resetRequestAction, signInAction, signUpAction, updatePasswordAction } from "./actions";
+
+const initial: FormState = {};
+
+export function SignUpForm() {
+  const [state, action, pending] = useActionState(signUpAction, initial);
+  if (state.ok) return <FormMessage ok message={state.message} />;
+  const e = state.fieldErrors ?? {};
+  return (
+    <form action={action} noValidate className="grid gap-4" aria-label="Create an account">
+      <FormMessage ok={state.ok} message={state.message} />
+      <Field label="Full name" name="fullName" autoComplete="name" defaultValue={state.values?.fullName} errors={e.fullName} hint="As it appears on your ID. Used to match you to company records." />
+      <Field label="Email" name="email" type="email" autoComplete="email" defaultValue={state.values?.email} errors={e.email} />
+      <Field label="Password" name="password" type="password" autoComplete="new-password" errors={e.password} hint="At least 12 characters, with a letter and a number." />
+      <div className="grid gap-1">
+        <label className="flex items-start gap-2 text-sm">
+          <input type="checkbox" name="terms" className="mt-1" aria-invalid={e.terms?.length ? true : undefined} aria-describedby={e.terms?.length ? "terms-error" : undefined} />
+          <span>
+            I understand {BRAND} only records loans agreed elsewhere. It never holds or moves money and does not give advice.
+          </span>
+        </label>
+        {e.terms?.length ? (
+          <p id="terms-error" className="text-sm text-rust-700">
+            {e.terms[0]}
+          </p>
+        ) : null}
+      </div>
+      <Button type="submit" disabled={pending}>
+        {pending ? "Creating account…" : "Create account"}
+      </Button>
+      <p className="text-sm text-ink-500">
+        Already a member? <Link className="underline" href="/sign-in">Sign in</Link>
+      </p>
+    </form>
+  );
+}
+
+export function SignInForm({ next }: { next: string }) {
+  const [state, action, pending] = useActionState(signInAction, initial);
+  const e = state.fieldErrors ?? {};
+  return (
+    <form action={action} noValidate className="grid gap-4" aria-label="Sign in">
+      <input type="hidden" name="next" value={next} />
+      <FormMessage ok={state.ok} message={state.message} />
+      <Field label="Email" name="email" type="email" autoComplete="email" defaultValue={state.values?.email} errors={e.email} />
+      <Field label="Password" name="password" type="password" autoComplete="current-password" errors={e.password} />
+      <Button type="submit" disabled={pending}>
+        {pending ? "Signing in…" : "Sign in"}
+      </Button>
+      <p className="flex flex-wrap justify-between gap-2 text-sm text-ink-500">
+        <Link className="underline" href="/forgot-password">Forgotten your password?</Link>
+        <Link className="underline" href="/sign-up">Create an account</Link>
+      </p>
+    </form>
+  );
+}
+
+export function ResetRequestForm() {
+  const [state, action, pending] = useActionState(resetRequestAction, initial);
+  if (state.ok) return <FormMessage ok message={state.message} />;
+  const e = state.fieldErrors ?? {};
+  return (
+    <form action={action} noValidate className="grid gap-4" aria-label="Reset your password">
+      <FormMessage ok={state.ok} message={state.message} />
+      <Field label="Email" name="email" type="email" autoComplete="email" defaultValue={state.values?.email} errors={e.email} />
+      <Button type="submit" disabled={pending}>
+        {pending ? "Sending…" : "Email me a reset link"}
+      </Button>
+    </form>
+  );
+}
+
+export function UpdatePasswordForm() {
+  const [state, action, pending] = useActionState(updatePasswordAction, initial);
+  const e = state.fieldErrors ?? {};
+  return (
+    <form action={action} noValidate className="grid gap-4" aria-label="Choose a new password">
+      <FormMessage ok={state.ok} message={state.message} />
+      <Field label="New password" name="password" type="password" autoComplete="new-password" errors={e.password} hint="At least 12 characters, with a letter and a number." />
+      <Field label="Repeat new password" name="confirm" type="password" autoComplete="new-password" errors={e.confirm} />
+      <Button type="submit" disabled={pending}>
+        {pending ? "Saving…" : "Save new password"}
+      </Button>
+    </form>
+  );
+}

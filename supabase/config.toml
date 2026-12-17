@@ -1,0 +1,35 @@
+# Supabase CLI configuration for Cosignal (local development only).
+# Running `supabase start` uses this file to start a local copy of Supabase in
+# Docker and applies everything in ./migrations. It does not touch any hosted
+# project. Settings not listed here use the Supabase CLI defaults.
+project_id = "cosignal"
+
+[api]
+enabled = true
+port = 54321
+schemas = ["public"]
+extra_search_path = ["public", "extensions"]
+max_rows = 1000
+
+[db]
+port = 54322
+shadow_port = 54320
+major_version = 17
+
+[db.seed]
+# No seed data yet; test fixtures live in ./tests and are never deployed.
+enabled = false
+
+[studio]
+enabled = true
+port = 54323
+
+[auth]
+enabled = true
+site_url = "http://localhost:3000"
+additional_redirect_urls = ["http://localhost:3000/auth/callback"]
+enable_signup = true
+
+[auth.email]
+enable_signup = true
+enable_confirmations = false
