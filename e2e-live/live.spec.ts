@@ -3,17 +3,20 @@ import { expect, test, type Page } from "@playwright/test";
 
 /**
  * Journeys against a REAL Supabase dev project. Opt-in only:
- *   LIVE_BASE_URL=http://localhost:3200 LIVE_PASSWORD=... npx playwright test -c e2e-live
+ *   LIVE_BASE_URL=http://localhost:3200 LIVE_PASSWORD=... LIVE_SET=2 LIVE_OPERATOR_ID=... npx playwright test -c e2e-live
  * Uses fictional test logins created in the dev project. Never run against production.
  */
 const PASSWORD = process.env.LIVE_PASSWORD ?? "";
 test.skip(!PASSWORD, "LIVE_PASSWORD not set");
 test.describe.configure({ mode: "serial" });
 
-const IVY = "ivy.investor@example.test";
-const OWEN = "owen.operator@example.test";
-const SAM = "sam.staff@example.test";
-const OWEN_ID = "aaaaaaaa-0000-4000-8000-000000000002";
+// Each set of fictional logins can be used once (roles and two-step sign-in are
+// set up during the run). LIVE_SET picks the set: "" -> ivy, "2" -> ivy2, ...
+const SET = process.env.LIVE_SET ?? "";
+const IVY = `ivy${SET}.investor@example.test`;
+const OWEN = `owen${SET}.operator@example.test`;
+const SAM = `sam${SET}.staff@example.test`;
+const OWEN_ID = process.env.LIVE_OPERATOR_ID ?? "aaaaaaaa-0000-4000-8000-000000000002";
 const secrets: Record<string, string> = {};
 
 function base32(s: string): Buffer {
@@ -48,6 +51,7 @@ async function enrolMfa(page: Page, who: string) {
   secrets[who] = secret;
   await page.getByLabel("6-digit code").fill(totp(secret));
   await page.getByRole("button", { name: "Turn on two-step sign-in" }).click();
+  await expect(page.getByText("Two-step sign-in is on")).toBeVisible();
 }
 
 test("signed-out visitor is sent to sign-in", async ({ page }) => {
@@ -111,8 +115,7 @@ test("operator: next sign-in asks for a code, a wrong code is refused", async ({
   await expect(page).toHaveURL(/step=verify/);
   await page.getByLabel("6-digit code").fill(totp(secrets.owen));
   await page.getByRole("button", { name: "Continue" }).click();
-  await page.waitForTimeout(1500);
-  await page.goto("/app");
+  // A correct code finishes sign-in and returns the member to where they were going.
   await expect(page).toHaveURL(/\/app$/);
 });
 
