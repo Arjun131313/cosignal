@@ -66,7 +66,9 @@ export async function signInAction(_prev: FormState, formData: FormData): Promis
   const { error } = await supabase.auth.signInWithPassword(parsed.data);
   if (error) {
     if (error.code === "email_not_confirmed") return { ok: false, message: "Please confirm your email address first. Check your inbox for our link.", values };
-    return { ok: false, message: "That email and password do not match an account.", values };
+    if (error.code === "invalid_credentials") return { ok: false, message: "That email and password do not match an account.", values };
+    // Anything else (network failure, rate limit, outage) is not the member's fault: say so rather than blame their password.
+    return { ok: false, message: "We could not sign you in just now. Please try again in a few minutes.", values };
   }
   redirect(next);
 }

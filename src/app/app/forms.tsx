@@ -1,6 +1,7 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useEffect } from "react";
+import { useRouter } from "next/navigation";
 import type { MemberRole } from "@/lib/database.types";
 import { MEMBER_ROLES, ROLE_LABELS } from "@/lib/roles";
 import type { FormState } from "@/lib/validation";
@@ -11,6 +12,10 @@ const initial: FormState = {};
 
 export function RolesForm({ current }: { current: MemberRole[] }) {
   const [state, action, pending] = useActionState(saveRolesAction, initial);
+  const router = useRouter();
+  useEffect(() => {
+    if (state.ok && state.redirectTo) router.replace(state.redirectTo);
+  }, [state, router]);
   return (
     <form action={action} className="grid gap-4" aria-label="Choose your roles">
       <FormMessage ok={state.ok} message={state.message} />

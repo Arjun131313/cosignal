@@ -1,7 +1,6 @@
 "use server";
 
 import { cookies } from "next/headers";
-import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { ACTIVE_ROLE_COOKIE, diffRoles, isMemberRole, normaliseRoles } from "@/lib/roles";
 import { requireMember } from "@/lib/session";
@@ -24,8 +23,11 @@ export async function saveRolesAction(_prev: FormState, formData: FormData): Pro
   }
   await supabase.rpc("log_event", { action: "roles.updated", target: `user:${ctx.userId}`, reason: `roles=${chosen.join(",")}` });
   revalidatePath("/app", "layout");
-  // Operators must set up two-step sign-in; /app redirects there when needed.
-  redirect("/app");
+  // Navigate from the browser rather than redirect() here: a redirect renders /app
+  // inside this same request, where the session read before the insert is still
+  // cached, so a new member would be sent straight back to onboarding.
+  // Operators must set up two-step sign-in; /app sends them there when needed.
+  return { ok: true, message: "Roles saved.", redirectTo: "/app" };
 }
 
 export async function setActiveRoleAction(formData: FormData) {

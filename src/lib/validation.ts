@@ -71,6 +71,8 @@ export type FormState = {
   message?: string;
   fieldErrors?: FieldErrors;
   values?: Record<string, string>;
+  /** Where the browser should go next. Used instead of redirect() when the next page must read fresh data in a new request. */
+  redirectTo?: string;
 };
 
 export function fieldErrorsFrom(error: z.ZodError): FieldErrors {
