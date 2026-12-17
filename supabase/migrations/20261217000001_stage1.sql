@@ -215,7 +215,7 @@ create table public.companies (
 create index companies_owner_id_idx on public.companies (owner_id);
 
 comment on table public.companies is
-  'Company details taken from Companies House (public record). Any signed-in member can read; the owner can only delete (unlink). Inserts and updates come from server code (service_role) after a Companies House check.';
+  'Company details taken from Companies House (public record). Readable by the owner and staff only (other members see headline facts through operator_public_profiles); the owner can only delete (unlink). Inserts and updates come from server code (service_role) after a Companies House check.';
 
 -- -----------------------------------------------------------------------------
 -- company_officers: directors etc. from Companies House
