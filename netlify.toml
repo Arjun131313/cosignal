@@ -1,0 +1,13 @@
+# Netlify build settings. Netlify's Next.js runtime (OpenNext) is added
+# automatically for Next.js sites; do not pin it.
+[build]
+  command = "npm run build"
+  publish = ".next"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+# Netlify's Next.js runtime. Declared explicitly because this site is deployed
+# by upload as well as from Git; the range lets Netlify take compatible updates.
+[[plugins]]
+  package = "@netlify/plugin-nextjs"
