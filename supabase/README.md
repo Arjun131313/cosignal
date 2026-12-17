@@ -1,0 +1,125 @@
+# Cosignal database (MVP stage 1)
+
+This folder holds everything that defines Cosignal's database: the tables, who
+may see or change what, and automatic tests that prove those rules hold. It is
+written for Supabase (a hosted PostgreSQL database with built-in sign-in), but
+nothing here has been sent to any hosted service yet.
+
+## What is in this folder
+
+| Path | What it is |
+| --- | --- |
+| `config.toml` | Settings for running Supabase on your own computer later (`supabase start`). |
+| `migrations/20261217000001_stage1.sql` | The database itself: tables, privacy rules, helper functions. This is what gets applied to Supabase. |
+| `tests/` | Local-only test files. **Never applied to Supabase.** |
+| `tests/shim.sql` | A stand-in for the parts Supabase normally provides (sign-in users, the "who is signed in" function, the standard roles), so the tests can run on plain PostgreSQL. |
+| `tests/seed.sql` | Made-up test people: Alice and Bob (investors), Olivia (operator with a company), Sam and Rita (staff), Nina (no roles yet). |
+| `tests/test_*.sql` | Twenty tests, each checking one rule. |
+| `tests/run.sh` | Runs all the tests and prints PASS or FAIL for each. |
+
+## The tables, in plain English
+
+- **profiles** – one per person who signs up. Created automatically when they
+  sign up. Holds name, country, town, a short bio (up to 2,000 characters) and
+  whether their phone number has been verified.
+- **member_roles** – what someone does on Cosignal: *investor*, *operator* or
+  *builder*. A person can hold more than one and can add or remove their own.
+- **staff_roles** – Cosignal staff: *admin* or *reviewer*. Only our own server
+  code can grant these. A staff login can never also be a member, and a member
+  can never also be staff.
+- **companies** – an operator's limited company, as found on Companies House
+  (company number, name, status, insolvency history, charges, overdue
+  accounts). Company numbers must be exactly 8 capital letters or digits, e.g.
+  `01234567` or `SC123456`.
+- **company_officers** – the company's directors and other officers from
+  Companies House, and whether one of them matches the member.
+- **verification_checks** – the *outcome* of identity, company and
+  proof-of-funds checks: pending, passed, failed or expired, plus which
+  provider did it and their reference number.
+- **audit_log** – a permanent diary of important actions: who did what, to
+  what, and why. Entries can be added but never edited or removed.
+- **operator_public_profiles** (a "view", i.e. a ready-made read-only listing)
+  – what members may see about operators: name, town, bio and the company's
+  name, number, status, insolvency history and overdue-accounts flag.
+
+## The privacy rules
+
+1. **Signed-out visitors see nothing at all.**
+2. **Your profile is private to you.** Other members cannot read your profile
+   row. The only exception is operators, whom members see through
+   `operator_public_profiles`, which deliberately leaves out country, phone
+   status and anything to do with verification.
+3. **You can edit your own profile**, but you cannot change your account id,
+   mark your own phone as verified, or alter when the profile was created.
+4. **Verification results are read-only for members.** You can see your own
+   results and nobody else's. Only our server code can record results.
+5. **We never store documents, photos, bank balances or account numbers.** The
+   verification providers hold those; we keep only the pass/fail outcome and
+   the provider's reference. A test fails if anyone adds such a column.
+6. **Company details are shared with all signed-in members** (they are public
+   Companies House facts anyway), but **members cannot add or change them** –
+   not even their own. Company and officer rows are written only by our server
+   code (the service-role key), after it has checked the company with
+   Companies House, so an operator cannot hide an insolvency history, overdue
+   accounts, charges or a failed director match from their public profile. A
+   member can only remove (unlink) their own company; its officers are removed
+   with it.
+7. **Staff can read everything but cannot change members' data** through the
+   app, and cannot hand out staff roles from the app either.
+8. **The audit log cannot be altered by anyone** – not members, not staff, not
+   our server code, not even the database's owner account. New entries go in
+   only through one function (`log_event`), which always records the
+   signed-in person as the one who acted, so nobody can log something in
+   someone else's name.
+
+## Running the tests
+
+You need PostgreSQL 15 or newer installed on the computer (Docker is not
+needed). From the `app` folder:
+
+```bash
+# 1. Start a throwaway database server (one-off; data lives in /tmp).
+#    PostgreSQL refuses to run as root, so on a server run these as the
+#    'postgres' user.
+initdb -D /tmp/pgdata -U postgres --auth=trust
+pg_ctl -D /tmp/pgdata -o "-p 54329 -k /tmp" -l /tmp/pgdata/pg.log start
+
+# 2. Run the tests.
+npm run test:db
+
+# 3. Stop the server when finished.
+pg_ctl -D /tmp/pgdata stop
+```
+
+Each run creates a brand-new database, applies the migration, runs every test
+and then deletes the database again. You should see `PASS` against all twenty
+tests and `20 passed, 0 failed`. Use `PGPORT`, `PGHOST` or `PGUSER` to point at
+a different local server.
+
+## Putting this on a real Supabase project (a later step)
+
+Nothing here has been uploaded anywhere. To make it live, the founder will
+need their own **free Supabase account** and a new project, set up by the
+founder rather than by an AI agent. After that, a developer can link this folder to
+the project with the Supabase command-line tool (`supabase link`, then
+`supabase db push`) to apply the migration. The files in `tests/` are never
+uploaded; Supabase already provides the real versions of what `shim.sql`
+imitates.
+
+## Notes for developers
+
+- `operator_public_profiles` is a `security_invoker` view over the
+  `SECURITY DEFINER` function `operator_public_profiles_rows()`. A profiles
+  policy letting members read operators' rows would expose every column of
+  those rows, and column grants cannot help because the same role must read
+  all columns of its own row. The reasoning is in a comment in the migration.
+  Column names: `id, full_name, location, bio, company_name, company_number,
+  company_status, has_insolvency_history, accounts_overdue`. There is one row
+  per operator company; an operator with no company yet appears once, with
+  the company columns empty.
+- `phone_verified`, verification rows, and all inserts and updates to
+  `companies` and `company_officers` must be written with the service-role
+  key on the server, never from the browser. Members hold only `select` on
+  both tables, plus `delete` on their own `companies` row.
+- Helper functions for the app: `is_staff()`, `has_role('investor')`,
+  `log_event(action, target, reason)`.

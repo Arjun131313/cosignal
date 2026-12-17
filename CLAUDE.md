@@ -1,0 +1,35 @@
+# Cosignal MVP: rules for Claude
+
+@AGENTS.md
+
+Working name "Cosignal" is a placeholder (see src/lib/brand.ts). The founder is not a developer: explain changes in plain British English (dates like 3 March 2027, amounts in £).
+
+## Non-negotiable product rules
+- Record, never execute: no code that moves money, signs agreements, sets rates, scores credit or decides eligibility. Copy must say "we never hold or move money".
+- Two keys: a milestone is complete only when BOTH parties confirm. Conflicts show as Disputed.
+- Negative history is permanent: no feature may let an operator delete or hide a delay, default or dispute.
+- Investor privacy: operators and builders never see investor documents, balances or account details. Operators are shown to members only through the `operator_public_profiles` view.
+- Every badge (`ScopedBadge` in src/components/ui.tsx) states what was checked, when, from where, and its limits. Never call verification a credit check, a guarantee or an audit. Signal green is reserved for confirmed facts; possible matches are amber and "reviewed by staff".
+- Gated features (discovery, rates, eligibility, international) stay behind a "Gated" notice and must not show live terms.
+- Fictional data only in fixtures, tests and demos. Companies House fixtures (src/lib/companies-house/fixtures.ts) use ZZ0000xx numbers (a prefix Companies House does not issue; never use real prefixes such as FC, SC, NI, OC), made-up names and ZZ postcodes. Never add real people, real company numbers or real documents.
+- No return claims anywhere in copy ("guaranteed", "safe", "risk-free", "passive income", headline rates).
+
+## Security rules
+- Secrets never go in code or in NEXT_PUBLIC_* variables. `SUPABASE_SERVICE_ROLE_KEY` and `COMPANIES_HOUSE_API_KEY` are read only in files that import "server-only".
+- The service-role client (src/lib/supabase/admin.ts) is used only for writes members must not make themselves: all inserts/updates to `companies` and `company_officers` (members may only read them and delete their own company) and `verification_checks`. Members never write `verification_checks`.
+- Every protected page and server action calls `requireMember(path)` (src/lib/session.ts). The proxy (src/proxy.ts) is only an optimistic first check.
+- Two-step sign-in (TOTP, AAL2) is required for operators, staff and /admin; optional for investors and builders. The rules live in src/lib/access.ts and are unit tested.
+- Significant actions call the `log_event(action, target, reason)` RPC. The audit log is append-only.
+- Do not touch supabase/ from app work: the database schema has its own owner. Keep src/lib/database.types.ts in step with supabase/migrations.
+
+## This Next.js version
+- Next.js 16 with Cache Components: anything that reads cookies, headers, params or searchParams must sit inside `<Suspense>`. Pages follow the pattern `export default function Page() { return <Suspense fallback={<PageSkeleton/>}><Content/></Suspense> }`.
+- Middleware is called Proxy here (src/proxy.ts). Read node_modules/next/dist/docs/ before using an unfamiliar API.
+- CSP is set in next.config.ts. It uses 'unsafe-inline' for scripts because nonces do not work with the prerendered static shell.
+
+## How to work
+- Before coding: write or update a test in src/**/*.test.ts(x) or e2e/*.spec.ts.
+- Check: `npm run typecheck && npm run lint && npm test && npm run test:e2e && npm run build` (set CHROME_PATH=/usr/bin/google-chrome if Playwright's Chromium is not installed).
+- E2E tests run a production build with Supabase variables blanked, so they cover the "not configured" state. Signed-in journeys need a real or local Supabase project.
+- After UI changes run the `copy-compliance-reviewer` and `privacy-guard` agents in .claude/agents.
+- Never ask for passwords or API keys in chat. Never start a paid or cloud service without the founder's approval.
