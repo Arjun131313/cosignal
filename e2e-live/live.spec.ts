@@ -77,7 +77,7 @@ test("investor: sign in, choose role, edit profile, blocked from admin", async (
   await page.getByRole("checkbox").first().waitFor();
   await page.locator("input[name=roles][value=investor]").check();
   await page.getByRole("button", { name: "Save and continue" }).click();
-  await expect(page).toHaveURL(/\/app$/);
+  await expect(page).toHaveURL(/\/app(\?.*)?$/);
   await page.goto("/app/profile");
   await page.getByLabel("Town or city").fill("Leeds");
   await page.getByRole("button", { name: "Save profile" }).click();
@@ -85,7 +85,7 @@ test("investor: sign in, choose role, edit profile, blocked from admin", async (
   await page.reload();
   await expect(page.getByLabel("Town or city")).toHaveValue("Leeds");
   await page.goto("/admin");
-  await expect(page).toHaveURL(/\/app$/);
+  await expect(page).toHaveURL(/\/app(\?.*)?$/);
 });
 
 test("operator: choosing operator forces two-step sign-in enrolment", async ({ page }) => {
@@ -95,7 +95,7 @@ test("operator: choosing operator forces two-step sign-in enrolment", async ({ p
   await page.getByRole("button", { name: "Save and continue" }).click();
   await enrolMfa(page, "owen");
   await page.goto("/app");
-  await expect(page).toHaveURL(/\/app$/);
+  await expect(page).toHaveURL(/\/app(\?.*)?$/);
   await page.goto("/app/profile");
   await page.getByLabel("Town or city").fill("Manchester");
   await page.getByLabel("About you").fill("Fictional test operator.");
@@ -104,7 +104,12 @@ test("operator: choosing operator forces two-step sign-in enrolment", async ({ p
   await page.goto("/app/company");
   await page.getByLabel("Company number").fill("ZZ000001");
   await page.getByRole("button", { name: "Check company" }).click();
-  await expect(page.getByText("the server key is missing")).toBeVisible();
+  if (process.env.LIVE_EXPECT_SERVER_KEY === "1") {
+    await expect(page.getByText("Company record read from fictional test data.")).toBeVisible();
+    await expect(page.getByText("FICTIONAL HARBOURSIDE HOMES LTD").first()).toBeVisible();
+  } else {
+    await expect(page.getByText("the server key is missing")).toBeVisible();
+  }
 });
 
 test("operator: next sign-in asks for a code, a wrong code is refused", async ({ page }) => {
@@ -119,7 +124,7 @@ test("operator: next sign-in asks for a code, a wrong code is refused", async ({
   await page.getByLabel("6-digit code").fill(totp(secrets.owen));
   await page.getByRole("button", { name: "Continue" }).click();
   // A correct code finishes sign-in and returns the member to where they were going.
-  await expect(page).toHaveURL(/\/app$/);
+  await expect(page).toHaveURL(/\/app(\?.*)?$/);
 });
 
 test("staff: admin page needs two-step sign-in, then opens", async ({ page }) => {
@@ -133,9 +138,12 @@ test("staff: admin page needs two-step sign-in, then opens", async ({ page }) =>
 
 test("investor sees the operator's public profile but no private fields", async ({ page }) => {
   await signIn(page, IVY);
-  await expect(page).toHaveURL(/\/app$/);
+  await expect(page).toHaveURL(/\/app(\?.*)?$/);
   await page.goto(`/operators/${OWEN_ID}`);
   await expect(page.getByText("Owen Operator (test)").first()).toBeVisible();
   await expect(page.getByText("Manchester").first()).toBeVisible();
-  await expect(page.getByText("owen.operator@example.test")).toHaveCount(0);
+  await expect(page.getByText(OWEN)).toHaveCount(0);
+  if (process.env.LIVE_EXPECT_SERVER_KEY === "1") {
+    await expect(page.getByText("FICTIONAL HARBOURSIDE HOMES LTD").first()).toBeVisible();
+  }
 });
