@@ -83,3 +83,56 @@ test("'Supabase not configured' notice appears without environment variables", a
     await expect(page.getByTestId("setup-notice")).toContainText("Supabase not configured");
   }
 });
+
+test("the demo works without an account and follows the two-key rule", async ({ page }) => {
+  await page.goto("/demo");
+  await expect(page.getByRole("heading", { level: 1, name: "Try a loan record, no account needed" })).toBeVisible();
+  const step3 = page.getByTestId("demo-milestone-3");
+  await expect(step3.locator("[data-status]")).toHaveAttribute("data-status", "one_party");
+  // Acting as the lender, confirm step 3: now both keys are turned.
+  await step3.getByRole("button", { name: /^Confirm: Funds transferred independently, as the lender$/ }).click();
+  await expect(step3.locator("[data-status]")).toHaveAttribute("data-status", "both");
+  await expect(page.getByText("3 of 6 confirmed by both")).toBeVisible();
+  // Switch sides and dispute it: a dispute overrides.
+  await page.getByText("The operator", { exact: true }).click();
+  await step3.getByRole("button", { name: /^Dispute: Funds transferred independently, as the operator$/ }).click();
+  await expect(step3.locator("[data-status]")).toHaveAttribute("data-status", "disputed");
+  await expect(page.getByRole("complementary", { name: "History" })).toContainText("Operator disputed");
+});
+
+test("public marketing pages render with honest copy", async ({ page }) => {
+  const pages: [string, string][] = [
+    ["/for-operators", "Keep a track record your lenders have confirmed."],
+    ["/for-lenders", "Keep a clear record of the loans you have made."],
+    ["/pricing", "One flat monthly fee for operators. Free for lenders."],
+    ["/sample-profile", "Fernhollow Homes Ltd"],
+  ];
+  for (const [path, h1] of pages) {
+    await page.goto(path);
+    await expect(page.getByRole("heading", { level: 1, name: h1 })).toBeVisible();
+    await expect(page.getByTestId("disclaimer")).toContainText("we never hold or move money");
+    const body = (await page.locator("body").innerText()).toLowerCase();
+    for (const banned of ["guaranteed return", "risk-free", "passive income", "safe investment", "% return"]) {
+      expect(body, `${path} contains "${banned}"`).not.toContain(banned);
+    }
+  }
+});
+
+test("pricing shows free lenders, £40 founding operators and no commission", async ({ page }) => {
+  await page.goto("/pricing");
+  await expect(page.getByRole("heading", { name: "Lender", exact: true })).toBeVisible();
+  await expect(page.getByTestId("price-investor")).toHaveText("Free");
+  await expect(page.getByRole("heading", { name: "Founding operator" })).toBeVisible();
+  await expect(page.getByTestId("price-founding")).toContainText("£40");
+  for (const price of ["£59 a month", "£99 a month", "£149 a month"]) await expect(page.getByText(price)).toBeVisible();
+  await expect(page.getByText("Do you take a cut of the loan?")).toBeVisible();
+});
+
+test("the sample profile separates confirmed from self-reported and shows its gaps", async ({ page }) => {
+  await page.goto("/sample-profile");
+  await expect(page.getByText("Sample profile: fictional business, planned feature")).toBeVisible();
+  await expect(page.getByRole("columnheader", { name: "Confirmed by both" }).first()).toBeVisible();
+  await expect(page.getByRole("heading", { name: "What this record does not show" })).toBeVisible();
+  await expect(page.getByText("3 of 12 loans were entered by the operator only")).toBeVisible();
+  await expect(page.getByText("ZZ000042")).toBeVisible();
+});

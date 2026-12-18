@@ -3,12 +3,13 @@ import { BRAND } from "@/lib/brand";
 import { ROLE_LABELS } from "@/lib/roles";
 import { getSession } from "@/lib/session";
 import { setActiveRoleAction } from "@/app/app/actions";
+import { NavLinks } from "./nav-links";
 import { Logo, buttonClass, cx } from "./ui";
 
 export function AppHeaderShell({ children }: { children?: React.ReactNode }) {
   return (
     <header className="border-b border-line bg-white">
-      <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-3 px-6 py-3">
+      <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-6 py-3">
         <Link href="/app" className="flex items-center gap-2 text-ink-900">
           <Logo />
           <span className="font-display text-xl">{BRAND}</span>
@@ -40,11 +41,7 @@ export async function AppHeader() {
   return (
     <AppHeaderShell>
       <nav aria-label="Account" className="flex flex-wrap items-center gap-1 text-sm">
-        {nav.map((n) => (
-          <Link key={n.href} href={n.href} className="rounded-md px-2 py-1 text-ink-700 hover:bg-ink-100 hover:text-ink-900">
-            {n.label}
-          </Link>
-        ))}
+        <NavLinks items={nav} />
       </nav>
       <div className="flex flex-wrap items-center gap-2">
         {ctx.roles.length > 1 && (
@@ -64,7 +61,7 @@ export async function AppHeader() {
             ))}
           </form>
         )}
-        {ctx.roles.length === 1 && <span className="rounded-full bg-paper px-2 py-1 text-xs text-ink-700">{ROLE_LABELS[ctx.roles[0]].label}</span>}
+        {ctx.roles.length === 1 && <span className="rounded-full bg-paper px-2.5 py-1 text-xs font-semibold text-ink-700 ring-1 ring-inset ring-line">{ROLE_LABELS[ctx.roles[0]].label}</span>}
         <form action="/auth/sign-out" method="post">
           <button type="submit" className={buttonClass("ghost", "sm")}>
             Sign out

@@ -8,7 +8,7 @@ export function MemberShell({ children }: { children: ReactNode }) {
       <Suspense fallback={<AppHeaderShell />}>
         <AppHeader />
       </Suspense>
-      <main id="main" className="mx-auto w-full max-w-4xl flex-1 px-6 py-10">
+      <main id="main" className="mx-auto w-full max-w-5xl flex-1 px-6 py-10 sm:py-12">
         {children}
       </main>
       <SiteFooter />

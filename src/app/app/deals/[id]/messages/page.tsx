@@ -51,9 +51,9 @@ async function Content({ params }: { params: PageProps<"/app/deals/[id]/messages
                   {messages.map((m) => {
                     const mine = m.sender_id === ctx.userId;
                     return (
-                      <li key={m.id} className={cx("max-w-[85%] rounded-xl px-3 py-2 text-sm", mine ? "ml-auto bg-ink-900 text-white" : "bg-paper text-ink-900")}>
+                      <li key={m.id} className={cx("max-w-[85%] rounded-2xl px-4 py-2.5 text-sm", mine ? "ml-auto rounded-br-md bg-ink-900 text-white" : "rounded-bl-md border border-line bg-paper text-ink-900")}>
                         <p className={cx("text-xs", mine ? "text-ink-200" : "text-ink-500")}>
-                          {mine ? "You" : theirName} · {formatDateTime(m.created_at)}
+                          {mine ? "You" : theirName}, {formatDateTime(m.created_at)}
                         </p>
                         <p className="whitespace-pre-line break-words">{m.body}</p>
                       </li>

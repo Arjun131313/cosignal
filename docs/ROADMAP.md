@@ -1,0 +1,36 @@
+# Roadmap
+
+Agreed by the founder on 18 December 2026, after an outside review of the product. Each stage ships as its own pull request with tests. Dates are not fixed.
+
+## Where we are
+
+- Stage 1 (merged): sign-in, roles, profiles, two-step sign-in, Companies House check.
+- Stage 2 (merged): loan records, two-key milestones, permanent history, private messages.
+
+## Next
+
+| # | Stage | What it adds | Status |
+|---|-------|--------------|--------|
+| 1 | Design pass | New look, demo without an account, sample operator profile, pricing page, separate pages for operators and lenders, dashboard previews with charts | In progress |
+| 2 | Shareable track record | Operator profile and project history built from loan records. Every figure is labelled self-reported, confirmed by both, or confirmed with a document checked. Gaps are disclosed (loans entered by one side only, projects before joining). A link the operator controls. | Planned |
+| 3 | Repayment tools | Repayment dashboard, loan maturity calendar with reminders, automated monthly reports for each lender | Planned |
+| 4 | Safeguards | Checks against made-up loans and related-party confirmations and reviews (for example the same person, address, device or company on both sides), and a correction process that adds a correction without deleting the original | Planned |
+| 5 | Assessments | Written UK financial regulatory perimeter assessment from a specialist solicitor, privacy (DPIA) and an independent security review | Needs the founder |
+| 6 | Paid pilot | About 10 real operators on the £40 founding plan. Measure how many still pay after three months | Needs stages 2 to 5 |
+| 7 | Investor discovery | Finding operators and lenders through the site | Only if the written assessment says it can be done lawfully |
+
+## Pricing
+
+- Lenders and investors: free.
+- Founding operators: £40 a month, kept for the first 50 for as long as they stay members.
+- Later: Standard £59, Professional £99, Business (several logins) £149 a month.
+- No commission and no fee linked to any loan.
+
+The prices live in `src/lib/pricing.ts` and are tested.
+
+## Rules that do not change
+
+- We never hold or move money, set rates, sign agreements or decide who may lend.
+- A fact counts only when both parties confirm it; negative history is permanent.
+- Discovery, rates and any feature that could be a financial promotion stay gated until the written legal assessment.
+- Before launch, check the founder's employer's outside-interests policy.

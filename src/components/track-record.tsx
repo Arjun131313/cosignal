@@ -1,0 +1,247 @@
+import { CalendarClock, EyeOff } from "lucide-react";
+import {
+  BASIS_FILL,
+  BASIS_LABELS,
+  EXAMPLE_AS_OF,
+  OUTCOME_LABELS,
+  maturities,
+  monthsBetween,
+  repaidByYear,
+  reportingGaps,
+  trackRecord,
+  type Basis,
+  type ExampleLoan,
+} from "@/lib/demo-data";
+import { formatDate, formatPounds } from "@/lib/format";
+import type { Tone } from "@/lib/milestones";
+import { BasisLegend, RepaidByYearChart } from "./charts";
+import { TonePill } from "./deal-ui";
+import { Card, SectionTitle, cx } from "./ui";
+
+const CONFIRMED: Basis[] = ["both", "verified"];
+
+/** Green only for outcomes both parties confirmed. Self-reported stays neutral. */
+function outcomeTone(l: ExampleLoan): Tone {
+  if (l.outcome === "defaulted") return "rust";
+  if (l.outcome === "repaid_late") return "amber";
+  if (l.outcome === "outstanding" || l.basis === "self_reported") return "neutral";
+  return "signal";
+}
+
+export function BasisTag({ basis }: { basis: Basis }) {
+  return (
+    <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-xs text-ink-700" title={BASIS_LABELS[basis].help}>
+      <span className="inline-block h-2.5 w-2.5 rounded-sm" style={{ background: BASIS_FILL[basis] }} aria-hidden="true" />
+      {BASIS_LABELS[basis].label}
+    </span>
+  );
+}
+
+/**
+ * The headline figures, side by side: everything recorded, then only what
+ * both parties confirmed. Readers can see at once how much rests on the
+ * operator's word alone.
+ */
+export function RecordFigures({ loans }: { loans: readonly ExampleLoan[] }) {
+  const all = trackRecord(loans);
+  const conf = trackRecord(loans, CONFIRMED);
+  const rows: [string, string, string][] = [
+    ["Loans recorded", String(all.loans), String(conf.loans)],
+    ["Capital borrowed", formatPounds(all.borrowedPounds), formatPounds(conf.borrowedPounds)],
+    ["Capital repaid", formatPounds(all.repaidPounds), formatPounds(conf.repaidPounds)],
+    ["Capital not yet due", formatPounds(all.outstandingPounds), formatPounds(conf.outstandingPounds)],
+    ["Repaid on time", `${all.onTime} of ${all.closed}`, `${conf.onTime} of ${conf.closed}`],
+    ["Repaid late", String(all.late), String(conf.late)],
+    ["Defaults", String(all.defaulted), String(conf.defaulted)],
+    ["Lenders who lent again", String(all.repeatLenders), String(conf.repeatLenders)],
+    ["Average lender review", all.averageReview ? `${all.averageReview} out of 5 (${all.reviews})` : "None yet", conf.averageReview ? `${conf.averageReview} out of 5 (${conf.reviews})` : "None yet"],
+  ];
+  return (
+    <div className="overflow-x-auto" role="region" aria-label="Track record figures" tabIndex={0}>
+      <table className="w-full text-sm">
+        <caption className="sr-only">Track record figures: everything recorded, and only loans both parties confirmed</caption>
+        <thead>
+          <tr className="border-b border-line text-left text-xs text-ink-500">
+            <th scope="col" className="py-2 pr-4 font-medium">
+              Figure
+            </th>
+            <th scope="col" className="py-2 pr-4 text-right font-medium">
+              Everything recorded
+            </th>
+            <th scope="col" className="py-2 text-right font-medium text-signal-700">
+              Confirmed by both
+            </th>
+          </tr>
+        </thead>
+        <tbody className="num">
+          {rows.map(([label, a, b]) => (
+            <tr key={label} className="border-b border-line/70 last:border-b-0">
+              <th scope="row" className="py-2.5 pr-4 text-left font-normal text-ink-700">
+                {label}
+              </th>
+              <td className="py-2.5 pr-4 text-right text-ink-900">{a}</td>
+              <td className="py-2.5 text-right font-semibold text-ink-900">{b}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p className="mt-3 text-xs text-ink-500">
+        Past repayments do not mean future loans will be repaid. Reviews are lenders&rsquo; own opinions, not a recommendation.
+      </p>
+    </div>
+  );
+}
+
+/** The mix of sources, as one proportional bar with counts. */
+export function BasisBar({ loans }: { loans: readonly ExampleLoan[] }) {
+  const r = trackRecord(loans);
+  const order: Basis[] = ["verified", "both", "self_reported"];
+  return (
+    <div>
+      <div className="flex h-2.5 overflow-hidden rounded-full bg-ink-100" aria-hidden="true">
+        {order.map((b) => (
+          <span key={b} className="block h-full" style={{ width: `${(r.byBasis[b] / r.loans) * 100}%`, backgroundColor: BASIS_FILL[b] }} />
+        ))}
+      </div>
+      <ul className="mt-3 grid gap-1.5 text-sm">
+        {order.map((b) => (
+          <li key={b} className="flex items-center justify-between gap-3">
+            <BasisTag basis={b} />
+            <span className="num font-semibold text-ink-900">
+              {r.byBasis[b]} {r.byBasis[b] === 1 ? "loan" : "loans"}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+export function RepaidChartCard({ loans }: { loans: readonly ExampleLoan[] }) {
+  const data = repaidByYear(loans);
+  return (
+    <Card>
+      <SectionTitle aside={<BasisLegend />}>Capital repaid each year</SectionTitle>
+      <RepaidByYearChart data={data} />
+      <div className="sr-only">
+      <table>
+        <caption>Capital repaid each year, by source</caption>
+        <thead>
+          <tr>
+            <th scope="col">Year</th>
+            <th scope="col">Confirmed and document checked</th>
+            <th scope="col">Confirmed by both</th>
+            <th scope="col">Self-reported</th>
+          </tr>
+        </thead>
+        <tbody>
+          {data.map((d) => (
+            <tr key={d.year}>
+              <th scope="row">{d.year}</th>
+              <td>{formatPounds(d.verified)}</td>
+              <td>{formatPounds(d.both)}</td>
+              <td>{formatPounds(d.self_reported)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      </div>
+    </Card>
+  );
+}
+
+export function GapsNotice({ loans, projectsBeforeJoining }: { loans: readonly ExampleLoan[]; projectsBeforeJoining: number }) {
+  return (
+    <section aria-labelledby="gaps-title" className="rounded-[var(--radius-card)] border border-amber-600/30 bg-amber-50 p-5 sm:p-6">
+      <h2 id="gaps-title" className="flex items-center gap-2 text-lg font-semibold text-amber-700">
+        <EyeOff size={18} aria-hidden="true" />
+        What this record does not show
+      </h2>
+      <ul className="mt-3 list-disc space-y-1.5 pl-5 text-sm text-ink-800">
+        {reportingGaps(loans, projectsBeforeJoining).map((g) => (
+          <li key={g}>{g}</li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+export function MaturityCalendar({ loans, asOf = EXAMPLE_AS_OF }: { loans: readonly ExampleLoan[]; asOf?: string }) {
+  const due = maturities(loans);
+  return (
+    <Card>
+      <SectionTitle aside={<span className="text-xs text-ink-500">As at {formatDate(asOf)}</span>}>Repayments coming due</SectionTitle>
+      {due.length === 0 ? (
+        <p className="text-sm text-ink-500">Nothing outstanding.</p>
+      ) : (
+        <ol className="divide-y divide-line">
+          {due.map((l) => {
+            const months = monthsBetween(asOf, l.due);
+            return (
+              <li key={l.ref} className="grid grid-cols-[auto_1fr_auto] items-center gap-4 py-3">
+                <span className="flex h-11 w-11 flex-col items-center justify-center rounded-md border border-line bg-paper text-center leading-none">
+                  <span className="text-[0.65rem] font-semibold uppercase text-ink-500">{new Date(`${l.due}T12:00:00Z`).toLocaleString("en-GB", { month: "short", timeZone: "UTC" })}</span>
+                  <span className="num mt-0.5 text-[0.7rem] font-semibold text-ink-900">{l.due.slice(0, 4)}</span>
+                </span>
+                <span className="min-w-0">
+                  <span className="block truncate font-medium text-ink-900">{l.project}</span>
+                  <span className="block text-xs text-ink-500">
+                    Due {formatDate(l.due)}
+                  </span>
+                  <span className="mt-0.5 block">
+                    <BasisTag basis={l.basis} />
+                  </span>
+                </span>
+                <span className="text-right">
+                  <span className="num block font-semibold">{formatPounds(l.amountPounds)}</span>
+                  <span className={cx("inline-flex items-center gap-1 text-xs", months <= 3 ? "text-amber-700" : "text-ink-500")}>
+                    <CalendarClock size={12} aria-hidden="true" />
+                    {months <= 0 ? "Due this month" : `In ${months} ${months === 1 ? "month" : "months"}`}
+                  </span>
+                </span>
+              </li>
+            );
+          })}
+        </ol>
+      )}
+    </Card>
+  );
+}
+
+export function LoanHistoryTable({ loans }: { loans: readonly ExampleLoan[] }) {
+  const sorted = [...loans].sort((a, b) => b.started.localeCompare(a.started));
+  return (
+    <div className="overflow-x-auto" role="region" aria-label="Every recorded loan, scrolls sideways" tabIndex={0}>
+      <table className="w-full min-w-[36rem] text-sm">
+        <caption className="sr-only">Every recorded loan, newest first</caption>
+        <thead>
+          <tr className="border-b border-line text-left text-xs text-ink-500">
+            <th scope="col" className="py-2 pr-4 font-medium">Project</th>
+            <th scope="col" className="py-2 pr-4 text-right font-medium">Amount</th>
+            <th scope="col" className="py-2 pr-4 font-medium">Due</th>
+            <th scope="col" className="py-2 pr-4 font-medium">Outcome</th>
+            <th scope="col" className="py-2 font-medium">How we know</th>
+          </tr>
+        </thead>
+        <tbody>
+          {sorted.map((l) => (
+            <tr key={l.ref} className="border-b border-line/70 last:border-b-0">
+              <th scope="row" className="py-2.5 pr-4 text-left font-normal text-ink-900">{l.project}</th>
+              <td className="num py-2.5 pr-4 text-right">{formatPounds(l.amountPounds)}</td>
+              <td className="py-2.5 pr-4 whitespace-nowrap text-ink-700">{formatDate(l.due)}</td>
+              <td className="py-2.5 pr-4">
+                <TonePill tone={outcomeTone(l)}>
+                  {OUTCOME_LABELS[l.outcome]}
+                  {l.monthsLate ? `, ${l.monthsLate} months` : ""}
+                </TonePill>
+              </td>
+              <td className="py-2.5">
+                <BasisTag basis={l.basis} />
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}

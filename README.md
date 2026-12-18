@@ -30,11 +30,17 @@ npm run build
    `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=recovery` (reset) so links work in any browser.
    Without this, the default PKCE links work only in the browser that requested them.
 
+See [docs/ROADMAP.md](docs/ROADMAP.md) for what comes next.
+
 ## Routes
 
 | Route | Who | What |
 | --- | --- | --- |
 | `/` | everyone | Landing page |
+| `/demo` | everyone | Interactive loan record with fictional data; runs in the browser, saves nothing |
+| `/sample-profile` | everyone | Preview of a shareable operator track record (fictional) |
+| `/pricing` | everyone | Plans from `src/lib/pricing.ts` |
+| `/for-operators`, `/for-lenders` | everyone | Pages for each audience, with a dashboard preview |
 | `/sign-up`, `/sign-in`, `/forgot-password`, `/update-password` | everyone | Account pages |
 | `/auth/confirm` | email links | Confirms sign-up and reset links |
 | `/auth/sign-out` | POST | Signs out |
