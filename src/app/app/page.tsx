@@ -45,7 +45,15 @@ async function Dashboard() {
           ))}
         </ul>
       </Card>
-      <p className="mt-6 text-sm text-ink-500">Recording loans and milestones arrives in the next stage.</p>
+      {(ctx.roles.includes("operator") || ctx.roles.includes("investor")) && (
+        <Card className="mt-6">
+          <SectionTitle>Loan records</SectionTitle>
+          <p className="text-sm text-ink-700">Record a loan you have already agreed privately and tick off each step together. A step counts only when both of you confirm it.</p>
+          <Link href="/app/deals" className="mt-3 inline-block text-sm text-ink-700 underline">
+            Go to your loan records
+          </Link>
+        </Card>
+      )}
     </>
   );
 }

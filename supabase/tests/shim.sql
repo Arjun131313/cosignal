@@ -42,7 +42,18 @@ as $$
   select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid
 $$;
 
+-- On Supabase, auth.jwt() returns the request's JWT claims. Tests set
+-- request.jwt.claims (for example '{"aal":"aal2"}') when they need them.
+create or replace function auth.jwt()
+returns jsonb
+language sql
+stable
+as $$
+  select coalesce(nullif(current_setting('request.jwt.claims', true), ''), '{}')::jsonb
+$$;
+
 grant usage on schema auth to anon, authenticated, service_role;
+grant execute on function auth.jwt() to anon, authenticated, service_role;
 grant execute on function auth.uid() to anon, authenticated, service_role;
 
 -- Imitate Supabase's default grants so that the tests catch anything the

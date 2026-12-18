@@ -41,6 +41,15 @@ test("signed-out visitors to /admin and operator profiles are sent to sign-in", 
   await expect(page).toHaveURL(/\/sign-in\?next=%2Foperators%2F/);
 });
 
+test("signed-out visitors to loan records and messages are sent to sign-in", async ({ page }) => {
+  await page.goto("/app/deals");
+  await expect(page).toHaveURL(/\/sign-in\?next=%2Fapp%2Fdeals$/);
+  await page.goto("/app/deals/new");
+  await expect(page).toHaveURL(/\/sign-in\?next=%2Fapp%2Fdeals%2Fnew$/);
+  await page.goto("/app/deals/00000000-0000-4000-8000-000000000001/messages");
+  await expect(page).toHaveURL(/\/sign-in\?next=%2Fapp%2Fdeals%2F00000000-0000-4000-8000-000000000001%2Fmessages$/);
+});
+
 test("sign-up form shows validation errors", async ({ page }) => {
   await page.goto("/sign-up");
   await page.getByLabel("Full name").fill("A");

@@ -1,6 +1,6 @@
 /**
- * Hand-written types for the stage 1 database contract, checked against
- * supabase/migrations/20261217000001_stage1.sql. Keep in step with the
+ * Hand-written types for the database contract, checked against
+ * supabase/migrations/20261217000001_stage1.sql and 20261218000001_stage2_deals.sql. Keep in step with the
  * migrations (owned by the database work). When a Supabase project
  * exists, regenerate with `supabase gen types typescript` and compare.
  */
@@ -12,6 +12,10 @@ export type StaffRole = "admin" | "reviewer";
 export type VerificationKind = "identity" | "company" | "proof_of_funds";
 export type VerificationStatus = "pending" | "passed" | "failed" | "expired";
 export type CompanySource = "companies_house" | "fixture";
+export type DealParty = "operator" | "investor";
+export type DealStatus = "invited" | "active" | "withdrawn";
+export type MilestoneEventKind = "confirm" | "dispute" | "delay" | "evidence" | "cancel";
+export type MilestoneStatus = "pending" | "one_party" | "both" | "evidence" | "delayed" | "disputed" | "cancelled";
 
 export type RegisteredAddress = {
   premises?: string | null;
@@ -90,6 +94,74 @@ export type OperatorPublicProfileRow = {
   company_checked_at: string | null;
 };
 
+// ---- Stage 2 (supabase/migrations/20261218000001_stage2_deals.sql) ----
+
+export type DealRow = {
+  id: string;
+  title: string;
+  created_by: string;
+  creator_side: DealParty;
+  operator_id: string | null;
+  investor_id: string | null;
+  status: DealStatus;
+  invite_code_hash: string | null;
+  invite_expires_at: string | null;
+  created_at: string;
+  accepted_at: string | null;
+};
+
+export type DealTermsRow = {
+  id: number;
+  deal_id: string;
+  party: DealParty;
+  recorded_by: string;
+  amount_pounds: number;
+  rate_pct: number;
+  term_months: number;
+  start_on: string;
+  created_at: string;
+};
+
+export type DealMilestoneRow = { id: string; deal_id: string; pos: number; title: string };
+
+export type MilestoneEventRow = {
+  id: number;
+  milestone_id: string;
+  deal_id: string;
+  actor_id: string;
+  party: DealParty;
+  kind: MilestoneEventKind;
+  note: string | null;
+  created_at: string;
+};
+
+export type DealMessageRow = { id: number; deal_id: string; sender_id: string; body: string; created_at: string };
+
+export type MyDealRow = {
+  id: string;
+  title: string;
+  status: DealStatus;
+  my_side: DealParty;
+  counterparty_id: string | null;
+  counterparty_name: string | null;
+  is_creator: boolean;
+  invite_expires_at: string | null;
+  created_at: string;
+  accepted_at: string | null;
+};
+
+export type MilestoneStateRow = {
+  id: string;
+  deal_id: string;
+  pos: number;
+  title: string;
+  status: MilestoneStatus;
+  operator_position: "confirm" | "dispute" | null;
+  investor_position: "confirm" | "dispute" | null;
+};
+
+type TermsArgs = { p_amount_pounds: number; p_rate_pct: number; p_term_months: number; p_start_on: string };
+
 type Table<Row, Insert, Update> = {
   Row: Row;
   Insert: Insert;
@@ -122,10 +194,21 @@ export type Database = {
         Omit<VerificationCheckRow, "id"> & { id?: string },
         Partial<Omit<VerificationCheckRow, "id">>
       >;
+      // Stage 2: members only read these; writes go through the functions below.
+      deals: Table<DealRow, never, never>;
+      deal_terms: Table<DealTermsRow, never, never>;
+      deal_milestones: Table<DealMilestoneRow, never, never>;
+      milestone_events: Table<MilestoneEventRow, never, never>;
+      // Members may insert their own messages (deal_id, sender_id, body only). Never update or delete.
+      deal_messages: Table<DealMessageRow, Pick<DealMessageRow, "deal_id" | "sender_id" | "body">, never>;
     };
     Views: {
       operator_public_profiles: {
         Row: OperatorPublicProfileRow;
+        Relationships: [];
+      };
+      my_deals: {
+        Row: MyDealRow;
         Relationships: [];
       };
     };
@@ -134,6 +217,18 @@ export type Database = {
         Args: { action: string; target: string; reason: string };
         Returns: number;
       };
+      create_deal: {
+        Args: { p_title: string; p_side: DealParty } & TermsArgs;
+        Returns: { deal_id: string; invite_code: string }[];
+      };
+      accept_deal_invite: { Args: { p_code: string } & TermsArgs; Returns: string };
+      withdraw_deal_invite: { Args: { p_deal_id: string }; Returns: undefined };
+      record_deal_terms: { Args: { p_deal_id: string } & TermsArgs; Returns: undefined };
+      record_milestone_event: {
+        Args: { p_milestone_id: string; p_kind: MilestoneEventKind; p_note?: string | null };
+        Returns: number;
+      };
+      deal_milestone_states: { Args: { p_deal_id: string }; Returns: MilestoneStateRow[] };
     };
     Enums: {
       member_role: MemberRole;

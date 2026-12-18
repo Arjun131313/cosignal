@@ -70,8 +70,11 @@ export function MfaPanel({ required, next }: { required: boolean; next: string }
     setBusy(false);
     if (e) return setCodeError(["That code did not work. Codes change every 30 seconds: try the current one."]);
     await supabase.rpc("log_event", { action: isEnrolment ? "mfa.enrolled" : "mfa.verified", target: `factor:${factorId}`, reason: "totp" });
-    router.replace(next);
-    router.refresh();
+    // A full page load, not router.replace() + router.refresh(): the refresh
+    // could cancel the client navigation and leave the member on this page.
+    // It also makes the server read the new two-step session cookie. `next` is
+    // already limited to same-site paths by safeNextPath().
+    window.location.assign(next);
   }
 
   async function remove(factorId: string) {
