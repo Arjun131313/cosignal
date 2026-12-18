@@ -25,7 +25,7 @@ const CONFIRMED: Basis[] = ["both", "verified"];
 function outcomeTone(l: ExampleLoan): Tone {
   if (l.outcome === "defaulted" || l.outcome === "overdue") return "rust";
   if (l.outcome === "repaid_late") return "amber";
-  if (l.outcome === "outstanding" || l.basis === "self_reported") return "neutral";
+  if (l.outcome === "outstanding" || l.outcome === "repaid" || l.basis === "self_reported") return "neutral";
   return "signal";
 }
 

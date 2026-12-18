@@ -11,7 +11,8 @@
  */
 
 export type Basis = "self_reported" | "both" | "verified";
-export type LoanOutcome = "repaid_on_time" | "repaid_late" | "outstanding" | "overdue" | "defaulted";
+/** "repaid": both confirmed the repayment, but not that it was on time (confirmed after the due date, or terms differ). */
+export type LoanOutcome = "repaid_on_time" | "repaid_late" | "repaid" | "outstanding" | "overdue" | "defaulted";
 
 export type ExampleLoan = {
   ref: string;
@@ -104,6 +105,7 @@ export function trackRecord(loans: readonly ExampleLoan[], only?: readonly Basis
   const repaidPounds = set.reduce((s, l) => s + l.repaidPounds, 0);
   const onTime = set.filter((l) => l.outcome === "repaid_on_time").length;
   const late = set.filter((l) => l.outcome === "repaid_late").length;
+  const repaidOther = set.filter((l) => l.outcome === "repaid").length;
   const defaulted = set.filter((l) => l.outcome === "defaulted").length;
   const overdue = set.filter((l) => l.outcome === "overdue").length;
   return {
@@ -114,7 +116,7 @@ export function trackRecord(loans: readonly ExampleLoan[], only?: readonly Basis
     outstandingPounds: borrowedPounds - repaidPounds,
     // Every loan that has reached its due date, including past-due ones, so
     // "repaid on time, x of y" never leaves out a loan that is late.
-    closed: onTime + late + defaulted + overdue,
+    closed: onTime + late + repaidOther + defaulted + overdue,
     onTime,
     late,
     overdue,
@@ -164,6 +166,7 @@ export const EXAMPLE_AS_OF = "2026-12-01";
 export const OUTCOME_LABELS: Record<LoanOutcome, string> = {
   repaid_on_time: "Repaid on time",
   repaid_late: "Repaid late",
+  repaid: "Repaid, timing not confirmed",
   outstanding: "Not yet due",
   overdue: "Past due, repayment not confirmed",
   defaulted: "Defaulted",

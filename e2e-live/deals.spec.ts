@@ -192,3 +192,26 @@ test("another member opens the link and sees no loan name; once turned off it st
   await ivy.reload();
   await expect(ivy.getByText("This link does not work")).toBeVisible();
 });
+
+test("the lender sees the loan in repayments, downloads its due date and reads this month's report", async ({ page }) => {
+  test.skip(!state.dealUrl, "needs the record from the previous tests");
+  await signIn(page, IVY, "/app/repayments");
+  await expect(page).toHaveURL(/\/app\/repayments$/);
+  await expect(page.getByRole("heading", { level: 1, name: "Repayments" })).toBeVisible();
+  await expect(page.getByRole("rowheader", { name: /Bridging loan, ZZ1 Test Street \(fictional\)/ })).toBeVisible();
+  await expect(page.getByText("You lent").first()).toBeVisible();
+
+  const ics = await page.request.get("/app/repayments/calendar.ics");
+  expect(ics.headers()["content-type"]).toContain("text/calendar");
+  const body = await ics.text();
+  expect(body).toContain("BEGIN:VCALENDAR");
+  expect(body).toContain("SUMMARY:Repayment due: Bridging loan\\, ZZ1 Test Street (fictional)");
+  expect(body).toContain("TRIGGER:-P14D");
+
+  await page.goto("/app/reports");
+  await expect(page.getByRole("heading", { level: 1, name: /^Monthly report, / })).toBeVisible();
+  await expect(page.getByText(/^The operator confirmed: /).first()).toBeVisible();
+  await expect(page.getByText(/^The operator reported a delay: /).first()).toBeVisible();
+  await page.getByRole("link", { name: "Report for this loan only" }).first().click();
+  await expect(page.getByText(/^For one loan: /)).toBeVisible();
+});
