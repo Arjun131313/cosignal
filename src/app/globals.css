@@ -1,25 +1,38 @@
 @import "tailwindcss";
 
 /*
- * Design tokens: "Countersigned". A cool, document-like palette (registry ink
- * on vellum) so the page reads like a deed, not a marketing site. One colour
- * carries meaning: seal green is reserved for facts confirmed by BOTH parties.
- * Amber = one key or delayed, rust = disputed. Colour is never the only cue:
- * every status also has a text label and a key-slot shape.
+ * Design tokens: "Cosignal 2". A premium property-network look: deep navy ink,
+ * warm stone canvas, brick as the one brand accent, editorial serif headlines.
+ * Meaning colours are fixed across the product:
+ *   - signal green  = confirmed by BOTH parties (never used for decoration)
+ *   - sky blue      = independently verified evidence
+ *   - ink grey      = self-reported
+ *   - amber         = one key, delayed or a possible match
+ *   - rust          = disputed or defaulted
+ * Colour is never the only cue: every status also has a text label and icon.
  */
 @theme {
   --color-ink-950: #121926;
   --color-ink-900: #18202f;
   --color-ink-800: #263042;
   --color-ink-700: #3a4558;
+  --color-ink-600: #4a5568;
   --color-ink-500: #5b6678;
   --color-ink-400: #7f8898;
   --color-ink-300: #aab2bf;
   --color-ink-200: #d3d8e0;
   --color-ink-100: #e9ecf1;
-  --color-paper: #f5f7f9;
-  --color-paper-2: #eceff3;
-  --color-line: #dfe3e9;
+  --color-paper: #f7f6f2;
+  --color-paper-2: #efede7;
+  --color-line: #e4e1d9;
+  --color-night: #0b1220;
+  --color-night-2: #121b2e;
+
+  --color-brick-700: #8f3a1c;
+  --color-brick-600: #b04a24;
+  --color-brick-500: #c8603a;
+  --color-brick-100: #f6dfd3;
+  --color-brick-50: #fbf1ec;
 
   --color-signal-700: #0b5a45;
   --color-signal-600: #0e6a52;
@@ -29,20 +42,28 @@
 
   --color-amber-700: #7f4a00;
   --color-amber-600: #9a5b00;
+  --color-amber-500: #d89a1e;
+  --color-amber-100: #f7e3bd;
   --color-amber-50: #fbf1e0;
 
   --color-rust-700: #8a2c14;
   --color-rust-600: #a3361a;
   --color-rust-50: #fbece6;
 
-  --color-sky-700: #2b4c8c;
-  --color-sky-50: #edf1f9;
+  --color-sky-700: #2457b3;
+  --color-sky-600: #2f6bd6;
+  --color-sky-100: #d9e5fa;
+  --color-sky-50: #eef3fc;
 
-  --font-sans: var(--font-grotesk), ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
-  --font-display: var(--font-grotesk), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+  --font-display: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-instrument), ui-serif, Georgia, 'Times New Roman', serif;
   --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
 
-  --radius-card: 12px;
+  --radius-card: 14px;
+
+  --shadow-card: 0 1px 2px rgba(11, 18, 32, 0.04), 0 8px 24px -12px rgba(11, 18, 32, 0.12);
+  --shadow-lift: 0 2px 4px rgba(11, 18, 32, 0.05), 0 22px 44px -18px rgba(11, 18, 32, 0.28);
 }
 
 html {
@@ -53,14 +74,49 @@ html {
 
 body {
   font-family: var(--font-sans);
-  font-feature-settings: "tnum" 0, "ss01" 1;
+  font-feature-settings: "cv11" 1, "ss01" 1;
 }
 
-/* Headings: tight, heavy grotesk. Display sizes follow a 1.25 scale. */
+/* App headings: tight sans. */
 .font-display {
-  font-weight: 650;
-  letter-spacing: -0.022em;
+  font-weight: 620;
+  letter-spacing: -0.025em;
 }
+
+/* Marketing headlines: editorial serif, used sparingly. */
+.font-serif {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  letter-spacing: -0.012em;
+}
+
+/* Subtle lift on hover for cards that open something. */
+.lift {
+  transition: transform 220ms cubic-bezier(.2,.8,.2,1), box-shadow 220ms cubic-bezier(.2,.8,.2,1);
+}
+.lift:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-lift);
+}
+
+/* Fade-up reveal for sections (pure CSS, respects reduced motion below). */
+@keyframes rise {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: none; }
+}
+.rise { animation: rise 640ms cubic-bezier(.2,.8,.2,1) both; }
+.rise-1 { animation-delay: 80ms; }
+.rise-2 { animation-delay: 160ms; }
+.rise-3 { animation-delay: 240ms; }
+
+@keyframes pin-pulse {
+  0% { transform: scale(1); opacity: .55; }
+  100% { transform: scale(2.6); opacity: 0; }
+}
+.pin-pulse { transform-origin: center; transform-box: fill-box; animation: pin-pulse 1.8s ease-out infinite; }
+
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
 
 /* The one orchestrated moment: on the landing page the investor's key turns,
    then the seal draws between the two keys. */

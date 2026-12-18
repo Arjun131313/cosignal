@@ -15,7 +15,7 @@ export function DiscoveryWaitlistForm() {
   const e = state.fieldErrors ?? {};
   const side = state.values?.side;
   return (
-    <form action={action} noValidate className="relative grid gap-4" aria-label="Hear when discovery opens">
+    <form action={action} noValidate className="relative grid gap-4" aria-label="Join the founding pilot">
       <FormMessage ok={state.ok} message={state.message} />
       <input type="hidden" name="consentVersion" value={WAITLIST_CONSENT_VERSION} />
       {/* Left empty by people; filled in by bots. Hidden from screen readers and keyboards. */}
@@ -55,7 +55,7 @@ export function DiscoveryWaitlistForm() {
         ) : null}
       </div>
       <Button type="submit" disabled={pending}>
-        {pending ? "Adding you…" : "Tell me if it opens"}
+        {pending ? "Adding you…" : "Keep me posted"}
       </Button>
     </form>
   );

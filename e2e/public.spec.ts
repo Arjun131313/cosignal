@@ -7,7 +7,8 @@ import { expect, test } from "@playwright/test";
 
 test("landing page renders with the disclaimer and no return claims", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1, name: "Private property loans, recorded and confirmed by both sides." })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Connecting property expertise with private capital." })).toBeVisible();
+  await expect(page.getByTestId("demo-banner")).toContainText("Demonstration mode.");
   const disclaimer = page.getByTestId("disclaimer");
   await expect(disclaimer).toContainText("we never hold or move money");
   await expect(disclaimer).toContainText("not guaranteed");
@@ -104,29 +105,37 @@ test("public marketing pages render with honest copy", async ({ page }) => {
   const pages: [string, string][] = [
     ["/for-operators", "Keep a track record your lenders have confirmed."],
     ["/for-lenders", "Keep a clear record of the loans you have made."],
-    ["/pricing", "One flat monthly fee for operators. Free for lenders."],
+    ["/pricing", "One flat monthly fee for operators. Free for capital investors."],
     ["/sample-profile", "Fernhollow Homes Ltd"],
-    ["/discover", "Finding lenders and operators: a preview of what is not live yet"],
+    ["/marketplace", "Find operators by what they have delivered"],
+    ["/marketplace/operators/fernhollow", "Fernhollow Homes Ltd"],
+    ["/marketplace/developments/sneinton-seven-bed-hmo", "Seven-bed HMO conversion"],
+    ["/demo/investor", "Investor dashboard"],
+    ["/demo/operator", "Operator dashboard"],
   ];
   for (const [path, h1] of pages) {
     await page.goto(path);
     await expect(page.getByRole("heading", { level: 1, name: h1 })).toBeVisible();
     await expect(page.getByTestId("disclaimer")).toContainText("we never hold or move money");
+    await expect(page.getByTestId("demo-banner")).toBeVisible();
     const body = (await page.locator("body").innerText()).toLowerCase();
-    for (const banned of ["guaranteed return", "risk-free", "passive income", "safe investment", "% return"]) {
+    for (const banned of ["guaranteed return", "risk-free", "passive income", "safe investment", "% return", "% a year", "% p.a", "interest rate:", "yield", "coming soon, if lawful"]) {
       expect(body, `${path} contains "${banned}"`).not.toContain(banned);
     }
   }
 });
 
-test("pricing shows free lenders, £40 founding operators and no commission", async ({ page }) => {
+test("pricing shows free capital investors, £40 founding operators and no commission", async ({ page }) => {
   await page.goto("/pricing");
-  await expect(page.getByRole("heading", { name: "Lender", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Capital investor", exact: true })).toBeVisible();
   await expect(page.getByTestId("price-investor")).toHaveText("Free");
   await expect(page.getByRole("heading", { name: "Founding operator" })).toBeVisible();
   await expect(page.getByTestId("price-founding")).toContainText("£40");
-  for (const price of ["£59 a month", "£99 a month", "£149 a month"]) await expect(page.getByText(price)).toBeVisible();
-  await expect(page.getByText("Do you take a cut of the loan?")).toBeVisible();
+  for (const id of ["standard", "professional", "business"]) await expect(page.getByTestId(`price-${id}`)).toBeVisible();
+  await expect(page.getByTestId("price-standard")).toContainText("£59");
+  await expect(page.getByTestId("price-professional")).toContainText("£99");
+  await expect(page.getByTestId("price-business")).toContainText("£149");
+  await expect(page.getByText("Do you take a cut of the money raised?")).toBeVisible();
 });
 
 test("the sample profile separates confirmed from self-reported and shows its gaps", async ({ page }) => {
@@ -152,24 +161,61 @@ test("signed-out visitors to track records and shared links are sent to sign-in"
   await expect(page).toHaveURL(/\/sign-in\?next=%2Fapp%2Fshared%2F0123456789abcdef0123456789abcdef$/);
 });
 
-test("the discovery preview is clearly not live, shows no rates, and sends nothing", async ({ page }) => {
+test("the old discovery page now opens the marketplace", async ({ page }) => {
   await page.goto("/discover");
-  await expect(page.getByText("Gated: coming soon, not live.")).toBeVisible();
-  await page.getByRole("button", { name: "Ask for an introduction (preview only)" }).first().click();
-  await expect(page.getByRole("status").filter({ hasText: "This preview sends nothing." })).toBeVisible();
-  await page.getByText("An operator", { exact: true }).click();
-  await expect(page.getByText("Seven-bed HMO conversion")).toBeVisible();
-  await expect(page.getByText("Fictional example, not a real raise")).toBeVisible();
-  await expect(page.getByText("Any rate is agreed privately and never shown.")).toBeVisible();
+  await expect(page).toHaveURL(/\/marketplace$/);
+});
+
+test("the marketplace filters, switches views and never starts a real introduction", async ({ page }) => {
+  await page.goto("/marketplace");
+  const count = page.getByTestId("result-count");
+  await expect(count).toContainText("17 developments");
+  // Filters live in a side panel on large screens and a sheet on small ones.
+  const filters = page.getByRole("complementary", { name: "Filters" });
+  const small = (page.viewportSize()?.width ?? 1280) < 1024;
+  if (small) await page.getByRole("button", { name: /^Filters/ }).click();
+  await filters.getByRole("button", { name: "HMO", exact: true }).click();
+  await expect(count).toContainText("3 developments");
+  await expect(page).toHaveURL(/strategies=HMO/);
+  if (small) await page.getByRole("button", { name: "Close filters" }).click();
+  await page.getByRole("button", { name: "Map view" }).click();
+  await expect(page.getByRole("group", { name: /Map of 3 fictional developments/ })).toBeVisible();
+  await page.getByRole("tab", { name: "operators" }).click();
+  await expect(count).toContainText("operators");
+
+  await page.goto("/marketplace/developments/sneinton-seven-bed-hmo");
+  await expect(page.getByText("Fictional example")).toBeVisible();
+  await page.getByRole("button", { name: "Express interest" }).click();
+  await expect(page.getByRole("dialog")).toContainText("Nothing has been sent and nobody has been contacted.");
+  await page.getByRole("button", { name: "Keep exploring" }).click();
   const body = (await page.locator("body").innerText()).toLowerCase();
   for (const banned of ["% a year", "% p.a", "% return", "interest rate:", "yield"]) expect(body).not.toContain(banned);
+});
 
-  // The waiting list asks for consent and, with no database, says nothing was sent.
-  await page.getByRole("button", { name: "Tell me if it opens" }).click();
+test("operators can be saved and compared, and profiles show negative history", async ({ page }) => {
+  await page.goto("/marketplace/operators/brackenwold");
+  await expect(page.getByText("1 open dispute").first()).toBeVisible();
+  await page.goto("/marketplace/operators/fernhollow");
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(page.getByRole("button", { name: "Saved", exact: true })).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("button", { name: /^Compare Fernhollow/ }).click();
+  await page.goto("/marketplace/operators/larchmere");
+  await page.getByRole("button", { name: /^Compare Larchmere/ }).click();
+  await page.goto("/marketplace/compare");
+  await expect(page.getByRole("columnheader", { name: /Fernhollow Homes Ltd/ })).toBeVisible();
+  await expect(page.getByRole("columnheader", { name: /Larchmere Living Ltd/ })).toBeVisible();
+  await page.goto("/marketplace/saved");
+  await expect(page.getByRole("heading", { name: /Saved operators/ })).toContainText("1");
+});
+
+test("the pilot list asks for consent and, with no database, sends nothing", async ({ page }) => {
+  await page.goto("/#pilot");
+  const form = page.getByRole("form", { name: "Join the founding pilot" });
+  await form.getByRole("button", { name: "Keep me posted" }).click();
   await expect(page.getByText("Tick the box so we can email you about this.")).toBeVisible();
-  await page.getByLabel("Email", { exact: true }).fill("someone@example.test");
-  await page.getByLabel("A private lender looking for operators").check();
-  await page.getByRole("checkbox").check();
-  await page.getByRole("button", { name: "Tell me if it opens" }).click();
+  await form.getByLabel("Email", { exact: true }).fill("someone@example.test");
+  await form.getByLabel("A private lender looking for operators").check();
+  await form.getByRole("checkbox").check();
+  await form.getByRole("button", { name: "Keep me posted" }).click();
   await expect(page.getByText("Your details were not sent anywhere.")).toBeVisible();
 });

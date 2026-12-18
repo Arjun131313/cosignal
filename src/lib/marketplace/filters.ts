@@ -1,0 +1,231 @@
+import { DEVELOPMENTS } from "./developments";
+import { OPERATORS, operatorBySlug } from "./operators";
+import type { Development, Evidence, Operator, PropertyType, Region, Security, Stage, Strategy } from "./types";
+
+/* ------------------------------------------------------------------ */
+/* Derived figures. Pure functions so pages and tests agree.           */
+/* ------------------------------------------------------------------ */
+
+export function totalCost(d: Development): number {
+  return d.purchasePrice + d.refurbBudget + d.otherCosts;
+}
+
+/** Existing borrowing plus the new funding, as a share of the purchase price. */
+export function ltvOnPurchase(d: Development): number {
+  return (d.existingBorrowing + d.fundingRequired) / d.purchasePrice;
+}
+
+/** All borrowing as a share of the total cost (loan to cost). */
+export function loanToCost(d: Development): number {
+  return (d.existingBorrowing + d.fundingRequired) / totalCost(d);
+}
+
+/** All borrowing as a share of the finished value (loan to GDV). */
+export function loanToGdv(d: Development): number {
+  return (d.existingBorrowing + d.fundingRequired) / d.gdv;
+}
+
+/** The operator's own money as a share of the total cost ("skin in the game"). */
+export function operatorShare(d: Development): number {
+  return d.operatorContribution / totalCost(d);
+}
+
+/** Headroom between finished value and total borrowing in a scenario. Never a return. */
+export function headroom(d: Development, gdvChange: number): number {
+  return d.gdv * (1 + gdvChange) - (d.existingBorrowing + d.fundingRequired);
+}
+
+export function sumEvidence(r: Record<Evidence, number>): number {
+  return r.self + r.both + r.verified;
+}
+
+/** Share of loans that reached their due date and were repaid on time (both keys). Null when none are due yet. */
+export function onTimeRate(o: Operator): number | null {
+  return o.loansDue === 0 ? null : o.repaidOnTime / o.loansDue;
+}
+
+export function averageRating(o: Operator): number | null {
+  if (o.reviews.length === 0) return null;
+  return o.reviews.reduce((s, r) => s + r.rating, 0) / o.reviews.length;
+}
+
+/** Companies House charges that are also recorded on Cosignal. Below 1 means some borrowing is not shown. */
+export function disclosureScore(o: Operator): number | null {
+  return o.chargesRegistered === 0 ? null : Math.min(1, o.chargesRecorded / o.chargesRegistered);
+}
+
+export type VerificationLevel = "Fully checked" | "Partly checked" | "Checks in progress";
+
+export function verificationLevel(o: Operator): VerificationLevel {
+  const passed = o.checks.filter((c) => c.state === "passed").length;
+  if (passed === o.checks.length) return "Fully checked";
+  if (passed >= o.checks.length - 2) return "Partly checked";
+  return "Checks in progress";
+}
+
+export function hasAttention(o: Operator): boolean {
+  return o.checks.some((c) => c.state === "attention") || o.disputes.open > 0 || o.defaults > 0;
+}
+
+/* ------------------------------------------------------------------ */
+/* Filters                                                              */
+/* ------------------------------------------------------------------ */
+
+export type RepaymentFilter = "any" | "all-on-time" | "no-defaults";
+export type VerificationFilter = "any" | "fully" | "no-flags";
+
+export type Filters = {
+  q: string;
+  regions: Region[];
+  strategies: Strategy[];
+  propertyTypes: PropertyType[];
+  stages: Stage[];
+  security: Security[];
+  /** Upper bound on the minimum participation, in pounds. 0 means any. */
+  maxMinimum: number;
+  /** Longest duration in months. 0 means any. */
+  maxDuration: number;
+  minCompleted: number;
+  minYears: number;
+  repayment: RepaymentFilter;
+  verification: VerificationFilter;
+  minRating: number;
+  openOnly: boolean;
+};
+
+export const EMPTY_FILTERS: Filters = {
+  q: "",
+  regions: [],
+  strategies: [],
+  propertyTypes: [],
+  stages: [],
+  security: [],
+  maxMinimum: 0,
+  maxDuration: 0,
+  minCompleted: 0,
+  minYears: 0,
+  repayment: "any",
+  verification: "any",
+  minRating: 0,
+  openOnly: false,
+};
+
+export function activeFilterCount(f: Filters): number {
+  let n = 0;
+  if (f.q.trim()) n++;
+  n += f.regions.length + f.strategies.length + f.propertyTypes.length + f.stages.length + f.security.length;
+  if (f.maxMinimum) n++;
+  if (f.maxDuration) n++;
+  if (f.minCompleted) n++;
+  if (f.minYears) n++;
+  if (f.repayment !== "any") n++;
+  if (f.verification !== "any") n++;
+  if (f.minRating) n++;
+  if (f.openOnly) n++;
+  return n;
+}
+
+function operatorPasses(o: Operator, f: Filters): boolean {
+  if (o.completed < f.minCompleted) return false;
+  if (o.yearsExperience < f.minYears) return false;
+  if (f.repayment === "all-on-time" && (o.lateRepayments > 0 || o.defaults > 0)) return false;
+  if (f.repayment === "no-defaults" && o.defaults > 0) return false;
+  if (f.verification === "fully" && verificationLevel(o) !== "Fully checked") return false;
+  if (f.verification === "no-flags" && hasAttention(o)) return false;
+  if (f.minRating) {
+    const r = averageRating(o);
+    if (r === null || r < f.minRating) return false;
+  }
+  return true;
+}
+
+const has = <T,>(list: T[], v: T) => list.length === 0 || list.includes(v);
+const text = (...parts: string[]) => parts.join(" ").toLowerCase();
+
+export function filterDevelopments(f: Filters, list: Development[] = DEVELOPMENTS): Development[] {
+  const q = f.q.trim().toLowerCase();
+  return list.filter((d) => {
+    const o = operatorBySlug(d.operatorSlug);
+    if (!o) return false;
+    if (q && !text(d.title, d.place.town, d.place.area, d.place.region, d.strategy, o.company).includes(q)) return false;
+    if (!has(f.regions, d.place.region)) return false;
+    if (!has(f.strategies, d.strategy)) return false;
+    if (!has(f.propertyTypes, d.propertyType)) return false;
+    if (!has(f.stages, d.stage)) return false;
+    if (!has(f.security, d.security)) return false;
+    if (f.maxMinimum && d.minimumParticipation > f.maxMinimum) return false;
+    if (f.maxDuration && d.durationMonths > f.maxDuration) return false;
+    if (f.openOnly && d.status !== "Open to introductions") return false;
+    return operatorPasses(o, f);
+  });
+}
+
+export function filterOperators(f: Filters, list: Operator[] = OPERATORS): Operator[] {
+  const q = f.q.trim().toLowerCase();
+  return list.filter((o) => {
+    if (q && !text(o.company, o.lead.name, o.base.town, o.base.region, o.strategies.join(" ")).includes(q)) return false;
+    if (f.regions.length && !f.regions.some((r) => o.areas.includes(r) || o.base.region === r)) return false;
+    if (f.strategies.length && !f.strategies.some((s) => o.strategies.includes(s))) return false;
+    if (f.propertyTypes.length && !f.propertyTypes.some((p) => o.propertyTypes.includes(p))) return false;
+    return operatorPasses(o, f);
+  });
+}
+
+/* ------------------------------------------------------------------ */
+/* Sorting                                                              */
+/* ------------------------------------------------------------------ */
+
+export const DEVELOPMENT_SORTS = {
+  newest: "Newest first",
+  "funding-asc": "Smallest funding need",
+  "funding-desc": "Largest funding need",
+  "duration-asc": "Shortest duration",
+  "ltgdv-asc": "Lowest loan to GDV",
+} as const;
+export type DevelopmentSort = keyof typeof DEVELOPMENT_SORTS;
+
+export const OPERATOR_SORTS = {
+  "track-record": "Most confirmed by both",
+  experience: "Most experience",
+  completed: "Most completed",
+  rating: "Highest rated",
+} as const;
+export type OperatorSort = keyof typeof OPERATOR_SORTS;
+
+export function sortDevelopments(list: Development[], sort: DevelopmentSort): Development[] {
+  const out = [...list];
+  const by: Record<DevelopmentSort, (a: Development, b: Development) => number> = {
+    newest: (a, b) => b.listed.localeCompare(a.listed),
+    "funding-asc": (a, b) => a.fundingRequired - b.fundingRequired,
+    "funding-desc": (a, b) => b.fundingRequired - a.fundingRequired,
+    "duration-asc": (a, b) => a.durationMonths - b.durationMonths,
+    "ltgdv-asc": (a, b) => loanToGdv(a) - loanToGdv(b),
+  };
+  return out.sort(by[sort]);
+}
+
+export function sortOperators(list: Operator[], sort: OperatorSort): Operator[] {
+  const out = [...list];
+  const by: Record<OperatorSort, (a: Operator, b: Operator) => number> = {
+    "track-record": (a, b) => b.repaid.both + b.repaid.verified - (a.repaid.both + a.repaid.verified),
+    experience: (a, b) => b.yearsExperience - a.yearsExperience,
+    completed: (a, b) => b.completed - a.completed,
+    rating: (a, b) => (averageRating(b) ?? 0) - (averageRating(a) ?? 0),
+  };
+  return out.sort(by[sort]);
+}
+
+/* ------------------------------------------------------------------ */
+/* Formatting helpers specific to the marketplace                       */
+/* ------------------------------------------------------------------ */
+
+/** £1.2m, £850k, £40k. Compact amounts for cards and charts. */
+export function compactPounds(n: number): string {
+  if (n >= 1_000_000) return `£${(n / 1_000_000).toFixed(n >= 10_000_000 ? 0 : 1).replace(/\.0$/, "")}m`;
+  if (n >= 1_000) return `£${Math.round(n / 1_000)}k`;
+  return `£${n}`;
+}
+
+export function percent(n: number, digits = 0): string {
+  return `${(n * 100).toFixed(digits)}%`;
+}

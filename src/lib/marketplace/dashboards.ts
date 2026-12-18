@@ -1,0 +1,85 @@
+/**
+ * FICTIONAL dashboard data for the demonstration investor ("Sam Ellery") and
+ * operator (Fernhollow Homes). No interest rates or returns are shown: loan
+ * terms are agreed privately and the platform only records what both sides
+ * confirm. Amounts are capital lent.
+ */
+
+export type DemoLoan = {
+  id: string;
+  developmentSlug: string;
+  operatorSlug: string;
+  capital: number;
+  start: string;
+  due: string;
+  /** Milestones confirmed: [operator, investor]. */
+  milestones: { label: string; op: boolean; inv: boolean }[];
+  status: "On track" | "Due soon" | "Repaid" | "Late";
+};
+
+const m = (done: number, oneKey = 0) =>
+  ["Terms privately agreed", "Legal agreements signed", "Funds sent independently", "Works started", "Works complete", "Capital repaid"].map((label, i) => ({
+    label,
+    op: i < done + oneKey,
+    inv: i < done,
+  }));
+
+export const INVESTOR_LOANS: DemoLoan[] = [
+  { id: "L-1042", developmentSlug: "sneinton-seven-bed-hmo", operatorSlug: "fernhollow", capital: 40_000, start: "2026-08-14", due: "2027-07-30", milestones: m(3, 1), status: "On track" },
+  { id: "L-1031", developmentSlug: "armley-brrr-terrace", operatorSlug: "ashgrove-vale", capital: 25_000, start: "2026-03-02", due: "2027-02-26", milestones: m(4, 1), status: "Due soon" },
+  { id: "L-1019", developmentSlug: "walthamstow-garden-flat", operatorSlug: "larchmere", capital: 30_000, start: "2026-05-11", due: "2027-05-10", milestones: m(4), status: "On track" },
+  { id: "L-0987", developmentSlug: "beeston-five-bed-hmo", operatorSlug: "fernhollow", capital: 20_000, start: "2025-07-10", due: "2026-06-26", milestones: m(6), status: "Repaid" },
+  { id: "L-0954", developmentSlug: "ouseburn-riverside-apartments", operatorSlug: "harbourline", capital: 35_000, start: "2024-11-01", due: "2026-02-27", milestones: m(6), status: "Repaid" },
+];
+
+export type DemoEvent = { date: string; text: string; kind: "confirmed" | "one-key" | "update" | "message" | "check" };
+
+export const INVESTOR_ACTIVITY: DemoEvent[] = [
+  { date: "2026-12-16", text: "Fernhollow confirmed “Works started” on the Sneinton HMO. Your confirmation is needed.", kind: "one-key" },
+  { date: "2026-12-12", text: "New construction update: first fix under way in Sneinton (46% complete).", kind: "update" },
+  { date: "2026-12-09", text: "Ashgrove & Vale booked the refinance valuation for the Armley terrace.", kind: "update" },
+  { date: "2026-12-02", text: "Your proof of funds was received by the identity provider and is being reviewed.", kind: "check" },
+  { date: "2026-11-28", text: "Larchmere confirmed “Works complete” on the Walthamstow flat, and you confirmed it too.", kind: "confirmed" },
+  { date: "2026-11-21", text: "Daniel Okafor sent you a message about the Armley refinance.", kind: "message" },
+];
+
+export const INVESTOR_MESSAGES = [
+  { from: "Daniel Okafor", company: "Ashgrove & Vale Living Ltd", operatorSlug: "ashgrove-vale", preview: "The valuer is booked for 8 January. I'll share the report as soon as it lands.", date: "2026-12-09", unread: true },
+  { from: "Hannah Fernley", company: "Fernhollow Homes Ltd", operatorSlug: "fernhollow", preview: "Photos from this week's building control visit are on the update.", date: "2026-12-12", unread: true },
+  { from: "Grace Adeyemi", company: "Larchmere Living Ltd", operatorSlug: "larchmere", preview: "Thanks for confirming. Lettings photos go up next week.", date: "2026-11-29", unread: false },
+];
+
+export type InvestorCheck = { label: string; state: "passed" | "pending" | "waiting"; detail: string };
+
+export const INVESTOR_CHECKS: InvestorCheck[] = [
+  { label: "Identity", state: "passed", detail: "Photo ID matched to a live selfie by our identity provider, 3 March 2026." },
+  { label: "Email and phone", state: "passed", detail: "Both confirmed with one-time codes." },
+  { label: "Country of residence", state: "passed", detail: "United Kingdom, from your identity check and address." },
+  { label: "Declared capital", state: "passed", detail: "You declared a range of £100,000 to £250,000. Self-declared, not checked." },
+  { label: "Proof of funds", state: "pending", detail: "With the specialist provider. Operators will only ever see that it passed, never the documents." },
+  { label: "Investment preferences", state: "passed", detail: "HMO, BRRR and refurbishment in the North and Midlands, 9 to 18 months." },
+  { label: "Eligibility", state: "waiting", detail: "The questions depend on the regulatory advice we are waiting for, so this cannot be completed yet." },
+];
+
+export const OPERATOR_ENQUIRIES = [
+  { who: "Investor in Leeds · verified", developmentSlug: "sneinton-seven-bed-hmo", date: "2026-12-15", note: "Asked about the HMO licence timetable." },
+  { who: "Investor in London · verified", developmentSlug: "sneinton-seven-bed-hmo", date: "2026-12-11", note: "Asked for the valuation report." },
+  { who: "Investor in Derby · repeat investor", developmentSlug: "sneinton-seven-bed-hmo", date: "2026-12-03", note: "Would like to take part again." },
+];
+
+export const OPERATOR_PROFILE_VIEWS = [
+  { month: "Jul", views: 120, saves: 9 },
+  { month: "Aug", views: 164, saves: 14 },
+  { month: "Sep", views: 151, saves: 12 },
+  { month: "Oct", views: 212, saves: 19 },
+  { month: "Nov", views: 268, saves: 23 },
+  { month: "Dec", views: 241, saves: 21 },
+];
+
+/** What the operator owes, by investor, without the investor's identity details. */
+export const OPERATOR_REPAYMENTS = [
+  { investor: "Investor A (since 2023)", developmentSlug: "sneinton-seven-bed-hmo", capital: 40_000, due: "2027-07-30", state: "On track" },
+  { investor: "Investor F (since 2024)", developmentSlug: "sneinton-seven-bed-hmo", capital: 60_000, due: "2027-07-30", state: "On track" },
+  { investor: "Investor H (since 2025)", developmentSlug: "sneinton-seven-bed-hmo", capital: 50_000, due: "2027-07-30", state: "On track" },
+  { investor: "Investor C (since 2023)", developmentSlug: "beeston-five-bed-hmo", capital: 90_000, due: "2026-06-26", state: "Repaid early" },
+];
