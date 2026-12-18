@@ -232,6 +232,21 @@ export type TrackRecordShareRow = {
 
 type TermsArgs = { p_amount_pounds: number; p_rate_pct: number; p_term_months: number; p_start_on: string };
 
+// Safeguards (20261218000009): flags are read by staff only, through integrity_queue.
+export type IntegrityFlagKind = "lender_is_officer" | "shared_surname" | "fast_repayment";
+export type IntegrityStatus = "clear" | "under_review" | "upheld";
+export type IntegrityQueueRow = {
+  flag_id: number;
+  deal_id: string;
+  deal_title: string;
+  kind: IntegrityFlagKind;
+  staff_note: string;
+  flagged_at: string;
+  outcome: "cleared" | "upheld" | null;
+  reason: string | null;
+  reviewed_at: string | null;
+};
+
 type Table<Row, Insert, Update> = {
   Row: Row;
   Insert: Insert;
@@ -309,6 +324,9 @@ export type Database = {
       revoke_track_record_share: { Args: { p_share_id: string }; Returns: undefined };
       my_repayments: { Args: Record<string, never>; Returns: RepaymentRow[] };
       my_monthly_report: { Args: { p_month: string }; Returns: MonthlyReportRow[] };
+      deal_integrity_status: { Args: { p_deal_id: string }; Returns: IntegrityStatus };
+      review_integrity_flag: { Args: { p_flag_id: number; p_outcome: "cleared" | "upheld"; p_reason: string }; Returns: number };
+      integrity_queue: { Args: Record<string, never>; Returns: IntegrityQueueRow[] };
       my_track_record_share_views: { Args: Record<string, never>; Returns: { share_id: string; views: number }[] };
     };
     Enums: {

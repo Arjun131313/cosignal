@@ -57,7 +57,7 @@ export const EXAMPLE_LOANS: ExampleLoan[] = [
 ];
 
 export const BASIS_LABELS: Record<Basis, { label: string; help: string }> = {
-  self_reported: { label: "Self-reported", help: "Entered by the operator only, or the lender recorded different terms. The lender has not confirmed it." },
+  self_reported: { label: "Self-reported", help: "Entered by the operator only, the lender recorded different terms, or our staff are reviewing the loan. It is not counted as confirmed by the lender." },
   both: { label: "Confirmed by both", help: "The lender joined the record here and recorded the same terms as the operator." },
   verified: { label: "Confirmed and document checked", help: "Planned: confirmed by both, and staff checked a supporting document. Not an audit." },
 };

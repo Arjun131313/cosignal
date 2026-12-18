@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Suspense } from "react";
 import { requireMember } from "@/lib/session";
 import { Card, Notice, PageHeader, PageSkeleton } from "@/components/ui";
@@ -12,7 +13,10 @@ async function Content() {
     <Card>
       <p className="text-ink-700">Signed in as staff ({ctx.staffRoles.join(", ")}) with two-step sign-in.</p>
       <div className="mt-4">
-        <Notice>Review queues for company checks and director matches arrive in the next stage. Every staff action will be written to the audit log.</Notice>
+        <Notice>Review queues for company checks and director matches arrive in a later stage. Every staff action is written to the audit log.</Notice>
+        <Link href="/admin/integrity" className="mt-3 inline-block text-sm text-ink-700 underline">
+          Track record reviews: possible connections between the two sides, or unusually fast repayments
+        </Link>
       </div>
     </Card>
   );
