@@ -1,0 +1,139 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { Bookmark, BookmarkCheck, GitCompareArrows, Heart, Lock, X } from "lucide-react";
+import { COMPARE_LIMIT, toggleSaved, useSaved, type SavedKind } from "./saved-store";
+import { cx } from "../ui";
+
+/** Save an operator or favourite a development. Stored in this browser only. */
+export function SaveButton({ kind, slug, name, variant = "icon" }: { kind: Exclude<SavedKind, "compare">; slug: string; name: string; variant?: "icon" | "full" }) {
+  const saved = useSaved()[kind].includes(slug);
+  const verb = kind === "operators" ? "Save" : "Favourite";
+  const Icon = kind === "operators" ? (saved ? BookmarkCheck : Bookmark) : Heart;
+  const label = saved ? `${kind === "operators" ? "Saved" : "Favourited"}: ${name}` : `${verb} ${name}`;
+  return (
+    <button
+      type="button"
+      aria-pressed={saved}
+      aria-label={variant === "icon" ? label : undefined}
+      title={label}
+      onClick={(e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        toggleSaved(kind, slug);
+      }}
+      className={cx(
+        "inline-flex items-center justify-center gap-1.5 rounded-full transition",
+        variant === "icon" ? "h-9 w-9 bg-white/95 text-ink-900 shadow-[var(--shadow-card)] hover:scale-105" : "h-10 px-4 text-sm font-semibold ring-1 ring-inset ring-ink-200 hover:ring-ink-400",
+        saved && variant === "full" && "bg-ink-900 text-white ring-ink-900",
+      )}
+    >
+      <Icon size={16} aria-hidden="true" className={cx(saved && kind === "developments" && "fill-brick-600 text-brick-600", saved && variant === "full" && "fill-current text-white")} />
+      {variant === "full" && (saved ? (kind === "operators" ? "Saved" : "Favourited") : verb)}
+    </button>
+  );
+}
+
+export function CompareButton({ slug, name, variant = "chip" }: { slug: string; name: string; variant?: "chip" | "full" }) {
+  const list = useSaved().compare;
+  const on = list.includes(slug);
+  const full = !on && list.length >= COMPARE_LIMIT;
+  return (
+    <button
+      type="button"
+      aria-pressed={on}
+      disabled={full}
+      title={full ? `You can compare up to ${COMPARE_LIMIT} operators` : undefined}
+      onClick={(e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        toggleSaved("compare", slug);
+      }}
+      className={cx(
+        "inline-flex items-center gap-1.5 rounded-full font-medium ring-1 ring-inset transition disabled:cursor-not-allowed disabled:opacity-50",
+        variant === "chip" ? "h-7 px-2.5 text-xs" : "h-10 px-4 text-sm font-semibold",
+        on ? "bg-ink-900 text-white ring-ink-900" : "bg-white text-ink-800 ring-ink-200 hover:ring-ink-400",
+      )}
+    >
+      <GitCompareArrows size={14} aria-hidden="true" />
+      <span>{on ? "Comparing" : "Compare"}</span>
+      <span className="sr-only"> {name}</span>
+    </button>
+  );
+}
+
+/** Floating tray once something is in the comparison list. */
+export function CompareTray({ names }: { names: Record<string, string> }) {
+  const list = useSaved().compare;
+  if (list.length === 0) return null;
+  return (
+    <div className="pointer-events-none fixed inset-x-0 bottom-4 z-30 flex justify-center px-4">
+      <div role="region" aria-label="Comparison" className="pointer-events-auto flex max-w-full items-center gap-3 rounded-full bg-night py-2 pl-4 pr-2 text-sm text-white shadow-[var(--shadow-lift)]">
+        <GitCompareArrows size={16} aria-hidden="true" />
+        <span className="truncate">
+          {list.length} of {COMPARE_LIMIT}: {list.map((s) => names[s] ?? s).join(", ")}
+        </span>
+        <Link href="/marketplace/compare" className="shrink-0 rounded-full bg-white px-3 py-1.5 font-semibold text-night hover:bg-paper">
+          Compare
+        </Link>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Anything that would start a regulated activity (an introduction, an
+ * expression of interest, an investment) opens this instead. Nothing is sent.
+ */
+export function DemoActionButton({ children, what, className }: { children: React.ReactNode; what: string; className?: string }) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const d = ref.current;
+    if (!d) return;
+    if (open && !d.open) d.showModal();
+    if (!open && d.open) d.close();
+  }, [open]);
+  return (
+    <>
+      <button type="button" onClick={() => setOpen(true)} className={className}>
+        {children}
+      </button>
+      <dialog
+        ref={ref}
+        onClose={() => setOpen(false)}
+        aria-labelledby="demo-dialog-title"
+        className="m-auto w-[min(92vw,30rem)] rounded-2xl p-0 text-ink-900 shadow-[var(--shadow-lift)] backdrop:bg-night/60 backdrop:backdrop-blur-sm"
+      >
+        <div className="p-6">
+          <div className="flex items-start justify-between gap-4">
+            <span className="grid h-10 w-10 place-items-center rounded-full bg-brick-50 text-brick-600">
+              <Lock size={18} aria-hidden="true" />
+            </span>
+            <button type="button" onClick={() => setOpen(false)} className="rounded-full p-1.5 text-ink-500 hover:bg-ink-100" aria-label="Close">
+              <X size={18} aria-hidden="true" />
+            </button>
+          </div>
+          <h2 id="demo-dialog-title" className="mt-4 font-display text-xl">
+            {what} is switched off in demonstration mode
+          </h2>
+          <p className="mt-2 text-sm leading-relaxed text-ink-700">
+            This operator and development are fictional. When the marketplace goes live, this is where a verified investor would ask for an
+            introduction. Introducing investors to property borrowers is regulated in the UK, so it stays switched off for real users until a
+            specialist solicitor has advised in writing on how to do it lawfully.
+          </p>
+          <p className="mt-2 text-sm leading-relaxed text-ink-700">Nothing has been sent and nobody has been contacted.</p>
+          <div className="mt-5 flex flex-wrap gap-2">
+            <button type="button" onClick={() => setOpen(false)} className="h-10 rounded-full bg-ink-900 px-4 text-sm font-semibold text-white hover:bg-ink-800">
+              Keep exploring
+            </button>
+            <Link href="/#pilot" className="inline-flex h-10 items-center rounded-full px-4 text-sm font-semibold ring-1 ring-inset ring-ink-200 hover:ring-ink-400">
+              Join the founding pilot
+            </Link>
+          </div>
+        </div>
+      </dialog>
+    </>
+  );
+}

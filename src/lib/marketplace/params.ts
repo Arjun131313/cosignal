@@ -1,0 +1,35 @@
+import { EMPTY_FILTERS, type Filters } from "./filters";
+import { PROPERTY_TYPES, REGIONS, SECURITY, STAGES, STRATEGIES } from "./types";
+
+export const MULTI_FILTERS = ["regions", "strategies", "propertyTypes", "stages", "security"] as const;
+export const NUM_FILTERS = ["maxMinimum", "maxDuration", "minCompleted", "minYears", "minRating"] as const;
+
+type Params = Record<string, string | string[] | undefined>;
+
+/** Read filters from the address bar so a filtered view can be bookmarked or shared. Unknown values are ignored. */
+export function filtersFromParams(p: Params): Filters {
+  const one = (k: string) => (Array.isArray(p[k]) ? p[k]![0] : (p[k] as string | undefined));
+  const f: Filters = { ...EMPTY_FILTERS };
+  f.q = (one("q") ?? "").slice(0, 80);
+  const allowed = { regions: REGIONS, strategies: STRATEGIES, propertyTypes: PROPERTY_TYPES, stages: STAGES, security: SECURITY } as const;
+  for (const k of MULTI_FILTERS) {
+    const v = one(k);
+    const list = (v ? v.split(",") : []).filter((x) => (allowed[k] as readonly string[]).includes(x));
+    (f[k] as string[]) = list;
+  }
+  for (const k of NUM_FILTERS) {
+    const n = Number(one(k));
+    if (Number.isFinite(n) && n > 0) f[k] = n;
+  }
+  const rep = one("repayment");
+  if (rep === "all-on-time" || rep === "no-defaults") f.repayment = rep;
+  const ver = one("verification");
+  if (ver === "fully" || ver === "no-flags") f.verification = ver;
+  f.openOnly = one("open") === "1";
+  return f;
+}
+
+export function paramOne(p: Params, k: string): string | undefined {
+  const v = p[k];
+  return Array.isArray(v) ? v[0] : v;
+}
