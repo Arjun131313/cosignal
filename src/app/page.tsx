@@ -56,6 +56,8 @@ export default function Home() {
   const configured = isSupabaseConfigured();
   const fern = operatorBySlug("fernhollow")!;
   const hero = DEVELOPMENTS.find((d) => d.slug === "greenwich-twelve-apartments") ?? DEVELOPMENTS[0];
+  // The floating card shows the operator of the development in the hero, never a different one.
+  const heroOperator = operatorBySlug(hero.operatorSlug)!;
   const repaid = OPERATORS.reduce((s, o) => s + o.repaid.both + o.repaid.verified, 0);
   const totalRaised = OPERATORS.reduce((s, o) => s + sumEvidence(o.raised), 0);
 
@@ -93,7 +95,7 @@ export default function Home() {
                 <dd className="num font-display text-2xl">{DEVELOPMENTS.length}</dd>
               </div>
               <div>
-                <dt className="text-xs text-white/60">Repaid and confirmed</dt>
+                <dt className="text-xs text-white/60">Repaid, confirmed or verified</dt>
                 <dd className="num font-display text-2xl">{compactPounds(repaid)}</dd>
               </div>
             </dl>
@@ -103,8 +105,27 @@ export default function Home() {
           {/* Product collage */}
           <div className="relative mx-auto w-full max-w-md lg:max-w-none" aria-hidden="true">
             <div className="rise rise-1 overflow-hidden rounded-2xl bg-white text-ink-900 shadow-[var(--shadow-lift)]">
-              <div className="aspect-[16/10]">
+              <div className="relative aspect-[16/10]">
                 <Photo stem={hero.photos[0]} alt="" priority />
+                {/* Operator card sits inside the photo so it never covers the listing's title or figures. */}
+                <div data-testid="hero-operator-card" className="rise rise-2 absolute bottom-3 left-3 hidden w-60 rounded-xl bg-white/95 p-3.5 text-ink-900 shadow-[var(--shadow-lift)] backdrop-blur sm:block">
+                  <div className="flex items-center gap-3">
+                    <Avatar operator={heroOperator} size={36} />
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-semibold">{heroOperator.lead.name}</p>
+                      <p className="truncate text-xs text-ink-500">{heroOperator.company}</p>
+                    </div>
+                  </div>
+                  <p className="num mt-2.5 text-sm">
+                    <b>
+                      {heroOperator.repaidOnTime} of {heroOperator.loansDue}
+                    </b>{" "}
+                    loans repaid on time
+                  </p>
+                  <div className="mt-1.5">
+                    <EvidenceBadge evidence="both" />
+                  </div>
+                </div>
               </div>
               <div className="p-5">
                 <p className="text-xs text-ink-500">
@@ -125,21 +146,6 @@ export default function Home() {
                     <b>1st charge</b>
                   </span>
                 </div>
-              </div>
-            </div>
-            <div className="rise rise-2 absolute -left-4 bottom-10 hidden w-64 rounded-2xl bg-white p-4 text-ink-900 shadow-[var(--shadow-lift)] sm:block lg:-left-12">
-              <div className="flex items-center gap-3">
-                <Avatar operator={fern} size={40} />
-                <div>
-                  <p className="text-sm font-semibold">{fern.lead.name}</p>
-                  <p className="text-xs text-ink-500">{fern.company}</p>
-                </div>
-              </div>
-              <p className="num mt-3 text-sm">
-                <b>{fern.repaidOnTime} of {fern.loansDue}</b> loans repaid on time
-              </p>
-              <div className="mt-2">
-                <EvidenceBadge evidence="both" />
               </div>
             </div>
             <div className="rise rise-3 absolute -right-3 -top-5 hidden items-center gap-2 rounded-full bg-white px-3.5 py-2 text-sm font-medium text-ink-900 shadow-[var(--shadow-lift)] sm:flex">
@@ -360,7 +366,7 @@ export default function Home() {
         </div>
         <div className="mt-6 flex items-center gap-3 text-sm text-ink-600">
           <Stars value={averageRating(fern)} size={13} />
-          <span>Reviews come only from the other side of a loan both parties confirmed. Total recorded borrowing in the demo: {compactPounds(totalRaised)}.</span>
+          <span>Reviews come only from the other side of a loan both parties confirmed. Total borrowing recorded in the demonstration, including loans still running and self-reported figures: {compactPounds(totalRaised)}. Of that, {compactPounds(repaid)} has been repaid and confirmed by both sides or independently verified.</span>
         </div>
       </section>
     </PublicPage>
