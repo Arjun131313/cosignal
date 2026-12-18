@@ -44,8 +44,8 @@ export default function ForOperatorsPage() {
         title="Show private investors a track record they can check."
         aside={
           <div className="flex flex-wrap gap-3 lg:justify-end">
-            <Link href="/demo/operator" className={buttonClass("secondary")}>
-              See the operator dashboard
+            <Link href="/demo/join" className={buttonClass("secondary")}>
+              Try the sign-up checks
             </Link>
             <Link href="/sign-up" className={buttonClass("primary")}>
               Join as a founding operator
@@ -57,6 +57,10 @@ export default function ForOperatorsPage() {
         <p className="mt-3">
           <Link href="/marketplace/operators/fernhollow" className="font-semibold text-ink-900 underline underline-offset-2">
             See an example operator profile
+          </Link>
+          {" · "}
+          <Link href="/demo/operator" className="font-semibold text-ink-900 underline underline-offset-2">
+            See the operator dashboard
           </Link>
         </p>
       </PublicHero>
@@ -120,7 +124,7 @@ export default function ForOperatorsPage() {
         <LiveVersusDemo />
         <p className="mt-5 max-w-3xl text-sm text-ink-500">
           Any loan is agreed privately between you and the investor, with your own solicitors. We never hold or move money, and we take no
-          commission or completion fees.
+          commission or completion fees. Investors’ capital is at risk, and they should take independent advice before lending.
         </p>
       </section>
     </PublicPage>

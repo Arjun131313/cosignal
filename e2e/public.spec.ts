@@ -119,7 +119,7 @@ test("the demo works without an account and follows the two-key rule", async ({ 
 test("public marketing pages render with honest copy", async ({ page }) => {
   const pages: [string, string][] = [
     ["/for-operators", "Show private investors a track record they can check."],
-    ["/for-lenders", "Find experienced property operators and check their records."],
+    ["/for-lenders", "Find property operators and check their records."],
     ["/pricing", "One flat monthly fee for operators. Free for capital investors."],
     ["/sample-profile", "Fernhollow Homes Ltd"],
     ["/marketplace", "Find operators by what they have delivered"],
@@ -281,7 +281,7 @@ test("the HMO downside models refinance proceeds against principal", async ({ pa
   await expect(page.locator("body")).not.toContainText("above all borrowing");
 });
 
-const ALL_PUBLIC = ["/", "/marketplace", "/marketplace?view=map", "/marketplace/operators/fernhollow", "/marketplace/developments/sneinton-seven-bed-hmo", "/for-lenders", "/for-operators", "/pricing", "/demo", "/demo/investor", "/demo/operator", "/sample-profile", "/about", "/trust", "/support", "/contact", "/sign-up"];
+const ALL_PUBLIC = ["/", "/marketplace", "/marketplace?view=map", "/marketplace/operators/fernhollow", "/marketplace/developments/sneinton-seven-bed-hmo", "/for-lenders", "/for-operators", "/pricing", "/demo", "/demo/investor", "/demo/operator", "/sample-profile", "/about", "/trust", "/support", "/contact", "/sign-up", "/demo/join"];
 
 test("no public page scrolls sideways", async ({ page }) => {
   for (const path of ALL_PUBLIC) {

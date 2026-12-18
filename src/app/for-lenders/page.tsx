@@ -35,11 +35,11 @@ export default function ForInvestorsPage() {
   return (
     <PublicPage>
       <PublicHero
-        title="Find experienced property operators and check their records."
+        title="Find property operators and check their records."
         aside={
           <div className="flex flex-wrap gap-3 lg:justify-end">
-            <Link href="/demo/investor" className={buttonClass("secondary")}>
-              See the investor dashboard
+            <Link href="/demo/join" className={buttonClass("secondary")}>
+              Try the sign-up checks
             </Link>
             <Link href="/sign-up" className={buttonClass("primary")}>
               Create a free investor account
@@ -51,6 +51,10 @@ export default function ForInvestorsPage() {
         <p className="mt-3">
           <Link href="/marketplace" className="font-semibold text-ink-900 underline underline-offset-2">
             Explore the marketplace
+          </Link>
+          {" · "}
+          <Link href="/demo/investor" className="font-semibold text-ink-900 underline underline-offset-2">
+            See the investor dashboard
           </Link>
         </p>
       </PublicHero>
