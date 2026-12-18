@@ -6,12 +6,15 @@ export function cx(...c: (string | false | undefined | null)[]) {
 }
 
 export function Logo({ className = "h-7 w-7" }: { className?: string }) {
-  // Two overlapping rings (two parties) meeting at a shared check mark.
+  // Two keys (one per party) joined by the seal: the same shapes used for
+  // every milestone in the app.
   return (
     <svg viewBox="0 0 32 32" className={className} aria-hidden="true">
-      <circle cx="12" cy="16" r="8.5" fill="none" stroke="currentColor" strokeWidth="2.6" />
-      <circle cx="20" cy="16" r="8.5" fill="none" stroke="currentColor" strokeWidth="2.6" opacity="0.55" />
-      <path d="M12.6 16.2l2.4 2.4 4.6-5" fill="none" stroke="var(--color-signal-600)" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+      <rect x="6" y="14.5" width="20" height="3" rx="1.5" fill="var(--color-signal-600)" />
+      <circle cx="8.5" cy="16" r="5.5" fill="currentColor" />
+      <circle cx="23.5" cy="16" r="5.5" fill="currentColor" />
+      <circle cx="8.5" cy="16" r="1.8" fill="var(--color-paper)" />
+      <circle cx="23.5" cy="16" r="1.8" fill="var(--color-paper)" />
     </svg>
   );
 }
@@ -20,13 +23,13 @@ type Variant = "primary" | "secondary" | "ghost" | "danger";
 
 export function buttonClass(variant: Variant = "primary", size: "sm" | "md" = "md", className?: string) {
   const v = {
-    primary: "bg-ink-900 text-white hover:bg-ink-800 disabled:bg-ink-300",
-    secondary: "bg-white text-ink-900 ring-1 ring-ink-200 hover:ring-ink-400 disabled:text-ink-400",
+    primary: "bg-ink-900 text-white shadow-[inset_0_-1px_0_rgba(0,0,0,0.25)] hover:bg-ink-800 disabled:bg-ink-300",
+    secondary: "bg-white text-ink-900 ring-1 ring-inset ring-ink-200 hover:ring-ink-400 disabled:text-ink-400",
     ghost: "text-ink-700 hover:bg-ink-100",
     danger: "bg-white text-rust-700 ring-1 ring-rust-600/40 hover:bg-rust-50",
   }[variant];
-  const s = size === "sm" ? "px-3 py-1.5 text-sm" : "px-4 py-2.5 text-sm";
-  return cx("inline-flex items-center justify-center gap-2 rounded-lg font-medium transition-colors disabled:cursor-not-allowed", v, s, className);
+  const s = size === "sm" ? "h-8 px-3 text-sm" : "h-10 px-4 text-[0.9375rem]";
+  return cx("inline-flex items-center justify-center gap-2 rounded-md font-semibold transition-colors disabled:cursor-not-allowed", v, s, className);
 }
 
 type BtnProps = ButtonHTMLAttributes<HTMLButtonElement> & { variant?: Variant; size?: "sm" | "md" };
@@ -36,13 +39,13 @@ export function Button({ variant = "primary", size = "md", className, ...p }: Bt
 }
 
 export function Card({ children, className }: { children: ReactNode; className?: string }) {
-  return <div className={cx("rounded-[var(--radius-card)] border border-line bg-white p-5 shadow-[0_1px_0_rgba(14,26,43,0.04)]", className)}>{children}</div>;
+  return <div className={cx("rounded-[var(--radius-card)] border border-line bg-white p-5 sm:p-6", className)}>{children}</div>;
 }
 
 export function SectionTitle({ children, aside }: { children: ReactNode; aside?: ReactNode }) {
   return (
-    <div className="mb-3 flex items-end justify-between gap-4">
-      <h2 className="text-sm font-semibold uppercase tracking-[0.08em] text-ink-500">{children}</h2>
+    <div className="mb-4 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+      <h2 className="text-lg font-semibold tracking-[-0.01em] text-ink-900">{children}</h2>
       {aside}
     </div>
   );
@@ -50,10 +53,10 @@ export function SectionTitle({ children, aside }: { children: ReactNode; aside?:
 
 export function PageHeader({ title, sub, actions }: { title: string; sub?: ReactNode; actions?: ReactNode }) {
   return (
-    <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+    <div className="mb-8 flex flex-col gap-4 border-b border-line pb-6 sm:flex-row sm:items-end sm:justify-between">
       <div>
-        <h1 className="font-display text-3xl text-ink-900">{title}</h1>
-        {sub && <p className="mt-1 max-w-2xl text-ink-500">{sub}</p>}
+        <h1 className="font-display text-[1.95rem] leading-tight text-ink-900 sm:text-[2.44rem]">{title}</h1>
+        {sub && <p className="mt-2 max-w-2xl text-ink-700">{sub}</p>}
       </div>
       {actions && <div className="flex gap-2">{actions}</div>}
     </div>
@@ -130,9 +133,12 @@ export function Field({
   const errId = `${id}-error`;
   const hintId = `${id}-hint`;
   const describedBy = [hint ? hintId : null, errors?.length ? errId : null].filter(Boolean).join(" ") || undefined;
-  const cls = cx("rounded-lg border px-3 py-2 font-normal", errors?.length ? "border-rust-600" : "border-ink-200");
+  const cls = cx(
+    "rounded-md border bg-white px-3 py-2 font-normal shadow-[inset_0_1px_1px_rgba(18,25,38,0.04)] hover:border-ink-300",
+    errors?.length ? "border-rust-600" : "border-ink-200",
+  );
   return (
-    <div className="grid gap-1 text-sm font-medium">
+    <div className="grid gap-1.5 text-sm font-semibold">
       <label htmlFor={id}>{label}</label>
       {hint && (
         <p id={hintId} className="text-xs font-normal text-ink-500">

@@ -59,7 +59,7 @@ function InviteCodePanel({ code, href }: { code: string; href: string }) {
       <p role="status" className="rounded-lg bg-signal-50 px-3 py-2 text-sm text-signal-700">
         Loan record started. Send this code to the other party privately, for example by text or email.
       </p>
-      <p className="text-center font-mono text-3xl tracking-widest text-ink-900" data-testid="invite-code">
+      <p className="rounded-lg border border-dashed border-ink-300 bg-paper px-4 py-6 text-center font-mono text-2xl tracking-[0.18em] text-ink-900 sm:text-3xl" data-testid="invite-code">
         {code}
       </p>
       <p className="text-sm text-ink-700">
@@ -132,7 +132,7 @@ export function MilestoneActionForm({ dealId, milestoneId, title, actions }: { d
   if (!actions.length) return null;
   const noteId = `note-${milestoneId}`;
   return (
-    <form action={action} className="mt-3 grid gap-3 rounded-xl bg-paper p-3" aria-label={`Update: ${title}`}>
+    <form action={action} className="mt-3 grid gap-3 rounded-lg border border-line bg-paper p-4" aria-label={`Update: ${title}`}>
       <input type="hidden" name="dealId" value={dealId} />
       <input type="hidden" name="milestoneId" value={milestoneId} />
       <FormMessage ok={state.ok} message={state.message} />
@@ -155,7 +155,7 @@ export function MilestoneActionForm({ dealId, milestoneId, title, actions }: { d
           name="note"
           rows={2}
           maxLength={1000}
-          className="rounded-lg border border-ink-200 px-3 py-2"
+          className="rounded-md border border-ink-200 bg-white px-3 py-2"
           placeholder={kind === "evidence" ? "Describe what you hold, for example 'solicitor's completion statement dated 3 March 2027'. Do not upload or paste the document." : undefined}
         />
       </div>
@@ -194,7 +194,7 @@ export function MessageForm({ dealId }: { dealId: string }) {
         maxLength={2000}
         defaultValue={state.ok ? "" : state.values?.body}
         aria-invalid={error ? true : undefined}
-        className="rounded-lg border border-ink-200 px-3 py-2"
+        className="rounded-md border border-ink-200 bg-white px-3 py-2"
       />
       {error && <p className="text-sm text-rust-700">{error}</p>}
       <div>

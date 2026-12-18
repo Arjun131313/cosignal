@@ -6,7 +6,7 @@ import type { MilestoneStatus } from "@/lib/database.types";
 import { formatDate, formatDateTime } from "@/lib/format";
 import { EVENT_LABELS, PARTY_LABELS, STATUS_LABELS, availableActions, currentTerms, describeTerms, otherParty, progress, termsDifferences } from "@/lib/milestones";
 import { requireMember } from "@/lib/session";
-import { KeyState, RECORD_ONLY_NOTE, StatusPill, TonePill } from "@/components/deal-ui";
+import { KeyState, RECORD_ONLY_NOTE, StatusPill, TonePill, TwoKeys } from "@/components/deal-ui";
 import { Button, Card, Notice, PageHeader, PageSkeleton, SectionTitle, buttonClass } from "@/components/ui";
 import { withdrawInviteAction } from "../actions";
 import { MilestoneActionForm, TermsCorrectionForm } from "../forms";
@@ -89,9 +89,9 @@ async function Content({ params }: { params: PageProps<"/app/deals/[id]">["param
             {([me, them] as const).map((party) => {
               const t = current[party];
               return (
-                <div key={party} className="rounded-xl bg-paper p-3">
-                  <dt className="font-medium">{party === me ? "Your record" : `${theirName}'s record`}</dt>
-                  <dd className="mt-1 text-ink-700">{t ? `${describeTerms(t)}, starting ${formatDate(t.start_on)}` : "Not recorded yet"}</dd>
+                <div key={party} className="rounded-lg border border-line bg-paper p-4">
+                  <dt className="text-[0.8125rem] font-semibold text-ink-500">{party === me ? "Your record" : `${theirName}'s record`}</dt>
+                  <dd className="mt-1 text-ink-900">{t ? `${describeTerms(t)}, starting ${formatDate(t.start_on)}` : "Not recorded yet"}</dd>
                 </div>
               );
             })}
@@ -99,7 +99,7 @@ async function Content({ params }: { params: PageProps<"/app/deals/[id]">["param
           {diffs?.length ? <p className="mt-3 text-sm text-rust-700">The two records differ on: {diffs.join(", ")}. Talk it through, then whoever made a mistake corrects their own record below.</p> : null}
           {isActive && (
             <details className="mt-3 text-sm">
-              <summary className="cursor-pointer text-ink-700 underline">Correct your record of the terms</summary>
+              <summary className="cursor-pointer select-none font-semibold text-sky-700 hover:underline">Correct your record of the terms</summary>
               <div className="mt-3">
                 <TermsCorrectionForm
                   dealId={id}
@@ -110,29 +110,39 @@ async function Content({ params }: { params: PageProps<"/app/deals/[id]">["param
           )}
         </Card>
 
-        <Card>
-          <SectionTitle aside={<span className="text-xs text-ink-500">{`${p.complete} of ${p.total} confirmed by both`}</span>}>Milestones</SectionTitle>
-          <ol className="grid gap-3" aria-label="Milestones">
+        <Card className="p-0 sm:p-0">
+          <div className="px-5 pt-5 sm:px-6 sm:pt-6">
+            <SectionTitle aside={<span className="text-sm text-ink-500">{`${p.complete} of ${p.total} confirmed by both`}</span>}>Milestones</SectionTitle>
+            <div className="mb-2 h-1.5 overflow-hidden rounded-full bg-ink-100" role="presentation">
+              <div className="h-full rounded-full bg-signal-600" style={{ width: `${p.total ? (p.complete / p.total) * 100 : 0}%` }} />
+            </div>
+          </div>
+          <ol className="mt-3 divide-y divide-line border-t border-line" aria-label="Milestones">
             {milestones.map((m) => {
               const mEvents = events.filter((e) => e.milestone_id === m.id);
               const actions = isActive ? availableActions(mEvents, me) : [];
+              const status = m.status as MilestoneStatus;
+              const rule = status === "both" || status === "evidence" ? "before:bg-signal-600" : status === "disputed" ? "before:bg-rust-600" : status === "delayed" || status === "one_party" ? "before:bg-amber-600" : "before:bg-transparent";
               return (
-                <li key={m.id} className="rounded-xl border border-line p-3" data-testid={`milestone-${m.pos}`}>
-                  <div className="flex flex-wrap items-start justify-between gap-2">
-                    <p className="font-medium">
-                      <span className="mr-2 text-ink-400">{m.pos}.</span>
-                      {m.title}
-                    </p>
-                    <StatusPill status={m.status as MilestoneStatus} />
+                <li key={m.id} className={`relative px-5 py-4 before:absolute before:inset-y-0 before:left-0 before:w-[3px] sm:px-6 ${rule}`} data-testid={`milestone-${m.pos}`}>
+                  <div className="grid grid-cols-[1.75rem_1fr] gap-x-2 sm:grid-cols-[1.75rem_1fr_auto_auto] sm:items-center sm:gap-x-5">
+                    <span className="text-sm font-semibold text-ink-400 tabular-nums">{m.pos}</span>
+                    <p className="font-semibold text-ink-900">{m.title}</p>
+                    <span className="col-start-2 mt-2 sm:col-start-auto sm:mt-0">
+                      <TwoKeys operator={m.operator_position} investor={m.investor_position} />
+                    </span>
+                    <span className="col-start-2 mt-2 sm:col-start-auto sm:mt-0 sm:text-right">
+                      <StatusPill status={status} />
+                    </span>
                   </div>
-                  <div className="mt-1 flex flex-wrap gap-x-4">
+                  <div className="ml-[2.25rem] mt-2 flex flex-wrap gap-x-5 gap-y-1">
                     <KeyState who="You" position={me === "operator" ? m.operator_position : m.investor_position} />
                     <KeyState who={theirName} position={me === "operator" ? m.investor_position : m.operator_position} />
                   </div>
-                  {m.status !== "pending" && <p className="mt-1 text-xs text-ink-500">{STATUS_LABELS[m.status as MilestoneStatus].help}</p>}
+                  {status !== "pending" && <p className="ml-[2.25rem] mt-1.5 text-[0.8125rem] text-ink-500">{STATUS_LABELS[status].help}</p>}
                   {actions.length > 0 && (
-                    <details className="mt-2 text-sm">
-                      <summary className="cursor-pointer text-ink-700 underline">Update this milestone</summary>
+                    <details className="group ml-[2.25rem] mt-2 text-sm">
+                      <summary className="cursor-pointer select-none font-semibold text-sky-700 hover:underline">Update this milestone</summary>
                       <MilestoneActionForm dealId={id} milestoneId={m.id} title={m.title} actions={actions} />
                     </details>
                   )}
@@ -146,7 +156,7 @@ async function Content({ params }: { params: PageProps<"/app/deals/[id]">["param
           <SectionTitle>History</SectionTitle>
           <p className="mb-3 text-xs text-ink-500">Neither of you, nor our staff, can edit or delete anything in this history. Our staff can see loan records and their history to help with disputes, but not your messages.</p>
           {events.length || terms.length ? (
-            <ol className="grid gap-2 text-sm" aria-label="History">
+            <ol className="grid gap-3 text-sm" aria-label="History">
               {[
                 ...events.map((e) => ({
                   at: e.created_at,
@@ -158,10 +168,10 @@ async function Content({ params }: { params: PageProps<"/app/deals/[id]">["param
               ]
                 .sort((a, b) => b.at.localeCompare(a.at) || b.key.localeCompare(a.key))
                 .map((h) => (
-                  <li key={h.key} className="border-l-2 border-line pl-3">
-                    <p>{h.text}</p>
-                    {h.note && <p className="whitespace-pre-line text-ink-700">“{h.note}”</p>}
-                    <p className="text-xs text-ink-500">{formatDateTime(h.at)}</p>
+                  <li key={h.key} className="relative border-l border-ink-200 pb-1 pl-4 before:absolute before:-left-[4.5px] before:top-1.5 before:h-2 before:w-2 before:rounded-full before:bg-ink-300">
+                    <p className="text-ink-900">{h.text}</p>
+                    {h.note && <p className="mt-0.5 whitespace-pre-line text-ink-700">“{h.note}”</p>}
+                    <p className="mt-0.5 text-xs text-ink-500">{formatDateTime(h.at)}</p>
                   </li>
                 ))}
             </ol>

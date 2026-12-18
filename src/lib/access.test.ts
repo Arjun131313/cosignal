@@ -54,6 +54,9 @@ describe("paths", () => {
     expect(isProtectedPath("/app/company")).toBe(true);
     expect(isProtectedPath("/admin/x")).toBe(true);
     expect(isProtectedPath("/operators/abc")).toBe(true);
+    expect(isProtectedPath("/for-operators")).toBe(false);
+    expect(isProtectedPath("/for-lenders")).toBe(false);
+    expect(isProtectedPath("/demo")).toBe(false);
     expect(isProtectedPath("/application")).toBe(false);
     expect(isProtectedPath("/")).toBe(false);
     expect(isProtectedPath("/sign-in")).toBe(false);

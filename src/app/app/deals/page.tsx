@@ -48,12 +48,12 @@ async function Content() {
                 <li key={d.id}>
                   <Card className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                     <div>
-                      <Link href={`/app/deals/${d.id}`} className="font-medium text-ink-900 underline-offset-2 hover:underline">
+                      <Link href={`/app/deals/${d.id}`} className="text-lg font-semibold text-ink-900 underline-offset-4 hover:underline">
                         {d.title}
                       </Link>
-                      <p className="text-sm text-ink-500">
+                      <p className="mt-0.5 text-sm text-ink-500">
                         You are the {PARTY_LABELS[d.my_side].toLowerCase()}
-                        {d.counterparty_name ? ` · with ${d.counterparty_name}` : ""} · started {formatDate(d.created_at)}
+                        {d.counterparty_name ? `, with ${d.counterparty_name}` : ""}. Started {formatDate(d.created_at)}.
                       </p>
                     </div>
                     <div className="flex flex-wrap gap-2">
@@ -69,7 +69,10 @@ async function Content() {
             })}
           </ul>
         ) : (
-          <p className="text-sm text-ink-500">You have no loan records yet.</p>
+          <div className="rounded-[var(--radius-card)] border border-dashed border-ink-200 bg-white px-6 py-12 text-center">
+            <p className="font-semibold">No loan records yet</p>
+            <p className="mx-auto mt-1 max-w-md text-sm text-ink-500">Record a loan you have already agreed, or join one with the code the other party sent you.</p>
+          </div>
         )}
       </div>
     </>
