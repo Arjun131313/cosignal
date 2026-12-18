@@ -8,7 +8,8 @@ import { expect, test } from "@playwright/test";
 test("landing page renders with the disclaimer and no return claims", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1, name: "Connecting property expertise with private capital." })).toBeVisible();
-  await expect(page.getByTestId("demo-banner")).toContainText("Demonstration mode.");
+  await expect(page.getByTestId("demo-banner")).toContainText("Demo");
+  await expect(page.getByTestId("demo-banner")).toContainText(/fictional/i);
   const disclaimer = page.getByTestId("disclaimer");
   await expect(disclaimer).toContainText("we never hold or move money");
   await expect(disclaimer).toContainText("not guaranteed");
@@ -278,4 +279,32 @@ test("the HMO downside models refinance proceeds against principal", async ({ pa
   await expect(page.getByTestId("break-even")).toContainText("12%");
   await expect(page.getByTestId("committed")).toContainText("£150,000 from 3 investors, confirmed by both sides");
   await expect(page.locator("body")).not.toContainText("above all borrowing");
+});
+
+const ALL_PUBLIC = ["/", "/marketplace", "/marketplace?view=map", "/marketplace/operators/fernhollow", "/marketplace/developments/sneinton-seven-bed-hmo", "/for-lenders", "/for-operators", "/pricing", "/demo", "/demo/investor", "/demo/operator", "/sample-profile", "/about", "/trust", "/support", "/contact", "/sign-up"];
+
+test("no public page scrolls sideways", async ({ page }) => {
+  for (const path of ALL_PUBLIC) {
+    await page.goto(path);
+    const extra = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    expect(extra, `${path} is wider than the screen`).toBeLessThanOrEqual(0);
+  }
+});
+
+test("about, trust centre, support and contact pages exist and are linked from the footer", async ({ page }) => {
+  for (const [path, h1] of [["/about", "About Cosignal"], ["/trust", "Trust Centre"], ["/support", "Support"], ["/contact", "Contact us"]] as const) {
+    await page.goto(path);
+    await expect(page.getByRole("heading", { level: 1, name: h1 })).toBeVisible();
+    await expect(page.getByTestId("demo-banner")).toBeVisible();
+    await expect(page.getByTestId("disclaimer")).toContainText("we never hold or move money");
+    await expect(page.getByRole("contentinfo").getByRole("link", { name: h1.replace(" us", "").replace("About Cosignal", "About"), exact: true })).toBeVisible();
+  }
+  await page.goto("/trust");
+  await expect(page.locator("#demonstration")).toContainText("introductions are switched off for real users");
+});
+
+test("development cards show security, smallest share and exit", async ({ page }) => {
+  await page.goto("/marketplace");
+  const card = page.locator("article").first();
+  for (const t of ["Security offered", "Smallest loan", "Exit", "Capital at risk"]) await expect(card).toContainText(t);
 });

@@ -44,6 +44,8 @@ const NAV = [
   { id: "notifications", label: "Notifications", icon: Bell },
 ];
 
+const loanCount = (n: number) => `${n} ${n === 1 ? "loan" : "loans"}`;
+
 export default function InvestorDashboard() {
   const live = INVESTOR_LOANS.filter((l) => l.status !== "Repaid");
   const repaid = INVESTOR_LOANS.filter((l) => l.status === "Repaid");
@@ -51,7 +53,7 @@ export default function InvestorDashboard() {
   const back = repaid.reduce((s, l) => s + l.capital, 0);
   const awaiting = live.filter((l) => l.milestones.some((x) => x.op && !x.inv)).length;
   const operators = Array.from(new Set(INVESTOR_LOANS.map((l) => l.operatorSlug))).map((s) => operatorBySlug(s)!);
-  const suggestions = DEVELOPMENTS.filter((d) => d.status === "Open to introductions" && ["HMO", "BRRR", "Refurbishment"].includes(d.strategy) && !INVESTOR_LOANS.some((l) => l.developmentSlug === d.slug)).slice(0, 3);
+  const suggestions = DEVELOPMENTS.filter((d) => d.status === "Seeking capital" && ["HMO", "BRRR", "Refurbishment"].includes(d.strategy) && !INVESTOR_LOANS.some((l) => l.developmentSlug === d.slug)).slice(0, 3);
   const upcoming = [...live].sort((a, b) => a.due.localeCompare(b.due));
 
   return (
@@ -88,7 +90,7 @@ export default function InvestorDashboard() {
         </section>
 
         <Panel id="portfolio" title="Portfolio" sub="Each step counts only when both of you confirm it. Amber means one side has confirmed.">
-          <div className="overflow-x-auto" role="region" aria-label="Portfolio table" tabIndex={0}>
+          <div className="relative overflow-x-auto" role="region" aria-label="Portfolio table" tabIndex={0}>
             <table className="w-full min-w-[40rem] text-sm">
               <caption className="sr-only">Your loans</caption>
               <thead className="text-left text-xs text-ink-500">
@@ -147,7 +149,7 @@ export default function InvestorDashboard() {
           </p>
         </Panel>
 
-        <div className="grid gap-8 xl:grid-cols-2">
+        <div className="grid grid-cols-1 gap-8 xl:grid-cols-2">
           <Panel id="calendar" title="Repayment calendar" sub="Capital due back, by date.">
             <ol className="space-y-3">
               {upcoming.map((l) => {
@@ -196,7 +198,7 @@ export default function InvestorDashboard() {
           </ul>
         </Panel>
 
-        <div className="grid gap-8 xl:grid-cols-2">
+        <div className="grid grid-cols-1 gap-8 xl:grid-cols-2">
           <Panel id="messages" title="Messages" sub="Private between you and each operator.">
             <ul className="divide-y divide-line">
               {INVESTOR_MESSAGES.map((m) => {
@@ -222,12 +224,12 @@ export default function InvestorDashboard() {
               {operators.map((o) => (
                 <li key={o.slug} className="flex items-center gap-3">
                   <Avatar operator={o} size={36} />
-                  <span className="flex-1">
+                  <span className="min-w-0 flex-1">
                     <Link href={`/marketplace/operators/${o.slug}`} className="text-sm font-medium text-ink-900 hover:underline">
                       {o.company}
                     </Link>
                     <span className="block text-xs text-ink-500">
-                      {INVESTOR_LOANS.filter((l) => l.operatorSlug === o.slug).length} loans together
+                      {loanCount(INVESTOR_LOANS.filter((l) => l.operatorSlug === o.slug).length)} together
                     </span>
                   </span>
                 </li>
@@ -257,7 +259,7 @@ export default function InvestorDashboard() {
           </ul>
         </Panel>
 
-        <div className="grid gap-8 xl:grid-cols-2">
+        <div className="grid grid-cols-1 gap-8 xl:grid-cols-2">
           <Panel id="saved" title="Saved" sub="Operators and developments you follow, kept in this browser.">
             <Link href="/marketplace/saved" className="inline-flex h-10 items-center rounded-full bg-ink-900 px-4 text-sm font-semibold text-white">
               Open saved
@@ -288,7 +290,7 @@ export default function InvestorDashboard() {
           </ul>
         </Panel>
 
-        <div className="grid gap-8 xl:grid-cols-2">
+        <div className="grid grid-cols-1 gap-8 xl:grid-cols-2">
           <Panel id="documents" title="Documents" sub="Only you and the checking provider can open these.">
             <ul className="space-y-2 text-sm">
               {["Passport (identity check)", "Bank statement, November 2026 (proof of funds)", "Loan agreement L-1042 (your copy)"].map((d) => (

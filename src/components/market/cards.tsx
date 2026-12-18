@@ -9,6 +9,7 @@ import {
   onTimeRate,
   operatorBySlug,
   percent,
+  securityShort,
   verificationLevel,
   type Development,
   type Operator,
@@ -18,7 +19,7 @@ import { CompareButton, SaveButton } from "./actions";
 import { cx } from "../ui";
 
 export function statusTone(s: Development["status"]) {
-  return s === "Open to introductions" ? "good" : s === "Completed" ? "dark" : "plain";
+  return s === "Completed" ? "dark" : "plain";
 }
 
 export function DevelopmentCard({ d, layout = "grid", priority }: { d: Development; layout?: "grid" | "list"; priority?: boolean }) {
@@ -46,7 +47,7 @@ export function DevelopmentCard({ d, layout = "grid", priority }: { d: Developme
             {d.title}
           </Link>
         </h3>
-        <dl className="mt-3 grid grid-cols-3 gap-2 border-y border-line py-3 text-sm">
+        <dl className="mt-3 grid grid-cols-3 gap-x-2 gap-y-3 border-y border-line py-3 text-sm">
           <div>
             <dt className="text-xs text-ink-500">Funding need</dt>
             <dd className="num font-semibold text-ink-900">{compactPounds(d.fundingRequired)}</dd>
@@ -59,6 +60,18 @@ export function DevelopmentCard({ d, layout = "grid", priority }: { d: Developme
             <dt className="text-xs text-ink-500">Loan to GDV</dt>
             <dd className="num font-semibold text-ink-900">{percent(loanToGdv(d))}</dd>
           </div>
+          <div>
+            <dt className="text-xs text-ink-500">Security offered</dt>
+            <dd className="font-semibold text-ink-900">{securityShort(d.security)}</dd>
+          </div>
+          <div>
+            <dt className="text-xs text-ink-500">Smallest loan</dt>
+            <dd className="num font-semibold text-ink-900">{compactPounds(d.minimumParticipation)}</dd>
+          </div>
+          <div>
+            <dt className="text-xs text-ink-500">Exit</dt>
+            <dd className="font-semibold text-ink-900">{d.exit.route}</dd>
+          </div>
         </dl>
         <div className="mt-3 flex items-center justify-between gap-2">
           <span className="flex min-w-0 items-center gap-2 text-sm">
@@ -67,6 +80,7 @@ export function DevelopmentCard({ d, layout = "grid", priority }: { d: Developme
           </span>
           <Tag tone={statusTone(d.status)}>{d.status}</Tag>
         </div>
+        <p className="mt-2 text-[0.7rem] text-ink-500">Figures self-reported by the operator. Fictional. Capital at risk.</p>
         {list && <p className="mt-3 line-clamp-2 text-sm text-ink-600">{d.summary}</p>}
       </div>
     </article>
@@ -122,7 +136,7 @@ export function OperatorCard({ o, layout = "grid" }: { o: Operator; layout?: "gr
           {o.lead.name} · {o.base.town}
         </p>
         <p className="mt-2 line-clamp-2 text-sm text-ink-700">{o.headline}</p>
-        <dl className="mt-3 grid grid-cols-3 gap-2 border-y border-line py-3 text-sm">
+        <dl className="mt-3 grid grid-cols-3 gap-x-2 gap-y-3 border-y border-line py-3 text-sm">
           <div>
             <dt className="text-xs text-ink-500">Experience</dt>
             <dd className="num font-semibold">{o.yearsExperience} yrs</dd>

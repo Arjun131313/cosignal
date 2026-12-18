@@ -4,6 +4,7 @@ import { BRAND } from "@/lib/brand";
 import { FOOTER_NAV } from "@/lib/site-nav";
 import { Logo, buttonClass, cx } from "./ui";
 import { PublicNav } from "./public-nav";
+import { MobileMenu } from "./mobile-menu";
 
 /**
  * Shown on every public page. The marketplace runs on fictional data with
@@ -12,13 +13,15 @@ import { PublicNav } from "./public-nav";
  */
 export function DemoBanner() {
   return (
-    <div data-testid="demo-banner" role="note" aria-label="Demonstration mode" className="bg-brick-600 text-white">
-      <div className="mx-auto flex max-w-7xl items-center justify-center gap-2 px-4 py-2 text-center text-[0.8125rem] leading-snug">
-        <FlaskConical size={15} aria-hidden="true" className="shrink-0" />
+    <div data-testid="demo-banner" role="note" aria-label="Demonstration mode" className="border-b border-amber-500/30 bg-amber-50 text-ink-900">
+      <div className="mx-auto flex max-w-7xl items-center justify-center gap-2.5 px-4 py-1.5 text-[0.8125rem] leading-snug">
+        <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-amber-700 px-2 py-0.5 text-[0.7rem] font-semibold uppercase tracking-[0.08em] text-white">
+          <FlaskConical size={12} aria-hidden="true" /> Demo
+        </span>
         <p>
-          <strong className="font-semibold">Demonstration mode.</strong> Every operator, development and figure in the marketplace is fictional.
-          Introductions and investment are switched off for real users.{" "}
-          <Link href="/#regulation" className="underline underline-offset-2 hover:no-underline">
+          <span className="sm:hidden">Demo marketplace: fictional data. No introductions or investment.</span>
+          <span className="hidden sm:inline">Every operator, development and figure in the marketplace is fictional. Introductions and investment are off for real users.</span>{" "}
+          <Link href="/trust#demonstration" className="font-semibold underline underline-offset-2 hover:no-underline">
             Why
           </Link>
         </p>
@@ -33,7 +36,7 @@ export const TestVersionRibbon = DemoBanner;
 export function PublicHeader({ tone = "light" }: { tone?: "light" | "dark" }) {
   const dark = tone === "dark";
   return (
-    <header className={cx("relative z-20", dark ? "bg-night text-white" : "border-b border-line/70 bg-paper/90 backdrop-blur")}>
+    <header className={cx("relative z-40", dark ? "bg-night text-white" : "border-b border-line/70 bg-paper/90 backdrop-blur")}>
       <div className="mx-auto flex w-full max-w-7xl items-center justify-between gap-3 px-5 py-3.5 sm:px-6">
         <Link href="/" className={cx("flex items-center gap-2", dark ? "text-white" : "text-ink-900")}>
           <Logo />
@@ -43,7 +46,7 @@ export function PublicHeader({ tone = "light" }: { tone?: "light" | "dark" }) {
           <PublicNav tone={tone} />
         </nav>
         <div className="flex items-center gap-1 text-sm sm:gap-2">
-          <Link href="/sign-in" className={cx("rounded-full px-3 py-1.5", dark ? "text-white/80 hover:text-white" : "text-ink-700 hover:bg-ink-100 hover:text-ink-900")}>
+          <Link href="/sign-in" className={cx("hidden rounded-full px-3 py-1.5 sm:inline-block", dark ? "text-white/80 hover:text-white" : "text-ink-700 hover:bg-ink-100 hover:text-ink-900")}>
             Sign in
           </Link>
           <Link
@@ -52,11 +55,9 @@ export function PublicHeader({ tone = "light" }: { tone?: "light" | "dark" }) {
           >
             Explore
           </Link>
+          <MobileMenu tone={tone} />
         </div>
       </div>
-      <nav aria-label="Public, small screens" className="no-scrollbar overflow-x-auto px-3 pb-2 lg:hidden">
-        <PublicNav tone={tone} />
-      </nav>
     </header>
   );
 }

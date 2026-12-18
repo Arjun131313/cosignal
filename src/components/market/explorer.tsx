@@ -93,7 +93,7 @@ export function MarketplaceExplorer({ initialTab, initialView, initialSort, init
         <p className="text-sm text-ink-600" aria-live="polite" data-testid="result-count">
           <span className="num font-semibold text-ink-900">{count}</span> {tab === "developments" ? (count === 1 ? "development" : "developments") : count === 1 ? "operator" : "operators"}
         </p>
-        <div className="ml-auto flex items-center gap-2">
+        <div className="ml-auto flex flex-wrap items-center justify-end gap-2">
           <button type="button" onClick={() => setPanel(true)} className="inline-flex h-9 items-center gap-1.5 rounded-full bg-white px-3 text-sm font-semibold ring-1 ring-inset ring-line hover:ring-ink-300 lg:hidden">
             <SlidersHorizontal size={15} aria-hidden="true" /> Filters{n ? ` (${n})` : ""}
           </button>
@@ -104,7 +104,7 @@ export function MarketplaceExplorer({ initialTab, initialView, initialSort, init
             id="sort"
             value={tab === "developments" ? devSort : opSort}
             onChange={(e) => (tab === "developments" ? setDevSort(e.target.value as DevelopmentSort) : setOpSort(e.target.value as OperatorSort))}
-            className="h-9 rounded-full border-0 bg-white px-3 text-sm ring-1 ring-inset ring-line"
+            className="h-9 min-w-0 max-w-[11rem] rounded-full border-0 bg-white px-3 text-sm ring-1 ring-inset ring-line"
           >
             {Object.entries(tab === "developments" ? DEVELOPMENT_SORTS : OPERATOR_SORTS).map(([k, v]) => (
               <option key={k} value={k}>
@@ -135,7 +135,7 @@ export function MarketplaceExplorer({ initialTab, initialView, initialSort, init
         </div>
       </div>
 
-      <div className="mt-6 grid gap-8 lg:grid-cols-[16.5rem_1fr]">
+      <div className="mt-6 grid grid-cols-1 gap-8 lg:grid-cols-[16.5rem_minmax(0,1fr)]">
         {/* Filters: a sidebar on large screens, a sheet on small ones. */}
         <div className={cx(panel ? "fixed inset-0 z-40 bg-night/50 lg:static lg:bg-transparent" : "hidden lg:block")} onClick={() => setPanel(false)}>
           <aside
@@ -207,7 +207,7 @@ export function MarketplaceExplorer({ initialTab, initialView, initialSort, init
                   />
                   <label className="mt-1 flex items-center gap-2 text-sm text-ink-800">
                     <input type="checkbox" checked={f.openOnly} onChange={(e) => set("openOnly", e.target.checked)} className="accent-[var(--color-ink-900)]" />
-                    Open to introductions only
+                    Seeking capital only
                   </label>
                 </Group>
                 <Group title="Development stage">

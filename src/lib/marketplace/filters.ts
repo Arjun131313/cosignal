@@ -216,7 +216,7 @@ export function filterDevelopments(f: Filters, list: Development[] = DEVELOPMENT
     if (!has(f.security, d.security)) return false;
     if (f.maxMinimum && d.minimumParticipation > f.maxMinimum) return false;
     if (f.maxDuration && d.durationMonths > f.maxDuration) return false;
-    if (f.openOnly && d.status !== "Open to introductions") return false;
+    if (f.openOnly && d.status !== "Seeking capital") return false;
     return operatorPasses(o, f);
   });
 }
