@@ -65,7 +65,7 @@ export function RepaymentCalendar({ rows, today }: { rows: readonly RepaymentRow
 
 export function RepaymentTable({ rows }: { rows: readonly RepaymentRow[] }) {
   return (
-    <div className="overflow-x-auto" role="region" aria-label="Every loan, scrolls sideways" tabIndex={0}>
+    <div className="relative overflow-x-auto" role="region" aria-label="Every loan, scrolls sideways" tabIndex={0}>
       <table className="w-full min-w-[44rem] text-sm">
         <caption className="sr-only">Every loan you are part of, soonest due first</caption>
         <thead>

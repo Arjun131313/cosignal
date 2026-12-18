@@ -79,7 +79,7 @@ export function CompareView() {
     );
   }
   return (
-    <div className="overflow-x-auto rounded-[var(--radius-card)] border border-line bg-white" role="region" aria-label="Comparison table" tabIndex={0}>
+    <div className="relative overflow-x-auto rounded-[var(--radius-card)] border border-line bg-white" role="region" aria-label="Comparison table" tabIndex={0}>
       <table className="w-full min-w-[40rem] text-sm">
         <caption className="sr-only">Operators compared side by side. The strongest figure in each row is highlighted.</caption>
         <thead>
@@ -155,7 +155,7 @@ export function SavedView() {
             {ops.map((o) => (
               <li key={o.slug}>
                 <OperatorCard o={o} />
-                <p className="mt-2 text-xs text-ink-500">{developmentsFor(o.slug).filter((d) => d.status === "Open to introductions").length} open to introductions</p>
+                <p className="mt-2 text-xs text-ink-500">{developmentsFor(o.slug).filter((d) => d.status === "Seeking capital").length} seeking capital</p>
               </li>
             ))}
           </ul>

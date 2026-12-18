@@ -458,7 +458,7 @@ function Company({ o }: { o: Operator }) {
           <dd className="num font-semibold">{o.chargesRegistered}</dd>
         </div>
       </dl>
-      <div className="mt-4 overflow-x-auto rounded-[var(--radius-card)] border border-line bg-white" role="region" aria-label="Director history table" tabIndex={0}>
+      <div className="relative mt-4 overflow-x-auto rounded-[var(--radius-card)] border border-line bg-white" role="region" aria-label="Director history table" tabIndex={0}>
         <table className="w-full text-left text-sm">
           <caption className="sr-only">Directorships held by the lead director</caption>
           <thead className="bg-paper text-xs text-ink-500">

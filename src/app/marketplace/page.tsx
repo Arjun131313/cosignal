@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 };
 
 export default function MarketplacePage(props: PageProps<"/marketplace">) {
-  const open = DEVELOPMENTS.filter((d) => d.status === "Open to introductions");
+  const open = DEVELOPMENTS.filter((d) => d.status === "Seeking capital");
   return (
     <PublicPage>
       <section className="border-b border-line bg-white">

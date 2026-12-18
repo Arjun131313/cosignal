@@ -320,7 +320,7 @@ function Scenarios({ d }: { d: Development }) {
         Downside: what the exit repays if values fall
       </H2>
       {/* Scrolls sideways on small screens, so it must be reachable by keyboard. */}
-      <div role="region" aria-label="Downside table" tabIndex={0} className="overflow-x-auto rounded-[var(--radius-card)] border border-line bg-white">
+      <div role="region" aria-label="Downside table" tabIndex={0} className="relative overflow-x-auto rounded-[var(--radius-card)] border border-line bg-white">
         <table className="w-full min-w-[34rem] text-sm" data-testid="downside-table">
           <thead>
             <tr className="border-b border-line bg-paper text-left text-xs text-ink-500">
@@ -434,7 +434,7 @@ function Updates({ d }: { d: Development }) {
 /** Capital recorded so far, from the operator's loan book. Shown only while the listing is open. */
 function Committed({ d }: { d: Development }) {
   const c = committedOn(d.slug);
-  if (c.amount === 0 || d.status !== "Open to introductions") return null;
+  if (c.amount === 0 || d.status !== "Seeking capital") return null;
   return (
     <p className="mt-1 text-sm text-ink-600" data-testid="committed">
       Recorded on this project so far (fictional): {formatPounds(c.amount)}
@@ -452,14 +452,13 @@ function FundingCard({ d, o }: { d: Development; o: Operator }) {
         <p className="num font-display text-[2.2rem] leading-tight text-ink-900">{formatPounds(d.fundingRequired)}</p>
         <Committed d={d} />
         <dl className="mt-4 space-y-2.5 border-t border-line pt-4 text-sm">
-          <Row k="Minimum participation" v={formatPounds(d.minimumParticipation)} />
+          <Row k="Smallest loan considered" v={formatPounds(d.minimumParticipation)} />
           <Row k="Duration" v={`${d.durationMonths} months`} />
           <Row k="Security offered" v={d.security} />
           <Row k="Exit" v={d.exit.route} />
           <Row k="Listed" v={formatDate(d.listed)} />
-          <Row k="Enquiries so far" v={String(d.enquiries)} />
         </dl>
-        {d.status === "Open to introductions" ? (
+        {d.status === "Seeking capital" ? (
           <DemoActionButton what="Expressing interest" className="mt-5 h-11 w-full rounded-full bg-ink-900 text-sm font-semibold text-white hover:bg-ink-800">
             Express interest
           </DemoActionButton>

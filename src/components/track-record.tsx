@@ -70,7 +70,7 @@ export function RecordFigures({
     ["Average lender review", all.averageReview ? `${all.averageReview} out of 5 (${all.reviews})` : "None yet", conf.averageReview ? `${conf.averageReview} out of 5 (${conf.reviews})` : "None yet"],
   ];
   return (
-    <div className="overflow-x-auto" role="region" aria-label="Track record figures" tabIndex={0}>
+    <div className="relative overflow-x-auto" role="region" aria-label="Track record figures" tabIndex={0}>
       <table className="w-full text-sm">
         <caption className="sr-only">Track record figures: everything recorded, and only loans both parties confirmed</caption>
         <thead>
@@ -225,7 +225,7 @@ export function MaturityCalendar({ loans, asOf = EXAMPLE_AS_OF }: { loans: reado
 export function LoanHistoryTable({ loans, monthOnly = false }: { loans: readonly ExampleLoan[]; monthOnly?: boolean }) {
   const sorted = [...loans].sort((a, b) => b.started.localeCompare(a.started));
   return (
-    <div className="overflow-x-auto" role="region" aria-label="Every recorded loan, scrolls sideways" tabIndex={0}>
+    <div className="relative overflow-x-auto" role="region" aria-label="Every recorded loan, scrolls sideways" tabIndex={0}>
       <table className="w-full min-w-[36rem] text-sm">
         <caption className="sr-only">Every recorded loan, newest first</caption>
         <thead>

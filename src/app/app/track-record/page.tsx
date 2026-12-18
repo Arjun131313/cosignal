@@ -82,7 +82,7 @@ async function Content() {
           </p>
           <CreateShareForm />
           {shares && shares.length > 0 && (
-            <div className="mt-6 overflow-x-auto" role="region" aria-label="Your links" tabIndex={0}>
+            <div className="relative mt-6 overflow-x-auto" role="region" aria-label="Your links" tabIndex={0}>
               <table className="w-full min-w-[32rem] text-sm">
                 <thead>
                   <tr className="border-b border-line text-left text-xs text-ink-500">

@@ -168,6 +168,6 @@ export type Development = {
   updates: ConstructionUpdate[];
   listed: string;
   enquiries: number;
-  status: "Open to introductions" | "Fully committed" | "Completed";
+  status: "Seeking capital" | "Fully committed" | "Completed";
   fictional: true;
 };

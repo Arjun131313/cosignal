@@ -19,8 +19,8 @@ export function DashboardShell({
   children: React.ReactNode;
 }) {
   return (
-    <div className="mx-auto grid max-w-7xl gap-8 px-4 py-8 sm:px-6 lg:grid-cols-[15rem_1fr]">
-      <aside className="lg:sticky lg:top-6 lg:self-start">
+    <div className="mx-auto grid max-w-7xl grid-cols-1 gap-8 px-4 py-8 sm:px-6 lg:grid-cols-[15rem_minmax(0,1fr)]">
+      <aside className="min-w-0 lg:sticky lg:top-6 lg:self-start">
         <div className="rounded-[var(--radius-card)] border border-line bg-white p-4">{who}</div>
         <nav aria-label={`${role === "investor" ? "Investor" : "Operator"} dashboard`} className="no-scrollbar mt-4 overflow-x-auto">
           <ul className="flex gap-1 lg:flex-col">

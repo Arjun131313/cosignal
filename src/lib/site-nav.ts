@@ -8,6 +8,13 @@ export const PUBLIC_NAV = [
   { href: "/pricing", label: "Pricing" },
 ] as const;
 
+/** Extra links shown only in the small-screen menu. */
+export const MOBILE_EXTRA_NAV = [
+  { href: "/demo/investor", label: "Investor dashboard" },
+  { href: "/demo/operator", label: "Operator dashboard" },
+  { href: "/demo", label: "Two-key loan record" },
+] as const;
+
 export const FOOTER_NAV = [
   {
     title: "Marketplace",
@@ -33,8 +40,11 @@ export const FOOTER_NAV = [
     links: [
       { href: "/for-lenders", label: "For investors" },
       { href: "/for-operators", label: "For operators" },
+      { href: "/about", label: "About" },
       { href: "/pricing", label: "Pricing" },
-      { href: "/#checks", label: "What our checks mean" },
+      { href: "/trust", label: "Trust Centre" },
+      { href: "/support", label: "Support" },
+      { href: "/contact", label: "Contact" },
       { href: "/credits", label: "Photo credits" },
     ],
   },

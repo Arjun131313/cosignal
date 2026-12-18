@@ -102,7 +102,7 @@ export default function OperatorDashboard() {
           </DemoActionButton>
         </Panel>
 
-        <div className="grid gap-8 xl:grid-cols-2">
+        <div className="grid grid-cols-1 gap-8 xl:grid-cols-2">
           <Panel id="enquiries" title="Enquiries" sub="Investors who asked about a listing. You see that they are verified, never their documents or balances.">
             <ul className="space-y-3">
               {OPERATOR_ENQUIRIES.map((e) => (
@@ -148,7 +148,7 @@ export default function OperatorDashboard() {
           </div>
         </Panel>
 
-        <div className="grid gap-8 xl:grid-cols-2">
+        <div className="grid grid-cols-1 gap-8 xl:grid-cols-2">
           <Panel id="investors" title="Investors" sub="Shown by a label you choose. Their identity documents, balances and bank details are never shared with you.">
             <p className="text-sm text-ink-700">
               {o.totalInvestors} investors in total, {o.repeatInvestors} have lent to you more than once.
@@ -175,7 +175,7 @@ export default function OperatorDashboard() {
           </table>
         </Panel>
 
-        <div className="grid gap-8 xl:grid-cols-2">
+        <div className="grid grid-cols-1 gap-8 xl:grid-cols-2">
           <Panel id="reviews" title="Reviews">
             <Stars value={averageRating(o)} count={o.reviews.length} />
             <p className="mt-2 text-sm text-ink-700">You can reply to a review. You cannot hide or remove one.</p>
@@ -197,7 +197,7 @@ export default function OperatorDashboard() {
           </Panel>
         </div>
 
-        <div className="grid gap-8 xl:grid-cols-2">
+        <div className="grid grid-cols-1 gap-8 xl:grid-cols-2">
           <Panel id="documents" title="Documents" sub="Shared with verified investors on a listing once introductions are live.">
             <ul className="space-y-2 text-sm">
               {(devs[0]?.documents ?? []).map((d) => (

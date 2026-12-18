@@ -8,7 +8,7 @@ export function SetupNotice() {
         <p>
           Accounts are switched off because this copy of the app is not connected to a Supabase project yet. Public pages still work.
         </p>
-        <p className="mt-1">
+        <p className="mt-1 [overflow-wrap:anywhere]">
           To turn accounts on, copy <code>.env.example</code> to <code>.env.local</code> and set <code>NEXT_PUBLIC_SUPABASE_URL</code> and{" "}
           <code>NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY</code>, then restart the app.
         </p>

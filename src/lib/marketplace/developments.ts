@@ -166,7 +166,7 @@ export const DEVELOPMENTS: Development[] = [
     ),
     listed: "2026-11-25",
     enquiries: 9,
-    status: "Open to introductions",
+    status: "Seeking capital",
   }),
   make({
     slug: "beeston-five-bed-hmo",
@@ -256,7 +256,7 @@ export const DEVELOPMENTS: Development[] = [
     updates: up({ month: "December 2026", title: "Separating floors", text: "Fire-separating floor installed between flats; new entrance created to the side.", progress: 28, photo: "reno-scaffold" }),
     listed: "2026-10-02",
     enquiries: 4,
-    status: "Open to introductions",
+    status: "Seeking capital",
   }),
   make({
     slug: "gateshead-bank-to-flats",
@@ -290,7 +290,7 @@ export const DEVELOPMENTS: Development[] = [
     ),
     listed: "2026-09-12",
     enquiries: 11,
-    status: "Open to introductions",
+    status: "Seeking capital",
     extraRisks: [{ title: "Second charge", detail: "A senior lender has the first charge and would be repaid first from any sale.", mitigation: "Combined borrowing stays below 70% of the finished value in the plan." }],
   }),
   make({
@@ -349,7 +349,7 @@ export const DEVELOPMENTS: Development[] = [
     updates: up({ month: "December 2026", title: "Searches back", text: "Local searches and survey received; no issues affecting the plan. Exchange expected in January.", progress: 4 }),
     listed: "2026-12-02",
     enquiries: 7,
-    status: "Open to introductions",
+    status: "Seeking capital",
   }),
   make({
     slug: "erdington-brrr-semi",
@@ -409,7 +409,7 @@ export const DEVELOPMENTS: Development[] = [
     updates: up({ month: "December 2026", title: "Kitchen wall opened", text: "Steel installed and garden doors on order. Bathroom first fix done.", progress: 44, photo: "reno-props" }),
     listed: "2026-09-30",
     enquiries: 8,
-    status: "Open to introductions",
+    status: "Seeking capital",
   }),
   make({
     slug: "greenwich-twelve-apartments",
@@ -442,7 +442,7 @@ export const DEVELOPMENTS: Development[] = [
     ),
     listed: "2026-06-15",
     enquiries: 17,
-    status: "Open to introductions",
+    status: "Seeking capital",
     extraRisks: [{ title: "Second charge behind senior lender", detail: "The development lender is repaid first.", mitigation: "Combined borrowing at about 62% of the finished value in the plan." }],
   }),
   make({
@@ -471,7 +471,7 @@ export const DEVELOPMENTS: Development[] = [
     updates: up({ month: "November 2026", title: "Reserved matters submitted", text: "Detailed design submitted to the council. Ecology and drainage reports accepted.", progress: 6 }),
     listed: "2026-11-10",
     enquiries: 3,
-    status: "Open to introductions",
+    status: "Seeking capital",
     extraRisks: [{ title: "Planning decision", detail: "Reserved matters could be refused or delayed.", mitigation: "Outline consent in place; pre-application advice was positive." }],
   }),
   make({
@@ -502,7 +502,7 @@ export const DEVELOPMENTS: Development[] = [
     updates: up({ month: "December 2026", title: "Kitchens going in", text: "Flat 1 kitchen fitted; flat 2 plastering complete.", progress: 52, photo: "reno-room" }),
     listed: "2026-09-18",
     enquiries: 4,
-    status: "Open to introductions",
+    status: "Seeking capital",
   }),
   make({
     slug: "soham-three-homes",
@@ -532,7 +532,7 @@ export const DEVELOPMENTS: Development[] = [
     updates: up({ month: "December 2026", title: "Brickwork to first floor", text: "All three plots at first-floor level. One home reserved.", progress: 34, photo: "reno-extension" }),
     listed: "2026-07-01",
     enquiries: 5,
-    status: "Open to introductions",
+    status: "Seeking capital",
   }),
   make({
     slug: "hove-office-to-five-flats",
@@ -560,7 +560,7 @@ export const DEVELOPMENTS: Development[] = [
     updates: up({ month: "November 2026", title: "Exchanged", text: "Contracts exchanged with completion set for 25 January.", progress: 3 }),
     listed: "2026-11-18",
     enquiries: 6,
-    status: "Open to introductions",
+    status: "Seeking capital",
   }),
   make({
     slug: "cowes-seafront-maisonette",
@@ -620,7 +620,7 @@ export const DEVELOPMENTS: Development[] = [
     updates: up({ month: "November 2026", title: "Structural repairs", text: "Roof trusses repaired; new floors to levels 1 and 2 in progress.", progress: 25, photo: "reno-scaffold" }),
     listed: "2026-05-20",
     enquiries: 4,
-    status: "Open to introductions",
+    status: "Seeking capital",
     extraRisks: [{ title: "Listed building", detail: "Conservation officer may require changes that add cost or time.", mitigation: "Heritage consultant appointed; 15% contingency." }],
   }),
   make({
@@ -651,7 +651,7 @@ export const DEVELOPMENTS: Development[] = [
     updates: up({ month: "November 2026", title: "Groundworks complete", text: "Foundations and drainage complete.", progress: 20, photo: "reno-blocks" }),
     listed: "2026-05-12",
     enquiries: 2,
-    status: "Open to introductions",
+    status: "Seeking capital",
   }),
 ];
 

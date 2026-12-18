@@ -45,7 +45,7 @@ export function UkMap({ developments, className, tone = "light", compact }: { de
           <path d={UK_PATH} fill={dark ? "#1f2b48" : "#ffffff"} stroke={dark ? "#33416a" : "#c9d0da"} strokeWidth={0.9 / z} />
           {pins.map(({ d, x: px, y: py }) => {
             const on = d.slug === active;
-            const fill = d.status === "Open to introductions" ? "var(--color-brick-600)" : d.status === "Completed" ? "#64748b" : "var(--color-sky-600)";
+            const fill = d.status === "Seeking capital" ? "var(--color-brick-600)" : d.status === "Completed" ? "#64748b" : "var(--color-sky-600)";
             return (
               <g key={d.slug}>
                 {on && <circle cx={px} cy={py} r={r * 2.4} fill={fill} opacity={0.18} className="pin-pulse" style={{ transformOrigin: `${px}px ${py}px` }} />}
@@ -90,7 +90,7 @@ export function UkMap({ developments, className, tone = "light", compact }: { de
         <ul className={cx("absolute bottom-3 left-3 flex flex-wrap gap-x-3 gap-y-1 rounded-lg px-2.5 py-1.5 text-xs", dark ? "bg-night/80 text-white/80" : "bg-white/90 text-ink-700")}>
           <li className="flex items-center gap-1.5">
             <span className="h-2 w-2 rounded-full bg-brick-600" aria-hidden="true" />
-            Open to introductions
+            Seeking capital
           </li>
           <li className="flex items-center gap-1.5">
             <span className="h-2 w-2 rounded-full bg-sky-600" aria-hidden="true" />
