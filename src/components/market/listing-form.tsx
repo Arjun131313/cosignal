@@ -151,7 +151,7 @@ export function ListingForm() {
 
       <aside className="grid min-w-0 content-start gap-4 lg:sticky lg:top-24" aria-label="Live preview">
         <div className="rounded-[var(--radius-card)] border border-line bg-white p-5" data-testid="draft-preview">
-          <p className="text-xs font-semibold uppercase tracking-[0.12em] text-brick-600">Preview · self-reported</p>
+          <p className="text-xs font-semibold text-brick-600">Preview · self-reported</p>
           <p className="mt-1 font-semibold text-ink-900">{d.title || "Untitled draft"}</p>
           <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
             <dt className="text-ink-500">Total cost</dt>

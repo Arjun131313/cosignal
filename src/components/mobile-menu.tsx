@@ -73,7 +73,7 @@ export function MobileMenu({ tone = "light" }: { tone?: "light" | "dark" }) {
               </li>
             ))}
           </ul>
-          <p className="mt-4 px-3 text-xs font-semibold uppercase tracking-[0.12em] text-ink-500">Try the demonstration</p>
+          <p className="mt-4 px-3 text-xs font-semibold text-ink-500">Try the demonstration</p>
           <ul className="mt-1 grid gap-0.5">
             {MOBILE_EXTRA_NAV.map((n) => (
               <li key={n.href}>

@@ -7,7 +7,7 @@ import { Card, ScopedBadge, SectionTitle, cx } from "./ui";
 function Fact({ label, value, tone }: { label: string; value: string; tone?: "bad" }) {
   return (
     <div className="grid gap-0.5">
-      <dt className="text-xs font-medium uppercase tracking-wide text-ink-500">{label}</dt>
+      <dt className="text-xs font-medium text-ink-500">{label}</dt>
       <dd className={cx("text-sm", tone === "bad" ? "font-medium text-rust-700" : "text-ink-900")}>{value}</dd>
     </div>
   );

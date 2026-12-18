@@ -80,7 +80,7 @@ export function DevelopmentCard({ d, layout = "grid", priority }: { d: Developme
           </span>
           <Tag tone={statusTone(d.status)}>{d.status}</Tag>
         </div>
-        <p className="mt-2 text-[0.7rem] text-ink-500">Figures self-reported by the operator. Fictional. Capital at risk.</p>
+        <p className="mt-2 text-xs text-ink-500">Figures self-reported by the operator. Fictional. Capital at risk.</p>
         {list && <p className="mt-3 line-clamp-2 text-sm text-ink-600">{d.summary}</p>}
       </div>
     </article>

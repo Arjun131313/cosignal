@@ -53,7 +53,7 @@ export function JoinWizard() {
                 aria-current={i === step ? "step" : undefined}
                 className={cx("flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm", i === step ? "bg-ink-900 text-white" : "text-ink-700 hover:bg-white")}
               >
-                <span className={cx("grid h-5 w-5 place-items-center rounded-full text-[0.7rem] font-semibold", i === step ? "bg-white text-ink-900" : "bg-ink-100")}>{i + 1}</span>
+                <span className={cx("grid h-5 w-5 place-items-center rounded-full text-xs font-semibold", i === step ? "bg-white text-ink-900" : "bg-ink-100")}>{i + 1}</span>
                 {t}
               </button>
             </li>
@@ -64,7 +64,7 @@ export function JoinWizard() {
         </button>
       </nav>
       <section aria-labelledby="step-title" className="min-w-0 rounded-[var(--radius-card)] border border-line bg-white p-5 sm:p-6">
-        <p className="text-xs font-semibold uppercase tracking-[0.12em] text-brick-600">
+        <p className="text-xs font-semibold text-brick-600">
           {s.side === "investor" ? "Capital investor" : "Operator"} · step {step + 1} of {steps.length}
         </p>
         <h2 id="step-title" className="mt-1 font-display text-2xl text-ink-900">

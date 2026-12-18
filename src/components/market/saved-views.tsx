@@ -108,7 +108,7 @@ export function CompareView() {
         {ROWS.map((g) => (
           <tbody key={g.group}>
             <tr className="bg-paper">
-              <th colSpan={ops.length + 1} scope="colgroup" className="px-4 py-2 text-left text-xs font-semibold uppercase tracking-[0.1em] text-ink-500">
+              <th colSpan={ops.length + 1} scope="colgroup" className="px-4 py-2 text-left text-xs font-semibold text-ink-500">
                 {g.group}
               </th>
             </tr>

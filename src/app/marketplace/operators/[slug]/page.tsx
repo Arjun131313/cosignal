@@ -175,7 +175,7 @@ function Overview({ o }: { o: Operator }) {
       <p className="mt-3 leading-relaxed text-ink-700">{o.background}</p>
       <dl className="mt-6 grid gap-4 rounded-[var(--radius-card)] border border-line bg-white p-5 sm:grid-cols-2">
         <div>
-          <dt className="text-xs uppercase tracking-[0.1em] text-ink-500">Strategies</dt>
+          <dt className="text-xs text-ink-500">Strategies</dt>
           <dd className="mt-1.5 flex flex-wrap gap-1.5">
             {o.strategies.map((s) => (
               <Tag key={s}>{s}</Tag>
@@ -183,7 +183,7 @@ function Overview({ o }: { o: Operator }) {
           </dd>
         </div>
         <div>
-          <dt className="text-xs uppercase tracking-[0.1em] text-ink-500">Property types</dt>
+          <dt className="text-xs text-ink-500">Property types</dt>
           <dd className="mt-1.5 flex flex-wrap gap-1.5">
             {o.propertyTypes.map((s) => (
               <Tag key={s}>{s}</Tag>
@@ -191,11 +191,11 @@ function Overview({ o }: { o: Operator }) {
           </dd>
         </div>
         <div>
-          <dt className="text-xs uppercase tracking-[0.1em] text-ink-500">Areas</dt>
+          <dt className="text-xs text-ink-500">Areas</dt>
           <dd className="mt-1.5 text-sm text-ink-800">{o.areas.join(", ")}</dd>
         </div>
         <div>
-          <dt className="text-xs uppercase tracking-[0.1em] text-ink-500">Experience</dt>
+          <dt className="text-xs text-ink-500">Experience</dt>
           <dd className="mt-1.5 text-sm text-ink-800">
             {o.yearsExperience} years <EvidenceBadge evidence="self" compact />
           </dd>
@@ -493,7 +493,7 @@ function Sidebar({ o }: { o: Operator }) {
   return (
     <aside className="space-y-4 lg:sticky lg:top-16 lg:self-start" aria-label="Summary">
       <div className="rounded-[var(--radius-card)] border border-line bg-white p-5">
-        <p className="text-xs uppercase tracking-[0.1em] text-ink-500">At a glance</p>
+        <p className="text-xs text-ink-500">At a glance</p>
         <dl className="mt-3 space-y-2.5 text-sm">
           <Row k="Repaid, confirmed by both" v={compactPounds(o.repaid.both)} />
           <Row k="Repaid, independently verified" v={compactPounds(o.repaid.verified)} />

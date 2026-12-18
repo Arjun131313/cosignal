@@ -15,7 +15,7 @@ export function DemoBanner() {
   return (
     <div data-testid="demo-banner" role="note" aria-label="Demonstration mode" className="border-b border-amber-500/30 bg-amber-50 text-ink-900">
       <div className="mx-auto flex max-w-7xl items-center justify-center gap-2.5 px-4 py-1.5 text-[0.8125rem] leading-snug">
-        <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-amber-700 px-2 py-0.5 text-[0.7rem] font-semibold uppercase tracking-[0.08em] text-white">
+        <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-amber-700 px-2 py-0.5 text-xs font-semibold text-white">
           <FlaskConical size={12} aria-hidden="true" /> Demo
         </span>
         <p>
@@ -81,7 +81,7 @@ export function PublicHero({ title, children, aside, eyebrow }: { title: string;
   return (
     <section className="mx-auto grid max-w-6xl gap-10 px-6 pb-14 pt-12 lg:grid-cols-[1.1fr_1fr] lg:items-end lg:pt-16">
       <div>
-        {eyebrow && <p className="mb-3 text-sm font-semibold uppercase tracking-[0.12em] text-brick-600">{eyebrow}</p>}
+        {eyebrow && <p className="mb-3 text-sm font-semibold text-brick-600">{eyebrow}</p>}
         <h1 className="font-display text-[2.2rem] leading-[1.08] text-ink-900 sm:text-[2.8rem]">{title}</h1>
         {children && <div className="mt-5 max-w-[36rem] space-y-4 text-lg leading-relaxed text-ink-700">{children}</div>}
       </div>
@@ -92,7 +92,7 @@ export function PublicHero({ title, children, aside, eyebrow }: { title: string;
 
 export function Disclaimer() {
   return (
-    <p data-testid="disclaimer">
+    <p data-testid="disclaimer" className="max-w-[75ch]">
       <strong>Important:</strong> {BRAND} is a software and record-keeping service. It is not a lender, broker, fund or bank, we never hold or
       move money, and we do not give financial advice. The marketplace is a demonstration: every operator, development and figure in it is
       fictional, and introductions and investment are switched off until we have specialist regulatory advice. Lending to property projects can

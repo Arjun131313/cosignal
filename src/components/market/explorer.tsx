@@ -323,7 +323,7 @@ function Group({ title, children }: { title: string; children: React.ReactNode }
   return (
     <fieldset className="mt-5 border-t border-line pt-4">
       <legend className="sr-only">{title}</legend>
-      <p aria-hidden="true" className="mb-2.5 text-xs font-semibold uppercase tracking-[0.1em] text-ink-500">
+      <p aria-hidden="true" className="mb-2.5 text-xs font-semibold text-ink-500">
         {title}
       </p>
       <div className="grid gap-2">{children}</div>

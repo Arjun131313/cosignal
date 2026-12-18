@@ -158,9 +158,9 @@ export default function InvestorDashboard() {
                 return (
                   <li key={l.id} className="flex items-center gap-4">
                     <span className="grid w-14 shrink-0 place-items-center rounded-lg border border-line py-1.5 text-center">
-                      <span className="text-[0.65rem] uppercase tracking-wide text-ink-500">{date.toLocaleString("en-GB", { month: "short", timeZone: "Europe/London" })}</span>
+                      <span className="text-xs text-ink-500">{date.toLocaleString("en-GB", { month: "short", timeZone: "Europe/London" })}</span>
                       <span className="num font-display text-xl leading-none text-ink-900">{date.getUTCDate()}</span>
-                      <span className="num text-[0.65rem] text-ink-500">{date.getUTCFullYear()}</span>
+                      <span className="num text-xs text-ink-500">{date.getUTCFullYear()}</span>
                     </span>
                     <span className="min-w-0 flex-1">
                       <span className="block truncate font-medium text-ink-900">{d.title}</span>

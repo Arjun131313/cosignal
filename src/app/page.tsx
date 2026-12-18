@@ -1,16 +1,16 @@
 import Link from "next/link";
-import { ArrowRight, BadgeCheck, Building2, Eye, FileCheck2, Handshake, KeyRound, Landmark, Lock, ScanFace, Search, ShieldCheck, Users } from "lucide-react";
+import { BadgeCheck, Building2, Eye, FileCheck2, Handshake, KeyRound, Landmark, Lock, ScanFace, Search, ShieldCheck, Users } from "lucide-react";
 import { BRAND } from "@/lib/brand";
 import { isSupabaseConfigured } from "@/lib/env";
 import { FOUNDING_PLACES, PLANS } from "@/lib/pricing";
 import { JOURNEY, PROPOSITION } from "@/lib/proposition";
-import { DEVELOPMENTS, OPERATORS, averageRating, compactPounds, operatorBySlug, securityShort, sumEvidence } from "@/lib/marketplace";
+import { DEVELOPMENTS, OPERATORS, averageRating, compactPounds, operatorBySlug, sumEvidence } from "@/lib/marketplace";
 import { PublicPage } from "@/components/site-chrome";
 import { SetupNotice } from "@/components/setup-notice";
 import { DevelopmentCard, OperatorCard } from "@/components/market/cards";
-import { Avatar, EvidenceBadge, Photo, Stars } from "@/components/market/primitives";
+import { EvidenceBadge, Photo, Stars } from "@/components/market/primitives";
 import { MarketplaceTeaser } from "@/components/market/home-teaser";
-import { UkMap } from "@/components/market/uk-map";
+import { RecordExtract } from "@/components/market/record-extract";
 import { DiscoveryWaitlistForm } from "./discover/forms";
 
 const FEATURED_OPERATORS = ["fernhollow", "larchmere", "ashgrove-vale", "harbourline"];
@@ -52,101 +52,42 @@ const FAQ = [
 export default function Home() {
   const configured = isSupabaseConfigured();
   const fern = operatorBySlug("fernhollow")!;
-  const hero = DEVELOPMENTS.find((d) => d.slug === "greenwich-twelve-apartments") ?? DEVELOPMENTS[0];
-  // The floating card shows the operator of the development in the hero, never a different one.
-  const heroOperator = operatorBySlug(hero.operatorSlug)!;
   const repaid = OPERATORS.reduce((s, o) => s + o.repaid.both + o.repaid.verified, 0);
   const totalRaised = OPERATORS.reduce((s, o) => s + sumEvidence(o.raised), 0);
 
   return (
-    <PublicPage tone="dark">
-      {/* 1. Hero */}
-      <section className="relative overflow-hidden bg-night text-white">
-        <div className="absolute inset-0 opacity-35">
-          <Photo stem="street-islington" alt="" size="lg" priority />
-        </div>
-        <div className="absolute inset-0 bg-gradient-to-r from-night via-night/90 to-night/40" />
-        <div className="relative mx-auto grid max-w-7xl gap-12 px-6 pb-20 pt-14 lg:grid-cols-[1.15fr_1fr] lg:items-center lg:pb-28 lg:pt-20">
-          <div className="rise">
-            <p className="text-sm font-semibold uppercase tracking-[0.14em] text-brick-500">{PROPOSITION.eyebrow}</p>
-            <h1 className="mt-4 font-serif text-[2.9rem] leading-[1.02] tracking-[-0.01em] sm:text-[4rem] lg:text-[4.6rem]">{PROPOSITION.headline}</h1>
-            <p className="mt-6 max-w-xl text-lg leading-relaxed text-white/80">{PROPOSITION.lede}</p>
+    <PublicPage>
+      {/* 1. Hero: the product in one picture, a loan record with how each line is known. */}
+      <section className="border-b border-line bg-white">
+        <div className="mx-auto grid max-w-7xl gap-12 px-6 pb-16 pt-12 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:items-center lg:pb-24 lg:pt-20">
+          <div>
+            <h1 className="font-serif text-[2.4rem] leading-[1.06] text-ink-900 sm:text-[3rem] lg:text-[3.4rem]">{PROPOSITION.headline}</h1>
+            <p className="mt-6 max-w-xl text-lg leading-relaxed text-ink-700">{PROPOSITION.lede}</p>
             <div className="mt-8 flex flex-wrap gap-3">
-              <Link href="/marketplace" className="inline-flex h-12 items-center gap-2 rounded-full bg-white px-6 font-semibold text-night hover:bg-paper">
-                Explore the marketplace <ArrowRight size={17} aria-hidden="true" />
+              <Link href="/marketplace" className="inline-flex h-12 items-center rounded-md bg-ink-900 px-6 font-semibold text-white hover:bg-ink-800">
+                Explore the marketplace
               </Link>
-              <Link href="/for-operators" className="inline-flex h-12 items-center rounded-full px-6 font-semibold text-white ring-1 ring-inset ring-white/30 hover:bg-white/10">
+              <Link href="/for-operators" className="inline-flex h-12 items-center rounded-md px-6 font-semibold text-ink-900 ring-1 ring-inset ring-ink-300 hover:ring-ink-900">
                 I&rsquo;m an operator
               </Link>
             </div>
-            <dl className="mt-12 grid max-w-lg grid-cols-3 gap-6 border-t border-white/15 pt-6">
+            <dl className="mt-12 grid max-w-lg grid-cols-3 gap-6 border-t border-line pt-5">
               <div>
-                <dt className="text-xs text-white/60">Operators</dt>
+                <dt className="text-sm text-ink-600">Operators</dt>
                 <dd className="num font-display text-2xl">{OPERATORS.length}</dd>
               </div>
               <div>
-                <dt className="text-xs text-white/60">Developments</dt>
+                <dt className="text-sm text-ink-600">Developments</dt>
                 <dd className="num font-display text-2xl">{DEVELOPMENTS.length}</dd>
               </div>
               <div>
-                <dt className="text-xs text-white/60">Repaid, confirmed or verified</dt>
+                <dt className="text-sm text-ink-600">Repaid, confirmed or verified</dt>
                 <dd className="num font-display text-2xl">{compactPounds(repaid)}</dd>
               </div>
             </dl>
-            <p className="mt-2 text-xs text-white/50">All fictional, for demonstration.</p>
+            <p className="mt-2 text-sm text-ink-500">All fictional, for demonstration.</p>
           </div>
-
-          {/* Product collage */}
-          <div className="relative mx-auto w-full max-w-md lg:max-w-none" aria-hidden="true">
-            <div className="rise rise-1 overflow-hidden rounded-2xl bg-white text-ink-900 shadow-[var(--shadow-lift)]">
-              <div className="relative aspect-[16/10]">
-                <Photo stem={hero.photos[0]} alt="" priority />
-                {/* Operator card sits inside the photo so it never covers the listing's title or figures. */}
-                <div data-testid="hero-operator-card" className="rise rise-2 absolute bottom-3 left-3 hidden w-60 rounded-xl bg-white/95 p-3.5 text-ink-900 shadow-[var(--shadow-lift)] backdrop-blur sm:block">
-                  <div className="flex items-center gap-3">
-                    <Avatar operator={heroOperator} size={36} />
-                    <div className="min-w-0">
-                      <p className="truncate text-sm font-semibold">{heroOperator.lead.name}</p>
-                      <p className="truncate text-xs text-ink-500">{heroOperator.company}</p>
-                    </div>
-                  </div>
-                  <p className="num mt-2.5 text-sm">
-                    <b>
-                      {heroOperator.repaidOnTime} of {heroOperator.loansDue}
-                    </b>{" "}
-                    loans repaid on time
-                  </p>
-                  <div className="mt-1.5">
-                    <EvidenceBadge evidence="both" />
-                  </div>
-                </div>
-              </div>
-              <div className="p-5">
-                <p className="text-xs text-ink-500">
-                  <span className="mr-1.5 rounded-full bg-amber-50 px-2 py-0.5 font-medium text-amber-700">Fictional example</span>
-                  {hero.strategy} · {hero.place.area}, {hero.place.town}
-                </p>
-                <p className="mt-0.5 font-semibold">{hero.title}</p>
-                <div className="num mt-3 grid grid-cols-3 gap-2 border-t border-line pt-3 text-sm">
-                  <span>
-                    <span className="block text-xs text-ink-500">Funding need</span>
-                    <b>{compactPounds(hero.fundingRequired)}</b>
-                  </span>
-                  <span>
-                    <span className="block text-xs text-ink-500">Duration</span>
-                    <b>{hero.durationMonths} months</b>
-                  </span>
-                  <span>
-                    <span className="block text-xs text-ink-500">Security</span>
-                    <b data-testid="hero-security">{securityShort(hero.security)}</b>
-                  </span>
-                </div>
-              </div>
-            </div>
-            <div className="rise rise-3 absolute -right-3 -top-5 hidden items-center gap-2 rounded-full bg-white px-3.5 py-2 text-sm font-medium text-ink-900 shadow-[var(--shadow-lift)] sm:flex">
-              <BadgeCheck size={16} className="text-sky-600" /> Companies House record checked (fictional)
-            </div>
-          </div>
+          <RecordExtract />
         </div>
       </section>
 
@@ -184,7 +125,7 @@ export default function Home() {
       {/* 3. Interactive marketplace demo */}
       <section aria-labelledby="h-try" className="bg-white py-20">
         <div className="mx-auto max-w-7xl px-6">
-          <SectionHead id="h-try" eyebrow="Try it" title="Browse the marketplace" sub="This is the real interface with fictional data. Pick a strategy." />
+          <SectionHead id="h-try" eyebrow="Try it" title="Browse the marketplace" sub="The real interface, with fictional data." />
           <MarketplaceTeaser />
         </div>
       </section>
@@ -194,7 +135,7 @@ export default function Home() {
         <SectionHead
           id="h-ops"
           eyebrow="Featured operators"
-          title="Track records you can read in seconds"
+          title="Operators and their records"
           sub="Repayments, delays, defaults and disputes, side by side. Negative history can never be deleted."
           link={{ href: "/marketplace?tab=operators", label: "All operators" }}
         />
@@ -212,8 +153,8 @@ export default function Home() {
         <SectionHead
           id="h-devs"
           eyebrow="Featured developments"
-          title="Every number adds up"
-          sub="Cost stack, funding need, loan to value, downside scenarios and risks on every listing. No headline rates, ever."
+          title="Developments seeking capital"
+          sub="Each listing shows the costs, the funding sought, loan to value, what happens if values fall, and the risks. Never a rate."
           link={{ href: "/marketplace", label: "All developments" }}
         />
         <ul className="grid gap-5 md:grid-cols-3">
@@ -228,27 +169,14 @@ export default function Home() {
         </ul>
       </section>
 
-      {/* 6. Map */}
-      <section aria-labelledby="h-map" className="bg-night py-20 text-white">
-        <div className="mx-auto max-w-7xl px-6">
-          <SectionHead id="h-map" eyebrow="Across the UK" title="Operators from Glasgow to the Isle of Wight" sub="Hover or tab through the pins. Every location here is fictional." dark />
-          <UkMap developments={DEVELOPMENTS} tone="dark" />
-        </div>
-      </section>
-
       {/* 7. How it works */}
       <section id="how" aria-labelledby="h-how" className="mx-auto max-w-7xl scroll-mt-6 px-6 py-20">
-        <SectionHead id="h-how" eyebrow="How it works" title="Discover. Check. Agree privately. Track together." />
-        <ol className="grid gap-5 md:grid-cols-4">
+        <SectionHead id="h-how" eyebrow="How it works" title="How it works" />
+        <ol className="grid gap-8 md:grid-cols-4">
           {STEPS.map((s, i) => (
-            <li key={s.t} className="rounded-[var(--radius-card)] border border-line bg-white p-6">
-              <div className="flex items-center justify-between">
-                <span className="grid h-11 w-11 place-items-center rounded-full bg-brick-50 text-brick-600">
-                  <s.icon size={20} aria-hidden="true" />
-                </span>
-                <span className="num font-display text-3xl text-ink-200">{i + 1}</span>
-              </div>
-              <h3 className="mt-5 font-semibold text-ink-900">{s.t}</h3>
+            <li key={s.t} className="border-t-2 border-ink-900 pt-4">
+              <span className="num font-display text-2xl text-ink-900">{i + 1}</span>
+              <h3 className="mt-2 font-semibold text-ink-900">{s.t}</h3>
               <p className="mt-2 text-sm leading-relaxed text-ink-700">{s.d}</p>
             </li>
           ))}
@@ -261,7 +189,7 @@ export default function Home() {
           <SectionHead
             id="h-checks"
             eyebrow="Verification and security"
-            title="Every badge says what was checked, and what it doesn't mean"
+            title="What we check, and what each check doesn't tell you"
             sub="No check is a credit check, a guarantee or an audit. Nobody can pay for a better result."
           />
           <div className="grid gap-6 lg:grid-cols-3">
@@ -310,7 +238,7 @@ export default function Home() {
       {/* 10. FAQ */}
       <section aria-labelledby="h-faq" className="bg-white py-20">
         <div className="mx-auto grid max-w-7xl gap-10 px-6 lg:grid-cols-[1fr_2fr]">
-          <SectionHead id="h-faq" eyebrow="Questions" title="The honest answers" />
+          <SectionHead id="h-faq" eyebrow="Questions" title="Questions" />
           <div className="divide-y divide-line border-y border-line">
             {FAQ.map((f) => (
               <details key={f.q} className="group py-4">
@@ -331,7 +259,7 @@ export default function Home() {
       <section id="regulation" aria-labelledby="h-reg" className="mx-auto max-w-7xl scroll-mt-6 px-6 py-20">
         <div className="grid gap-8 overflow-hidden rounded-[1.5rem] bg-night text-white lg:grid-cols-[1.2fr_1fr]">
           <div className="p-8 sm:p-12">
-            <p className="text-sm font-semibold uppercase tracking-[0.14em] text-brick-500">Demonstration mode</p>
+            <p className="text-sm font-semibold text-brick-500">Demonstration mode</p>
             <h2 id="h-reg" className="mt-3 font-serif text-[2.4rem] leading-[1.05] sm:text-[3rem]">
               Built in the open. Introductions are switched off for real users.
             </h2>
@@ -368,19 +296,18 @@ export default function Home() {
   );
 }
 
-function SectionHead({ id, eyebrow, title, sub, link, dark }: { id: string; eyebrow: string; title: string; sub?: string; link?: { href: string; label: string }; dark?: boolean }) {
+function SectionHead({ id, title, sub, link, dark }: { id: string; eyebrow?: string; title: string; sub?: string; link?: { href: string; label: string }; dark?: boolean }) {
   return (
     <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
       <div className="max-w-2xl">
-        <p className={`text-sm font-semibold uppercase tracking-[0.12em] ${dark ? "text-brick-500" : "text-brick-600"}`}>{eyebrow}</p>
-        <h2 id={id} className={`mt-2 font-display text-[1.9rem] leading-tight sm:text-[2.4rem] ${dark ? "text-white" : "text-ink-900"}`}>
+        <h2 id={id} className={`font-display text-[1.9rem] leading-tight sm:text-[2.4rem] ${dark ? "text-white" : "text-ink-900"}`}>
           {title}
         </h2>
         {sub && <p className={`mt-2 ${dark ? "text-white/70" : "text-ink-700"}`}>{sub}</p>}
       </div>
       {link && (
         <Link href={link.href} className={`inline-flex items-center gap-1 text-sm font-semibold hover:underline ${dark ? "text-white" : "text-ink-900"}`}>
-          {link.label} <ArrowRight size={15} aria-hidden="true" />
+          {link.label}
         </Link>
       )}
     </div>
@@ -389,24 +316,23 @@ function SectionHead({ id, eyebrow, title, sub, link, dark }: { id: string; eyeb
 
 function Pathway({ photo, eyebrow, title, points, href, cta }: { photo: string; eyebrow: string; title: string; points: string[]; href: string; cta: string }) {
   return (
-    <article className="lift group relative overflow-hidden rounded-[1.5rem] bg-night text-white">
-      <div className="absolute inset-0 opacity-45 transition-opacity group-hover:opacity-55">
+    <article className="lift relative grid overflow-hidden rounded-[var(--radius-card)] border border-line bg-white sm:grid-cols-[11rem_minmax(0,1fr)]">
+      <div className="relative hidden sm:block">
         <Photo stem={photo} alt="" />
       </div>
-      <div className="absolute inset-0 bg-gradient-to-t from-night via-night/80 to-night/20" />
-      <div className="relative flex min-h-[26rem] flex-col justify-end p-8">
-        <p className="text-sm font-semibold uppercase tracking-[0.12em] text-brick-500">{eyebrow}</p>
-        <h3 className="mt-2 font-serif text-[2.1rem] leading-[1.05]">{title}</h3>
-        <ul className="mt-4 space-y-1.5 text-sm text-white/80">
+      <div className="p-6">
+        <p className="text-sm text-ink-600">{eyebrow}</p>
+        <h3 className="mt-1 font-display text-[1.6rem] leading-tight text-ink-900">{title}</h3>
+        <ul className="mt-4 space-y-1.5 text-sm text-ink-700">
           {points.map((p) => (
             <li key={p} className="flex gap-2">
-              <BadgeCheck size={16} className="mt-0.5 shrink-0 text-white/60" aria-hidden="true" />
+              <span className="mt-2 h-1 w-3 shrink-0 bg-ink-300" aria-hidden="true" />
               {p}
             </li>
           ))}
         </ul>
-        <Link href={href} className="mt-6 inline-flex items-center gap-1 font-semibold after:absolute after:inset-0">
-          {cta} <ArrowRight size={16} aria-hidden="true" />
+        <Link href={href} className="mt-5 inline-block font-semibold text-ink-900 underline underline-offset-4 after:absolute after:inset-0">
+          {cta}
         </Link>
       </div>
     </article>
