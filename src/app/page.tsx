@@ -35,7 +35,7 @@ const CHECKS = [
 
 const VISION = [
   { t: "Track existing loans and confirm milestones", d: "Both sides confirm each step. Disputes and delays are recorded and stay.", s: "Live", live: true },
-  { t: "Build and share a track record", d: "One link showing every recorded loan, which ones lenders confirmed, and the gaps.", s: "Being built", live: false },
+  { t: "Build and share a track record", d: "One link showing every recorded loan, which ones lenders confirmed, and the gaps.", s: "Live for signed-in members", live: true },
   { t: "Find private lenders, discover operators, raise finance", d: "Switched on only once a specialist solicitor confirms in writing it can be done lawfully.", s: "Coming soon, if lawful", live: false },
 ];
 

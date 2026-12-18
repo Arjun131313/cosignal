@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: "Discovery preview (not live)" };
 
 const STAGES = [
   { t: "Record loans and confirm each step", d: "Both sides confirm every milestone. Delays and disputes stay on the record.", s: "Live" },
-  { t: "Share a track record", d: "Operators share one link showing what lenders have confirmed, with gaps shown.", s: "Being built" },
+  { t: "Share a track record", d: "Operators share one link showing what lenders have confirmed, with gaps shown.", s: "Live for signed-in members" },
   { t: "Find lenders and operators, and raise finance", d: "Lenders browse operators by their confirmed record. Operators say what they are raising.", s: "Coming soon, if lawful" },
 ];
 

@@ -160,6 +160,47 @@ export type MilestoneStateRow = {
   investor_position: "confirm" | "dispute" | null;
 };
 
+// Stage 3a: track record, built only from loan records.
+export type TrackRecordBasis = "both" | "self_reported";
+export type TrackRecordOutcome = "repaid_on_time" | "repaid_late" | "overdue" | "outstanding";
+
+export type MyTrackRecordRow = {
+  deal_id: string;
+  title: string;
+  basis: TrackRecordBasis;
+  amount_pounds: number;
+  start_on: string;
+  due_on: string;
+  terms_match: boolean | null;
+  outcome: TrackRecordOutcome;
+  delay_reported: boolean;
+  disputed: boolean;
+  lender_ref: number | null;
+};
+
+export type SharedTrackRecordRow = {
+  operator_id: string;
+  basis: TrackRecordBasis;
+  amount_pounds: number;
+  start_month: string;
+  due_month: string;
+  outcome: TrackRecordOutcome;
+  delay_reported: boolean;
+  disputed: boolean;
+  /** Totals for the whole record, repeated on every row. */
+  repeat_lenders: number;
+  repeat_lenders_confirmed: number;
+  terms_differ: number;
+};
+
+export type TrackRecordShareRow = {
+  id: string;
+  operator_id: string;
+  label: string;
+  created_at: string;
+  revoked_at: string | null;
+};
+
 type TermsArgs = { p_amount_pounds: number; p_rate_pct: number; p_term_months: number; p_start_on: string };
 
 type Table<Row, Insert, Update> = {
@@ -201,6 +242,8 @@ export type Database = {
       milestone_events: Table<MilestoneEventRow, never, never>;
       // Members may insert their own messages (deal_id, sender_id, body only). Never update or delete.
       deal_messages: Table<DealMessageRow, Pick<DealMessageRow, "deal_id" | "sender_id" | "body">, never>;
+      // Stage 3a: read-only for the operator who owns them (token hash is never readable).
+      track_record_shares: Table<TrackRecordShareRow, never, never>;
     };
     Views: {
       operator_public_profiles: {
@@ -231,6 +274,11 @@ export type Database = {
         Returns: number;
       };
       deal_milestone_states: { Args: { p_deal_id: string }; Returns: MilestoneStateRow[] };
+      my_track_record: { Args: Record<string, never>; Returns: MyTrackRecordRow[] };
+      track_record_for_share: { Args: { p_token: string }; Returns: SharedTrackRecordRow[] };
+      create_track_record_share: { Args: { p_label: string }; Returns: { share_id: string; token: string }[] };
+      revoke_track_record_share: { Args: { p_share_id: string }; Returns: undefined };
+      my_track_record_share_views: { Args: Record<string, never>; Returns: { share_id: string; views: number }[] };
     };
     Enums: {
       member_role: MemberRole;

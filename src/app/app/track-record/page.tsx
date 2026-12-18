@@ -1,0 +1,129 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { Suspense } from "react";
+import { formatDate } from "@/lib/format";
+import { requireMember } from "@/lib/session";
+import { loansFromOwnRecord, recordGaps } from "@/lib/track-record";
+import { BasisBar, GapsNotice, LoanHistoryTable, MaturityCalendar, RecordFigures, RepaidChartCard } from "@/components/track-record";
+import { Card, Notice, PageHeader, PageSkeleton, SectionTitle, buttonClass } from "@/components/ui";
+import { CreateShareForm, RevokeShareButton } from "./forms";
+
+export const metadata: Metadata = { title: "Your track record" };
+
+async function Content() {
+  const { supabase, ctx } = await requireMember("/app/track-record");
+  if (!ctx.roles.includes("operator")) {
+    return (
+      <>
+        <PageHeader title="Track record" />
+        <Notice kind="warn">Track records are for operators. If someone shared one with you, open the link they sent.</Notice>
+      </>
+    );
+  }
+  const [{ data: rows }, { data: shares }, { data: views }] = await Promise.all([
+    supabase.rpc("my_track_record"),
+    supabase.from("track_record_shares").select("id, operator_id, label, created_at, revoked_at").order("created_at", { ascending: false }),
+    supabase.rpc("my_track_record_share_views"),
+  ]);
+  const loans = loansFromOwnRecord(rows ?? []);
+  const viewsById = new Map((views ?? []).map((v) => [v.share_id, v]));
+  const today = new Date().toISOString().slice(0, 10);
+
+  return (
+    <>
+      <PageHeader
+        title="Your track record"
+        sub="Built only from your loan records. You cannot type figures in here: a loan counts as confirmed by both only when the lender has joined the record and recorded the same terms. Delays and disputes stay on it for good."
+      />
+      {loans.length === 0 ? (
+        <Card className="border-dashed text-center">
+          <p className="font-semibold text-ink-900">No loans recorded yet</p>
+          <p className="mt-1 text-sm text-ink-700">Record a loan and invite the lender. Your track record builds as you both confirm each step.</p>
+          <Link href="/app/deals/new" className={buttonClass("primary", "md", "mt-4")}>
+            Record a loan
+          </Link>
+        </Card>
+      ) : (
+        <div className="grid gap-6">
+          <Card>
+            <SectionTitle>How we know about each loan</SectionTitle>
+            <BasisBar loans={loans} />
+          </Card>
+          <div className="grid gap-6 lg:grid-cols-[1.25fr_1fr] [&>*]:min-w-0">
+            <Card>
+              <SectionTitle>Repayment record</SectionTitle>
+              <RecordFigures loans={loans} />
+            </Card>
+            <div className="grid content-start gap-6">
+              <GapsNotice loans={loans} gaps={recordGaps(rows ?? [])} />
+              <RepaidChartCard loans={loans} />
+            </div>
+          </div>
+          <MaturityCalendar loans={loans} asOf={today} />
+          <Card>
+            <SectionTitle>Every recorded loan</SectionTitle>
+            <LoanHistoryTable loans={loans} />
+            <p className="mt-4 text-xs text-ink-500">
+              People you share this with see amounts rounded to the nearest £5,000, months instead of exact dates, and no loan names, lenders or
+              interest rates.
+            </p>
+          </Card>
+        </div>
+      )}
+
+      <section aria-labelledby="share-title" className="mt-10">
+        <Card>
+          <h2 id="share-title" className="text-lg font-semibold text-ink-900">
+            Share your track record
+          </h2>
+          <p className="mb-4 mt-1 max-w-2xl text-sm text-ink-700">
+            Make a separate link for each person or group, so you can turn one off without affecting the others. For now, only signed-in members can
+            open a link. A good record does not promise future repayment, and sharing it is not an offer to borrow.
+          </p>
+          <CreateShareForm />
+          {shares && shares.length > 0 && (
+            <div className="mt-6 overflow-x-auto" role="region" aria-label="Your links" tabIndex={0}>
+              <table className="w-full min-w-[32rem] text-sm">
+                <thead>
+                  <tr className="border-b border-line text-left text-xs text-ink-500">
+                    <th scope="col" className="py-2 pr-4 font-medium">Link for</th>
+                    <th scope="col" className="py-2 pr-4 font-medium">Made</th>
+                    <th scope="col" className="py-2 pr-4 font-medium">Opened</th>
+                    <th scope="col" className="py-2 font-medium">
+                      <span className="sr-only">Action</span>
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {shares.map((s) => {
+                    const v = viewsById.get(s.id);
+                    return (
+                      <tr key={s.id} className="border-b border-line/70 last:border-b-0">
+                        <th scope="row" className="py-2.5 pr-4 text-left font-medium text-ink-900">{s.label}</th>
+                        <td className="py-2.5 pr-4 text-ink-700">{formatDate(s.created_at)}</td>
+                        <td className="py-2.5 pr-4 text-ink-700">
+                          {v && Number(v.views) > 0 ? `${v.views} ${Number(v.views) === 1 ? "time" : "times"}` : "Not yet"}
+                        </td>
+                        <td className="py-2.5 text-right">
+                          {s.revoked_at ? <span className="text-xs text-ink-500">Turned off {formatDate(s.revoked_at)}</span> : <RevokeShareButton shareId={s.id} label={s.label} />}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </Card>
+      </section>
+    </>
+  );
+}
+
+export default function TrackRecordPage() {
+  return (
+    <Suspense fallback={<PageSkeleton label="Loading your track record" />}>
+      <Content />
+    </Suspense>
+  );
+}

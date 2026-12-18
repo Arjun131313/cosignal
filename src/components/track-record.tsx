@@ -13,6 +13,7 @@ import {
   type ExampleLoan,
 } from "@/lib/demo-data";
 import { formatDate, formatPounds } from "@/lib/format";
+import { monthLabel } from "@/lib/track-record";
 import type { Tone } from "@/lib/milestones";
 import { BasisLegend, RepaidByYearChart } from "./charts";
 import { TonePill } from "./deal-ui";
@@ -22,7 +23,7 @@ const CONFIRMED: Basis[] = ["both", "verified"];
 
 /** Green only for outcomes both parties confirmed. Self-reported stays neutral. */
 function outcomeTone(l: ExampleLoan): Tone {
-  if (l.outcome === "defaulted") return "rust";
+  if (l.outcome === "defaulted" || l.outcome === "overdue") return "rust";
   if (l.outcome === "repaid_late") return "amber";
   if (l.outcome === "outstanding" || l.basis === "self_reported") return "neutral";
   return "signal";
@@ -42,16 +43,28 @@ export function BasisTag({ basis }: { basis: Basis }) {
  * both parties confirmed. Readers can see at once how much rests on the
  * operator's word alone.
  */
-export function RecordFigures({ loans }: { loans: readonly ExampleLoan[] }) {
+export function RecordFigures({
+  loans,
+  repeatLenders,
+}: {
+  loans: readonly ExampleLoan[];
+  /** Totals from the database for shared records, which carry no per-loan lender. */
+  repeatLenders?: { all: number; confirmed: number };
+}) {
   const all = trackRecord(loans);
   const conf = trackRecord(loans, CONFIRMED);
+  if (repeatLenders) {
+    all.repeatLenders = repeatLenders.all;
+    conf.repeatLenders = repeatLenders.confirmed;
+  }
   const rows: [string, string, string][] = [
     ["Loans recorded", String(all.loans), String(conf.loans)],
     ["Capital borrowed", formatPounds(all.borrowedPounds), formatPounds(conf.borrowedPounds)],
     ["Capital repaid", formatPounds(all.repaidPounds), formatPounds(conf.repaidPounds)],
-    ["Capital not yet due", formatPounds(all.outstandingPounds), formatPounds(conf.outstandingPounds)],
+    ["Capital not yet repaid", formatPounds(all.outstandingPounds), formatPounds(conf.outstandingPounds)],
     ["Repaid on time", `${all.onTime} of ${all.closed}`, `${conf.onTime} of ${conf.closed}`],
     ["Repaid late", String(all.late), String(conf.late)],
+    ...(all.overdue ? ([["Past due, repayment not confirmed", String(all.overdue), String(conf.overdue)]] as [string, string, string][]) : []),
     ["Defaults", String(all.defaulted), String(conf.defaulted)],
     ["Lenders who lent again", String(all.repeatLenders), String(conf.repeatLenders)],
     ["Average lender review", all.averageReview ? `${all.averageReview} out of 5 (${all.reviews})` : "None yet", conf.averageReview ? `${conf.averageReview} out of 5 (${conf.reviews})` : "None yet"],
@@ -95,7 +108,7 @@ export function RecordFigures({ loans }: { loans: readonly ExampleLoan[] }) {
 /** The mix of sources, as one proportional bar with counts. */
 export function BasisBar({ loans }: { loans: readonly ExampleLoan[] }) {
   const r = trackRecord(loans);
-  const order: Basis[] = ["verified", "both", "self_reported"];
+  const order = (["verified", "both", "self_reported"] as Basis[]).filter((b) => b !== "verified" || r.byBasis.verified > 0);
   return (
     <div>
       <div className="flex h-2.5 overflow-hidden rounded-full bg-ink-100" aria-hidden="true">
@@ -119,9 +132,10 @@ export function BasisBar({ loans }: { loans: readonly ExampleLoan[] }) {
 
 export function RepaidChartCard({ loans }: { loans: readonly ExampleLoan[] }) {
   const data = repaidByYear(loans);
+  const hideVerified = !loans.some((l) => l.basis === "verified");
   return (
     <Card>
-      <SectionTitle aside={<BasisLegend />}>Capital repaid each year</SectionTitle>
+      <SectionTitle aside={<BasisLegend hideVerified={hideVerified} />}>Capital repaid each year</SectionTitle>
       <RepaidByYearChart data={data} />
       <div className="sr-only">
       <table>
@@ -150,7 +164,7 @@ export function RepaidChartCard({ loans }: { loans: readonly ExampleLoan[] }) {
   );
 }
 
-export function GapsNotice({ loans, projectsBeforeJoining }: { loans: readonly ExampleLoan[]; projectsBeforeJoining: number }) {
+export function GapsNotice({ loans, projectsBeforeJoining = 0, gaps }: { loans: readonly ExampleLoan[]; projectsBeforeJoining?: number; gaps?: string[] }) {
   return (
     <section aria-labelledby="gaps-title" className="rounded-[var(--radius-card)] border border-amber-600/30 bg-amber-50 p-5 sm:p-6">
       <h2 id="gaps-title" className="flex items-center gap-2 text-lg font-semibold text-amber-700">
@@ -158,7 +172,7 @@ export function GapsNotice({ loans, projectsBeforeJoining }: { loans: readonly E
         What this record does not show
       </h2>
       <ul className="mt-3 list-disc space-y-1.5 pl-5 text-sm text-ink-800">
-        {reportingGaps(loans, projectsBeforeJoining).map((g) => (
+        {(gaps ?? reportingGaps(loans, projectsBeforeJoining)).map((g) => (
           <li key={g}>{g}</li>
         ))}
       </ul>
@@ -208,7 +222,7 @@ export function MaturityCalendar({ loans, asOf = EXAMPLE_AS_OF }: { loans: reado
   );
 }
 
-export function LoanHistoryTable({ loans }: { loans: readonly ExampleLoan[] }) {
+export function LoanHistoryTable({ loans, monthOnly = false }: { loans: readonly ExampleLoan[]; monthOnly?: boolean }) {
   const sorted = [...loans].sort((a, b) => b.started.localeCompare(a.started));
   return (
     <div className="overflow-x-auto" role="region" aria-label="Every recorded loan, scrolls sideways" tabIndex={0}>
@@ -228,7 +242,7 @@ export function LoanHistoryTable({ loans }: { loans: readonly ExampleLoan[] }) {
             <tr key={l.ref} className="border-b border-line/70 last:border-b-0">
               <th scope="row" className="py-2.5 pr-4 text-left font-normal text-ink-900">{l.project}</th>
               <td className="num py-2.5 pr-4 text-right">{formatPounds(l.amountPounds)}</td>
-              <td className="py-2.5 pr-4 whitespace-nowrap text-ink-700">{formatDate(l.due)}</td>
+              <td className="py-2.5 pr-4 whitespace-nowrap text-ink-700">{monthOnly ? monthLabel(l.due) : formatDate(l.due)}</td>
               <td className="py-2.5 pr-4">
                 <TonePill tone={outcomeTone(l)}>
                   {OUTCOME_LABELS[l.outcome]}

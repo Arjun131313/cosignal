@@ -138,6 +138,13 @@ test("the sample profile separates confirmed from self-reported and shows its ga
   await expect(page.getByText("ZZ000042")).toBeVisible();
 });
 
+test("signed-out visitors to track records and shared links are sent to sign-in", async ({ page }) => {
+  await page.goto("/app/track-record");
+  await expect(page).toHaveURL(/\/sign-in\?next=%2Fapp%2Ftrack-record$/);
+  await page.goto("/app/shared/0123456789abcdef0123456789abcdef");
+  await expect(page).toHaveURL(/\/sign-in\?next=%2Fapp%2Fshared%2F0123456789abcdef0123456789abcdef$/);
+});
+
 test("the discovery preview is clearly not live, shows no rates, and sends nothing", async ({ page }) => {
   await page.goto("/discover");
   await expect(page.getByText("Gated: coming soon, not live.")).toBeVisible();

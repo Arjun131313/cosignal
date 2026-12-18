@@ -30,7 +30,7 @@ export default function SignInPage(props: PageProps<"/sign-in">) {
       <h1 className="font-display text-3xl">Sign in</h1>
       {!isSupabaseConfigured() && <SetupNotice />}
       <div className="grid gap-4 rounded-[var(--radius-card)] border border-line bg-white p-5">
-        <Suspense fallback={<SignInForm next="/app" />}>
+        <Suspense fallback={<SignInForm />}>
           <SignInContent searchParams={props.searchParams} />
         </Suspense>
       </div>

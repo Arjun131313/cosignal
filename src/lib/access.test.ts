@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { aalRedirect, isProtectedPath, memberRedirect, safeNextPath, signInRedirect } from "./access";
+import { aalRedirect, isProtectedPath, memberRedirect, nextFromReferer, safeNextPath, signInRedirect } from "./access";
 
 const base = { roles: [] as ("investor" | "operator" | "builder")[], staffRoles: [] as ("admin" | "reviewer")[], currentLevel: "aal1", nextLevel: "aal1" };
 
@@ -70,5 +70,19 @@ describe("paths", () => {
   });
   it("builds the sign-in redirect", () => {
     expect(signInRedirect("/app/company", "?x=1")).toBe("/sign-in?next=%2Fapp%2Fcompany%3Fx%3D1");
+  });
+});
+
+describe("nextFromReferer", () => {
+  it("reads next from this site's sign-in page only", () => {
+    expect(nextFromReferer("https://cosignal.test/sign-in?next=%2Fapp%2Ftrack-record", "cosignal.test")).toBe("/app/track-record");
+    expect(nextFromReferer("https://evil.example/sign-in?next=%2Fapp", "cosignal.test")).toBeNull();
+    expect(nextFromReferer("https://cosignal.test/other?next=%2Fapp", "cosignal.test")).toBeNull();
+    expect(nextFromReferer("not a url", "cosignal.test")).toBeNull();
+    expect(nextFromReferer(null, "cosignal.test")).toBeNull();
+  });
+
+  it("still goes through safeNextPath", () => {
+    expect(safeNextPath(nextFromReferer("https://cosignal.test/sign-in?next=%2F%2Fevil.example", "cosignal.test"))).toBe("/app");
   });
 });
