@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { CalendarClock, FileText, Link2, ShieldCheck } from "lucide-react";
+import { CalendarClock, FileText, Link2, Search, ShieldCheck } from "lucide-react";
 import { PublicHero, PublicPage } from "@/components/site-chrome";
 import { DashboardPreview } from "@/components/dashboard-preview";
 import { buttonClass } from "@/components/ui";
@@ -25,6 +25,13 @@ const BENEFITS = [
     t: "Never lose track of a repayment date",
     d: "A dashboard and calendar of every loan you have outstanding, with reminders before each one is due.",
     now: false,
+  },
+  {
+    icon: Search,
+    t: "Discovery: finding lenders (not live, only if lawful)",
+    d: "Lenders could find you by your confirmed record. It stays switched off unless a written legal assessment says it can be done lawfully.",
+    now: false,
+    tagInTitle: true,
   },
   {
     icon: FileText,
@@ -72,7 +79,7 @@ export default function ForOperatorsPage() {
               </span>
               <div>
                 <h3 className="font-semibold text-ink-900">
-                  {b.t} {!b.now && <span className="ml-1 text-xs font-normal text-ink-500">(coming)</span>}
+                  {b.t} {!b.now && !("tagInTitle" in b) && <span className="ml-1 text-xs font-normal text-ink-500">(coming)</span>}
                 </h3>
                 <p className="mt-1 text-ink-700">{b.d}</p>
               </div>
@@ -105,8 +112,12 @@ export default function ForOperatorsPage() {
 
       <section className="mx-auto max-w-6xl px-6 py-14">
         <p className="max-w-3xl text-sm text-ink-500">
-          We do not find you lenders, list your projects or arrange finance. Any loan is agreed privately between you and the lender, with your own
-          solicitors. We never hold or move money.
+          Today we do not find you lenders, list your projects or arrange finance. Finding lenders and raising finance through the site is{" "}
+          <Link href="/discover" className="font-semibold text-ink-900 underline underline-offset-2">
+            coming soon
+          </Link>
+          , only once a specialist solicitor confirms in writing that it can be done lawfully. Any loan is agreed privately between you and the
+          lender, with your own solicitors. We never hold or move money.
         </p>
       </section>
     </PublicPage>
