@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { isSupabaseConfigured } from "@/lib/env";
 import { SetupNotice } from "@/components/setup-notice";
+import { PROPOSITION } from "@/lib/proposition";
 import { SignUpForm } from "../forms";
 
 export const metadata: Metadata = { title: "Create an account" };
@@ -8,7 +9,11 @@ export const metadata: Metadata = { title: "Create an account" };
 export default function SignUpPage() {
   return (
     <div className="grid gap-5">
-      <h1 className="font-display text-3xl">Create an account</h1>
+      <div>
+        <h1 className="font-display text-3xl">Create an account</h1>
+        <p className="mt-2 text-ink-700">{PROPOSITION.short}</p>
+        <p className="mt-2 text-sm text-ink-500">Free for capital investors. Operators choose a plan after their checks.</p>
+      </div>
       {!isSupabaseConfigured() && <SetupNotice />}
       <div className="rounded-[var(--radius-card)] border border-line bg-white p-5">
         <SignUpForm />

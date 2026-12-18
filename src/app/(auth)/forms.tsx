@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useActionState, useSyncExternalStore } from "react";
-import { BRAND } from "@/lib/brand";
+import { SIGN_UP_ACKNOWLEDGEMENT } from "@/lib/proposition";
 import type { FormState } from "@/lib/validation";
 import { Button, Field, FormMessage } from "@/components/ui";
 import { resetRequestAction, signInAction, signUpAction, updatePasswordAction } from "./actions";
@@ -22,9 +22,7 @@ export function SignUpForm() {
       <div className="grid gap-1">
         <label className="flex items-start gap-2 text-sm">
           <input type="checkbox" name="terms" className="mt-1" aria-invalid={e.terms?.length ? true : undefined} aria-describedby={e.terms?.length ? "terms-error" : undefined} />
-          <span>
-            I understand {BRAND} only records loans agreed elsewhere. It never holds or moves money and does not give advice.
-          </span>
+          <span>{SIGN_UP_ACKNOWLEDGEMENT}</span>
         </label>
         {e.terms?.length ? (
           <p id="terms-error" className="text-sm text-rust-700">

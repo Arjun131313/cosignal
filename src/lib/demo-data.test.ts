@@ -33,8 +33,8 @@ describe("trackRecord", () => {
     expect(all.late).toBe(1);
     expect(all.defaulted).toBe(0);
     expect(all.closed).toBe(all.onTime + all.late + all.defaulted + all.overdue);
-    // Lender A (4 loans), B (2) and C (2) lent more than once.
-    expect(all.repeatLenders).toBe(3);
+    // Lenders A, B, C, E, H and L lent more than once.
+    expect(all.repeatLenders).toBe(6);
   });
 
   it("can be limited to confirmed loans so self-reported ones do not inflate the record", () => {
@@ -64,16 +64,16 @@ describe("reportingGaps", () => {
   });
 
   it("names self-reported loans and earlier projects", () => {
-    const gaps = reportingGaps(EXAMPLE_LOANS, 4).join(" ");
-    expect(gaps).toContain("3 of 12 loans were entered by the operator only");
-    expect(gaps).toContain("completed 4 projects before joining");
+    const gaps = reportingGaps(EXAMPLE_LOANS, 3).join(" ");
+    expect(gaps).toContain("3 of 22 loans were entered by the operator only");
+    expect(gaps).toContain("completed 3 projects before joining");
   });
 });
 
 describe("charts and calendar", () => {
   it("groups repaid capital by year and basis", () => {
     const rows = repaidByYear(EXAMPLE_LOANS);
-    expect(rows.map((r) => r.year)).toEqual(["2024", "2025", "2026"]);
+    expect(rows.map((r) => r.year)).toEqual(["2020", "2021", "2022", "2023", "2024", "2025", "2026"]);
     const total = rows.reduce((s, r) => s + r.self_reported + r.both + r.verified, 0);
     expect(total).toBe(trackRecord(EXAMPLE_LOANS).repaidPounds);
   });
@@ -81,7 +81,7 @@ describe("charts and calendar", () => {
   it("lists outstanding loans soonest first", () => {
     const due = maturities(EXAMPLE_LOANS).map((l) => l.due);
     expect(due).toEqual([...due].sort());
-    expect(due).toHaveLength(3);
+    expect(due).toHaveLength(6);
   });
 });
 

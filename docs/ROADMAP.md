@@ -6,6 +6,21 @@ Agreed by the founder on 18 December 2026, after an outside review of the produc
 
 The founder reset the direction: the marketplace (discovering operators and developments, building relationships) is the core product. Verification, reputation, transparency and project tracking are what make it different. The marketplace now runs in demonstration mode with fictional data at /marketplace, with investor and operator dashboards at /demo/investor and /demo/operator. A demonstration banner sits on every public page; introductions and investment are switched off for real users until written specialist regulatory advice. The old /discover preview redirects to /marketplace.
 
+## Ten-phase programme (18 December 2026, 18:25)
+
+Adopted by the founder after a third outside review. North star: two fictional users complete the whole journey (sign-up, checks, discovery, introduction, messaging and document room, terms agreed privately, two-key milestones, construction updates, repayment or dispute, reviews) in the demonstration with no disabled buttons. Proof of funds and identity checks are simulated; nothing paid without the founder's approval. Each phase is its own pull request.
+
+1. One proposition on every page and one dataset for every figure (this phase: Fernhollow loan book, refinance downside, listing security).
+2. Design system and mobile (menu, overflow, banner, less text, About, Contact, Support, Trust Centre).
+3. Investor and operator onboarding with simulated checks.
+4. Development listing creation and investor discovery (investor profiles by opt-in, no balances or documents).
+5. Simulated introductions, messaging and document rooms.
+6. Financial analysis tools (sensitivity on value, costs, interest, delay, refinance loan to value, rent, interest cover, break-even, shortfall).
+7. Investor and operator dashboards complete.
+8. Administration and fraud controls.
+9. Security, privacy and regulatory assessments, before anything goes live.
+10. Private beta.
+
 ## Where we are
 
 - Stage 1 (merged): sign-in, roles, profiles, two-step sign-in, Companies House check.

@@ -15,7 +15,6 @@ import {
   OPERATOR_REPAYMENTS,
   averageRating,
   compactPounds,
-  developmentBySlug,
   developmentsFor,
   disclosureScore,
   operatorBySlug,
@@ -41,7 +40,7 @@ const NAV = [
 export default function OperatorDashboard() {
   const o = operatorBySlug("fernhollow")!;
   const devs = developmentsFor(o.slug);
-  const owed = OPERATOR_REPAYMENTS.filter((r) => r.state !== "Repaid early");
+  const owed = OPERATOR_REPAYMENTS.filter((r) => r.state === "On track");
   const views = OPERATOR_PROFILE_VIEWS.at(-1)!;
   const passed = o.checks.filter((c) => c.state === "passed").length;
   const ds = disclosureScore(o);
@@ -75,7 +74,7 @@ export default function OperatorDashboard() {
         <section id="overview" aria-label="Overview" className="grid scroll-mt-6 grid-cols-2 gap-4 xl:grid-cols-4">
           <Kpi label="Profile views this month" value={String(views.views)} note={`${views.saves} investors saved your profile`} />
           <Kpi label="Open enquiries" value={String(OPERATOR_ENQUIRIES.length)} note="on the Sneinton HMO" />
-          <Kpi label="Capital outstanding" value={compactPounds(owed.reduce((s, r) => s + r.capital, 0))} note={`to ${owed.length} investors`} />
+          <Kpi label="Capital outstanding" value={compactPounds(o.outstanding)} note={`${owed.length} loans, ${new Set(owed.map((r) => r.investor)).size} investors`} />
           <Kpi label="Repaid on time" value={`${o.repaidOnTime} of ${o.loansDue}`} note="confirmed by both" tone="good" />
         </section>
 
@@ -121,16 +120,16 @@ export default function OperatorDashboard() {
           <Panel id="calendar" title="Repayment calendar" sub="Capital you have agreed to repay, by investor.">
             <ul className="space-y-2.5 text-sm">
               {OPERATOR_REPAYMENTS.map((r) => (
-                <li key={r.investor} className="flex items-center justify-between gap-3 border-b border-line/70 pb-2.5 last:border-b-0">
+                <li key={r.ref} className="flex items-center justify-between gap-3 border-b border-line/70 pb-2.5 last:border-b-0">
                   <span>
                     <span className="block font-medium text-ink-900">{r.investor}</span>
                     <span className="text-xs text-ink-500">
-                      {developmentBySlug(r.developmentSlug)?.title} · due {formatDate(r.due)}
+                      {r.project} · due {formatDate(r.due)}
                     </span>
                   </span>
                   <span className="text-right">
                     <span className="num block font-semibold">{formatPounds(r.capital)}</span>
-                    <Tag tone={r.state === "Repaid early" ? "good" : "plain"}>{r.state}</Tag>
+                    <Tag tone={r.state === "Repaid on time" ? "good" : "plain"}>{r.state}</Tag>
                   </span>
                 </li>
               ))}

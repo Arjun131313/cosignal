@@ -3,41 +3,37 @@ import Link from "next/link";
 import { CalendarClock, FileText, Link2, Search, ShieldCheck } from "lucide-react";
 import { PublicHero, PublicPage } from "@/components/site-chrome";
 import { DashboardPreview } from "@/components/dashboard-preview";
+import { JourneySteps, LiveVersusDemo } from "@/components/proposition";
 import { buttonClass } from "@/components/ui";
+import { PROPOSITION } from "@/lib/proposition";
 
 export const metadata: Metadata = { title: "For property operators" };
 
 const BENEFITS = [
   {
     icon: ShieldCheck,
-    t: "A record your lenders have signed off",
-    d: "A loan counts as confirmed only when the lender confirms it too. Anything you enter alone is labelled as self-reported.",
-    now: true,
+    t: "A record your investors have signed off",
+    d: "A loan counts as confirmed only when the investor confirms it too. Anything you enter alone is labelled as self-reported.",
+  },
+  {
+    icon: Search,
+    t: "Be found by investors who can check you",
+    d: "Your profile and developments sit in the marketplace, with every figure tagged by its evidence. In the demonstration today.",
   },
   {
     icon: Link2,
     t: "One link to share",
-    d: "Share a link to your track record with people you choose, instead of a pile of PDFs.",
-    now: false,
+    d: "Share your track record with signed-in members instead of a pile of PDFs.",
   },
   {
     icon: CalendarClock,
     t: "Never lose track of a repayment date",
-    d: "A dashboard and calendar of every loan you have outstanding, with reminders before each one is due.",
-    now: false,
-  },
-  {
-    icon: Search,
-    t: "Discovery: finding lenders (not live, only if lawful)",
-    d: "Lenders could find you by your confirmed record. It stays switched off unless a written legal assessment says it can be done lawfully.",
-    now: false,
-    tagInTitle: true,
+    d: "A calendar of every loan you have outstanding, with reminders before each one is due and monthly reports.",
   },
   {
     icon: FileText,
-    t: "Monthly updates written for you",
-    d: "A short report for each lender on the milestones reached that month, drawn from what you have both confirmed.",
-    now: false,
+    t: "Updates investors can confirm",
+    d: "Post construction updates on each project. Investors on the loan confirm or query them, and they stay on the record.",
   },
 ];
 
@@ -45,11 +41,11 @@ export default function ForOperatorsPage() {
   return (
     <PublicPage>
       <PublicHero
-        title="Keep a track record your lenders have confirmed."
+        title="Show private investors a track record they can check."
         aside={
           <div className="flex flex-wrap gap-3 lg:justify-end">
-            <Link href="/sample-profile" className={buttonClass("secondary")}>
-              See a sample profile
+            <Link href="/demo/operator" className={buttonClass("secondary")}>
+              See the operator dashboard
             </Link>
             <Link href="/sign-up" className={buttonClass("primary")}>
               Join as a founding operator
@@ -57,11 +53,20 @@ export default function ForOperatorsPage() {
           </div>
         }
       >
-        <p>
-          Keep one clear history of the loans you have taken, with each step confirmed by you and the lender. It grows with every loan you
-          record, and you decide who sees it.
+        <p>{PROPOSITION.short}</p>
+        <p className="mt-3">
+          <Link href="/marketplace/operators/fernhollow" className="font-semibold text-ink-900 underline underline-offset-2">
+            See an example operator profile
+          </Link>
         </p>
       </PublicHero>
+
+      <section aria-labelledby="h-how" className="mx-auto max-w-6xl px-6 pb-14">
+        <h2 id="h-how" className="mb-5 font-display text-[1.6rem] leading-tight">
+          How it works
+        </h2>
+        <JourneySteps />
+      </section>
 
       <section className="mx-auto max-w-6xl px-6">
         <DashboardPreview />
@@ -78,9 +83,7 @@ export default function ForOperatorsPage() {
                 <b.icon size={20} aria-hidden="true" />
               </span>
               <div>
-                <h3 className="font-semibold text-ink-900">
-                  {b.t} {!b.now && !("tagInTitle" in b) && <span className="ml-1 text-xs font-normal text-ink-500">(coming)</span>}
-                </h3>
+                <h3 className="font-semibold text-ink-900">{b.t}</h3>
                 <p className="mt-1 text-ink-700">{b.d}</p>
               </div>
             </li>
@@ -93,14 +96,14 @@ export default function ForOperatorsPage() {
           <div>
             <h2 className="font-display text-[1.6rem] leading-tight">Honest by design</h2>
             <p className="mt-3 text-ink-700">
-              Your profile shows what you entered alone separately from what your lenders confirmed. Delays and disputes stay on it. That is what makes
+              Your profile shows what you entered alone separately from what your investors confirmed. Delays and disputes stay on it. That is what makes
               the good parts believable.
             </p>
           </div>
           <div>
             <h2 className="font-display text-[1.6rem] leading-tight">£40 a month, kept for founders</h2>
             <p className="mt-3 text-ink-700">
-              The first 50 operators pay £40 a month for as long as they stay. No commission and no fees linked to any loan.{" "}
+              The first 50 operators pay £40 a month for as long as they stay. No commission, no completion fees and no paying for a better score.{" "}
               <Link href="/pricing" className="font-semibold text-ink-900 underline underline-offset-2">
                 See pricing
               </Link>
@@ -110,14 +113,14 @@ export default function ForOperatorsPage() {
         </div>
       </section>
 
-      <section className="mx-auto max-w-6xl px-6 py-14">
-        <p className="max-w-3xl text-sm text-ink-500">
-          Today we do not find you lenders, list your projects or arrange finance. Finding lenders and raising finance through the site is{" "}
-          <Link href="/discover" className="font-semibold text-ink-900 underline underline-offset-2">
-            coming soon
-          </Link>
-          , only once a specialist solicitor confirms in writing that it can be done lawfully. Any loan is agreed privately between you and the
-          lender, with your own solicitors. We never hold or move money.
+      <section aria-labelledby="h-live" className="mx-auto max-w-6xl px-6 py-14">
+        <h2 id="h-live" className="mb-5 font-display text-[1.6rem] leading-tight">
+          What works today
+        </h2>
+        <LiveVersusDemo />
+        <p className="mt-5 max-w-3xl text-sm text-ink-500">
+          Any loan is agreed privately between you and the investor, with your own solicitors. We never hold or move money, and we take no
+          commission or completion fees.
         </p>
       </section>
     </PublicPage>

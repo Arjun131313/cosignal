@@ -1,3 +1,4 @@
+import { FERNHOLLOW_LOANS, FERNHOLLOW_SUMMARY } from "./loan-book";
 import type { DirectorRecord, Operator, Person, Review, VerificationCheck, YearPoint } from "./types";
 
 /**
@@ -116,7 +117,7 @@ export const OPERATORS: Operator[] = [
     team: team({ name: "Marcus Oyelaran", role: "Projects lead", years: 12 }, { name: "Ruth Calder", role: "Lettings and compliance", years: 7 }, { name: "Dev Patel", role: "Finance manager", years: 10 }),
     headline: "Licensed HMOs across Nottingham, with every lender repaid in full.",
     bio: "Fernhollow buys tired terraced houses near Nottingham's universities and hospitals and turns them into licensed, en-suite shared homes for young professionals. We hold the finished houses for rental income and refinance at the end of each project.",
-    background: "Nine years in residential property, including six as a chartered building surveyor. Fourteen HMOs completed, all licensed by Nottingham City Council and still under our management.",
+    background: "Nine years in residential property, including six as a chartered building surveyor. Fourteen projects completed, most of them licensed HMOs that we still manage.",
     base: { town: "Nottingham", region: "East Midlands", lat: 52.954, lng: -1.158 },
     areas: ["East Midlands"],
     yearsExperience: 9,
@@ -126,30 +127,13 @@ export const OPERATORS: Operator[] = [
     plan: "Professional",
     completed: 14,
     current: 3,
-    raised: { verified: 1_420 * k, both: 980 * k, self: 310 * k },
-    repaid: { verified: 1_180 * k, both: 760 * k, self: 240 * k },
-    outstanding: 530 * k,
-    loansDue: 22,
-    repaidOnTime: 21,
-    lateRepayments: 1,
-    defaults: 0,
+    // Every money figure, count and chart point comes from the loan book (loan-book.ts).
+    ...FERNHOLLOW_SUMMARY,
     disputes: { open: 0, resolved: 1 },
-    repeatInvestors: 11,
-    totalInvestors: 17,
-    history: history(2019, [
-      [120, 0],
-      [210, 90],
-      [260, 190],
-      [340, 240],
-      [420, 380],
-      [520, 470],
-      [610, 560],
-      [230, 250],
-    ]),
     directorHistory: [dir("Fernhollow Homes Ltd", "ZZ000042", "Director", "2017-03-14"), dir("Fernley Surveying Ltd", "ZZ000081", "Director", "2013-06-02", "2019-04-30", "Dissolved (voluntary)")],
-    checks: checks({ since: "2023-01-20", charges: [17, 17] }),
-    chargesRegistered: 17,
-    chargesRecorded: 17,
+    checks: checks({ since: "2023-01-20", charges: [FERNHOLLOW_LOANS.length, FERNHOLLOW_LOANS.length] }),
+    chargesRegistered: FERNHOLLOW_LOANS.length,
+    chargesRecorded: FERNHOLLOW_LOANS.length,
     reviews: [
       review("fh1", "Investor in Derby · member since 2023", 5, "2026-10-02", "Monthly photo updates without having to chase, and the repayment landed two weeks before the due date. The milestone record matched what I saw on site.", "beeston-five-bed-hmo"),
       review("fh2", "Investor in London · member since 2024", 5, "2026-06-18", "Second loan with Hannah. Clear about the licence timeline from the start and honest when the electrician slipped by three weeks.", "beeston-five-bed-hmo"),

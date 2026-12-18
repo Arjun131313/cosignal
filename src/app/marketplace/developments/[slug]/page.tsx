@@ -11,7 +11,12 @@ import {
   averageRating,
   compactPounds,
   developmentBySlug,
-  headroom,
+  breakEvenFall,
+  breakEvenValue,
+  committedOn,
+  downsideTable,
+  exitRate,
+  SALE_COST_RATE,
   loanToGdv,
   loanToCost,
   onTimeRate,
@@ -130,7 +135,7 @@ async function Content({ params }: { params: PageProps<"/marketplace/development
           )}
 
           <section aria-labelledby="h-docs">
-            <H2 id="h-docs" sub="Documents open to verified investors once introductions are live. Each one is labelled by how it was checked.">
+            <H2 id="h-docs" sub="Documents are listed with how each one was checked. In the demonstration they cannot be opened.">
               Documents
             </H2>
             <ul className="divide-y divide-line overflow-hidden rounded-[var(--radius-card)] border border-line bg-white">
@@ -303,32 +308,55 @@ function UseOfFunds({ d }: { d: Development }) {
 }
 
 function Scenarios({ d }: { d: Development }) {
-  const debt = d.existingBorrowing + d.fundingRequired;
+  const rows = downsideTable(d);
+  const fall = breakEvenFall(d);
+  const refinance = d.exit.route === "Refinance";
+  const how = refinance
+    ? `Assumes a refinance lender would lend ${percent(exitRate(d))} of the finished value. A refinance may be offered on worse terms, or not at all. That loan would repay ${d.existingBorrowing ? "the existing borrowing first, then " : ""}private capital.`
+    : `Assumes a sale at the finished value less about ${percent(SALE_COST_RATE)} in agent and legal costs. A sale may take longer or achieve less. That would repay ${d.existingBorrowing ? "the existing borrowing first, then " : ""}private capital.`;
   return (
     <section aria-labelledby="h-scen">
-      <H2 id="h-scen" sub="How much room there is between the finished value and everything borrowed against the property, if prices fall. This is not a forecast.">
-        Downside scenarios
+      <H2 id="h-scen" sub={`${how} Principal only: interest, fees and the cost of any delay are left out, so the real cushion is smaller. This is not a forecast.`}>
+        Downside: what the exit repays if values fall
       </H2>
-      <div className="grid gap-3 sm:grid-cols-3">
-        {d.scenarios.map((s) => {
-          const room = headroom(d, s.gdvChange);
-          const share = room / (d.gdv * (1 + s.gdvChange));
-          return (
-            <div key={s.name} className={cx("rounded-[var(--radius-card)] border p-4", room < 0 ? "border-rust-600/30 bg-rust-50" : share < 0.15 ? "border-amber-600/30 bg-amber-50" : "border-line bg-white")}>
-              <p className="text-sm font-semibold text-ink-900">{s.name}</p>
-              <p className="num mt-2 font-display text-2xl text-ink-900">{compactPounds(Math.round(d.gdv * (1 + s.gdvChange)))}</p>
-              <p className="text-xs text-ink-500">finished value</p>
-              <div className="mt-3 h-2 overflow-hidden rounded-full bg-ink-100" aria-hidden="true">
-                <div className={cx("h-full rounded-full", room < 0 ? "bg-rust-600" : "bg-ink-800")} style={{ width: `${Math.min(100, (debt / (d.gdv * (1 + s.gdvChange))) * 100)}%` }} />
-              </div>
-              <p className="num mt-2 text-sm text-ink-700">
-                {room >= 0 ? `${compactPounds(room)} above all borrowing` : `${compactPounds(-room)} short of all borrowing`}
-              </p>
-              <p className="mt-2 text-xs text-ink-500">{s.note}</p>
-            </div>
-          );
-        })}
+      {/* Scrolls sideways on small screens, so it must be reachable by keyboard. */}
+      <div role="region" aria-label="Downside table" tabIndex={0} className="overflow-x-auto rounded-[var(--radius-card)] border border-line bg-white">
+        <table className="w-full min-w-[34rem] text-sm" data-testid="downside-table">
+          <thead>
+            <tr className="border-b border-line bg-paper text-left text-xs text-ink-500">
+              <th scope="col" className="px-4 py-2.5 font-medium">Finished value</th>
+              <th scope="col" className="px-4 py-2.5 text-right font-medium">{refinance ? `Refinance at ${percent(exitRate(d))}` : "Sale less costs"}</th>
+              <th scope="col" className="px-4 py-2.5 text-right font-medium">{d.existingBorrowing ? "Borrowing to repay" : "Private capital to repay"}</th>
+              <th scope="col" className="px-4 py-2.5 text-right font-medium">Left over or short</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((r) => (
+              <tr key={r.fall} className={cx("border-b border-line last:border-b-0", r.surplus < 0 && "bg-rust-50")}>
+                <th scope="row" className="px-4 py-3 text-left font-normal text-ink-700">
+                  <span className="num font-semibold text-ink-900">{formatPounds(r.finishedValue)}</span>
+                  <span className="block text-xs text-ink-500">{r.fall === 0 ? "As valued" : `Values fall ${percent(r.fall)}`}</span>
+                </th>
+                <td className="num px-4 py-3 text-right">{formatPounds(r.exitProceeds)}</td>
+                <td className="num px-4 py-3 text-right">{formatPounds(r.principal + r.existingBorrowing)}</td>
+                <td className={cx("num px-4 py-3 text-right font-semibold", r.surplus < 0 ? "text-rust-700" : "text-ink-900")}>
+                  {r.surplus >= 0 ? `+${formatPounds(r.surplus)}` : `−${formatPounds(-r.surplus)} short`}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       </div>
+      <p className="mt-3 text-sm text-ink-700" data-testid="break-even">
+        {fall > 0 ? (
+          <>
+            Break-even: if the finished value falls more than <b className="num">{percent(fall)}</b> (below <b className="num">{formatPounds(breakEvenValue(d))}</b>), the
+            exit would not repay all private capital, before interest and fees.
+          </>
+        ) : (
+          <>Even at the planned value, the exit would not repay all private capital. The listing does not show how that gap is covered: treat it as a warning sign.</>
+        )}
+      </p>
     </section>
   );
 }
@@ -336,7 +364,7 @@ function Scenarios({ d }: { d: Development }) {
 function Timeline({ d }: { d: Development }) {
   return (
     <section aria-labelledby="h-time">
-      <H2 id="h-time" sub={`Planned duration ${d.durationMonths} months. Each milestone is confirmed by both sides once introductions are live.`}>
+      <H2 id="h-time" sub={`Planned duration ${d.durationMonths} months. A milestone counts only when both sides confirm it.`}>
         Timeline
       </H2>
       <ol className="relative ml-3 border-l-2 border-line">
@@ -403,6 +431,18 @@ function Updates({ d }: { d: Development }) {
   );
 }
 
+/** Capital recorded so far, from the operator's loan book. Shown only while the listing is open. */
+function Committed({ d }: { d: Development }) {
+  const c = committedOn(d.slug);
+  if (c.amount === 0 || d.status !== "Open to introductions") return null;
+  return (
+    <p className="mt-1 text-sm text-ink-600" data-testid="committed">
+      Recorded on this project so far (fictional): {formatPounds(c.amount)}
+      {c.investors ? ` from ${c.investors} investors` : ""}, confirmed by both sides.
+    </p>
+  );
+}
+
 function FundingCard({ d, o }: { d: Development; o: Operator }) {
   const rate = onTimeRate(o);
   return (
@@ -410,6 +450,7 @@ function FundingCard({ d, o }: { d: Development; o: Operator }) {
       <div className="rounded-[var(--radius-card)] border border-line bg-white p-5 shadow-[var(--shadow-card)]">
         <p className="text-sm text-ink-600">Funding need</p>
         <p className="num font-display text-[2.2rem] leading-tight text-ink-900">{formatPounds(d.fundingRequired)}</p>
+        <Committed d={d} />
         <dl className="mt-4 space-y-2.5 border-t border-line pt-4 text-sm">
           <Row k="Minimum participation" v={formatPounds(d.minimumParticipation)} />
           <Row k="Duration" v={`${d.durationMonths} months`} />

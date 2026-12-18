@@ -4,3 +4,4 @@ export * from "./developments";
 export * from "./filters";
 export * from "./params";
 export * from "./dashboards";
+export * from "./loan-book";
