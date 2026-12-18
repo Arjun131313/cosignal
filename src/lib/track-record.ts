@@ -15,7 +15,7 @@ export function monthLabel(date: string): string {
 }
 
 function repaid(outcome: MyTrackRecordRow["outcome"]): boolean {
-  return outcome === "repaid_on_time" || outcome === "repaid_late";
+  return outcome === "repaid_on_time" || outcome === "repaid_late" || outcome === "repaid";
 }
 
 function lender(ref: number | null, i: number): string {

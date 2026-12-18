@@ -16,8 +16,8 @@ export function NavLinks({ items }: { items: { href: string; label: string }[] }
           href={n.href}
           aria-current={active(n.href) ? "page" : undefined}
           className={cx(
-            "relative rounded-md px-2.5 py-1.5 text-ink-700 hover:bg-ink-100 hover:text-ink-900",
-            active(n.href) && "font-semibold text-ink-900 after:absolute after:inset-x-2.5 after:-bottom-[13px] after:h-0.5 after:rounded-full after:bg-ink-900",
+            "block shrink-0 rounded-full px-3 py-1.5 text-ink-700 transition-colors hover:bg-ink-100 hover:text-ink-900",
+            active(n.href) && "bg-ink-100 font-semibold text-ink-900",
           )}
         >
           {n.label}

@@ -147,6 +147,13 @@ test("the sample profile separates confirmed from self-reported and shows its ga
   await expect(page.getByText("ZZ000042")).toBeVisible();
 });
 
+test("signed-out visitors to repayments, reports and the calendar file are sent to sign-in", async ({ page }) => {
+  for (const path of ["/app/repayments", "/app/reports", "/app/repayments/calendar.ics"]) {
+    await page.goto(path);
+    await expect(page).toHaveURL(new RegExp(`/sign-in\\?next=${encodeURIComponent(path).replace(/\./g, "\\.")}$`));
+  }
+});
+
 test("signed-out visitors to track records and shared links are sent to sign-in", async ({ page }) => {
   await page.goto("/app/track-record");
   await expect(page).toHaveURL(/\/sign-in\?next=%2Fapp%2Ftrack-record$/);

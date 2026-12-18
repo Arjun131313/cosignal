@@ -16,8 +16,8 @@ The founder reset the direction: the marketplace (discovering operators and deve
 | # | Stage | What it adds | Status |
 |---|-------|--------------|--------|
 | 1 | Design pass | New look, demo without an account, sample operator profile, pricing page, separate pages for operators and lenders, dashboard previews with charts | Merged |
-| 2 | Shareable track record | Operator profile and project history built from loan records. Every figure is labelled self-reported, confirmed by both, or confirmed with a document checked. Gaps are disclosed (loans entered by one side only, projects before joining). A link the operator controls. | In review. Links open for signed-in members only until the written assessment (founder's decision, 18 December 2026) |
-| 3 | Repayment tools | Repayment dashboard, loan maturity calendar with reminders, automated monthly reports for each lender | Planned |
+| 2 | Shareable track record | Operator profile and project history built from loan records. Every figure is labelled self-reported, confirmed by both, or confirmed with a document checked. Gaps are disclosed (loans entered by one side only, projects before joining). A link the operator controls. | Merged. Links open for signed-in members only until the written assessment (founder's decision, 18 December 2026) |
+| 3 | Repayment tools | Repayment dashboard, loan maturity calendar with a calendar file (reminder 14 days before), monthly report per loan for each lender. Emailed reminders and reports need an email service the founder approves | In review |
 | 4 | Safeguards | Checks against made-up loans and related-party confirmations and reviews (for example the same person, address, device or company on both sides), and a correction process that adds a correction without deleting the original | Planned |
 | 5 | Assessments | Written UK financial regulatory perimeter assessment from a specialist solicitor, privacy (DPIA) and an independent security review | Needs the founder |
 | 6 | Paid pilot | About 10 real operators on the £40 founding plan. Measure how many still pay after three months | Needs stages 2 to 5 |

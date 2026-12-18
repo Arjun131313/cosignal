@@ -8,11 +8,11 @@ import { Logo, buttonClass, cx } from "./ui";
 
 export function AppHeaderShell({ children }: { children?: React.ReactNode }) {
   return (
-    <header className="border-b border-line bg-white">
-      <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-6 py-3">
+    <header className="border-b border-line/70 bg-paper/90 backdrop-blur">
+      <div className="mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-5 py-3 sm:px-6">
         <Link href="/app" className="flex items-center gap-2 text-ink-900">
           <Logo />
-          <span className="font-display text-xl">{BRAND}</span>
+          <span className="font-display text-[1.35rem]">{BRAND}</span>
         </Link>
         {children}
       </div>
@@ -33,14 +33,15 @@ export async function AppHeader() {
       ]
     : [
         { href: "/app", label: "Dashboard" },
-        ...(ctx.roles.includes("operator") || ctx.roles.includes("investor") ? [{ href: "/app/deals", label: "Loans" }] : []),
+        ...(ctx.roles.includes("operator") || ctx.roles.includes("investor") ? [{ href: "/app/deals", label: "Loans" }, { href: "/app/repayments", label: "Repayments" }] : []),
         { href: "/app/profile", label: "Profile" },
         ...(ctx.roles.includes("operator") ? [{ href: "/app/track-record", label: "Track record" }, { href: "/app/company", label: "Company" }] : []),
         { href: "/app/account/security", label: "Security" },
+        { href: "/marketplace", label: "Marketplace" },
       ];
   return (
     <AppHeaderShell>
-      <nav aria-label="Account" className="flex flex-wrap items-center gap-1 text-sm">
+      <nav aria-label="Account" className="no-scrollbar -mx-1 flex max-w-full items-center gap-0.5 overflow-x-auto px-1 text-sm">
         <NavLinks items={nav} />
       </nav>
       <div className="flex flex-wrap items-center gap-2">

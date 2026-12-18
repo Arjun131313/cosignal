@@ -162,7 +162,7 @@ export type MilestoneStateRow = {
 
 // Stage 3a: track record, built only from loan records.
 export type TrackRecordBasis = "both" | "self_reported";
-export type TrackRecordOutcome = "repaid_on_time" | "repaid_late" | "overdue" | "outstanding";
+export type TrackRecordOutcome = "repaid_on_time" | "repaid_late" | "repaid" | "overdue" | "outstanding";
 
 export type MyTrackRecordRow = {
   deal_id: string;
@@ -191,6 +191,35 @@ export type SharedTrackRecordRow = {
   repeat_lenders: number;
   repeat_lenders_confirmed: number;
   terms_differ: number;
+};
+
+export type RepaymentRow = {
+  deal_id: string;
+  title: string;
+  my_side: DealParty;
+  deal_status: "invited" | "active";
+  amount_pounds: number;
+  start_on: string;
+  due_on: string;
+  terms_match: boolean | null;
+  outcome: TrackRecordOutcome;
+  next_step_pos: number | null;
+  next_step_title: string | null;
+  next_step_status: MilestoneStatus | null;
+  delay_reported: boolean;
+  disputed: boolean;
+};
+
+export type MonthlyReportRow = {
+  deal_id: string;
+  title: string;
+  my_side: DealParty;
+  step_pos: number;
+  step_title: string;
+  party: DealParty;
+  kind: MilestoneEventKind;
+  note: string | null;
+  recorded_at: string;
 };
 
 export type TrackRecordShareRow = {
@@ -278,6 +307,8 @@ export type Database = {
       track_record_for_share: { Args: { p_token: string }; Returns: SharedTrackRecordRow[] };
       create_track_record_share: { Args: { p_label: string }; Returns: { share_id: string; token: string }[] };
       revoke_track_record_share: { Args: { p_share_id: string }; Returns: undefined };
+      my_repayments: { Args: Record<string, never>; Returns: RepaymentRow[] };
+      my_monthly_report: { Args: { p_month: string }; Returns: MonthlyReportRow[] };
       my_track_record_share_views: { Args: Record<string, never>; Returns: { share_id: string; views: number }[] };
     };
     Enums: {

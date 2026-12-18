@@ -55,6 +55,8 @@ See [docs/ROADMAP.md](docs/ROADMAP.md) for what comes next.
 | `/app/deals/join` | investors, operators | Join a loan record with a code |
 | `/app/deals/[id]` | the two parties | Terms, milestones (confirm, dispute, delay, evidence, cancel) and history |
 | `/app/deals/[id]/messages` | the two parties | Private messages (staff cannot read them) |
+| `/app/repayments` | lenders, operators | Open loans, due in 90 days, past due, maturity calendar and a calendar file (`/app/repayments/calendar.ics`) |
+| `/app/reports` | lenders, operators | Monthly report of what was recorded, for all loans or one loan (`?month=2026-12&loan=…`) |
 | `/app/track-record` | operators (AAL2) | Your track record, built only from loan records, and the links you have shared |
 | `/app/shared/[token]` | signed-in members with the link | An operator's shared track record: rounded amounts, month dates, no loan names or lenders |
 | `/operators/[id]` | members | Operator profile from `operator_public_profiles` |
