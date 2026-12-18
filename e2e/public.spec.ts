@@ -85,6 +85,20 @@ test("'Supabase not configured' notice appears without environment variables", a
   }
 });
 
+test("the homepage hero pairs the development with its own operator and labels the totals", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto("/");
+  const card = page.getByTestId("hero-operator-card");
+  await expect(card).toContainText("Larchmere Living Ltd");
+  await expect(card).not.toContainText("Fernhollow");
+  // The operator card sits inside the photo, so it never covers the listing title.
+  const title = page.getByText("Twelve-apartment new build").first();
+  const [c, t] = [await card.boundingBox(), await title.boundingBox()];
+  expect(c && t && c.y + c.height <= t.y).toBe(true);
+  await expect(page.getByText("Repaid, confirmed or verified")).toBeVisible();
+  await expect(page.getByText(/including loans still running and self-reported figures/)).toBeVisible();
+});
+
 test("the demo works without an account and follows the two-key rule", async ({ page }) => {
   await page.goto("/demo");
   await expect(page.getByRole("heading", { level: 1, name: "Try a loan record, no account needed" })).toBeVisible();
