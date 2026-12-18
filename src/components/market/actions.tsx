@@ -86,7 +86,7 @@ export function CompareTray({ names }: { names: Record<string, string> }) {
  * Anything that would start a regulated activity (an introduction, an
  * expression of interest, an investment) opens this instead. Nothing is sent.
  */
-export function DemoActionButton({ children, what, className }: { children: React.ReactNode; what: string; className?: string }) {
+export function DemoActionButton({ children, what, className, body }: { children: React.ReactNode; what: string; className?: string; body?: React.ReactNode }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
@@ -119,9 +119,13 @@ export function DemoActionButton({ children, what, className }: { children: Reac
             {what} is switched off in demonstration mode
           </h2>
           <p className="mt-2 text-sm leading-relaxed text-ink-700">
+            {body ?? (
+              <>
             This operator and development are fictional. When the marketplace goes live, this is where a verified investor would ask for an
             introduction. Introducing investors to property borrowers is regulated in the UK, so it stays switched off for real users until a
             specialist solicitor has advised in writing on how to do it lawfully.
+              </>
+            )}
           </p>
           <p className="mt-2 text-sm leading-relaxed text-ink-700">Nothing has been sent and nobody has been contacted.</p>
           <div className="mt-5 flex flex-wrap gap-2">

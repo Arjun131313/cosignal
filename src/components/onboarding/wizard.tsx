@@ -24,6 +24,7 @@ import {
 } from "@/lib/onboarding";
 import { ScopedBadge, buttonClass, cx } from "@/components/ui";
 import { formatDate, formatPounds } from "@/lib/format";
+import { ExplainButton as Action } from "@/components/explain-button";
 import { resetJoin, setJoin, useJoin } from "./store";
 
 const TODAY = "2026-12-18";
@@ -555,15 +556,28 @@ function Finish({ ready, side }: { ready: boolean; side: "investor" | "operator"
       <p className="mt-1">
         {side === "investor"
           ? "Next you would browse operators and developments. Introductions stay off for real users until we have written specialist regulatory advice."
-          : "Next you would list a development and post updates. Introductions stay off for real users until we have written specialist regulatory advice."}
+          : "Next you can list a development and look for investors. Introductions stay off for real users until we have written specialist regulatory advice."}
       </p>
       <div className="mt-3 flex flex-wrap gap-2">
-        <Link href="/marketplace" className={buttonClass("primary", "sm")}>
-          Explore the marketplace
-        </Link>
-        <Link href={side === "investor" ? "/demo/investor" : "/demo/operator"} className={buttonClass("secondary", "sm")}>
-          See the {side} dashboard
-        </Link>
+        {side === "investor" ? (
+          <>
+            <Link href="/marketplace" className={buttonClass("primary", "sm")}>
+              Explore the marketplace
+            </Link>
+            <Link href="/demo/investor" className={buttonClass("secondary", "sm")}>
+              See the investor dashboard
+            </Link>
+          </>
+        ) : (
+          <>
+            <Link href="/demo/list" className={buttonClass("primary", "sm")}>
+              List a development
+            </Link>
+            <Link href="/marketplace/investors" className={buttonClass("secondary", "sm")}>
+              Browse investor profiles
+            </Link>
+          </>
+        )}
       </div>
     </div>
   );
@@ -574,50 +588,6 @@ function DemoNote({ children }: { children?: React.ReactNode }) {
     <p className="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-700">
       {children ?? "Demonstration: fictional details are filled in. Nothing you type is sent anywhere; it stays in this browser."}
     </p>
-  );
-}
-
-/**
- * Buttons are never disabled (the demonstration's rule). If something is
- * missing, pressing the button says what, instead of doing nothing.
- */
-function Action({
-  onClick,
-  onBlocked,
-  missing,
-  variant = "primary",
-  children,
-}: {
-  onClick: () => void;
-  onBlocked?: () => void;
-  missing: string | null;
-  variant?: "primary" | "secondary";
-  children: React.ReactNode;
-}) {
-  const [shown, setShown] = useState<string | null>(null);
-  return (
-    <div className="grid justify-items-start gap-2">
-      <button
-        type="button"
-        className={buttonClass(variant)}
-        onClick={() => {
-          if (missing) {
-            setShown(missing);
-            onBlocked?.();
-          } else {
-            setShown(null);
-            onClick();
-          }
-        }}
-      >
-        {children}
-      </button>
-      {shown && missing && (
-        <p role="alert" className="text-sm text-rust-700">
-          {missing}
-        </p>
-      )}
-    </div>
   );
 }
 

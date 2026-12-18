@@ -62,6 +62,14 @@ export default function ForOperatorsPage() {
           <Link href="/demo/operator" className="font-semibold text-ink-900 underline underline-offset-2">
             See the operator dashboard
           </Link>
+          {" · "}
+          <Link href="/demo/list" className="font-semibold text-ink-900 underline underline-offset-2">
+            List a development
+          </Link>
+          {" · "}
+          <Link href="/marketplace/investors" className="font-semibold text-ink-900 underline underline-offset-2">
+            Browse investor profiles
+          </Link>
         </p>
       </PublicHero>
 

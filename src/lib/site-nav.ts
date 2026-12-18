@@ -11,6 +11,8 @@ export const PUBLIC_NAV = [
 /** Extra links shown only in the small-screen menu. */
 export const MOBILE_EXTRA_NAV = [
   { href: "/demo/join", label: "Try the sign-up checks" },
+  { href: "/demo/list", label: "List a development" },
+  { href: "/marketplace/investors", label: "Investor profiles" },
   { href: "/demo/investor", label: "Investor dashboard" },
   { href: "/demo/operator", label: "Operator dashboard" },
   { href: "/demo", label: "Two-key loan record" },
@@ -22,6 +24,7 @@ export const FOOTER_NAV = [
     links: [
       { href: "/marketplace", label: "Developments" },
       { href: "/marketplace?tab=operators", label: "Operators" },
+      { href: "/marketplace/investors", label: "Investor profiles" },
       { href: "/marketplace?view=map", label: "Map" },
       { href: "/marketplace/saved", label: "Saved" },
       { href: "/marketplace/compare", label: "Compare" },
@@ -31,6 +34,7 @@ export const FOOTER_NAV = [
     title: "Try it",
     links: [
       { href: "/demo/join", label: "Sign-up checks" },
+      { href: "/demo/list", label: "List a development" },
       { href: "/demo/investor", label: "Investor dashboard" },
       { href: "/demo/operator", label: "Operator dashboard" },
       { href: "/demo", label: "Two-key loan record" },
