@@ -18,7 +18,7 @@ export function RaisedRepaidChart({ data, height = 240 }: { data: { year: number
   const ok = useInBrowser();
   if (!ok) return <div aria-hidden="true" style={{ height }} className="rounded-lg bg-paper" />;
   return (
-    <div aria-hidden="true" style={{ height }}>
+    <div aria-hidden="true" inert style={{ height }}>
       <BarChart responsive data={data} margin={{ top: 8, right: 4, bottom: 0, left: 4 }} style={{ width: "100%", height }} accessibilityLayer={false} barGap={3}>
         <CartesianGrid vertical={false} stroke="var(--color-line)" />
         <XAxis dataKey="year" tickLine={false} axisLine={false} tick={tick} />
@@ -36,7 +36,7 @@ export function ProgressChart({ data, height = 180 }: { data: { month: string; p
   const ok = useInBrowser();
   if (!ok) return <div aria-hidden="true" style={{ height }} className="rounded-lg bg-paper" />;
   return (
-    <div aria-hidden="true" style={{ height }}>
+    <div aria-hidden="true" inert style={{ height }}>
       <AreaChart responsive data={data} margin={{ top: 8, right: 8, bottom: 0, left: 0 }} style={{ width: "100%", height }} accessibilityLayer={false}>
         <defs>
           <linearGradient id="prog" x1="0" y1="0" x2="0" y2="1">
@@ -59,7 +59,7 @@ export function DonutChart({ data, height = 180 }: { data: { label: string; amou
   const ok = useInBrowser();
   if (!ok) return <div aria-hidden="true" style={{ height, width: height }} className="rounded-full bg-paper" />;
   return (
-    <div aria-hidden="true" style={{ height, width: height }}>
+    <div aria-hidden="true" inert style={{ height, width: height }}>
       <PieChart style={{ width: height, height }} accessibilityLayer={false}>
         <Pie data={data} dataKey="amount" nameKey="label" innerRadius="62%" outerRadius="100%" stroke="none" paddingAngle={2} isAnimationActive={false}>
           {data.map((d) => (
@@ -68,6 +68,30 @@ export function DonutChart({ data, height = 180 }: { data: { label: string; amou
         </Pie>
         <Tooltip formatter={(v) => `£${Number(v).toLocaleString("en-GB")}`} contentStyle={tip} />
       </PieChart>
+    </div>
+  );
+}
+
+/** Profile views (area) and saves (bars) by month, for the operator dashboard. */
+export function ViewsChart({ data, height = 220 }: { data: { month: string; views: number; saves: number }[]; height?: number }) {
+  const ok = useInBrowser();
+  if (!ok) return <div aria-hidden="true" style={{ height }} className="rounded-lg bg-paper" />;
+  return (
+    <div aria-hidden="true" inert style={{ height }}>
+      <AreaChart responsive data={data} margin={{ top: 8, right: 8, bottom: 0, left: 0 }} style={{ width: "100%", height }} accessibilityLayer={false}>
+        <defs>
+          <linearGradient id="views" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="var(--color-sky-600)" stopOpacity={0.3} />
+            <stop offset="100%" stopColor="var(--color-sky-600)" stopOpacity={0} />
+          </linearGradient>
+        </defs>
+        <CartesianGrid vertical={false} stroke="var(--color-line)" />
+        <XAxis dataKey="month" tickLine={false} axisLine={false} tick={tick} />
+        <YAxis tickLine={false} axisLine={false} width={36} tick={tick} />
+        <Tooltip formatter={(v, name) => [String(v), name === "views" ? "Profile views" : "Saves"]} contentStyle={tip} />
+        <Area type="monotone" dataKey="views" stroke="var(--color-sky-600)" strokeWidth={2} fill="url(#views)" isAnimationActive={false} />
+        <Area type="monotone" dataKey="saves" stroke="var(--color-brick-600)" strokeWidth={2} fill="none" isAnimationActive={false} />
+      </AreaChart>
     </div>
   );
 }

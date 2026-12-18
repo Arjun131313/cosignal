@@ -108,7 +108,7 @@ function scenarios(gdv: number): Scenario[] {
 }
 
 /** The operator's money and existing borrowing pay for the purchase first, then the works, then fees. The rest is the funding need. */
-function useOfFunds(i: Input) {
+function fundsBreakdown(i: Input) {
   let covered = i.operatorContribution + i.existingBorrowing;
   const rows: [string, number][] = [
     ["Purchase and legal fees", i.purchasePrice],
@@ -130,7 +130,7 @@ function make(i: Input): Development {
   return {
     ...i,
     fundingRequired,
-    useOfFunds: useOfFunds(i),
+    useOfFunds: fundsBreakdown(i),
     risks: [...STRATEGY_RISKS[i.strategy], ...(i.extraRisks ?? [])],
     scenarios: scenarios(i.gdv),
     documents: i.documents ?? docs(i.strategy, i.stage),

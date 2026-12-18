@@ -79,7 +79,7 @@ export function CompareView() {
     );
   }
   return (
-    <div className="overflow-x-auto rounded-[var(--radius-card)] border border-line bg-white">
+    <div className="overflow-x-auto rounded-[var(--radius-card)] border border-line bg-white" role="region" aria-label="Comparison table" tabIndex={0}>
       <table className="w-full min-w-[40rem] text-sm">
         <caption className="sr-only">Operators compared side by side. The strongest figure in each row is highlighted.</caption>
         <thead>

@@ -15,6 +15,11 @@ export function ltvOnPurchase(d: Development): number {
   return (d.existingBorrowing + d.fundingRequired) / d.purchasePrice;
 }
 
+/** All borrowing as a share of the total cost (loan to cost). */
+export function loanToCost(d: Development): number {
+  return (d.existingBorrowing + d.fundingRequired) / totalCost(d);
+}
+
 /** All borrowing as a share of the finished value (loan to GDV). */
 export function loanToGdv(d: Development): number {
   return (d.existingBorrowing + d.fundingRequired) / d.gdv;

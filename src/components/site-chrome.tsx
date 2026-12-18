@@ -65,9 +65,6 @@ export function PublicHeader({ tone = "light" }: { tone?: "light" | "dark" }) {
 export function PublicPage({ children, tone = "light" }: { children: React.ReactNode; tone?: "light" | "dark" }) {
   return (
     <div className="flex min-h-screen flex-col bg-paper">
-      <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-3 focus:top-3 focus:z-50 focus:rounded focus:bg-white focus:px-3 focus:py-2">
-        Skip to content
-      </a>
       <DemoBanner />
       <PublicHeader tone={tone} />
       <main id="main" className="flex-1">

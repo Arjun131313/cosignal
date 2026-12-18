@@ -13,7 +13,7 @@ import {
   developmentBySlug,
   headroom,
   loanToGdv,
-  ltvOnPurchase,
+  loanToCost,
   onTimeRate,
   operatorBySlug,
   operatorShare,
@@ -240,7 +240,7 @@ function Figures({ d }: { d: Development }) {
               <td className="px-4 py-3">
                 <EvidenceBadge evidence="verified" compact />
               </td>
-              <td className="num px-4 py-3 text-right font-semibold">−{formatPounds(d.existingBorrowing)}</td>
+              <td className="num px-4 py-3 text-right font-semibold">{d.existingBorrowing ? `−${formatPounds(d.existingBorrowing)}` : "None"}</td>
             </tr>
             <tr className="bg-night text-white">
               <th scope="row" className="px-4 py-3 text-left font-semibold">
@@ -255,7 +255,7 @@ function Figures({ d }: { d: Development }) {
       <dl className="mt-4 grid grid-cols-2 gap-px overflow-hidden rounded-[var(--radius-card)] border border-line bg-line sm:grid-cols-4">
         <Fig label="Finished value (GDV)" value={compactPounds(d.gdv)} note="Independent valuer" />
         <Fig label="Loan to GDV" value={percent(loanToGdv(d))} note="All borrowing ÷ finished value" />
-        <Fig label="Loan to purchase price" value={percent(ltvOnPurchase(d))} note="All borrowing ÷ purchase price" />
+        <Fig label="Loan to cost" value={percent(loanToCost(d))} note="All borrowing ÷ total cost" />
         <Fig label="Operator's share" value={percent(operatorShare(d))} note="Own money ÷ total cost" />
       </dl>
     </section>

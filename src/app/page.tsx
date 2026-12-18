@@ -298,9 +298,9 @@ export default function Home() {
               <p className="text-sm font-semibold">{p.name}</p>
               <p className="num mt-3 font-display text-3xl">
                 {p.monthlyPounds === 0 ? "Free" : `£${p.monthlyPounds}`}
-                {p.monthlyPounds > 0 && <span className="text-sm font-normal opacity-60"> /month</span>}
+                {p.monthlyPounds > 0 && <span className={`text-sm font-normal ${p.id === "founding" ? "text-white/70" : "text-ink-500"}`}> /month</span>}
               </p>
-              <p className="mt-2 text-xs opacity-70">{p.id === "founding" ? `First ${FOUNDING_PLACES}, kept while subscribed` : p.who}</p>
+              <p className={`mt-2 text-xs ${p.id === "founding" ? "text-white/75" : "text-ink-600"}`}>{p.id === "founding" ? `First ${FOUNDING_PLACES}, kept while subscribed` : p.who}</p>
             </li>
           ))}
         </ul>
@@ -371,7 +371,7 @@ function SectionHead({ id, eyebrow, title, sub, link, dark }: { id: string; eyeb
   return (
     <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
       <div className="max-w-2xl">
-        <p className="text-sm font-semibold uppercase tracking-[0.12em] text-brick-600">{eyebrow}</p>
+        <p className={`text-sm font-semibold uppercase tracking-[0.12em] ${dark ? "text-brick-500" : "text-brick-600"}`}>{eyebrow}</p>
         <h2 id={id} className={`mt-2 font-display text-[1.9rem] leading-tight sm:text-[2.4rem] ${dark ? "text-white" : "text-ink-900"}`}>
           {title}
         </h2>
