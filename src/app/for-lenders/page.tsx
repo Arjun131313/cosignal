@@ -48,11 +48,10 @@ export default function ForInvestorsPage() {
         }
       >
         <p>{PROPOSITION.short} Free for capital investors.</p>
-        <p className="mt-3">
+        <p className="mt-3 flex flex-wrap gap-x-5 gap-y-1">
           <Link href="/marketplace" className="font-semibold text-ink-900 underline underline-offset-2">
             Explore the marketplace
           </Link>
-          {" · "}
           <Link href="/demo/investor" className="font-semibold text-ink-900 underline underline-offset-2">
             See the investor dashboard
           </Link>

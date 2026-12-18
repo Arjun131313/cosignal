@@ -186,7 +186,7 @@ function Empty({ text, href, cta }: { text: string; href: string; cta: string })
   return (
     <div className="flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-card)] border border-dashed border-ink-300 bg-white p-6">
       <p className="text-ink-700">{text}</p>
-      <Link href={href} className="rounded-full bg-ink-900 px-4 py-2 text-sm font-semibold text-white">
+      <Link href={href} className="rounded-md bg-ink-900 px-4 py-2 text-sm font-semibold text-white">
         {cta}
       </Link>
     </div>

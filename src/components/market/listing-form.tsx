@@ -151,7 +151,7 @@ export function ListingForm() {
 
       <aside className="grid min-w-0 content-start gap-4 lg:sticky lg:top-24" aria-label="Live preview">
         <div className="rounded-[var(--radius-card)] border border-line bg-white p-5" data-testid="draft-preview">
-          <p className="text-xs font-semibold text-brick-600">Preview · self-reported</p>
+          <p className="text-xs font-semibold text-brick-600">Preview, self-reported</p>
           <p className="mt-1 font-semibold text-ink-900">{d.title || "Untitled draft"}</p>
           <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
             <dt className="text-ink-500">Total cost</dt>
@@ -235,15 +235,15 @@ export function ListingForm() {
                 <span className="min-w-0">
                   <span className="font-semibold text-ink-900">{x.draft.title}</span>
                   <span className="block text-xs text-ink-500">
-                    {x.ref} · sent {formatDate(x.submittedOn)} · seeking {formatPounds(draftFunding(x.draft))} (self-reported)
+                    {x.ref}, sent {formatDate(x.submittedOn)}, seeking {formatPounds(draftFunding(x.draft))} (self-reported)
                   </span>
                 </span>
-                <span className="rounded-full bg-amber-50 px-2.5 py-1 text-xs font-medium text-amber-700">In staff review (simulated)</span>
+                <span className="rounded-md bg-amber-50 px-2.5 py-1 text-xs font-medium text-amber-700">In staff review (simulated)</span>
               </li>
             ))}
           </ul>
         )}
-        <p className="mt-3 text-xs text-ink-500">
+        <p className="mt-3 max-w-[75ch] text-xs text-ink-500">
           In the live service staff would confirm that title, valuation and planning documents are on file before a listing goes up. That is not an assessment of the project or its risk. Listings are shown to members in
           demonstration mode only until we have written specialist regulatory advice.
         </p>

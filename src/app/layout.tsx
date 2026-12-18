@@ -5,7 +5,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: { default: `${BRAND}: connecting property expertise with private capital`, template: `%s · ${BRAND}` },
-  description: `${BRAND} is a property network where private investors discover experienced operators, explore verified track records and keep every milestone confirmed by both sides. ${TAGLINE} We never hold or move money.`,
+  description: `${BRAND} is a property network where private investors discover experienced operators, explore track records marked by how each figure is known and keep every milestone confirmed by both sides. ${TAGLINE} We never hold or move money.`,
   robots: { index: false, follow: false },
 };
 

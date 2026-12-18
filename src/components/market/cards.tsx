@@ -133,7 +133,7 @@ export function OperatorCard({ o, layout = "grid" }: { o: Operator; layout?: "gr
           </Link>
         </h3>
         <p className="text-sm text-ink-600">
-          {o.lead.name} · {o.base.town}
+          {o.lead.name}, {o.base.town}
         </p>
         <p className="mt-2 line-clamp-2 text-sm text-ink-700">{o.headline}</p>
         <dl className="mt-3 grid grid-cols-3 gap-x-2 gap-y-3 border-y border-line py-3 text-sm">

@@ -113,17 +113,17 @@ export function InvestorDirectory() {
           {list.map((x) => (
             <li key={x.ref} className="grid min-w-0 content-start gap-3 rounded-[var(--radius-card)] border border-line bg-white p-5" data-testid="investor-card">
               <div className="flex items-center gap-3">
-                <span className="grid h-10 w-10 place-items-center rounded-full bg-ink-100 text-ink-500">
+                <span className="grid h-10 w-10 place-items-center rounded-md bg-ink-100 text-ink-500">
                   <UserRound size={18} aria-hidden="true" />
                 </span>
                 <div className="min-w-0">
                   <p className="font-semibold text-ink-900">{x.ref === "Your profile" ? "Your profile (demonstration)" : `Investor ${x.ref}`}</p>
-                  <p className="text-xs text-ink-500">Joined {formatDate(`${x.joined}-01`).replace(/^\d+ /, "")} · fictional</p>
+                  <p className="text-xs text-ink-500">Joined {formatDate(`${x.joined}-01`).replace(/^\d+ /, "")}, fictional</p>
                 </div>
               </div>
               <ul className="flex flex-wrap gap-1.5" aria-label="Checks passed">
                 {x.checksPassed.map((c) => (
-                  <li key={c} className="inline-flex items-center gap-1 rounded-full bg-signal-50 px-2.5 py-1 text-xs font-medium text-signal-700">
+                  <li key={c} className="inline-flex items-center gap-1 rounded-md bg-signal-50 px-2.5 py-1 text-xs font-medium text-signal-700">
                     <ShieldCheck size={12} aria-hidden="true" /> {c} checked by provider (simulated)
                   </li>
                 ))}

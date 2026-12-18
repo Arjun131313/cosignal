@@ -77,7 +77,7 @@ export default function InvestorDashboard() {
             </span>
             <div>
               <p className="font-semibold text-ink-900">Sam Ellery</p>
-              <p className="text-xs text-ink-500">Capital investor · free plan</p>
+              <p className="text-xs text-ink-500">Capital investor, free plan</p>
             </div>
           </div>
         }
@@ -261,13 +261,13 @@ export default function InvestorDashboard() {
 
         <div className="grid grid-cols-1 gap-8 xl:grid-cols-2">
           <Panel id="saved" title="Saved" sub="Operators and developments you follow, kept in this browser.">
-            <Link href="/marketplace/saved" className="inline-flex h-10 items-center rounded-full bg-ink-900 px-4 text-sm font-semibold text-white">
+            <Link href="/marketplace/saved" className="inline-flex h-10 items-center rounded-md bg-ink-900 px-4 text-sm font-semibold text-white">
               Open saved
             </Link>
           </Panel>
           <Panel id="reviews" title="Reviews" sub="You can review an operator once a loan you both confirmed is repaid.">
             <p className="text-sm text-ink-700">2 reviews left. 1 review can be written for Harbourline Developments.</p>
-            <DemoActionButton what="Writing a review" className="mt-3 inline-flex h-10 items-center rounded-full px-4 text-sm font-semibold ring-1 ring-inset ring-ink-200 hover:ring-ink-400">
+            <DemoActionButton what="Writing a review" className="mt-3 inline-flex h-10 items-center rounded-md px-4 text-sm font-semibold ring-1 ring-inset ring-ink-200 hover:ring-ink-400">
               Write a review
             </DemoActionButton>
           </Panel>

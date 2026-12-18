@@ -3,6 +3,7 @@ import { EXAMPLE_LOANS, type Basis, type ExampleLoan } from "@/lib/demo-data";
 import { DEVELOPMENTS, compactPounds, operatorBySlug, securityShort } from "@/lib/marketplace";
 import type { Evidence } from "@/lib/marketplace/types";
 import { cx } from "@/components/ui";
+import { EVIDENCE } from "@/components/market/primitives";
 
 /**
  * The homepage centrepiece: an extract of one fictional operator's loan
@@ -12,15 +13,10 @@ import { cx } from "@/components/ui";
 
 const SHOWN = ["L09", "L10", "L11", "L12", "L16", "L19"];
 
-const SHORT: Record<Basis, string> = { self_reported: "Self-reported", both: "Confirmed by both", verified: "Document checked" };
+const SHORT: Record<Basis, string> = { self_reported: "Self-reported", both: "Confirmed by both", verified: "Independently verified" };
 
 const EVIDENCE_OF: Record<Basis, Evidence> = { self_reported: "self", both: "both", verified: "verified" };
 
-const MARK: Record<Evidence, string> = {
-  verified: "bg-sky-600",
-  both: "bg-signal-600",
-  self: "bg-white ring-1 ring-inset ring-ink-400",
-};
 
 function outcome(l: ExampleLoan): { text: string; tone: string } {
   switch (l.outcome) {
@@ -60,7 +56,7 @@ export function RecordExtract() {
           <b className="text-base">
             {operator.repaidOnTime} of {operator.loansDue}
           </b>{" "}
-          due loans repaid on time
+          due loans repaid on time, confirmed by both sides
         </p>
       </div>
 
@@ -95,10 +91,13 @@ export function RecordExtract() {
                   <td className="min-w-[11rem] px-5 py-2.5">{l.project}</td>
                   <td className="num whitespace-nowrap px-3 py-2.5 text-right">{compactPounds(l.amountPounds)}</td>
                   <td className="num whitespace-nowrap px-3 py-2.5 text-ink-600">{month(l.due)}</td>
-                  <td className={cx("whitespace-nowrap px-3 py-2.5", o.tone)}>{o.text}</td>
+                  <td className={cx("whitespace-nowrap px-3 py-2.5", o.tone)}>
+                    {o.text}
+                    {l.basis === "self_reported" && <span className="font-normal text-ink-500"> (operator says)</span>}
+                  </td>
                   <td className="whitespace-nowrap px-5 py-2.5">
                     <span className="inline-flex items-center gap-2">
-                      <span className={cx("h-2.5 w-2.5 rounded-full", MARK[e])} aria-hidden="true" />
+                      <span className={cx("h-2.5 w-2.5 rounded-full", EVIDENCE[e].dot)} aria-hidden="true" />
                       {SHORT[l.basis]}
                     </span>
                   </td>
@@ -114,8 +113,9 @@ export function RecordExtract() {
           Showing 6 of {EXAMPLE_LOANS.length} loans. The late one stays on the record for good.
         </span>
         <Link href={`/marketplace/developments/${open.slug}`} className="font-semibold underline underline-offset-4">
-          Now seeking {compactPounds(open.fundingRequired)}, <span data-testid="hero-security">{securityShort(open.security)}</span>
+          Fictional listing seeking {compactPounds(open.fundingRequired)}, <span data-testid="hero-security">{securityShort(open.security)}</span>
         </Link>
+        <span className="w-full text-xs text-ink-600">Demonstration only. Lending to property projects puts your capital at risk.</span>
       </figcaption>
     </figure>
   );

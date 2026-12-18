@@ -76,7 +76,7 @@ export function MarketplaceExplorer({ initialTab, initialView, initialSort, init
     <div className="mx-auto max-w-7xl px-4 pb-24 sm:px-6">
       {/* Tabs, count, sort and view */}
       <div className="sticky top-0 z-20 -mx-4 flex flex-wrap items-center gap-3 border-b border-line bg-paper/95 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6">
-        <div role="tablist" aria-label="What to browse" className="flex rounded-full bg-white p-1 ring-1 ring-line">
+        <div role="tablist" aria-label="What to browse" className="flex rounded-md bg-white p-1 ring-1 ring-line">
           {(["developments", "operators"] as Tab[]).map((t) => (
             <button
               key={t}
@@ -84,7 +84,7 @@ export function MarketplaceExplorer({ initialTab, initialView, initialSort, init
               type="button"
               aria-selected={tab === t}
               onClick={() => setTab(t)}
-              className={cx("rounded-full px-4 py-1.5 text-sm font-semibold capitalize transition", tab === t ? "bg-ink-900 text-white" : "text-ink-700 hover:text-ink-900")}
+              className={cx("rounded-md px-4 py-1.5 text-sm font-semibold capitalize transition", tab === t ? "bg-ink-900 text-white" : "text-ink-700 hover:text-ink-900")}
             >
               {t}
             </button>
@@ -94,7 +94,7 @@ export function MarketplaceExplorer({ initialTab, initialView, initialSort, init
           <span className="num font-semibold text-ink-900">{count}</span> {tab === "developments" ? (count === 1 ? "development" : "developments") : count === 1 ? "operator" : "operators"}
         </p>
         <div className="ml-auto flex flex-wrap items-center justify-end gap-2">
-          <button type="button" onClick={() => setPanel(true)} className="inline-flex h-9 items-center gap-1.5 rounded-full bg-white px-3 text-sm font-semibold ring-1 ring-inset ring-line hover:ring-ink-300 lg:hidden">
+          <button type="button" onClick={() => setPanel(true)} className="inline-flex h-9 items-center gap-1.5 rounded-md bg-white px-3 text-sm font-semibold ring-1 ring-inset ring-line hover:ring-ink-300 lg:hidden">
             <SlidersHorizontal size={15} aria-hidden="true" /> Filters{n ? ` (${n})` : ""}
           </button>
           <label className="sr-only" htmlFor="sort">
@@ -104,7 +104,7 @@ export function MarketplaceExplorer({ initialTab, initialView, initialSort, init
             id="sort"
             value={tab === "developments" ? devSort : opSort}
             onChange={(e) => (tab === "developments" ? setDevSort(e.target.value as DevelopmentSort) : setOpSort(e.target.value as OperatorSort))}
-            className="h-9 min-w-0 max-w-[11rem] rounded-full border-0 bg-white px-3 text-sm ring-1 ring-inset ring-line"
+            className="h-9 min-w-0 max-w-[11rem] rounded-md border-0 bg-white px-3 text-sm ring-1 ring-inset ring-line"
           >
             {Object.entries(tab === "developments" ? DEVELOPMENT_SORTS : OPERATOR_SORTS).map(([k, v]) => (
               <option key={k} value={k}>
@@ -112,7 +112,7 @@ export function MarketplaceExplorer({ initialTab, initialView, initialSort, init
               </option>
             ))}
           </select>
-          <div className="flex rounded-full bg-white p-1 ring-1 ring-line" role="group" aria-label="Layout">
+          <div className="flex rounded-md bg-white p-1 ring-1 ring-line" role="group" aria-label="Layout">
             {(
               [
                 ["grid", LayoutGrid, "Grid"],
@@ -126,7 +126,7 @@ export function MarketplaceExplorer({ initialTab, initialView, initialSort, init
                 aria-pressed={view === v}
                 aria-label={`${label} view`}
                 onClick={() => setView(v)}
-                className={cx("rounded-full p-1.5 transition", view === v ? "bg-ink-900 text-white" : "text-ink-600 hover:text-ink-900")}
+                className={cx("rounded p-1.5 transition", view === v ? "bg-ink-900 text-white" : "text-ink-600 hover:text-ink-900")}
               >
                 <Icon size={16} aria-hidden="true" />
               </button>
@@ -170,7 +170,7 @@ export function MarketplaceExplorer({ initialTab, initialView, initialSort, init
                 value={f.q}
                 onChange={(e) => set("q", e.target.value)}
                 placeholder="Town, operator or strategy"
-                className="h-10 w-full rounded-full border-0 bg-white pl-9 pr-3 text-sm ring-1 ring-inset ring-line focus:ring-ink-400"
+                className="h-10 w-full rounded-md border-0 bg-white pl-9 pr-3 text-sm ring-1 ring-inset ring-line focus:ring-ink-400"
               />
             </div>
 
@@ -277,7 +277,7 @@ export function MarketplaceExplorer({ initialTab, initialView, initialSort, init
                 ]}
               />
             </Group>
-            <button type="button" onClick={() => setPanel(false)} className="mt-6 h-11 w-full rounded-full bg-ink-900 text-sm font-semibold text-white lg:hidden">
+            <button type="button" onClick={() => setPanel(false)} className="mt-6 h-11 w-full rounded-md bg-ink-900 text-sm font-semibold text-white lg:hidden">
               Show {count} results
             </button>
           </aside>
@@ -289,7 +289,7 @@ export function MarketplaceExplorer({ initialTab, initialView, initialSort, init
             <div className="rounded-[var(--radius-card)] border border-dashed border-ink-300 bg-white p-10 text-center">
               <p className="font-semibold text-ink-900">Nothing matches those filters</p>
               <p className="mt-1 text-sm text-ink-600">Try removing a filter or two.</p>
-              <button type="button" onClick={() => setF(EMPTY_FILTERS)} className="mt-4 rounded-full bg-ink-900 px-4 py-2 text-sm font-semibold text-white">
+              <button type="button" onClick={() => setF(EMPTY_FILTERS)} className="mt-4 rounded-md bg-ink-900 px-4 py-2 text-sm font-semibold text-white">
                 Clear all filters
               </button>
             </div>
@@ -342,7 +342,7 @@ function Chips({ options, selected, onToggle }: { options: readonly string[]; se
             type="button"
             aria-pressed={on}
             onClick={() => onToggle(o)}
-            className={cx("rounded-full px-2.5 py-1 text-xs font-medium ring-1 ring-inset transition", on ? "bg-ink-900 text-white ring-ink-900" : "bg-white text-ink-800 ring-line hover:ring-ink-300")}
+            className={cx("rounded-md px-2.5 py-1 text-xs font-medium ring-1 ring-inset transition", on ? "bg-ink-900 text-white ring-ink-900" : "bg-white text-ink-800 ring-line hover:ring-ink-300")}
           >
             {o}
           </button>

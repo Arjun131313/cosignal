@@ -269,10 +269,10 @@ export default function Home() {
               milestones and messages already work for loans you have arranged yourselves.
             </p>
             <div className="mt-6 flex flex-wrap gap-3 text-sm">
-              <Link href="/demo/investor" className="inline-flex h-11 items-center rounded-full bg-white px-5 font-semibold text-night hover:bg-paper">
+              <Link href="/demo/investor" className="inline-flex h-11 items-center rounded-md bg-white px-5 font-semibold text-night hover:bg-paper">
                 See the investor dashboard
               </Link>
-              <Link href="/demo/operator" className="inline-flex h-11 items-center rounded-full px-5 font-semibold ring-1 ring-inset ring-white/30 hover:bg-white/10">
+              <Link href="/demo/operator" className="inline-flex h-11 items-center rounded-md px-5 font-semibold ring-1 ring-inset ring-white/30 hover:bg-white/10">
                 See the operator dashboard
               </Link>
             </div>
@@ -303,7 +303,7 @@ function SectionHead({ id, title, sub, link, dark }: { id: string; eyebrow?: str
         <h2 id={id} className={`font-display text-[1.9rem] leading-tight sm:text-[2.4rem] ${dark ? "text-white" : "text-ink-900"}`}>
           {title}
         </h2>
-        {sub && <p className={`mt-2 ${dark ? "text-white/70" : "text-ink-700"}`}>{sub}</p>}
+        {sub && <p className={`mt-2 max-w-[65ch] ${dark ? "text-white/70" : "text-ink-700"}`}>{sub}</p>}
       </div>
       {link && (
         <Link href={link.href} className={`inline-flex items-center gap-1 text-sm font-semibold hover:underline ${dark ? "text-white" : "text-ink-900"}`}>

@@ -65,7 +65,7 @@ export default function OperatorDashboard() {
             <div>
               <p className="font-semibold text-ink-900">{o.lead.name}</p>
               <p className="text-xs text-ink-500">
-                {o.company} · {o.plan}
+                {o.company}, {o.plan} plan
               </p>
             </div>
           </div>
@@ -90,14 +90,14 @@ export default function OperatorDashboard() {
                     {d.title}
                   </Link>
                   <span className="block text-sm text-ink-600">
-                    {d.stage} · {compactPounds(d.fundingRequired)} funding need · {d.enquiries} enquiries
+                    {d.stage}. {compactPounds(d.fundingRequired)} funding need, {d.enquiries} enquiries
                   </span>
                 </span>
                 <Tag tone={statusTone(d.status)}>{d.status}</Tag>
               </li>
             ))}
           </ul>
-          <DemoActionButton what="Listing a new development" className="mt-4 inline-flex h-10 items-center rounded-full bg-ink-900 px-4 text-sm font-semibold text-white hover:bg-ink-800">
+          <DemoActionButton what="Listing a new development" className="mt-4 inline-flex h-10 items-center rounded-md bg-ink-900 px-4 text-sm font-semibold text-white hover:bg-ink-800">
             List a development
           </DemoActionButton>
         </Panel>
@@ -124,7 +124,7 @@ export default function OperatorDashboard() {
                   <span>
                     <span className="block font-medium text-ink-900">{r.investor}</span>
                     <span className="text-xs text-ink-500">
-                      {r.project} · due {formatDate(r.due)}
+                      {r.project}, due {formatDate(r.due)}
                     </span>
                   </span>
                   <span className="text-right">
@@ -140,9 +140,9 @@ export default function OperatorDashboard() {
         <Panel id="updates" title="Post a monthly update" sub="Investors on the loan confirm or query each update. Updates can be corrected, never deleted.">
           <div className="grid gap-4 sm:grid-cols-[1fr_auto] sm:items-end">
             <div className="rounded-xl border border-dashed border-ink-300 p-4 text-sm text-ink-600">
-              Sneinton HMO · December 2026 · last update 46% complete. Add photos, progress and any delays.
+              Sneinton HMO, December 2026: last update 46% complete. Add photos, progress and any delays.
             </div>
-            <DemoActionButton what="Posting an update" className="inline-flex h-10 items-center rounded-full bg-ink-900 px-4 text-sm font-semibold text-white hover:bg-ink-800">
+            <DemoActionButton what="Posting an update" className="inline-flex h-10 items-center rounded-md bg-ink-900 px-4 text-sm font-semibold text-white hover:bg-ink-800">
               Write update
             </DemoActionButton>
           </div>

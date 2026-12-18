@@ -22,7 +22,7 @@ export function MarketplaceTeaser() {
             type="button"
             aria-pressed={s === x}
             onClick={() => setS(x)}
-            className={cx("rounded-full px-3.5 py-1.5 text-sm font-medium ring-1 ring-inset transition", s === x ? "bg-ink-900 text-white ring-ink-900" : "bg-white text-ink-800 ring-line hover:ring-ink-300")}
+            className={cx("rounded-md px-3.5 py-1.5 text-sm font-medium ring-1 ring-inset transition", s === x ? "bg-ink-900 text-white ring-ink-900" : "bg-white text-ink-800 ring-line hover:ring-ink-300")}
           >
             {x}
           </button>

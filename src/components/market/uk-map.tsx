@@ -123,11 +123,11 @@ function MapCard({ d, dark, floating }: { d: Development; dark: boolean; floatin
       </div>
       <div className="p-4">
         <p className="text-xs text-ink-500">
-          {d.strategy} · {d.place.town}
+          {d.strategy} in {d.place.town}
         </p>
         <p className="mt-0.5 font-semibold leading-snug">{d.title}</p>
         <p className="num mt-2 text-sm text-ink-700">
-          {compactPounds(d.fundingRequired)} funding need · {d.durationMonths} months
+          {compactPounds(d.fundingRequired)} funding need over {d.durationMonths} months
         </p>
         <div className="mt-3 flex items-center gap-2 text-sm text-ink-700">
           <Avatar operator={o} size={24} />

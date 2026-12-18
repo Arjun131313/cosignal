@@ -54,19 +54,16 @@ export default function ForOperatorsPage() {
         }
       >
         <p>{PROPOSITION.short}</p>
-        <p className="mt-3">
+        <p className="mt-3 flex flex-wrap gap-x-5 gap-y-1">
           <Link href="/marketplace/operators/fernhollow" className="font-semibold text-ink-900 underline underline-offset-2">
             See an example operator profile
           </Link>
-          {" · "}
           <Link href="/demo/operator" className="font-semibold text-ink-900 underline underline-offset-2">
             See the operator dashboard
           </Link>
-          {" · "}
           <Link href="/demo/list" className="font-semibold text-ink-900 underline underline-offset-2">
             List a development
           </Link>
-          {" · "}
           <Link href="/marketplace/investors" className="font-semibold text-ink-900 underline underline-offset-2">
             Browse investor profiles
           </Link>

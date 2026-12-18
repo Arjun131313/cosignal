@@ -65,7 +65,7 @@ export function JoinWizard() {
       </nav>
       <section aria-labelledby="step-title" className="min-w-0 rounded-[var(--radius-card)] border border-line bg-white p-5 sm:p-6">
         <p className="text-xs font-semibold text-brick-600">
-          {s.side === "investor" ? "Capital investor" : "Operator"} · step {step + 1} of {steps.length}
+          {s.side === "investor" ? "Capital investor" : "Operator"}: step {step + 1} of {steps.length}
         </p>
         <h2 id="step-title" className="mt-1 font-display text-2xl text-ink-900">
           {steps[step]}
@@ -470,10 +470,10 @@ function TrackRecordStep({ s, next }: { s: OperatorState; next: () => void }) {
           {s.projects.map((x, i) => (
             <li key={i} className="flex flex-wrap justify-between gap-2 px-4 py-2.5">
               <span>
-                {x.project} · {x.year}
+                {x.project}, {x.year}
               </span>
               <span className="num">
-                {formatPounds(x.amountPounds)} · {OUTCOMES.find((o) => o[0] === x.outcome)![1]} · self-reported
+                {formatPounds(x.amountPounds)}, {OUTCOMES.find((o) => o[0] === x.outcome)![1]}, self-reported
               </span>
             </li>
           ))}
@@ -625,7 +625,7 @@ function Chips({ legend, all, selected, onChange }: { legend: string; all: reado
         {all.map((x) => {
           const on = selected.includes(x);
           return (
-            <label key={x} className={cx("relative cursor-pointer rounded-full px-3 focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ink-900 py-1.5 text-sm ring-1 ring-inset", on ? "bg-ink-900 text-white ring-ink-900" : "bg-white text-ink-700 ring-line")}>
+            <label key={x} className={cx("relative cursor-pointer rounded-md px-3 focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ink-900 py-1.5 text-sm ring-1 ring-inset", on ? "bg-ink-900 text-white ring-ink-900" : "bg-white text-ink-700 ring-line")}>
               <input type="checkbox" className="sr-only" checked={on} onChange={() => onChange(on ? selected.filter((y) => y !== x) : [...selected, x])} />
               {x}
             </label>

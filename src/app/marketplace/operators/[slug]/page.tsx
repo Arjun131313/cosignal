@@ -159,7 +159,7 @@ function H2({ id, children, sub }: { id: string; children: React.ReactNode; sub?
       <h2 id={id} className="font-display text-[1.6rem] leading-tight text-ink-900">
         {children}
       </h2>
-      {sub && <p className="mt-1 text-sm text-ink-600">{sub}</p>}
+      {sub && <p className="mt-1 max-w-[70ch] text-sm text-ink-600">{sub}</p>}
     </div>
   );
 }
