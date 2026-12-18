@@ -10,6 +10,7 @@ export const PUBLIC_NAV = [
 
 /** Extra links shown only in the small-screen menu. */
 export const MOBILE_EXTRA_NAV = [
+  { href: "/demo/join", label: "Try the sign-up checks" },
   { href: "/demo/investor", label: "Investor dashboard" },
   { href: "/demo/operator", label: "Operator dashboard" },
   { href: "/demo", label: "Two-key loan record" },
@@ -29,6 +30,7 @@ export const FOOTER_NAV = [
   {
     title: "Try it",
     links: [
+      { href: "/demo/join", label: "Sign-up checks" },
       { href: "/demo/investor", label: "Investor dashboard" },
       { href: "/demo/operator", label: "Operator dashboard" },
       { href: "/demo", label: "Two-key loan record" },
