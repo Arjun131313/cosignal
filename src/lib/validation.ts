@@ -127,7 +127,13 @@ export type FormState = {
   redirectTo?: string;
   /** Shown once after starting a loan record; never stored in plain text. */
   inviteCode?: string;
+  /** Shown once after creating a track record link; only its hash is stored. */
+  shareToken?: string;
 };
+
+export const shareLabelSchema = z.object({
+  label: z.string().trim().min(1, "Give the link a name, for example who it is for.").max(80, "Use 80 characters or fewer."),
+});
 
 export function fieldErrorsFrom(error: z.ZodError): FieldErrors {
   return z.flattenError(error).fieldErrors as FieldErrors;

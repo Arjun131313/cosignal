@@ -32,6 +32,23 @@ export function safeNextPath(next: string | null | undefined, fallback = "/app")
   return next;
 }
 
+/**
+ * The "next" page from the sign-in page's own address, sent by the browser as
+ * the Referer header. Used when the form was posted before the page finished
+ * loading and its hidden field is still empty. Only a same-site /sign-in
+ * address counts; the result still goes through safeNextPath.
+ */
+export function nextFromReferer(referer: string | null | undefined, host: string | null | undefined): string | null {
+  if (!referer || !host) return null;
+  try {
+    const url = new URL(referer);
+    if (url.host !== host || url.pathname !== SIGN_IN_PATH) return null;
+    return url.searchParams.get("next");
+  } catch {
+    return null;
+  }
+}
+
 export function signInRedirect(pathname: string, search = ""): string {
   const next = encodeURIComponent(`${pathname}${search}`);
   return `${SIGN_IN_PATH}?next=${next}`;

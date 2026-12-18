@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState } from "react";
+import { useActionState, useSyncExternalStore } from "react";
 import { BRAND } from "@/lib/brand";
 import type { FormState } from "@/lib/validation";
 import { Button, Field, FormMessage } from "@/components/ui";
@@ -42,12 +42,32 @@ export function SignUpForm() {
   );
 }
 
-export function SignInForm({ next }: { next: string }) {
+const noSubscribe = () => () => {};
+
+/**
+ * Where to go after signing in. The page passes it once the address has been
+ * read on the server. The instant shell before that (the Suspense fallback)
+ * passes nothing, so read it from the address bar instead: otherwise someone
+ * who signs in before the page finishes loading lands on the dashboard rather
+ * than the page they asked for. Before the page is interactive the field is
+ * empty and the server action reads the address from the Referer header
+ * instead (nextFromReferer). Either way it is checked with safeNextPath.
+ */
+function useNextFromUrl(): string {
+  return useSyncExternalStore(
+    noSubscribe,
+    () => new URLSearchParams(window.location.search).get("next") ?? "/app",
+    () => "",
+  );
+}
+
+export function SignInForm({ next }: { next?: string }) {
   const [state, action, pending] = useActionState(signInAction, initial);
+  const nextFromUrl = useNextFromUrl();
   const e = state.fieldErrors ?? {};
   return (
     <form action={action} noValidate className="grid gap-4" aria-label="Sign in">
-      <input type="hidden" name="next" value={next} />
+      <input type="hidden" name="next" value={next ?? nextFromUrl} />
       <FormMessage ok={state.ok} message={state.message} />
       <Field label="Email" name="email" type="email" autoComplete="email" defaultValue={state.values?.email} errors={e.email} />
       <Field label="Password" name="password" type="password" autoComplete="current-password" errors={e.password} />

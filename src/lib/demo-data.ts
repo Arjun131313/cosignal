@@ -11,7 +11,7 @@
  */
 
 export type Basis = "self_reported" | "both" | "verified";
-export type LoanOutcome = "repaid_on_time" | "repaid_late" | "outstanding" | "defaulted";
+export type LoanOutcome = "repaid_on_time" | "repaid_late" | "outstanding" | "overdue" | "defaulted";
 
 export type ExampleLoan = {
   ref: string;
@@ -56,8 +56,8 @@ export const EXAMPLE_LOANS: ExampleLoan[] = [
 ];
 
 export const BASIS_LABELS: Record<Basis, { label: string; help: string }> = {
-  self_reported: { label: "Self-reported", help: "Entered by the operator only. The lender has not confirmed it." },
-  both: { label: "Confirmed by both", help: "The operator and the lender each confirmed it here." },
+  self_reported: { label: "Self-reported", help: "Entered by the operator only, or the lender recorded different terms. The lender has not confirmed it." },
+  both: { label: "Confirmed by both", help: "The lender joined the record here and recorded the same terms as the operator." },
   verified: { label: "Confirmed and document checked", help: "Planned: confirmed by both, and staff checked a supporting document. Not an audit." },
 };
 
@@ -78,6 +78,8 @@ export type TrackRecord = {
   closed: number;
   onTime: number;
   late: number;
+  /** Past the due date with repayment not confirmed by both. */
+  overdue: number;
   defaulted: number;
   repeatLenders: number;
   reviews: number;
@@ -103,15 +105,19 @@ export function trackRecord(loans: readonly ExampleLoan[], only?: readonly Basis
   const onTime = set.filter((l) => l.outcome === "repaid_on_time").length;
   const late = set.filter((l) => l.outcome === "repaid_late").length;
   const defaulted = set.filter((l) => l.outcome === "defaulted").length;
+  const overdue = set.filter((l) => l.outcome === "overdue").length;
   return {
     loans: set.length,
     byBasis,
     borrowedPounds,
     repaidPounds,
     outstandingPounds: borrowedPounds - repaidPounds,
-    closed: onTime + late + defaulted,
+    // Every loan that has reached its due date, including past-due ones, so
+    // "repaid on time, x of y" never leaves out a loan that is late.
+    closed: onTime + late + defaulted + overdue,
     onTime,
     late,
+    overdue,
     defaulted,
     repeatLenders: [...lenderCount.values()].filter((n) => n > 1).length,
     reviews,
@@ -159,6 +165,7 @@ export const OUTCOME_LABELS: Record<LoanOutcome, string> = {
   repaid_on_time: "Repaid on time",
   repaid_late: "Repaid late",
   outstanding: "Not yet due",
+  overdue: "Past due, repayment not confirmed",
   defaulted: "Defaulted",
 };
 

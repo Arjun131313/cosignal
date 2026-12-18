@@ -14,7 +14,7 @@ test.describe.configure({ mode: "serial" });
 const SET = process.env.LIVE_SET ?? "";
 const IVY = `ivy${SET}.investor@example.test`;
 const OWEN = `owen${SET}.operator@example.test`;
-const state: { secret?: string; code?: string; dealUrl?: string } = {};
+const state: { secret?: string; code?: string; dealUrl?: string; shareUrl?: string } = {};
 
 function base32(s: string): Buffer {
   const a = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
@@ -147,4 +147,48 @@ test("operator confirms (two keys), reports a delay, disputes, and reads the mes
   await expect(page.getByText("1 of 10 steps confirmed by both")).toBeVisible();
   await expect(page.getByText("1 disputed")).toBeVisible();
   await expect(page.getByText("1 delayed")).toBeVisible();
+});
+
+test("operator sees the loan on their track record and shares it with a link", async ({ page }) => {
+  test.skip(!state.dealUrl || !state.secret, "needs the record from the previous tests");
+  test.setTimeout(120_000);
+  // A fresh 30-second window so the two-step code is not a reused one.
+  await page.waitForTimeout(31_000 - (Date.now() % 30_000));
+  await signIn(page, OWEN, "/app/track-record");
+  await expect(page).toHaveURL(/step=verify/);
+  await page.getByLabel("6-digit code").fill(totp(state.secret!));
+  await page.getByRole("button", { name: "Continue" }).click();
+  await expect(page).toHaveURL(/\/app\/track-record$/);
+  await expect(page.getByRole("heading", { level: 1, name: "Your track record" })).toBeVisible();
+  await expect(page.getByRole("rowheader", { name: "Bridging loan, ZZ1 Test Street (fictional)" })).toBeVisible();
+  await expect(page.getByText(/currently disputes/)).toBeVisible();
+
+  await page.getByLabel("Who is this link for?").fill("Live test viewer (fictional)");
+  await page.getByRole("button", { name: "Make a link" }).click();
+  const url = (await page.getByTestId("share-url").innerText()).trim();
+  expect(url).toMatch(/\/app\/shared\/[0-9a-f]{32}$/);
+  state.shareUrl = new URL(url).pathname;
+});
+
+test("another member opens the link and sees no loan name; once turned off it stops working", async ({ browser }) => {
+  test.skip(!state.shareUrl, "needs the link from the previous test");
+  test.setTimeout(120_000);
+  const ivy = await browser.newPage();
+  await signIn(ivy, IVY, state.shareUrl);
+  await expect(ivy).toHaveURL(new RegExp(`${state.shareUrl}$`));
+  await expect(ivy.getByText("Shared with you by the operator")).toBeVisible();
+  await expect(ivy.getByText(/^Loan started /)).toBeVisible();
+  await expect(ivy.getByText("ZZ1 Test Street")).toHaveCount(0);
+
+  const owen = await browser.newPage();
+  await owen.waitForTimeout(31_000 - (Date.now() % 30_000));
+  await signIn(owen, OWEN, "/app/track-record");
+  await owen.getByLabel("6-digit code").fill(totp(state.secret!));
+  await owen.getByRole("button", { name: "Continue" }).click();
+  await expect(owen.getByText("1 time", { exact: true })).toBeVisible();
+  await owen.getByRole("button", { name: "Turn off the link for Live test viewer (fictional)" }).click();
+  await expect(owen.getByText(/^Turned off /)).toBeVisible();
+
+  await ivy.reload();
+  await expect(ivy.getByText("This link does not work")).toBeVisible();
 });

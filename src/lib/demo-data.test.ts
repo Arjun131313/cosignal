@@ -32,7 +32,7 @@ describe("trackRecord", () => {
   it("counts late repayments and repeat lenders", () => {
     expect(all.late).toBe(1);
     expect(all.defaulted).toBe(0);
-    expect(all.closed).toBe(all.onTime + all.late);
+    expect(all.closed).toBe(all.onTime + all.late + all.defaulted + all.overdue);
     // Lender A (4 loans), B (2) and C (2) lent more than once.
     expect(all.repeatLenders).toBe(3);
   });

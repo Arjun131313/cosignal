@@ -2,7 +2,7 @@
 
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { safeNextPath } from "@/lib/access";
+import { nextFromReferer, safeNextPath } from "@/lib/access";
 import { isSupabaseConfigured, siteUrl } from "@/lib/env";
 import { createClient } from "@/lib/supabase/server";
 import {
@@ -56,7 +56,9 @@ export async function signUpAction(_prev: FormState, formData: FormData): Promis
 
 export async function signInAction(_prev: FormState, formData: FormData): Promise<FormState> {
   const raw = { email: String(formData.get("email") ?? ""), password: String(formData.get("password") ?? "") };
-  const next = safeNextPath(String(formData.get("next") ?? ""));
+  const h = await headers();
+  const posted = String(formData.get("next") ?? "");
+  const next = safeNextPath(posted || nextFromReferer(h.get("referer"), h.get("host")));
   const values = { email: raw.email };
   const parsed = signInSchema.safeParse(raw);
   if (!parsed.success) return { ok: false, message: "Please fix the highlighted fields.", fieldErrors: fieldErrorsFrom(parsed.error), values };

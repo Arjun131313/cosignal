@@ -43,10 +43,10 @@ export function RepaidByYearChart({ data, height = 220 }: { data: { year: string
   );
 }
 
-export function BasisLegend() {
+export function BasisLegend({ hideVerified = false }: { hideVerified?: boolean }) {
   return (
     <ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-ink-500">
-      {ORDER.map((b) => (
+      {ORDER.filter((b) => !hideVerified || b !== "verified").map((b) => (
         <li key={b} className="inline-flex items-center gap-1.5">
           <span className="inline-block h-2.5 w-2.5 rounded-sm" style={{ background: BASIS_FILL[b] }} aria-hidden="true" />
           {BASIS_LABELS[b].label}
