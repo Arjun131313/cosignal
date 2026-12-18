@@ -4,7 +4,7 @@ import { expect, test } from "@playwright/test";
 // Automated accessibility checks (WCAG 2.1 A and AA) on every public page.
 // Axe finds about a third of real problems; keyboard and screen-reader checks
 // by a person are still needed before launch.
-for (const path of ["/", "/demo", "/sample-profile", "/pricing", "/for-operators", "/for-lenders", "/sign-in", "/sign-up"]) {
+for (const path of ["/", "/demo", "/sample-profile", "/pricing", "/for-operators", "/for-lenders", "/discover", "/sign-in", "/sign-up"]) {
   test(`no automatic accessibility failures on ${path}`, async ({ page }) => {
     await page.goto(path);
     await page.waitForLoadState("networkidle");

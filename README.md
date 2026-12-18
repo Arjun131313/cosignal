@@ -40,6 +40,7 @@ See [docs/ROADMAP.md](docs/ROADMAP.md) for what comes next.
 | `/demo` | everyone | Interactive loan record with fictional data; runs in the browser, saves nothing |
 | `/sample-profile` | everyone | Preview of a shareable operator track record (fictional) |
 | `/pricing` | everyone | Plans from `src/lib/pricing.ts` |
+| `/discover` | anyone | Discovery preview with fictional operators (not live) and the discovery waiting list |
 | `/for-operators`, `/for-lenders` | everyone | Pages for each audience, with a dashboard preview |
 | `/sign-up`, `/sign-in`, `/forgot-password`, `/update-password` | everyone | Account pages |
 | `/auth/confirm` | email links | Confirms sign-up and reset links |

@@ -33,6 +33,12 @@ const CHECKS = [
   { t: "Proof of funds (planned, gated)", d: "Would only be added if our legal assessment allows it. A specialist provider would confirm the cash available on the check date fell within a range.", l: "Operators never see the documents. Funds may since have been spent or committed." },
 ];
 
+const VISION = [
+  { t: "Track existing loans and confirm milestones", d: "Both sides confirm each step. Disputes and delays are recorded and stay.", s: "Live", live: true },
+  { t: "Build and share a track record", d: "One link showing every recorded loan, which ones lenders confirmed, and the gaps.", s: "Live for signed-in members", live: true },
+  { t: "Find private lenders, discover operators, raise finance", d: "Switched on only once a specialist solicitor confirms in writing it can be done lawfully.", s: "Coming soon, if lawful", live: false },
+];
+
 function ExampleLedger() {
   return (
     <figure className="rounded-[var(--radius-card)] border border-line bg-white" aria-label="Example loan record (fictional)">
@@ -87,10 +93,11 @@ export default function Landing() {
         )}
         <section className="mx-auto grid max-w-6xl items-center gap-12 px-6 pb-20 pt-10 lg:grid-cols-[1fr_1.08fr] lg:pt-20">
           <div>
-            <h1 className="font-display text-[2.44rem] leading-[1.05] text-ink-900 sm:text-[3.05rem] lg:text-[3.8rem]">A track record both sides have signed off.</h1>
+            <h1 className="font-display text-[2.44rem] leading-[1.05] text-ink-900 sm:text-[3.05rem] lg:text-[3.8rem]">Private property loans, recorded and confirmed by both sides.</h1>
             <p className="mt-6 max-w-[34rem] text-lg leading-relaxed text-ink-700">
-              {BRAND} records private property loans you have already agreed elsewhere. Each milestone, from funds sent to capital and interest
-              repaid, counts only when <strong className="font-semibold text-ink-900">both</strong> parties confirm it. Delays and disputes stay on the record.
+              {BRAND} records private property loans agreed between operators and lenders. Each milestone, from funds sent to capital and interest
+              repaid, counts only when <strong className="font-semibold text-ink-900">both</strong> parties confirm it. Over time that becomes a track
+              record operators can share.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link href="/demo" className={buttonClass("primary")}>
@@ -123,6 +130,33 @@ export default function Landing() {
               ))}
             </ol>
           </div>
+        </section>
+
+        <section aria-labelledby="vision-title" className="mx-auto max-w-6xl px-6 pt-20">
+          <div className="grid gap-6 md:grid-cols-[1fr_1fr] md:items-end">
+            <h2 id="vision-title" className="font-display text-[1.95rem] leading-tight">
+              Where this is going
+            </h2>
+            <p className="text-ink-700">
+              The aim is a place where operators find private lenders and lenders discover operators, judged on what they have actually repaid.
+              Each part is switched on only if a legal assessment allows it.
+            </p>
+          </div>
+          <ol className="mt-8 grid gap-4 md:grid-cols-3">
+            {VISION.map((v) => (
+              <li key={v.t} className="rounded-[var(--radius-card)] border border-line bg-white p-5">
+                <p className={v.live ? "text-xs font-semibold text-signal-700" : "text-xs font-semibold text-amber-700"}>{v.s}</p>
+                <h3 className="mt-2 font-semibold text-ink-900">{v.t}</h3>
+                <p className="mt-1 text-sm text-ink-700">{v.d}</p>
+              </li>
+            ))}
+          </ol>
+          <p className="mt-4 text-sm">
+            <Link href="/discover" className="font-semibold text-ink-900 underline underline-offset-2">
+              See the discovery preview
+            </Link>{" "}
+            <span className="text-ink-500">(fictional, not live)</span>
+          </p>
         </section>
 
         <section aria-labelledby="preview-title" className="mx-auto max-w-6xl px-6 pt-20">

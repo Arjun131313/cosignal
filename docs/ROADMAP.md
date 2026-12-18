@@ -17,7 +17,7 @@ Agreed by the founder on 18 December 2026, after an outside review of the produc
 | 4 | Safeguards | Checks against made-up loans and related-party confirmations and reviews (for example the same person, address, device or company on both sides), and a correction process that adds a correction without deleting the original | Planned |
 | 5 | Assessments | Written UK financial regulatory perimeter assessment from a specialist solicitor, privacy (DPIA) and an independent security review | Needs the founder |
 | 6 | Paid pilot | About 10 real operators on the £40 founding plan. Measure how many still pay after three months | Needs stages 2 to 5 |
-| 7 | Investor discovery | Finding operators and lenders through the site | Only if the written assessment says it can be done lawfully |
+| 7 | Discovery | Finding private lenders, discovering operators and raising finance through the site. A fictional preview is at /discover, with a waiting list (email and side only, consent recorded, capped at 200 sign-ups an hour). The one email sent when it opens must ask people to confirm, and unconfirmed addresses are deleted | Preview only. Switched on only if the written assessment says it can be done lawfully |
 
 ## Pricing
 

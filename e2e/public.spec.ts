@@ -7,7 +7,7 @@ import { expect, test } from "@playwright/test";
 
 test("landing page renders with the disclaimer and no return claims", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1, name: "A track record both sides have signed off." })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Private property loans, recorded and confirmed by both sides." })).toBeVisible();
   const disclaimer = page.getByTestId("disclaimer");
   await expect(disclaimer).toContainText("we never hold or move money");
   await expect(disclaimer).toContainText("not guaranteed");
@@ -106,6 +106,7 @@ test("public marketing pages render with honest copy", async ({ page }) => {
     ["/for-lenders", "Keep a clear record of the loans you have made."],
     ["/pricing", "One flat monthly fee for operators. Free for lenders."],
     ["/sample-profile", "Fernhollow Homes Ltd"],
+    ["/discover", "Finding lenders and operators: a preview of what is not live yet"],
   ];
   for (const [path, h1] of pages) {
     await page.goto(path);
@@ -142,4 +143,26 @@ test("signed-out visitors to track records and shared links are sent to sign-in"
   await expect(page).toHaveURL(/\/sign-in\?next=%2Fapp%2Ftrack-record$/);
   await page.goto("/app/shared/0123456789abcdef0123456789abcdef");
   await expect(page).toHaveURL(/\/sign-in\?next=%2Fapp%2Fshared%2F0123456789abcdef0123456789abcdef$/);
+});
+
+test("the discovery preview is clearly not live, shows no rates, and sends nothing", async ({ page }) => {
+  await page.goto("/discover");
+  await expect(page.getByText("Gated: coming soon, not live.")).toBeVisible();
+  await page.getByRole("button", { name: "Ask for an introduction (preview only)" }).first().click();
+  await expect(page.getByRole("status").filter({ hasText: "This preview sends nothing." })).toBeVisible();
+  await page.getByText("An operator", { exact: true }).click();
+  await expect(page.getByText("Seven-bed HMO conversion")).toBeVisible();
+  await expect(page.getByText("Fictional example, not a real raise")).toBeVisible();
+  await expect(page.getByText("Any rate is agreed privately and never shown.")).toBeVisible();
+  const body = (await page.locator("body").innerText()).toLowerCase();
+  for (const banned of ["% a year", "% p.a", "% return", "interest rate:", "yield"]) expect(body).not.toContain(banned);
+
+  // The waiting list asks for consent and, with no database, says nothing was sent.
+  await page.getByRole("button", { name: "Tell me if it opens" }).click();
+  await expect(page.getByText("Tick the box so we can email you about this.")).toBeVisible();
+  await page.getByLabel("Email", { exact: true }).fill("someone@example.test");
+  await page.getByLabel("A private lender looking for operators").check();
+  await page.getByRole("checkbox").check();
+  await page.getByRole("button", { name: "Tell me if it opens" }).click();
+  await expect(page.getByText("Your details were not sent anywhere.")).toBeVisible();
 });

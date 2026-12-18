@@ -74,7 +74,13 @@ export default function ForLendersPage() {
         <div className="mx-auto max-w-6xl px-6 py-14">
           <h2 className="font-display text-[1.6rem] leading-tight">What we do not do</h2>
           <ul className="mt-5 grid gap-3 text-ink-700 md:grid-cols-2">
-            <li>We do not list lending opportunities or introduce you to operators.</li>
+            <li>
+              Today we do not list lending opportunities or introduce you to operators. Finding operators is{" "}
+              <Link href="/discover" className="font-semibold text-ink-900 underline underline-offset-2">
+                coming soon
+              </Link>
+              , only if a specialist solicitor confirms in writing that it can be done lawfully.
+            </li>
             <li>We never hold or move money, and we do not collect repayments.</li>
             <li>We do not set interest rates, check credit or say whether a loan is suitable.</li>
             <li>A good track record does not mean future loans will be repaid. You can lose some or all of the money you lend.</li>

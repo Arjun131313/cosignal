@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { companyNumberSchema, dealSchema, fieldErrorsFrom, joinDealSchema, messageSchema, milestoneEventSchema, newPasswordSchema, normaliseCompanyNumber, profileSchema, rolesSchema, signInSchema, signUpSchema, termsSchema, totpCodeSchema } from "./validation";
+import { companyNumberSchema, dealSchema, discoveryWaitlistSchema, fieldErrorsFrom, joinDealSchema, messageSchema, milestoneEventSchema, newPasswordSchema, normaliseCompanyNumber, profileSchema, rolesSchema, signInSchema, signUpSchema, termsSchema, totpCodeSchema } from "./validation";
 
 const good = { fullName: "Alex Tester", email: "Alex@Example.com ", password: "long enough 123", terms: "on" };
 
@@ -109,5 +109,13 @@ describe("stage 2 schemas", () => {
     expect(messageSchema.safeParse({ body: "   " }).success).toBe(false);
     expect(messageSchema.safeParse({ body: "x".repeat(2001) }).success).toBe(false);
     expect(messageSchema.safeParse({ body: " Hello " }).success && messageSchema.parse({ body: " Hello " }).body).toBe("Hello");
+  });
+});
+
+describe("discoveryWaitlistSchema", () => {
+  it("needs an email, a side and consent", () => {
+    expect(discoveryWaitlistSchema.safeParse({ email: " A@Example.test ", side: "lender", consent: "on" }).data).toEqual({ email: "a@example.test", side: "lender", consent: "on" });
+    expect(discoveryWaitlistSchema.safeParse({ email: "a@example.test", side: "investor", consent: "on" }).success).toBe(false);
+    expect(discoveryWaitlistSchema.safeParse({ email: "a@example.test", side: "lender" }).success).toBe(false);
   });
 });

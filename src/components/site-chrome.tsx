@@ -83,6 +83,7 @@ export function SiteFooter() {
           <Link href="/for-operators" className="hover:text-ink-900">For operators</Link>
           <Link href="/for-lenders" className="hover:text-ink-900">For lenders</Link>
           <Link href="/sample-profile" className="hover:text-ink-900">Sample profile</Link>
+          <Link href="/discover" className="hover:text-ink-900">Discovery (not live)</Link>
           <Link href="/pricing" className="hover:text-ink-900">Pricing</Link>
           <Link href="/demo" className="hover:text-ink-900">Demo</Link>
           <Link href="/#checks" className="hover:text-ink-900">What our checks mean</Link>

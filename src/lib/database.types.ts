@@ -256,6 +256,8 @@ export type Database = {
       };
     };
     Functions: {
+      // discovery_waitlist itself is not readable through the API, so it has no Tables entry.
+      join_discovery_waitlist: { Args: { p_email: string; p_side: "operator" | "lender"; p_consent: boolean; p_consent_version: string }; Returns: undefined };
       log_event: {
         Args: { action: string; target: string; reason: string };
         Returns: number;
