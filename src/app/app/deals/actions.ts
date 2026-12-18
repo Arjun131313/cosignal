@@ -1,0 +1,133 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import type { PostgrestError } from "@supabase/supabase-js";
+import { requireMember } from "@/lib/session";
+import { dbErrorMessage } from "@/lib/db-errors";
+import { dealSchema, fieldErrorsFrom, joinDealSchema, messageSchema, milestoneEventSchema, termsSchema, type FormState } from "@/lib/validation";
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+function termsFrom(formData: FormData) {
+  return {
+    amount: String(formData.get("amount") ?? ""),
+    rate: String(formData.get("rate") ?? ""),
+    termMonths: String(formData.get("termMonths") ?? ""),
+    startOn: String(formData.get("startOn") ?? ""),
+  };
+}
+
+function dealIdFrom(formData: FormData): string | null {
+  const id = String(formData.get("dealId") ?? "");
+  return UUID.test(id) ? id : null;
+}
+
+function failed(error: PostgrestError, values?: Record<string, string>): FormState {
+  return { ok: false, message: dbErrorMessage(error), values };
+}
+
+/**
+ * Start a loan record. All checks (role, side, terms) are repeated by the
+ * create_deal() database function, which also makes the one-time code.
+ */
+export async function createDealAction(_prev: FormState, formData: FormData): Promise<FormState> {
+  const { supabase } = await requireMember("/app/deals/new");
+  const raw = { ...termsFrom(formData), title: String(formData.get("title") ?? ""), side: String(formData.get("side") ?? "") };
+  const parsed = dealSchema.safeParse(raw);
+  if (!parsed.success) return { ok: false, message: "Please fix the highlighted fields.", fieldErrors: fieldErrorsFrom(parsed.error), values: raw };
+  const d = parsed.data;
+  const { data, error } = await supabase.rpc("create_deal", {
+    p_title: d.title,
+    p_side: d.side,
+    p_amount_pounds: d.amount,
+    p_rate_pct: d.rate,
+    p_term_months: d.termMonths,
+    p_start_on: d.startOn,
+  });
+  const row = data?.[0];
+  if (error || !row) return error ? failed(error, raw) : { ok: false, message: "We could not start the record. Please try again.", values: raw };
+  revalidatePath("/app/deals");
+  return { ok: true, message: "Loan record started.", inviteCode: row.invite_code, redirectTo: `/app/deals/${row.deal_id}` };
+}
+
+/** Join a loan record with the code the other party sent, recording your own view of the terms. */
+export async function joinDealAction(_prev: FormState, formData: FormData): Promise<FormState> {
+  const { supabase } = await requireMember("/app/deals/join");
+  const raw = { ...termsFrom(formData), code: String(formData.get("code") ?? "") };
+  const parsed = joinDealSchema.safeParse(raw);
+  if (!parsed.success) return { ok: false, message: "Please fix the highlighted fields.", fieldErrors: fieldErrorsFrom(parsed.error), values: raw };
+  const d = parsed.data;
+  const { data, error } = await supabase.rpc("accept_deal_invite", {
+    p_code: d.code,
+    p_amount_pounds: d.amount,
+    p_rate_pct: d.rate,
+    p_term_months: d.termMonths,
+    p_start_on: d.startOn,
+  });
+  if (error || !data) return error ? failed(error, raw) : { ok: false, message: "We could not join the record. Please try again.", values: raw };
+  revalidatePath("/app/deals");
+  return { ok: true, message: "You have joined the loan record.", redirectTo: `/app/deals/${data}` };
+}
+
+export async function withdrawInviteAction(formData: FormData) {
+  const dealId = dealIdFrom(formData);
+  const { supabase } = await requireMember(dealId ? `/app/deals/${dealId}` : "/app/deals");
+  if (dealId) await supabase.rpc("withdraw_deal_invite", { p_deal_id: dealId });
+  revalidatePath("/app/deals");
+  redirect("/app/deals");
+}
+
+/** Record a correction to your own side's terms. The earlier record stays visible. */
+export async function recordTermsAction(_prev: FormState, formData: FormData): Promise<FormState> {
+  const dealId = dealIdFrom(formData);
+  const { supabase } = await requireMember(dealId ? `/app/deals/${dealId}` : "/app/deals");
+  if (!dealId) return { ok: false, message: "Loan record not found." };
+  const raw = termsFrom(formData);
+  const parsed = termsSchema.safeParse(raw);
+  if (!parsed.success) return { ok: false, message: "Please fix the highlighted fields.", fieldErrors: fieldErrorsFrom(parsed.error), values: raw };
+  const d = parsed.data;
+  const { error } = await supabase.rpc("record_deal_terms", {
+    p_deal_id: dealId,
+    p_amount_pounds: d.amount,
+    p_rate_pct: d.rate,
+    p_term_months: d.termMonths,
+    p_start_on: d.startOn,
+  });
+  if (error) return failed(error, raw);
+  revalidatePath(`/app/deals/${dealId}`);
+  return { ok: true, message: "Your terms are updated. Your earlier record stays in the history." };
+}
+
+/** Confirm, dispute, report a delay, describe evidence or propose cancelling, always as your own side. */
+export async function recordMilestoneAction(_prev: FormState, formData: FormData): Promise<FormState> {
+  const dealId = dealIdFrom(formData);
+  const { supabase } = await requireMember(dealId ? `/app/deals/${dealId}` : "/app/deals");
+  if (!dealId) return { ok: false, message: "Loan record not found." };
+  const raw = { milestoneId: String(formData.get("milestoneId") ?? ""), kind: String(formData.get("kind") ?? ""), note: String(formData.get("note") ?? "") };
+  const parsed = milestoneEventSchema.safeParse(raw);
+  if (!parsed.success) {
+    const fieldErrors = fieldErrorsFrom(parsed.error);
+    return { ok: false, message: fieldErrors.note?.[0] ?? (fieldErrors.kind ? "Choose what you want to record." : "Please try again."), fieldErrors, values: raw };
+  }
+  const { error } = await supabase.rpc("record_milestone_event", { p_milestone_id: parsed.data.milestoneId, p_kind: parsed.data.kind, p_note: parsed.data.note });
+  if (error) return failed(error, raw);
+  revalidatePath(`/app/deals/${dealId}`);
+  revalidatePath("/app/deals");
+  return { ok: true, message: "Recorded. The other side can see it now." };
+}
+
+/** Send a private message. Row level security checks you are a party and that the sender is you. */
+export async function sendMessageAction(_prev: FormState, formData: FormData): Promise<FormState> {
+  const dealId = dealIdFrom(formData);
+  const { supabase, ctx } = await requireMember(dealId ? `/app/deals/${dealId}/messages` : "/app/deals");
+  if (!dealId) return { ok: false, message: "Loan record not found." };
+  const raw = { body: String(formData.get("body") ?? "") };
+  const parsed = messageSchema.safeParse(raw);
+  if (!parsed.success) return { ok: false, message: "Please fix the message.", fieldErrors: fieldErrorsFrom(parsed.error), values: raw };
+  const { error } = await supabase.from("deal_messages").insert({ deal_id: dealId, sender_id: ctx.userId, body: parsed.data.body });
+  if (error) return { ok: false, message: "We could not send your message. Please try again.", values: raw };
+  revalidatePath(`/app/deals/${dealId}/messages`);
+  // Clear the box after sending.
+  return { ok: true, message: "Sent.", values: { body: "" } };
+}

@@ -1,0 +1,143 @@
+import type { DealParty, DealTermsRow, MilestoneEventKind, MilestoneEventRow, MilestoneStatus } from "./database.types";
+import { formatPounds } from "./format";
+
+/**
+ * Two keys for every fact. These rules mirror public.milestone_status() in
+ * supabase/migrations/20261218000001_stage2_deals.sql. The database is the
+ * source of truth (it enforces the rules on every write); this copy lets the
+ * app explain a status and is unit tested against the same scenarios.
+ */
+
+export const STANDARD_MILESTONES = [
+  "Introduction completed",
+  "Independent due diligence completed",
+  "Loan terms privately agreed",
+  "External legal agreements signed",
+  "Funds transferred independently",
+  "Property project started",
+  "Building works milestones reached",
+  "Property project completed",
+  "Capital and interest repaid",
+  "Reviews exchanged",
+] as const;
+
+type EventLike = Pick<MilestoneEventRow, "id" | "party" | "kind">;
+
+/** A party's current position: their latest confirm or dispute. */
+export function partyPosition(events: readonly EventLike[], party: DealParty): "confirm" | "dispute" | null {
+  let latest: EventLike | null = null;
+  for (const e of events) {
+    if (e.party === party && (e.kind === "confirm" || e.kind === "dispute") && (!latest || e.id > latest.id)) latest = e;
+  }
+  return latest ? (latest.kind as "confirm" | "dispute") : null;
+}
+
+export function milestoneStatus(events: readonly EventLike[]): MilestoneStatus {
+  const op = partyPosition(events, "operator");
+  const inv = partyPosition(events, "investor");
+  const cancelledBy = (p: DealParty) => events.some((e) => e.kind === "cancel" && e.party === p);
+  if (cancelledBy("operator") && cancelledBy("investor")) return "cancelled";
+  if (op === "dispute" || inv === "dispute") return "disputed";
+  if (op === "confirm" && inv === "confirm") return events.some((e) => e.kind === "evidence") ? "evidence" : "both";
+  if (events.some((e) => e.kind === "delay")) return "delayed";
+  if (op === "confirm" || inv === "confirm") return "one_party";
+  return "pending";
+}
+
+export function isComplete(status: MilestoneStatus): boolean {
+  return status === "both" || status === "evidence";
+}
+
+export type Tone = "signal" | "amber" | "rust" | "neutral";
+
+/** Plain-English labels. Signal green is reserved for facts both parties confirmed. */
+export const STATUS_LABELS: Record<MilestoneStatus, { label: string; tone: Tone; help: string }> = {
+  pending: { label: "Pending", tone: "neutral", help: "Neither side has confirmed this yet." },
+  one_party: { label: "Confirmed by one party", tone: "amber", help: "One side has confirmed. It counts only when both do." },
+  both: { label: "Confirmed by both parties", tone: "signal", help: "Both sides have confirmed this happened." },
+  evidence: { label: "Confirmed by both; evidence described", tone: "signal", help: "Both sides confirmed, and evidence held outside this site has been described. We have not seen or checked it." },
+  delayed: { label: "Delayed", tone: "amber", help: "A party has reported a delay. The report stays in the history for good." },
+  disputed: { label: "Disputed", tone: "rust", help: "The two sides do not agree. The history shows who said what, and when." },
+  cancelled: { label: "Cancelled", tone: "neutral", help: "Both sides agreed this milestone does not apply." },
+};
+
+export const EVENT_LABELS: Record<MilestoneEventKind, string> = {
+  confirm: "confirmed",
+  dispute: "disputed",
+  delay: "reported a delay",
+  evidence: "described evidence",
+  cancel: "asked to cancel",
+};
+
+export type ActionChoice = { kind: MilestoneEventKind; label: string; needsNote: boolean };
+
+/**
+ * Which buttons to offer a party on a milestone. The database rejects
+ * anything else; this just avoids offering actions that would fail.
+ */
+export function availableActions(events: readonly EventLike[], me: DealParty): ActionChoice[] {
+  const status = milestoneStatus(events);
+  if (status === "cancelled") return [];
+  const mine = partyPosition(events, me);
+  const actions: ActionChoice[] = [];
+  if (mine !== "confirm") actions.push({ kind: "confirm", label: mine === "dispute" ? "Confirm instead" : "Confirm", needsNote: false });
+  if (mine !== "dispute") actions.push({ kind: "dispute", label: "Dispute", needsNote: true });
+  if (!isComplete(status)) actions.push({ kind: "delay", label: "Report a delay", needsNote: true });
+  actions.push({ kind: "evidence", label: "Describe evidence", needsNote: true });
+  const iCancelled = events.some((e) => e.kind === "cancel" && e.party === me);
+  if (!isComplete(status) && !iCancelled) actions.push({ kind: "cancel", label: "Propose cancelling", needsNote: true });
+  return actions;
+}
+
+export const PARTY_LABELS: Record<DealParty, string> = { operator: "Operator", investor: "Investor" };
+
+export function otherParty(p: DealParty): DealParty {
+  return p === "operator" ? "investor" : "operator";
+}
+
+type Terms = Pick<DealTermsRow, "id" | "party" | "amount_pounds" | "rate_pct" | "term_months" | "start_on">;
+
+/** Latest terms each side recorded. */
+export function currentTerms(rows: readonly Terms[]): Partial<Record<DealParty, Terms>> {
+  const out: Partial<Record<DealParty, Terms>> = {};
+  for (const r of rows) {
+    const cur = out[r.party];
+    if (!cur || r.id > cur.id) out[r.party] = r;
+  }
+  return out;
+}
+
+/** Field-by-field comparison of the two sides' latest terms. Null until both have recorded terms. */
+export function termsDifferences(rows: readonly Terms[]): string[] | null {
+  const { operator, investor } = currentTerms(rows);
+  if (!operator || !investor) return null;
+  const diffs: string[] = [];
+  if (operator.amount_pounds !== investor.amount_pounds) diffs.push("amount");
+  if (Number(operator.rate_pct) !== Number(investor.rate_pct)) diffs.push("interest rate");
+  if (operator.term_months !== investor.term_months) diffs.push("term");
+  if (operator.start_on !== investor.start_on) diffs.push("start date");
+  return diffs;
+}
+
+export function describeTerms(t: Pick<Terms, "amount_pounds" | "rate_pct" | "term_months">): string {
+  const months = t.term_months === 1 ? "1 month" : `${t.term_months} months`;
+  return `${formatPounds(t.amount_pounds)} over ${months}, interest agreed at ${Number(t.rate_pct)}% a year`;
+}
+
+export type ProgressSummary = { complete: number; total: number; disputed: number; delayed: number };
+
+export function progress(statuses: readonly MilestoneStatus[]): ProgressSummary {
+  const live = statuses.filter((s) => s !== "cancelled");
+  return {
+    complete: live.filter(isComplete).length,
+    total: live.length,
+    disputed: live.filter((s) => s === "disputed").length,
+    delayed: live.filter((s) => s === "delayed").length,
+  };
+}
+
+/** Invite codes are 16 hex characters shown as XXXX-XXXX-XXXX-XXXX. Accepts any spacing or case. */
+export function normaliseInviteCode(raw: string): string {
+  const compact = raw.replace(/[\s-]+/g, "").toUpperCase();
+  return compact.length === 16 ? compact.match(/.{4}/g)!.join("-") : compact;
+}

@@ -14,7 +14,8 @@ nothing here has been sent to any hosted service yet.
 | `tests/` | Local-only test files. **Never applied to Supabase.** |
 | `tests/shim.sql` | A stand-in for the parts Supabase normally provides (sign-in users, the "who is signed in" function, the standard roles), so the tests can run on plain PostgreSQL. |
 | `tests/seed.sql` | Made-up test people: Alice and Bob (investors), Olivia (operator with a company), Sam and Rita (staff), Nina (no roles yet). |
-| `tests/test_*.sql` | Twenty tests, each checking one rule. |
+| `migrations/20261218000001_stage2_deals.sql` (+ `...02_stage2_tighten`, `...03_stage2_hardening`) | Stage 2: loan records, two-key milestones, append-only history and private messages. |
+| `tests/test_*.sql` | Twenty-eight tests, each checking one rule. |
 | `tests/run.sh` | Runs all the tests and prints PASS or FAIL for each. |
 
 ## The tables, in plain English
@@ -41,6 +42,22 @@ nothing here has been sent to any hosted service yet.
 - **operator_public_profiles** (a "view", i.e. a ready-made read-only listing)
   – what members may see about operators: name, town, bio and the company's
   name, number, status, insolvency history and overdue-accounts flag.
+
+- **deals** – a loan two members agreed privately: its name, the operator, the
+  investor, and whether it is waiting for the other party, active or withdrawn.
+  Started by one party, who gets a one-time code (stored only scrambled) to
+  pass to the other. Once both have joined it can never be deleted.
+- **deal_terms** – the amount, agreed yearly interest rate, term and start date
+  *as each party recorded them*. A correction adds a new row; the old one stays.
+- **deal_milestones** – the ten standard steps for each loan, from
+  "Introduction completed" to "Reviews exchanged".
+- **milestone_events** – the permanent history behind each step: confirm,
+  dispute, delay, evidence (a description only, never the document) and cancel.
+  A step is complete only when both parties confirm; a dispute from either side
+  shows as Disputed. Nobody can edit or delete these, not even us.
+- **deal_messages** – private messages between the two parties. Only those two
+  can read them; staff and server code cannot. They cannot be edited or deleted.
+- **my_deals** (a view) – your loan records with the other party's name only.
 
 ## The privacy rules
 
@@ -92,8 +109,8 @@ pg_ctl -D /tmp/pgdata stop
 ```
 
 Each run creates a brand-new database, applies the migration, runs every test
-and then deletes the database again. You should see `PASS` against all twenty
-tests and `20 passed, 0 failed`. Use `PGPORT`, `PGHOST` or `PGUSER` to point at
+and then deletes the database again. You should see `PASS` against all twenty-eight
+tests and `28 passed, 0 failed`. Use `PGPORT`, `PGHOST` or `PGUSER` to point at
 a different local server.
 
 ## Putting this on a real Supabase project (a later step)

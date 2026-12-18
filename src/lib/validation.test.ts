@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { companyNumberSchema, newPasswordSchema, normaliseCompanyNumber, profileSchema, rolesSchema, signInSchema, signUpSchema, totpCodeSchema } from "./validation";
+import { companyNumberSchema, dealSchema, fieldErrorsFrom, joinDealSchema, messageSchema, milestoneEventSchema, newPasswordSchema, normaliseCompanyNumber, profileSchema, rolesSchema, signInSchema, signUpSchema, termsSchema, totpCodeSchema } from "./validation";
 
 const good = { fullName: "Alex Tester", email: "Alex@Example.com ", password: "long enough 123", terms: "on" };
 
@@ -66,5 +66,48 @@ describe("totpCodeSchema", () => {
     expect(totpCodeSchema.parse({ code: "123 456" }).code).toBe("123456");
     expect(totpCodeSchema.safeParse({ code: "12345" }).success).toBe(false);
     expect(totpCodeSchema.safeParse({ code: "abcdef" }).success).toBe(false);
+  });
+});
+
+describe("stage 2 schemas", () => {
+  const terms = { amount: "£25,000", rate: "9.5%", termMonths: "12", startOn: "2027-03-03" };
+  it("parses a loan record in friendly formats", () => {
+    const r = dealSchema.safeParse({ ...terms, title: "Bridging loan, ZZ1 Test Street", side: "operator" });
+    expect(r.success && r.data).toEqual({ amount: 25000, rate: 9.5, termMonths: 12, startOn: "2027-03-03", title: "Bridging loan, ZZ1 Test Street", side: "operator" });
+  });
+  it("rejects bad terms with plain-English messages", () => {
+    const r = dealSchema.safeParse({ amount: "lots", rate: "9.555", termMonths: "0", startOn: "", title: "x", side: "lender" });
+    expect(r.success).toBe(false);
+    const errs = fieldErrorsFrom(r.error!);
+    expect(errs.amount?.[0]).toContain("whole pounds");
+    expect(errs.rate?.[0]).toContain("for example 9.5");
+    expect(errs.termMonths?.[0]).toBe("Enter at least 1 month.");
+    expect(errs.startOn?.[0]).toBe("Enter the start date.");
+    expect(errs.title).toBeDefined();
+    expect(errs.side?.[0]).toBe("Choose which side you are on.");
+  });
+  it("rejects pence and over-limit amounts", () => {
+    expect(termsSchema.safeParse({ ...terms, amount: "25000.50" }).success).toBe(false);
+    expect(termsSchema.safeParse({ ...terms, amount: "100000001" }).success).toBe(false);
+    expect(termsSchema.safeParse({ ...terms, amount: "25,000.00" }).success).toBe(true);
+    expect(termsSchema.safeParse({ ...terms, rate: "101" }).success).toBe(false);
+  });
+  it("accepts invite codes with any spacing or case", () => {
+    const r = joinDealSchema.safeParse({ ...terms, code: "1a2b 3c4d-5e6f 7a8b" });
+    expect(r.success && r.data.code).toBe("1A2B3C4D5E6F7A8B");
+    expect(joinDealSchema.safeParse({ ...terms, code: "1234" }).success).toBe(false);
+  });
+  it("requires a note for anything except confirming", () => {
+    const id = "00000000-0000-4000-8000-000000000001";
+    expect(milestoneEventSchema.safeParse({ milestoneId: id, kind: "confirm", note: "" }).success).toBe(true);
+    const r = milestoneEventSchema.safeParse({ milestoneId: id, kind: "dispute", note: "  " });
+    expect(r.success).toBe(false);
+    expect(fieldErrorsFrom(r.error!).note?.[0]).toBe("Add a short note so the other side knows why.");
+    expect(milestoneEventSchema.safeParse({ milestoneId: "nope", kind: "confirm" }).success).toBe(false);
+  });
+  it("limits messages to 2,000 characters", () => {
+    expect(messageSchema.safeParse({ body: "   " }).success).toBe(false);
+    expect(messageSchema.safeParse({ body: "x".repeat(2001) }).success).toBe(false);
+    expect(messageSchema.safeParse({ body: " Hello " }).success && messageSchema.parse({ body: " Hello " }).body).toBe("Hello");
   });
 });

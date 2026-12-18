@@ -32,6 +32,7 @@ export async function AppHeader() {
       ]
     : [
         { href: "/app", label: "Dashboard" },
+        ...(ctx.roles.includes("operator") || ctx.roles.includes("investor") ? [{ href: "/app/deals", label: "Loans" }] : []),
         { href: "/app/profile", label: "Profile" },
         ...(ctx.roles.includes("operator") ? [{ href: "/app/company", label: "Company" }] : []),
         { href: "/app/account/security", label: "Security" },

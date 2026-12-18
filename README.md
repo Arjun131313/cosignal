@@ -1,6 +1,6 @@
-# Cosignal MVP (stage 1)
+# Cosignal MVP (stages 1 and 2)
 
-Next.js 16 app for recording privately agreed UK property loans. Stage 1 covers accounts, two-step sign-in, roles, profiles and the Companies House company check. Rules for contributors (human or AI) are in CLAUDE.md.
+Next.js 16 app for recording privately agreed UK property loans. Stage 1 covers accounts, two-step sign-in, roles, profiles and the Companies House company check. Stage 2 adds loan records with two-key milestones (both sides must confirm), an append-only history and private messages between the two parties. Rules for contributors (human or AI) are in CLAUDE.md.
 
 ## Run it
 
@@ -43,5 +43,10 @@ npm run build
 | `/app/profile` | members | Edit profile |
 | `/app/company` | operators (AAL2) | Companies House check |
 | `/app/account/security` | members | Two-step sign-in (TOTP) |
+| `/app/deals` | investors, operators | Your loan records and their progress |
+| `/app/deals/new` | investors, operators | Start a loan record and get a one-time code for the other party |
+| `/app/deals/join` | investors, operators | Join a loan record with a code |
+| `/app/deals/[id]` | the two parties | Terms, milestones (confirm, dispute, delay, evidence, cancel) and history |
+| `/app/deals/[id]/messages` | the two parties | Private messages (staff cannot read them) |
 | `/operators/[id]` | members | Operator profile from `operator_public_profiles` |
 | `/admin` | staff (AAL2) | Staff console placeholder |
