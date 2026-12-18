@@ -10,7 +10,9 @@ Working name "Cosignal" is a placeholder (see src/lib/brand.ts). The founder is 
 - Negative history is permanent: no feature may let an operator delete or hide a delay, default or dispute.
 - Investor privacy: operators and builders never see investor documents, balances or account details. Operators are shown to members only through the `operator_public_profiles` view.
 - Every badge (`ScopedBadge` in src/components/ui.tsx) states what was checked, when, from where, and its limits. Never call verification a credit check, a guarantee or an audit. Signal green is reserved for confirmed facts; possible matches are amber and "reviewed by staff".
-- Gated features (discovery, rates, eligibility, international) stay behind a "Gated" notice and must not show live terms.
+- Marketplace (decided by the founder, 18 December 2026): discovery is the core product. It runs in demonstration mode with fictional data only (src/lib/marketplace). The `DemoBanner` in src/components/site-chrome.tsx must stay on every public page. Anything that would start a regulated activity (introductions, expressions of interest, investment) uses `DemoActionButton`, which sends nothing. Do not use "Gated", "coming soon, if lawful" or "hear if it opens" wording. Live introductions stay off for real users until written specialist regulatory advice.
+- Never show an interest rate, yield or return on a listing or profile: terms are agreed privately. Every figure on a profile or listing carries an evidence tier (self-reported, confirmed by both, independently verified) and is never blended.
+- Public copy may say "capital investor" or "investor" for the capital side.
 - Fictional data only in fixtures, tests and demos. Companies House fixtures (src/lib/companies-house/fixtures.ts) use ZZ0000xx numbers (a prefix Companies House does not issue; never use real prefixes such as FC, SC, NI, OC), made-up names and ZZ postcodes. Never add real people, real company numbers or real documents.
 - No return claims anywhere in copy ("guaranteed", "safe", "risk-free", "passive income", headline rates).
 
