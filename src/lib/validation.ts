@@ -24,6 +24,13 @@ export const signInSchema = z.object({
 
 export const resetRequestSchema = z.object({ email });
 
+/** Asking to hear when discovery opens. Consent is required, and nothing else is collected. */
+export const discoveryWaitlistSchema = z.object({
+  email,
+  side: z.enum(["operator", "lender"], { error: "Choose whether you are an operator or a lender." }),
+  consent: z.literal("on", { error: "Tick the box so we can email you about this." }),
+});
+
 export const newPasswordSchema = z
   .object({ password: passwordRules, confirm: z.string() })
   .refine((v) => v.password === v.confirm, { message: "The passwords do not match.", path: ["confirm"] });

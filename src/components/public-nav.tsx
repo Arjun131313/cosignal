@@ -8,6 +8,7 @@ export const PUBLIC_NAV = [
   { href: "/for-operators", label: "For operators" },
   { href: "/for-lenders", label: "For lenders" },
   { href: "/sample-profile", label: "Sample profile" },
+  { href: "/discover", label: "Discovery (not live)" },
   { href: "/pricing", label: "Pricing" },
   { href: "/demo", label: "Try the demo" },
 ];
