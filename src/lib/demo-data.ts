@@ -61,6 +61,13 @@ export const BASIS_LABELS: Record<Basis, { label: string; help: string }> = {
   verified: { label: "Confirmed and document checked", help: "Planned: confirmed by both, and staff checked a supporting document. Not an audit." },
 };
 
+/** One fill per basis for charts and tags. Confirmed facts are green; self-reported is grey. */
+export const BASIS_FILL: Record<Basis, string> = {
+  verified: "var(--color-signal-700)",
+  both: "var(--color-signal-400)",
+  self_reported: "var(--color-ink-400)",
+};
+
 export type TrackRecord = {
   loans: number;
   byBasis: Record<Basis, number>;

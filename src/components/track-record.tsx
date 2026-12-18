@@ -1,5 +1,6 @@
 import { CalendarClock, EyeOff } from "lucide-react";
 import {
+  BASIS_FILL,
   BASIS_LABELS,
   EXAMPLE_AS_OF,
   OUTCOME_LABELS,
@@ -13,7 +14,7 @@ import {
 } from "@/lib/demo-data";
 import { formatDate, formatPounds } from "@/lib/format";
 import type { Tone } from "@/lib/milestones";
-import { BasisLegend, BASIS_FILL, RepaidByYearChart } from "./charts";
+import { BasisLegend, RepaidByYearChart } from "./charts";
 import { TonePill } from "./deal-ui";
 import { Card, SectionTitle, cx } from "./ui";
 
@@ -99,7 +100,7 @@ export function BasisBar({ loans }: { loans: readonly ExampleLoan[] }) {
     <div>
       <div className="flex h-2.5 overflow-hidden rounded-full bg-ink-100" aria-hidden="true">
         {order.map((b) => (
-          <span key={b} className="block h-full" style={{ width: `${(r.byBasis[b] / r.loans) * 100}%`, background: BASIS_FILL[b] }} />
+          <span key={b} className="block h-full" style={{ width: `${(r.byBasis[b] / r.loans) * 100}%`, backgroundColor: BASIS_FILL[b] }} />
         ))}
       </div>
       <ul className="mt-3 grid gap-1.5 text-sm">

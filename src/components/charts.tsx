@@ -2,14 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 import { Bar, BarChart, CartesianGrid, Tooltip, XAxis, YAxis } from "recharts";
-import { BASIS_LABELS, type Basis } from "@/lib/demo-data";
-
-/** One fill per basis. Confirmed facts are green; self-reported is grey. */
-export const BASIS_FILL: Record<Basis, string> = {
-  verified: "var(--color-signal-700)",
-  both: "var(--color-signal-400)",
-  self_reported: "var(--color-ink-400)",
-};
+import { BASIS_FILL, BASIS_LABELS, type Basis } from "@/lib/demo-data";
 
 const ORDER: Basis[] = ["verified", "both", "self_reported"];
 
