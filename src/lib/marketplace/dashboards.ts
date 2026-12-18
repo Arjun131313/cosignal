@@ -5,6 +5,8 @@
  * confirm. Amounts are capital lent.
  */
 
+import { FERNHOLLOW_LOANS, investorLabel } from "./loan-book";
+
 export type DemoLoan = {
   id: string;
   developmentSlug: string;
@@ -76,10 +78,25 @@ export const OPERATOR_PROFILE_VIEWS = [
   { month: "Dec", views: 241, saves: 21 },
 ];
 
-/** What the operator owes, by investor, without the investor's identity details. */
-export const OPERATOR_REPAYMENTS = [
-  { investor: "Investor A (since 2023)", developmentSlug: "sneinton-seven-bed-hmo", capital: 40_000, due: "2027-07-30", state: "On track" },
-  { investor: "Investor F (since 2024)", developmentSlug: "sneinton-seven-bed-hmo", capital: 60_000, due: "2027-07-30", state: "On track" },
-  { investor: "Investor H (since 2025)", developmentSlug: "sneinton-seven-bed-hmo", capital: 50_000, due: "2027-07-30", state: "On track" },
-  { investor: "Investor C (since 2023)", developmentSlug: "beeston-five-bed-hmo", capital: 90_000, due: "2026-06-26", state: "Repaid early" },
-];
+/**
+ * What Fernhollow owes, by investor, without the investor's identity details.
+ * Built from the loan book so the dashboard, the profile and the shared track
+ * record always show the same outstanding figure. The latest repaid loan is
+ * kept for context.
+ */
+export type OperatorRepayment = { ref: string; investor: string; project: string; developmentSlug?: string; capital: number; due: string; state: "On track" | "Repaid on time" };
+
+export const OPERATOR_REPAYMENTS: OperatorRepayment[] = (() => {
+  const toRow = (l: (typeof FERNHOLLOW_LOANS)[number]): OperatorRepayment => ({
+    ref: l.ref,
+    investor: investorLabel(l.lender),
+    project: l.project,
+    developmentSlug: l.developmentSlug,
+    capital: l.amountPounds,
+    due: l.due,
+    state: l.outcome === "outstanding" ? "On track" : "Repaid on time",
+  });
+  const owed = FERNHOLLOW_LOANS.filter((l) => l.outcome === "outstanding").sort((a, b) => a.due.localeCompare(b.due));
+  const lastRepaid = FERNHOLLOW_LOANS.filter((l) => l.outcome === "repaid_on_time").at(-1);
+  return [...owed, ...(lastRepaid ? [lastRepaid] : [])].map(toRow);
+})();

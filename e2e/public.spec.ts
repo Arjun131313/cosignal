@@ -117,8 +117,8 @@ test("the demo works without an account and follows the two-key rule", async ({ 
 
 test("public marketing pages render with honest copy", async ({ page }) => {
   const pages: [string, string][] = [
-    ["/for-operators", "Keep a track record your lenders have confirmed."],
-    ["/for-lenders", "Keep a clear record of the loans you have made."],
+    ["/for-operators", "Show private investors a track record they can check."],
+    ["/for-lenders", "Find experienced property operators and check their records."],
     ["/pricing", "One flat monthly fee for operators. Free for capital investors."],
     ["/sample-profile", "Fernhollow Homes Ltd"],
     ["/marketplace", "Find operators by what they have delivered"],
@@ -133,7 +133,7 @@ test("public marketing pages render with honest copy", async ({ page }) => {
     await expect(page.getByTestId("disclaimer")).toContainText("we never hold or move money");
     await expect(page.getByTestId("demo-banner")).toBeVisible();
     const body = (await page.locator("body").innerText()).toLowerCase();
-    for (const banned of ["guaranteed return", "risk-free", "passive income", "safe investment", "% return", "% a year", "% p.a", "interest rate:", "yield", "coming soon, if lawful"]) {
+    for (const banned of ["guaranteed return", "risk-free", "passive income", "safe investment", "% return", "% a year", "% p.a", "interest rate:", "yield", "coming soon, if lawful", "only records loans agreed elsewhere"]) {
       expect(body, `${path} contains "${banned}"`).not.toContain(banned);
     }
   }
@@ -157,7 +157,7 @@ test("the sample profile separates confirmed from self-reported and shows its ga
   await expect(page.getByText("Sample profile: fictional business, planned feature")).toBeVisible();
   await expect(page.getByRole("columnheader", { name: "Confirmed by both" }).first()).toBeVisible();
   await expect(page.getByRole("heading", { name: "What this record does not show" })).toBeVisible();
-  await expect(page.getByText("3 of 12 loans were entered by the operator only")).toBeVisible();
+  await expect(page.getByText("3 of 22 loans were entered by the operator only")).toBeVisible();
   await expect(page.getByText("ZZ000042")).toBeVisible();
 });
 
@@ -237,4 +237,45 @@ test("the pilot list asks for consent and, with no database, sends nothing", asy
   await form.getByRole("checkbox").check();
   await form.getByRole("button", { name: "Keep me posted" }).click();
   await expect(page.getByText("Your details were not sent anywhere.")).toBeVisible();
+});
+
+test("one proposition on the homepage, investor, operator and sign-up pages", async ({ page }) => {
+  await page.goto("/");
+  const lede = await page.locator("h1 + p").first().innerText();
+  for (const path of ["/for-lenders", "/for-operators"]) {
+    await page.goto(path);
+    await expect(page.getByRole("heading", { name: "How it works" })).toBeVisible();
+    await expect(page.getByTestId("live-vs-demo")).toContainText("Demonstration, with fictional data");
+    await expect(page.getByTestId("live-vs-demo")).toContainText("Introductions stay switched off for real users");
+  }
+  await page.goto("/sign-up");
+  await expect(page.getByText("A network where private capital investors discover and check property operators")).toBeVisible();
+  await expect(page.getByText(/the marketplace is a demonstration with fictional data and introductions are not live yet/)).toBeVisible();
+  expect(lede).toContain("Discover experienced property operators");
+});
+
+test("every Fernhollow figure comes from one loan book", async ({ page }) => {
+  await page.goto("/marketplace/operators/fernhollow");
+  await expect(page.locator("body")).toContainText("£490k");
+  await page.goto("/demo/operator");
+  await expect(page.locator("body")).toContainText("£490k");
+  await page.goto("/sample-profile");
+  await expect(page.locator("body")).toContainText("£490,000");
+});
+
+test("the homepage hero shows the featured listing's own security", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByTestId("hero-security")).toHaveText("2nd charge");
+  await page.goto("/marketplace/developments/greenwich-twelve-apartments");
+  await expect(page.locator("body")).toContainText("Second legal charge");
+});
+
+test("the HMO downside models refinance proceeds against principal", async ({ page }) => {
+  await page.goto("/marketplace/developments/sneinton-seven-bed-hmo");
+  const table = page.getByTestId("downside-table");
+  await expect(table).toContainText("Refinance at 70%");
+  for (const t of ["£364,000", "+£44,000", "£327,600", "+£7,600", "£291,200", "−£28,800 short", "£254,800", "−£65,200 short"]) await expect(table).toContainText(t);
+  await expect(page.getByTestId("break-even")).toContainText("12%");
+  await expect(page.getByTestId("committed")).toContainText("£150,000 from 3 investors, confirmed by both sides");
+  await expect(page.locator("body")).not.toContainText("above all borrowing");
 });

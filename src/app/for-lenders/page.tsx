@@ -1,16 +1,23 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { EyeOff, KeyRound, MessageSquareLock, ScrollText } from "lucide-react";
+import { BadgeCheck, EyeOff, KeyRound, ScrollText } from "lucide-react";
 import { PublicHero, PublicPage } from "@/components/site-chrome";
+import { JourneySteps, LiveVersusDemo } from "@/components/proposition";
 import { buttonClass } from "@/components/ui";
+import { PROPOSITION } from "@/lib/proposition";
 
-export const metadata: Metadata = { title: "For private lenders" };
+export const metadata: Metadata = { title: "For capital investors" };
 
 const POINTS = [
   {
+    icon: BadgeCheck,
+    t: "Check before you talk",
+    d: "Each operator's borrowing and repayments are split into self-reported, confirmed by both sides and independently verified. Nothing is blended.",
+  },
+  {
     icon: KeyRound,
     t: "Nothing counts until you confirm it",
-    d: "A milestone on a loan you made is complete only when you and the operator both confirm it. If you disagree, it shows as disputed.",
+    d: "Once you lend, a milestone is complete only when you and the operator both confirm it. If you disagree, it shows as disputed.",
   },
   {
     icon: ScrollText,
@@ -19,39 +26,43 @@ const POINTS = [
   },
   {
     icon: EyeOff,
-    t: "See the gaps, not just the highlights",
-    d: "When an operator shares a track record, you will see which loans their lenders confirmed and which they entered alone.",
-  },
-  {
-    icon: MessageSquareLock,
-    t: "Private messages",
-    d: "Talk to the operator about a loan in one place. Our staff cannot open your messages in the app.",
+    t: "Your details stay yours",
+    d: "Operators see that your checks passed, never your documents, balances or account details.",
   },
 ];
 
-export default function ForLendersPage() {
+export default function ForInvestorsPage() {
   return (
     <PublicPage>
       <PublicHero
-        title="Keep a clear record of the loans you have made."
+        title="Find experienced property operators and check their records."
         aside={
           <div className="flex flex-wrap gap-3 lg:justify-end">
-            <Link href="/demo" className={buttonClass("secondary")}>
-              Try the demo
+            <Link href="/demo/investor" className={buttonClass("secondary")}>
+              See the investor dashboard
             </Link>
             <Link href="/sign-up" className={buttonClass("primary")}>
-              Create a free lender account
+              Create a free investor account
             </Link>
           </div>
         }
       >
-        <p>
-          If you lend privately to property operators, you can record each loan with the operator, confirm each step as it happens and keep the full
-          history in one place. It is free for lenders.
+        <p>{PROPOSITION.short} Free for capital investors.</p>
+        <p className="mt-3">
+          <Link href="/marketplace" className="font-semibold text-ink-900 underline underline-offset-2">
+            Explore the marketplace
+          </Link>
         </p>
       </PublicHero>
 
-      <section aria-labelledby="points" className="mx-auto max-w-6xl px-6 pb-16">
+      <section aria-labelledby="h-how" className="mx-auto max-w-6xl px-6 pb-14">
+        <h2 id="h-how" className="mb-5 font-display text-[1.6rem] leading-tight">
+          How it works
+        </h2>
+        <JourneySteps />
+      </section>
+
+      <section aria-labelledby="points" className="mx-auto max-w-6xl px-6 pb-14">
         <h2 id="points" className="sr-only">
           What you get
         </h2>
@@ -70,19 +81,20 @@ export default function ForLendersPage() {
         </ul>
       </section>
 
+      <section aria-labelledby="h-live" className="mx-auto max-w-6xl px-6 pb-14">
+        <h2 id="h-live" className="mb-5 font-display text-[1.6rem] leading-tight">
+          What works today
+        </h2>
+        <LiveVersusDemo />
+      </section>
+
       <section className="border-y border-line bg-white">
         <div className="mx-auto max-w-6xl px-6 py-14">
-          <h2 className="font-display text-[1.6rem] leading-tight">What we do not do</h2>
+          <h2 className="font-display text-[1.6rem] leading-tight">What we never do</h2>
           <ul className="mt-5 grid gap-3 text-ink-700 md:grid-cols-2">
-            <li>
-              Today we do not list lending opportunities or introduce you to operators. Finding operators is{" "}
-              <Link href="/discover" className="font-semibold text-ink-900 underline underline-offset-2">
-                coming soon
-              </Link>
-              , only if a specialist solicitor confirms in writing that it can be done lawfully.
-            </li>
             <li>We never hold or move money, and we do not collect repayments.</li>
-            <li>We do not set interest rates, check credit or say whether a loan is suitable.</li>
+            <li>We do not set interest rates, check credit or say whether a loan is suitable for you.</li>
+            <li>We take no commission and no completion fees, and nobody can pay for a better score.</li>
             <li>A good track record does not mean future loans will be repaid. You can lose some or all of the money you lend.</li>
           </ul>
           <p className="mt-6 text-sm text-ink-500">Get independent legal and financial advice before lending.</p>

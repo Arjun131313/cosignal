@@ -1,4 +1,4 @@
-import type { ConstructionUpdate, Development, DevDocument, Risk, Scenario, Stage, Strategy, TimelineStep } from "./types";
+import type { ConstructionUpdate, Development, DevDocument, Risk, Stage, Strategy, TimelineStep } from "./types";
 
 /**
  * FICTIONAL property developments for the marketplace demonstration. Every
@@ -10,7 +10,7 @@ import type { ConstructionUpdate, Development, DevDocument, Risk, Scenario, Stag
 
 const k = 1000;
 
-type Input = Omit<Development, "fundingRequired" | "useOfFunds" | "risks" | "scenarios" | "documents" | "fictional"> & {
+type Input = Omit<Development, "fundingRequired" | "useOfFunds" | "risks" | "documents" | "fictional"> & {
   extraRisks?: Risk[];
   documents?: DevDocument[];
 };
@@ -25,14 +25,14 @@ const STRATEGY_RISKS: Record<Strategy, Risk[]> = {
     {
       title: "Lower refinance valuation",
       detail: "If the lender's valuer values the finished house lower, less money is released at refinance.",
-      mitigation: "Comparable HMO sales on the same street; operator can extend with a second refinance or sale.",
+      mitigation: "Operator's comparables: HMO sales on the same street (self-reported). If the refinance falls short, the fallback is a sale or an extension, which delays repayment and needs the investor's agreement.",
     },
   ],
   BRRR: [
     {
       title: "Refinance valuation below plan",
       detail: "The exit relies on a mortgage valuation. A lower value means less capital is released to repay investors.",
-      mitigation: "Planned loan-to-value at refinance leaves headroom of roughly 10% before investor capital is affected.",
+      mitigation: "Each listing shows how far the finished value can fall before the refinance would no longer repay private capital in full.",
     },
     {
       title: "Mortgage rates",
@@ -99,14 +99,6 @@ function docs(strategy: Strategy, stage: Stage): DevDocument[] {
   return list;
 }
 
-function scenarios(gdv: number): Scenario[] {
-  return [
-    { name: "Plan", gdvChange: 0, note: "Finished value as valued by the independent surveyor." },
-    { name: "Values fall 10%", gdvChange: -0.1, note: "A moderate fall in local prices before exit." },
-    { name: "Values fall 20%", gdvChange: -0.2, note: "A severe fall, similar to the worst regional falls of 2008 to 2009." },
-  ].map((s) => ({ ...s, gdvChange: s.gdvChange, note: `${s.note} Finished value about £${Math.round((gdv * (1 + s.gdvChange)) / k).toLocaleString("en-GB")}k.` }));
-}
-
 /** The operator's money and existing borrowing pay for the purchase first, then the works, then fees. The rest is the funding need. */
 function fundsBreakdown(i: Input) {
   let covered = i.operatorContribution + i.existingBorrowing;
@@ -132,7 +124,6 @@ function make(i: Input): Development {
     fundingRequired,
     useOfFunds: fundsBreakdown(i),
     risks: [...STRATEGY_RISKS[i.strategy], ...(i.extraRisks ?? [])],
-    scenarios: scenarios(i.gdv),
     documents: i.documents ?? docs(i.strategy, i.stage),
     fictional: true,
   };
@@ -165,7 +156,7 @@ export const DEVELOPMENTS: Development[] = [
     minimumParticipation: 10 * k,
     durationMonths: 12,
     security: "First legal charge",
-    exit: { route: "Refinance", detail: "Refinance onto a 5-year HMO mortgage at 70% of the finished value once all rooms are let." },
+    exit: { route: "Refinance", ltv: 0.7, detail: "Refinance onto a 5-year HMO mortgage at 70% of the finished value once all rooms are let." },
     timeline: tl(["2026-08-14", "Purchase completed", "done"], ["2026-09-01", "Strip-out and structural works", "done"], ["2026-11-20", "First fix electrics and plumbing", "current"], ["2027-02-15", "Kitchen and en-suites fitted", "next"], ["2027-04-01", "HMO licence and lettings", "next"], ["2027-07-30", "Refinance and repayment", "next"]),
     contractor: { name: "Trentside Building Services (fictional)", years: 16, note: "Built six of Fernhollow's previous HMOs." },
     updates: up(
@@ -199,7 +190,7 @@ export const DEVELOPMENTS: Development[] = [
     minimumParticipation: 10 * k,
     durationMonths: 11,
     security: "First legal charge",
-    exit: { route: "Refinance", detail: "Refinanced in June 2026 at 70% of the finished value." },
+    exit: { route: "Refinance", ltv: 0.7, detail: "Refinanced in June 2026 at 70% of the finished value." },
     timeline: tl(["2025-07-10", "Purchase completed", "done"], ["2026-03-04", "Works complete", "done"], ["2026-03-26", "Fully let", "done"], ["2026-06-12", "Refinanced and investors repaid", "done"]),
     contractor: { name: "Trentside Building Services (fictional)", years: 16, note: "Main contractor." },
     updates: up({ month: "June 2026", title: "Refinance complete", text: "Refinance completed and all investors repaid on 12 June 2026, two weeks before the agreed date. Both parties confirmed.", progress: 100, photo: "living-window" }),
@@ -229,7 +220,7 @@ export const DEVELOPMENTS: Development[] = [
     minimumParticipation: 10 * k,
     durationMonths: 9,
     security: "First legal charge",
-    exit: { route: "Refinance", detail: "Buy-to-let mortgage at 75% of the refurbished value." },
+    exit: { route: "Refinance", ltv: 0.75, detail: "Buy-to-let mortgage at 75% of the refurbished value." },
     timeline: tl(["2026-04-02", "Purchase completed", "done"], ["2026-08-29", "Refurbishment complete", "done"], ["2026-10-01", "Tenancy started", "done"], ["2027-01-12", "Refinance valuation", "current"], ["2027-02-28", "Refinance and repayment", "next"]),
     contractor: { name: "Brierley & Sons (fictional)", years: 15, note: "In-house team led by Tom Brierley." },
     updates: up({ month: "November 2026", title: "Refinance submitted", text: "Mortgage application submitted. Rent of £1,150 a month confirmed by the tenancy agreement uploaded to documents.", progress: 92, photo: "living-art" }),
@@ -259,7 +250,7 @@ export const DEVELOPMENTS: Development[] = [
     minimumParticipation: 25 * k,
     durationMonths: 15,
     security: "First legal charge",
-    exit: { route: "Refinance", detail: "Two buy-to-let mortgages on the split titles." },
+    exit: { route: "Refinance", ltv: 0.75, detail: "Two buy-to-let mortgages on the split titles at 75% of the finished value." },
     timeline: tl(["2026-07-01", "Purchase completed", "done"], ["2026-09-15", "Planning conditions discharged", "done"], ["2026-10-10", "Works started", "done"], ["2027-03-30", "Practical completion", "next"], ["2027-09-30", "Refinance and repayment", "next"]),
     contractor: { name: "Brierley & Sons (fictional)", years: 15, note: "In-house team." },
     updates: up({ month: "December 2026", title: "Separating floors", text: "Fire-separating floor installed between flats; new entrance created to the side.", progress: 28, photo: "reno-scaffold" }),
@@ -352,7 +343,7 @@ export const DEVELOPMENTS: Development[] = [
     minimumParticipation: 10 * k,
     durationMonths: 12,
     security: "First legal charge",
-    exit: { route: "Refinance", detail: "HMO mortgage at 70% of the finished value." },
+    exit: { route: "Refinance", ltv: 0.7, detail: "HMO mortgage at 70% of the finished value." },
     timeline: tl(["2026-11-28", "Offer accepted", "done"], ["2027-01-20", "Purchase completes", "current"], ["2027-02-01", "Works start", "next"], ["2027-07-15", "Licence and lettings", "next"], ["2027-12-20", "Refinance and repayment", "next"]),
     contractor: { name: "Walsh Build (fictional)", years: 9, note: "Built three of Copperwick's HMOs." },
     updates: up({ month: "December 2026", title: "Searches back", text: "Local searches and survey received; no issues affecting the plan. Exchange expected in January.", progress: 4 }),
@@ -382,7 +373,7 @@ export const DEVELOPMENTS: Development[] = [
     minimumParticipation: 10 * k,
     durationMonths: 9,
     security: "First legal charge",
-    exit: { route: "Refinance", detail: "Buy-to-let mortgage at 75% of the finished value." },
+    exit: { route: "Refinance", ltv: 0.75, detail: "Buy-to-let mortgage at 75% of the finished value." },
     timeline: tl(["2026-09-05", "Purchase completed", "done"], ["2026-10-01", "Extension started", "done"], ["2027-01-31", "Works complete", "current"], ["2027-03-01", "Tenancy starts", "next"], ["2027-06-05", "Refinance and repayment", "next"]),
     contractor: { name: "Walsh Build (fictional)", years: 9, note: "Main contractor." },
     updates: up({ month: "December 2026", title: "Extension watertight", text: "Roof on, windows in. Kitchen ordered for mid-January fit.", progress: 61, photo: "reno-blocks" }),
@@ -593,7 +584,7 @@ export const DEVELOPMENTS: Development[] = [
     minimumParticipation: 10 * k,
     durationMonths: 10,
     security: "First legal charge",
-    exit: { route: "Refinance", detail: "Refinanced July 2026." },
+    exit: { route: "Refinance", ltv: 0.75, detail: "Refinanced in July 2026 at 75% of the finished value." },
     timeline: tl(["2025-09-01", "Purchase completed", "done"], ["2026-02-20", "Works complete", "done"], ["2026-07-18", "Refinanced and repaid", "done"]),
     contractor: { name: "Wyndle Construction (fictional)", years: 20, note: "Main contractor." },
     updates: up({ month: "July 2026", title: "Repaid", text: "Refinance completed on 18 July 2026 and investors repaid that day. Both parties confirmed.", progress: 100, photo: "cowes-street" }),

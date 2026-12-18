@@ -17,6 +17,8 @@ export type LoanOutcome = "repaid_on_time" | "repaid_late" | "repaid" | "outstan
 export type ExampleLoan = {
   ref: string;
   project: string;
+  /** Marketplace listing this loan funded, when it is listed. */
+  developmentSlug?: string;
   /** Anonymised lender label. Lenders are never named on a public profile. */
   lender: string;
   started: string; // YYYY-MM-DD
@@ -38,22 +40,37 @@ export const EXAMPLE_OPERATOR = {
   region: "East Midlands",
   memberSince: "2023-01-11",
   /** Projects the operator says it completed before joining, with no loan recorded here. */
-  projectsBeforeJoining: 4,
+  projectsBeforeJoining: 3,
 };
 
+/**
+ * Fernhollow's whole loan book: the ONE source for every Fernhollow figure on
+ * the site (marketplace profile, shared track record, operator dashboard and
+ * the Sneinton and Beeston listings). Change a loan here and every page moves.
+ */
 export const EXAMPLE_LOANS: ExampleLoan[] = [
-  { ref: "L01", project: "Four-bed HMO", lender: "Lender A", started: "2023-03-01", due: "2024-03-01", amountPounds: 60000, repaidPounds: 60000, outcome: "repaid_on_time", basis: "self_reported" },
-  { ref: "L02", project: "Two flats above a shop", lender: "Lender B", started: "2023-06-15", due: "2024-06-15", amountPounds: 85000, repaidPounds: 85000, outcome: "repaid_on_time", basis: "self_reported" },
-  { ref: "L03", project: "Six-bed HMO", lender: "Lender A", started: "2024-01-10", due: "2025-01-10", amountPounds: 120000, repaidPounds: 120000, outcome: "repaid_on_time", basis: "both", review: 5 },
-  { ref: "L04", project: "Terrace refurbishment", lender: "Lender C", started: "2024-04-02", due: "2025-04-02", amountPounds: 45000, repaidPounds: 45000, outcome: "repaid_on_time", basis: "verified", review: 5 },
-  { ref: "L05", project: "Five-bed HMO", lender: "Lender D", started: "2024-07-20", due: "2025-07-20", amountPounds: 95000, repaidPounds: 95000, outcome: "repaid_late", monthsLate: 2, basis: "both", review: 4 },
-  { ref: "L06", project: "Office to three flats", lender: "Lender A", started: "2024-10-01", due: "2025-10-01", amountPounds: 150000, repaidPounds: 150000, outcome: "repaid_on_time", basis: "verified", review: 5 },
-  { ref: "L07", project: "Semi-detached refurbishment", lender: "Lender E", started: "2025-02-14", due: "2026-02-14", amountPounds: 55000, repaidPounds: 55000, outcome: "repaid_on_time", basis: "both", review: 5 },
-  { ref: "L08", project: "Seven-bed HMO", lender: "Lender B", started: "2025-05-01", due: "2026-05-01", amountPounds: 140000, repaidPounds: 140000, outcome: "repaid_on_time", basis: "both", review: 5 },
-  { ref: "L09", project: "Bungalow extension", lender: "Lender F", started: "2025-09-09", due: "2026-09-09", amountPounds: 40000, repaidPounds: 40000, outcome: "repaid_on_time", basis: "both", review: 4 },
-  { ref: "L10", project: "Four flats", lender: "Lender A", started: "2026-01-15", due: "2027-04-15", amountPounds: 160000, repaidPounds: 0, outcome: "outstanding", basis: "both" },
-  { ref: "L11", project: "Six-bed HMO extension", lender: "Lender G", started: "2026-06-01", due: "2027-06-01", amountPounds: 110000, repaidPounds: 0, outcome: "outstanding", basis: "both" },
-  { ref: "L12", project: "Corner shop conversion", lender: "Lender C", started: "2026-09-20", due: "2027-09-20", amountPounds: 75000, repaidPounds: 0, outcome: "outstanding", basis: "self_reported" },
+  { ref: "L01", project: "Four-bed HMO, Lenton", lender: "Lender A", started: "2019-04-01", due: "2020-04-01", amountPounds: 70000, repaidPounds: 70000, outcome: "repaid_on_time", basis: "verified" },
+  { ref: "L02", project: "Five-bed HMO, Radford", lender: "Lender B", started: "2020-02-03", due: "2021-02-03", amountPounds: 95000, repaidPounds: 95000, outcome: "repaid_on_time", basis: "self_reported" },
+  { ref: "L03", project: "Six-bed HMO, Sneinton Dale", lender: "Lender A", started: "2021-03-15", due: "2022-03-15", amountPounds: 120000, repaidPounds: 120000, outcome: "repaid_on_time", basis: "verified" },
+  { ref: "L04", project: "Six-bed HMO, Sneinton Dale", lender: "Lender C", started: "2021-03-15", due: "2022-03-15", amountPounds: 60000, repaidPounds: 60000, outcome: "repaid_on_time", basis: "both" },
+  { ref: "L05", project: "Terrace refurbishment, Carlton", lender: "Lender D", started: "2022-05-09", due: "2023-05-09", amountPounds: 85000, repaidPounds: 85000, outcome: "repaid_on_time", basis: "verified" },
+  { ref: "L06", project: "Five-bed HMO, Forest Fields", lender: "Lender B", started: "2022-09-12", due: "2023-09-12", amountPounds: 110000, repaidPounds: 110000, outcome: "repaid_on_time", basis: "both" },
+  { ref: "L07", project: "Six-bed HMO, Basford", lender: "Lender E", started: "2023-03-20", due: "2024-03-20", amountPounds: 130000, repaidPounds: 130000, outcome: "repaid_on_time", basis: "both", review: 5 },
+  { ref: "L08", project: "Six-bed HMO, Basford", lender: "Lender A", started: "2023-03-20", due: "2024-03-20", amountPounds: 90000, repaidPounds: 90000, outcome: "repaid_on_time", basis: "verified", review: 5 },
+  { ref: "L09", project: "Two flats above a shop, Beeston", lender: "Lender F", started: "2023-08-07", due: "2024-08-07", amountPounds: 75000, repaidPounds: 75000, outcome: "repaid_on_time", basis: "self_reported" },
+  { ref: "L10", project: "Seven-bed HMO, Arboretum", lender: "Lender C", started: "2024-02-12", due: "2025-02-12", amountPounds: 150000, repaidPounds: 150000, outcome: "repaid_on_time", basis: "verified", review: 5 },
+  { ref: "L11", project: "Four-bed HMO, Bulwell", lender: "Lender G", started: "2024-10-20", due: "2025-10-20", amountPounds: 80000, repaidPounds: 80000, outcome: "repaid_late", monthsLate: 1, basis: "both", review: 4 },
+  { ref: "L12", project: "Semi-detached refurbishment, Mapperley", lender: "Lender H", started: "2025-01-13", due: "2026-01-13", amountPounds: 65000, repaidPounds: 65000, outcome: "repaid_on_time", basis: "both", review: 5 },
+  { ref: "L13", project: "Five-bed HMO near the university, Beeston", developmentSlug: "beeston-five-bed-hmo", lender: "Lender C", started: "2025-07-10", due: "2026-06-26", amountPounds: 90000, repaidPounds: 90000, outcome: "repaid_on_time", basis: "both", review: 5 },
+  { ref: "L14", project: "Five-bed HMO near the university, Beeston", developmentSlug: "beeston-five-bed-hmo", lender: "Lender E", started: "2025-07-10", due: "2026-06-26", amountPounds: 70000, repaidPounds: 70000, outcome: "repaid_on_time", basis: "both", review: 5 },
+  { ref: "L15", project: "Five-bed HMO near the university, Beeston", developmentSlug: "beeston-five-bed-hmo", lender: "Lender L", started: "2025-07-10", due: "2026-06-26", amountPounds: 20000, repaidPounds: 20000, outcome: "repaid_on_time", basis: "both" },
+  { ref: "L16", project: "Five-bed HMO near the university, Beeston", developmentSlug: "beeston-five-bed-hmo", lender: "Lender B", started: "2025-07-10", due: "2026-06-26", amountPounds: 110000, repaidPounds: 110000, outcome: "repaid_on_time", basis: "verified" },
+  { ref: "L17", project: "Five-bed HMO, Lenton Abbey", lender: "Lender A", started: "2026-03-02", due: "2027-03-31", amountPounds: 140000, repaidPounds: 0, outcome: "outstanding", basis: "both" },
+  { ref: "L18", project: "Five-bed HMO, Lenton Abbey", lender: "Lender J", started: "2026-03-02", due: "2027-03-31", amountPounds: 90000, repaidPounds: 0, outcome: "outstanding", basis: "both" },
+  { ref: "L19", project: "Terrace refurbishment, Hucknall", lender: "Lender K", started: "2026-07-15", due: "2027-06-30", amountPounds: 110000, repaidPounds: 0, outcome: "outstanding", basis: "self_reported" },
+  { ref: "L20", project: "Seven-bed HMO conversion, Sneinton", developmentSlug: "sneinton-seven-bed-hmo", lender: "Lender L", started: "2026-08-14", due: "2027-07-30", amountPounds: 40000, repaidPounds: 0, outcome: "outstanding", basis: "both" },
+  { ref: "L21", project: "Seven-bed HMO conversion, Sneinton", developmentSlug: "sneinton-seven-bed-hmo", lender: "Lender A", started: "2026-08-14", due: "2027-07-30", amountPounds: 60000, repaidPounds: 0, outcome: "outstanding", basis: "both" },
+  { ref: "L22", project: "Seven-bed HMO conversion, Sneinton", developmentSlug: "sneinton-seven-bed-hmo", lender: "Lender H", started: "2026-08-14", due: "2027-07-30", amountPounds: 50000, repaidPounds: 0, outcome: "outstanding", basis: "both" },
 ];
 
 export const BASIS_LABELS: Record<Basis, { label: string; help: string }> = {

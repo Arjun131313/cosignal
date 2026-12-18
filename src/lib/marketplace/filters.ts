@@ -30,9 +30,70 @@ export function operatorShare(d: Development): number {
   return d.operatorContribution / totalCost(d);
 }
 
-/** Headroom between finished value and total borrowing in a scenario. Never a return. */
-export function headroom(d: Development, gdvChange: number): number {
-  return d.gdv * (1 + gdvChange) - (d.existingBorrowing + d.fundingRequired);
+/* ------------------------------------------------------------------ */
+/* Downside analysis: what the exit would release if values fall.      */
+/* ------------------------------------------------------------------ */
+
+/** Agent, legal and marketing costs assumed on a sale exit. */
+export const SALE_COST_RATE = 0.03;
+
+/** The value falls every listing is tested against. */
+export const DOWNSIDE_FALLS = [0, 0.1, 0.2, 0.3] as const;
+
+export type DownsideRow = {
+  /** Fall in the finished value, 0.2 = 20%. */
+  fall: number;
+  finishedValue: number;
+  /** What the exit releases: refinance loan at the planned loan to value, or sale price less selling costs. */
+  exitProceeds: number;
+  /** Borrowing already secured on the property, repaid first. */
+  existingBorrowing: number;
+  /** Private capital to be repaid (principal only). */
+  principal: number;
+  /** Positive: left over after repaying all principal. Negative: shortfall on private capital. */
+  surplus: number;
+};
+
+/** Share of the finished value the exit releases. */
+export function exitRate(d: Development): number {
+  return d.exit.route === "Refinance" ? d.exit.ltv : 1 - SALE_COST_RATE;
+}
+
+/**
+ * Proceeds at exit against principal, if the finished value falls by `fall`.
+ * Principal only: interest, fees and any delay costs are left out, so the real
+ * cushion is smaller than this. Not a forecast.
+ */
+export function downside(d: Development, fall: number): DownsideRow {
+  const finishedValue = Math.round(d.gdv * (1 - fall));
+  const exitProceeds = Math.round(finishedValue * exitRate(d));
+  return {
+    fall,
+    finishedValue,
+    exitProceeds,
+    existingBorrowing: d.existingBorrowing,
+    principal: d.fundingRequired,
+    surplus: exitProceeds - d.existingBorrowing - d.fundingRequired,
+  };
+}
+
+export function downsideTable(d: Development): DownsideRow[] {
+  return DOWNSIDE_FALLS.map((f) => downside(d, f));
+}
+
+/** The fall in finished value at which exit proceeds only just repay all principal. Negative if principal is not covered even at plan. */
+export function breakEvenFall(d: Development): number {
+  return 1 - (d.existingBorrowing + d.fundingRequired) / (d.gdv * exitRate(d));
+}
+
+/** The lowest finished value at which exit proceeds still repay all principal. */
+export function breakEvenValue(d: Development): number {
+  return Math.round((d.existingBorrowing + d.fundingRequired) / exitRate(d));
+}
+
+/** Short label for tight spaces. Always derived from the listing, never typed by hand. */
+export function securityShort(s: Development["security"]): string {
+  return s === "First legal charge" ? "1st charge" : s === "Second legal charge" ? "2nd charge" : s;
 }
 
 export function sumEvidence(r: Record<Evidence, number>): number {

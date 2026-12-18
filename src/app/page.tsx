@@ -3,7 +3,8 @@ import { ArrowRight, BadgeCheck, Building2, Eye, FileCheck2, Handshake, KeyRound
 import { BRAND } from "@/lib/brand";
 import { isSupabaseConfigured } from "@/lib/env";
 import { FOUNDING_PLACES, PLANS } from "@/lib/pricing";
-import { DEVELOPMENTS, OPERATORS, averageRating, compactPounds, operatorBySlug, sumEvidence } from "@/lib/marketplace";
+import { JOURNEY, PROPOSITION } from "@/lib/proposition";
+import { DEVELOPMENTS, OPERATORS, averageRating, compactPounds, operatorBySlug, securityShort, sumEvidence } from "@/lib/marketplace";
 import { PublicPage } from "@/components/site-chrome";
 import { SetupNotice } from "@/components/setup-notice";
 import { DevelopmentCard, OperatorCard } from "@/components/market/cards";
@@ -15,15 +16,11 @@ import { DiscoveryWaitlistForm } from "./discover/forms";
 const FEATURED_OPERATORS = ["fernhollow", "larchmere", "ashgrove-vale", "harbourline"];
 const FEATURED_DEVELOPMENTS = ["greenwich-twelve-apartments", "gateshead-bank-to-flats", "sneinton-seven-bed-hmo"];
 
-const STEPS = [
-  { icon: Search, t: "Discover", d: "Browse operators and developments by strategy, location and a track record split into self-reported, confirmed by both sides and independently verified." },
-  { icon: ScanFace, t: "Check", d: "Every operator passes identity, Companies House, director, insolvency and charges checks. Each check says what it covered and what it did not." },
-  { icon: Handshake, t: "Agree privately", d: "Investor and operator agree terms between themselves with their own solicitors. We never set rates, hold money or sign anything." },
-  { icon: KeyRound, t: "Track together", d: "Every milestone, from funds sent to capital repaid, counts only when both sides confirm it. Delays and disputes stay on the record for good." },
-];
+const STEP_ICONS = { discover: Search, check: ScanFace, agree: Handshake, track: KeyRound } as const;
+const STEPS = JOURNEY.map((j) => ({ icon: STEP_ICONS[j.key], t: j.title, d: j.text }));
 
 const OPERATOR_CHECKS = ["Identity", "Companies House", "Directorships", "Insolvency", "Project evidence", "Repayment evidence", "References", "Registered charges"];
-const INVESTOR_CHECKS = ["Identity", "Email and phone", "Country of residence", "Declared capital", "Proof of funds", "Preferences", "Eligibility"];
+const INVESTOR_CHECKS = ["Identity", "Email and phone", "Country of residence", "Declared capital", "Proof of funds", "Preferences", "Investor category (self-declared)"];
 
 const FAQ = [
   {
@@ -71,12 +68,9 @@ export default function Home() {
         <div className="absolute inset-0 bg-gradient-to-r from-night via-night/90 to-night/40" />
         <div className="relative mx-auto grid max-w-7xl gap-12 px-6 pb-20 pt-14 lg:grid-cols-[1.15fr_1fr] lg:items-center lg:pb-28 lg:pt-20">
           <div className="rise">
-            <p className="text-sm font-semibold uppercase tracking-[0.14em] text-brick-500">The property investment network</p>
-            <h1 className="mt-4 font-serif text-[2.9rem] leading-[1.02] tracking-[-0.01em] sm:text-[4rem] lg:text-[4.6rem]">Connecting property expertise with private capital.</h1>
-            <p className="mt-6 max-w-xl text-lg leading-relaxed text-white/80">
-              Discover experienced property operators, explore their track records and build meaningful investment relationships through a
-              transparent property network.
-            </p>
+            <p className="text-sm font-semibold uppercase tracking-[0.14em] text-brick-500">{PROPOSITION.eyebrow}</p>
+            <h1 className="mt-4 font-serif text-[2.9rem] leading-[1.02] tracking-[-0.01em] sm:text-[4rem] lg:text-[4.6rem]">{PROPOSITION.headline}</h1>
+            <p className="mt-6 max-w-xl text-lg leading-relaxed text-white/80">{PROPOSITION.lede}</p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link href="/marketplace" className="inline-flex h-12 items-center gap-2 rounded-full bg-white px-6 font-semibold text-night hover:bg-paper">
                 Explore the marketplace <ArrowRight size={17} aria-hidden="true" />
@@ -129,6 +123,7 @@ export default function Home() {
               </div>
               <div className="p-5">
                 <p className="text-xs text-ink-500">
+                  <span className="mr-1.5 rounded-full bg-amber-50 px-2 py-0.5 font-medium text-amber-700">Fictional example</span>
                   {hero.strategy} · {hero.place.area}, {hero.place.town}
                 </p>
                 <p className="mt-0.5 font-semibold">{hero.title}</p>
@@ -143,13 +138,13 @@ export default function Home() {
                   </span>
                   <span>
                     <span className="block text-xs text-ink-500">Security</span>
-                    <b>1st charge</b>
+                    <b data-testid="hero-security">{securityShort(hero.security)}</b>
                   </span>
                 </div>
               </div>
             </div>
             <div className="rise rise-3 absolute -right-3 -top-5 hidden items-center gap-2 rounded-full bg-white px-3.5 py-2 text-sm font-medium text-ink-900 shadow-[var(--shadow-lift)] sm:flex">
-              <BadgeCheck size={16} className="text-sky-600" /> Companies House checked
+              <BadgeCheck size={16} className="text-sky-600" /> Companies House record checked (fictional)
             </div>
           </div>
         </div>
@@ -270,7 +265,7 @@ export default function Home() {
             sub="No check is a credit check, a guarantee or an audit. Nobody can pay for a better result."
           />
           <div className="grid gap-6 lg:grid-cols-3">
-            <CheckList icon={Building2} title="Operator checks" items={OPERATOR_CHECKS} note="Charges registered at Companies House are compared with loans recorded here, so hidden borrowing shows up." />
+            <CheckList icon={Building2} title="Operator checks" items={OPERATOR_CHECKS} note="Charges registered at Companies House are compared with loans recorded here, so registered borrowing missing from the record can be spotted. Unregistered borrowing will not show." />
             <CheckList icon={Users} title="Investor checks (before any introduction)" items={INVESTOR_CHECKS} note="Proof of funds goes to a specialist provider. Operators only ever see that a check passed." />
             <div className="rounded-[var(--radius-card)] bg-night p-6 text-white">
               <p className="flex items-center gap-2 font-semibold">
@@ -338,7 +333,7 @@ export default function Home() {
           <div className="p-8 sm:p-12">
             <p className="text-sm font-semibold uppercase tracking-[0.14em] text-brick-500">Demonstration mode</p>
             <h2 id="h-reg" className="mt-3 font-serif text-[2.4rem] leading-[1.05] sm:text-[3rem]">
-              Built in the open. Switched on only when it&rsquo;s lawful.
+              Built in the open. Introductions are switched off for real users.
             </h2>
             <p className="mt-5 max-w-lg text-white/80">
               Introducing investors to property borrowers is regulated in the UK. Until a specialist solicitor has advised in writing, every
@@ -357,7 +352,7 @@ export default function Home() {
           <div id="pilot" className="scroll-mt-6 bg-white p-8 text-ink-900 sm:p-10">
             <h3 className="font-display text-xl">Join the founding pilot</h3>
             <p className="mt-1 text-sm text-ink-700">
-              We&rsquo;ll email you once if introductions open. {FOUNDING_PLACES} founding operator places at £40 a month.
+              Loan records and two-key milestones work today. {FOUNDING_PLACES} founding operator places at £40 a month.
             </p>
             <div className="mt-5">
               <DiscoveryWaitlistForm />

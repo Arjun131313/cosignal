@@ -131,7 +131,8 @@ export type DevDocument = { name: string; kind: "Valuation" | "Title" | "Plannin
 
 export type Risk = { title: string; detail: string; mitigation: string };
 
-export type Scenario = { name: string; gdvChange: number; note: string };
+/** How private capital is repaid. A refinance releases a share (ltv) of the finished value; a sale releases the price less selling costs. */
+export type Exit = { route: "Refinance"; ltv: number; detail: string } | { route: "Sale"; detail: string };
 
 export type Development = {
   slug: string;
@@ -158,10 +159,9 @@ export type Development = {
   minimumParticipation: number;
   durationMonths: number;
   security: Security;
-  exit: { route: string; detail: string };
+  exit: Exit;
   useOfFunds: Money[];
   risks: Risk[];
-  scenarios: Scenario[];
   timeline: TimelineStep[];
   contractor: { name: string; years: number; note: string };
   documents: DevDocument[];
