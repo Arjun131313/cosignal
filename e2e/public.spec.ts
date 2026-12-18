@@ -161,6 +161,11 @@ test("signed-out visitors to track records and shared links are sent to sign-in"
   await expect(page).toHaveURL(/\/sign-in\?next=%2Fapp%2Fshared%2F0123456789abcdef0123456789abcdef$/);
 });
 
+test("signed-out visitors to the staff integrity queue are sent to sign-in", async ({ page }) => {
+  await page.goto("/admin/integrity");
+  await expect(page).toHaveURL(/\/sign-in\?next=%2Fadmin%2Fintegrity$/);
+});
+
 test("the old discovery page now opens the marketplace", async ({ page }) => {
   await page.goto("/discover");
   await expect(page).toHaveURL(/\/marketplace$/);

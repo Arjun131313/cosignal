@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import type { MilestoneStatus } from "@/lib/database.types";
 import { formatDate, formatDateTime } from "@/lib/format";
 import { EVENT_LABELS, PARTY_LABELS, STATUS_LABELS, availableActions, currentTerms, describeTerms, otherParty, progress, termsDifferences } from "@/lib/milestones";
+import { MEMBER_INTEGRITY_NOTICE } from "@/lib/integrity";
 import { requireMember } from "@/lib/session";
 import { KeyState, RECORD_ONLY_NOTE, StatusPill, TonePill, TwoKeys } from "@/components/deal-ui";
 import { Button, Card, Notice, PageHeader, PageSkeleton, SectionTitle, buttonClass } from "@/components/ui";
@@ -22,12 +23,14 @@ async function Content({ params }: { params: PageProps<"/app/deals/[id]">["param
   const { data: deal } = await supabase.from("my_deals").select("*").eq("id", id).maybeSingle();
   if (!deal) notFound();
 
-  const [termsRes, statesRes, eventsRes, messagesRes] = await Promise.all([
+  const [termsRes, statesRes, eventsRes, messagesRes, integrityRes] = await Promise.all([
     supabase.from("deal_terms").select("*").eq("deal_id", id).order("id"),
     supabase.rpc("deal_milestone_states", { p_deal_id: id }),
     supabase.from("milestone_events").select("*").eq("deal_id", id).order("id"),
     deal.status === "active" ? supabase.from("deal_messages").select("id", { count: "exact", head: true }).eq("deal_id", id) : Promise.resolve({ count: 0 }),
+    deal.status === "active" ? supabase.rpc("deal_integrity_status", { p_deal_id: id }) : Promise.resolve({ data: "clear" as const }),
   ]);
+  const integrity = integrityRes.data ?? "clear";
   const terms = termsRes.data ?? [];
   const milestones = statesRes.data ?? [];
   const events = eventsRes.data ?? [];
@@ -62,6 +65,12 @@ async function Content({ params }: { params: PageProps<"/app/deals/[id]">["param
       />
       <div className="grid gap-5">
         <Notice>{RECORD_ONLY_NOTE}</Notice>
+        {integrity !== "clear" && (
+          <div role="status" data-testid="integrity-notice" className="rounded-[var(--radius-card)] border border-amber-500/40 bg-amber-100 px-4 py-3 text-sm text-amber-700">
+            <p className="font-semibold">{MEMBER_INTEGRITY_NOTICE[integrity].title}</p>
+            <p className="mt-1">{MEMBER_INTEGRITY_NOTICE[integrity].body}</p>
+          </div>
+        )}
 
         {deal.status === "invited" && (
           <Card>
