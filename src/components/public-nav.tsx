@@ -1,17 +1,33 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { PUBLIC_NAV } from "@/lib/site-nav";
+import { usePathname, useSearchParams } from "next/navigation";
+import { Suspense } from "react";
+import { PUBLIC_NAV, isNavActive } from "@/lib/site-nav";
 import { cx } from "./ui";
 
+type Props = { className?: string; tone?: "light" | "dark" };
+
 /** Public site navigation. On small screens it becomes a scrolling row under the logo. */
-export function PublicNav({ className, tone = "light" }: { className?: string; tone?: "light" | "dark" }) {
+export function PublicNav(props: Props) {
+  return (
+    <Suspense fallback={<NavList {...props} tab={null} />}>
+      <NavWithTab {...props} />
+    </Suspense>
+  );
+}
+
+function NavWithTab(props: Props) {
+  const tab = useSearchParams().get("tab");
+  return <NavList {...props} tab={tab} />;
+}
+
+function NavList({ className, tone = "light", tab }: Props & { tab: string | null }) {
   const pathname = usePathname();
   return (
     <ul className={cx("flex items-center gap-0.5 text-sm", className)}>
       {PUBLIC_NAV.map((n) => {
-        const active = pathname === n.href;
+        const active = isNavActive(n.href, pathname, tab);
         return (
           <li key={n.href} className="shrink-0">
             <Link

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { LayoutGrid, List, Map as MapIcon, Search, SlidersHorizontal, X } from "lucide-react";
 import {
   DEVELOPMENTS,
@@ -18,6 +19,7 @@ import {
   filterOperators,
   sortDevelopments,
   sortOperators,
+  filtersFromParams,
   MULTI_FILTERS as MULTI,
   NUM_FILTERS as NUMS,
   type DevelopmentSort,
@@ -56,6 +58,27 @@ export function MarketplaceExplorer({ initialTab, initialView, initialSort, init
   const [opSort, setOpSort] = useState<OperatorSort>(initialTab === "operators" && initialSort && initialSort in OPERATOR_SORTS ? (initialSort as OperatorSort) : "track-record");
   const [f, setF] = useState<Filters>(initialFilters);
   const [panel, setPanel] = useState(false);
+
+  // Links to this same page (the Operators menu item, the footer Map link, Back and
+  // Forward) change only the address, not the page. When the address changes to
+  // something other than what is on screen, take the tab, view, sort and filters
+  // from it again. This adjusts state during render, as React recommends, rather
+  // than in an effect.
+  const addr = useSearchParams().toString();
+  const [seenAddr, setSeenAddr] = useState(addr);
+  if (addr !== seenAddr) {
+    setSeenAddr(addr);
+    const own = toQuery(tab, view, tab === "developments" ? devSort : opSort, f).replace(/^\?/, "");
+    if (addr !== own) {
+      const p = Object.fromEntries(new URLSearchParams(addr));
+      const t: Tab = p.tab === "operators" ? "operators" : "developments";
+      setTab(t);
+      setView(p.view === "list" || p.view === "map" ? p.view : "grid");
+      setDevSort(t === "developments" && p.sort && p.sort in DEVELOPMENT_SORTS ? (p.sort as DevelopmentSort) : "newest");
+      setOpSort(t === "operators" && p.sort && p.sort in OPERATOR_SORTS ? (p.sort as OperatorSort) : "track-record");
+      setF(filtersFromParams(p));
+    }
+  }
 
   const devs = useMemo(() => sortDevelopments(filterDevelopments(f), devSort), [f, devSort]);
   const ops = useMemo(() => sortOperators(filterOperators(f), opSort), [f, opSort]);

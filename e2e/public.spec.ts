@@ -120,7 +120,7 @@ test("public marketing pages render with honest copy", async ({ page }) => {
     ["/for-lenders", "Find property operators and check their records."],
     ["/pricing", "One flat monthly fee for operators. Free for capital investors."],
     ["/sample-profile", "Fernhollow Homes Ltd"],
-    ["/marketplace", "Find operators by what they have delivered"],
+    ["/marketplace", "Browse developments and the operators behind them"],
     ["/marketplace/operators/fernhollow", "Fernhollow Homes Ltd"],
     ["/marketplace/developments/sneinton-seven-bed-hmo", "Seven-bed HMO conversion"],
     ["/demo/investor", "Investor dashboard"],
