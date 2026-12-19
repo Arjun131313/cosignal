@@ -86,7 +86,20 @@ export function CompareTray({ names }: { names: Record<string, string> }) {
  * Anything that would start a regulated activity (an introduction, an
  * expression of interest, an investment) opens this instead. Nothing is sent.
  */
-export function DemoActionButton({ children, what, className, body }: { children: React.ReactNode; what: string; className?: string; body?: React.ReactNode }) {
+export function DemoActionButton({
+  children,
+  what,
+  className,
+  body,
+  simulate,
+}: {
+  children: React.ReactNode;
+  what: string;
+  className?: string;
+  body?: React.ReactNode;
+  /** Where the fictional simulation of this step continues, in this browser only. */
+  simulate?: { href: string; label: string };
+}) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
@@ -128,11 +141,25 @@ export function DemoActionButton({ children, what, className, body }: { children
             )}
           </p>
           <p className="mt-2 text-sm leading-relaxed text-ink-700">Nothing has been sent and nobody has been contacted.</p>
+          {simulate && (
+            <p className="mt-2 text-sm leading-relaxed text-ink-700">
+              You can still try every step with fictional people. The simulation runs in this browser only and sends nothing.
+            </p>
+          )}
           <div className="mt-5 flex flex-wrap gap-2">
-            <button type="button" onClick={() => setOpen(false)} className="h-10 rounded-md bg-ink-900 px-4 text-sm font-semibold text-white hover:bg-ink-800">
+            {simulate && (
+              <Link href={simulate.href} onClick={() => setOpen(false)} className="inline-flex h-10 items-center rounded-md bg-ink-900 px-4 text-sm font-semibold text-white hover:bg-ink-800">
+                {simulate.label}
+              </Link>
+            )}
+            <button
+              type="button"
+              onClick={() => setOpen(false)}
+              className={simulate ? "h-10 rounded-md px-4 text-sm font-semibold ring-1 ring-inset ring-ink-200 hover:ring-ink-400" : "h-10 rounded-md bg-ink-900 px-4 text-sm font-semibold text-white hover:bg-ink-800"}
+            >
               Keep exploring
             </button>
-            <Link href="/#pilot" className="inline-flex h-10 items-center rounded-md px-4 text-sm font-semibold ring-1 ring-inset ring-ink-200 hover:ring-ink-400">
+            <Link href="/#pilot" onClick={() => setOpen(false)} className="inline-flex h-10 items-center rounded-md px-4 text-sm font-semibold ring-1 ring-inset ring-ink-200 hover:ring-ink-400">
               Join the founding pilot
             </Link>
           </div>

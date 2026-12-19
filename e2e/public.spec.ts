@@ -279,7 +279,7 @@ test("the HMO downside models refinance proceeds against principal", async ({ pa
   await expect(page.locator("body")).not.toContainText("above all borrowing");
 });
 
-const ALL_PUBLIC = ["/", "/marketplace", "/marketplace?view=map", "/marketplace/operators/fernhollow", "/marketplace/developments/sneinton-seven-bed-hmo", "/for-lenders", "/for-operators", "/pricing", "/demo", "/demo/investor", "/demo/operator", "/sample-profile", "/about", "/trust", "/support", "/contact", "/sign-up", "/demo/join", "/demo/list", "/marketplace/investors"];
+const ALL_PUBLIC = ["/", "/marketplace", "/marketplace?view=map", "/marketplace/operators/fernhollow", "/marketplace/developments/sneinton-seven-bed-hmo", "/for-lenders", "/for-operators", "/pricing", "/demo", "/demo/investor", "/demo/operator", "/sample-profile", "/about", "/trust", "/support", "/contact", "/sign-up", "/demo/join", "/demo/list", "/marketplace/investors", "/demo/introductions"];
 
 test("no public page scrolls sideways", async ({ page }) => {
   for (const path of ALL_PUBLIC) {

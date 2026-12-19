@@ -13,6 +13,7 @@ export const MOBILE_EXTRA_NAV = [
   { href: "/demo/join", label: "Try the sign-up checks" },
   { href: "/demo/list", label: "List a development" },
   { href: "/marketplace/investors", label: "Investor profiles" },
+  { href: "/demo/introductions", label: "Introductions (simulation)" },
   { href: "/demo/investor", label: "Investor dashboard" },
   { href: "/demo/operator", label: "Operator dashboard" },
   { href: "/demo", label: "Two-key loan record" },
@@ -35,6 +36,7 @@ export const FOOTER_NAV = [
     links: [
       { href: "/demo/join", label: "Sign-up checks" },
       { href: "/demo/list", label: "List a development" },
+      { href: "/demo/introductions", label: "Introductions (simulation)" },
       { href: "/demo/investor", label: "Investor dashboard" },
       { href: "/demo/operator", label: "Operator dashboard" },
       { href: "/demo", label: "Two-key loan record" },

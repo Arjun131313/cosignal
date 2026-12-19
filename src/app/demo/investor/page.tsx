@@ -199,7 +199,7 @@ export default function InvestorDashboard() {
         </Panel>
 
         <div className="grid grid-cols-1 gap-8 xl:grid-cols-2">
-          <Panel id="messages" title="Messages" sub="Private between you and each operator.">
+          <Panel id="messages" title="Messages" sub="Private between you and each operator." action={<Link href="/demo/introductions" className="text-sm font-semibold text-brick-600 hover:underline">Your introductions</Link>}>
             <ul className="divide-y divide-line">
               {INVESTOR_MESSAGES.map((m) => {
                 const o = operatorBySlug(m.operatorSlug)!;
@@ -273,7 +273,7 @@ export default function InvestorDashboard() {
           </Panel>
         </div>
 
-        <Panel id="verification" title="Verification centre" sub="Needed before any introduction once the marketplace is live. Operators never see your documents or balances.">
+        <Panel id="verification" title="Verification centre" sub="Planned before any introduction for real users, which stay switched off until we have specialist regulatory advice. Operators never see your documents or balances.">
           <ul className="grid gap-3 sm:grid-cols-2">
             {INVESTOR_CHECKS.map((c) => (
               <li key={c.label} className="rounded-xl border border-line p-4">

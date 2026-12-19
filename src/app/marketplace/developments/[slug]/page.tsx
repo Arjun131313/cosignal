@@ -459,7 +459,7 @@ function FundingCard({ d, o }: { d: Development; o: Operator }) {
           <Row k="Listed" v={formatDate(d.listed)} />
         </dl>
         {d.status === "Seeking capital" ? (
-          <DemoActionButton what="Expressing interest" className="mt-5 h-11 w-full rounded-md bg-ink-900 text-sm font-semibold text-white hover:bg-ink-800">
+          <DemoActionButton what="Expressing interest" simulate={{ href: `/demo/introductions?start=${d.slug}`, label: "Try it in the simulation" }} className="mt-5 h-11 w-full rounded-md bg-ink-900 text-sm font-semibold text-white hover:bg-ink-800">
             Express interest
           </DemoActionButton>
         ) : (
