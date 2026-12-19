@@ -3,17 +3,15 @@ import Link from "next/link";
 import { Bell, Building2, CalendarDays, CheckCircle2, Eye, FileLock2, History, Inbox, LayoutDashboard, MessageSquare, Newspaper, ShieldCheck, Star, Users } from "lucide-react";
 import { PublicPage } from "@/components/site-chrome";
 import { DashboardShell, Kpi, Panel } from "@/components/market/dashboard";
-import { Avatar, Photo, Stars, Tag } from "@/components/market/primitives";
-import { DemoActionButton } from "@/components/market/actions";
+import { Avatar, Photo, Tag } from "@/components/market/primitives";
+import { OpenEnquiriesKpi, OperatorEnquiries, OperatorMilestoneNotice, OperatorReviews, OperatorUpdates, ResetDemo } from "@/components/dashboards/panels";
 import { statusTone } from "@/components/market/cards";
 import { ViewsChart } from "@/components/market/charts";
 import { cx } from "@/components/ui";
 import { formatDate, formatPounds } from "@/lib/format";
 import {
-  OPERATOR_ENQUIRIES,
   OPERATOR_PROFILE_VIEWS,
   OPERATOR_REPAYMENTS,
-  averageRating,
   compactPounds,
   developmentsFor,
   disclosureScore,
@@ -73,7 +71,7 @@ export default function OperatorDashboard() {
       >
         <section id="overview" aria-label="Overview" className="grid scroll-mt-6 grid-cols-2 gap-4 xl:grid-cols-4">
           <Kpi label="Profile views this month" value={String(views.views)} note={`${views.saves} investors saved your profile`} />
-          <Kpi label="Open enquiries" value={String(OPERATOR_ENQUIRIES.length)} note="on the Sneinton HMO" />
+          <OpenEnquiriesKpi />
           <Kpi label="Capital outstanding" value={compactPounds(o.outstanding)} note={`${owed.length} loans, ${new Set(owed.map((r) => r.investor)).size} investors`} />
           <Kpi label="Repaid on time" value={`${o.repaidOnTime} of ${o.loansDue}`} note="confirmed by both" tone="good" />
         </section>
@@ -113,17 +111,7 @@ export default function OperatorDashboard() {
               </Link>
             }
           >
-            <ul className="space-y-3">
-              {OPERATOR_ENQUIRIES.map((e) => (
-                <li key={e.date + e.who} className="rounded-xl border border-line p-3 text-sm">
-                  <p className="flex items-center justify-between gap-2">
-                    <span className="font-medium text-ink-900">{e.who}</span>
-                    <span className="text-xs text-ink-500">{formatDate(e.date)}</span>
-                  </p>
-                  <p className="mt-1 text-ink-700">{e.note}</p>
-                </li>
-              ))}
-            </ul>
+            <OperatorEnquiries />
           </Panel>
 
           <Panel id="calendar" title="Repayment calendar" sub="Capital you have agreed to repay, by investor.">
@@ -146,15 +134,8 @@ export default function OperatorDashboard() {
           </Panel>
         </div>
 
-        <Panel id="updates" title="Post a monthly update" sub="Investors on the loan confirm or query each update. Updates can be corrected, never deleted.">
-          <div className="grid gap-4 sm:grid-cols-[1fr_auto] sm:items-end">
-            <div className="rounded-xl border border-dashed border-ink-300 p-4 text-sm text-ink-600">
-              Sneinton HMO, December 2026: last update 46% complete. Add photos, progress and any delays.
-            </div>
-            <DemoActionButton what="Posting an update" className="inline-flex h-10 items-center rounded-md bg-ink-900 px-4 text-sm font-semibold text-white hover:bg-ink-800">
-              Write update
-            </DemoActionButton>
-          </div>
+        <Panel id="updates" title="Post a monthly update" sub="Investors on the loan see each update and can ask about it. Updates can be corrected, never deleted.">
+          <OperatorUpdates operatorSlug={o.slug} />
         </Panel>
 
         <div className="grid grid-cols-1 gap-8 xl:grid-cols-2">
@@ -186,8 +167,7 @@ export default function OperatorDashboard() {
 
         <div className="grid grid-cols-1 gap-8 xl:grid-cols-2">
           <Panel id="reviews" title="Reviews">
-            <Stars value={averageRating(o)} count={o.reviews.length} />
-            <p className="mt-2 text-sm text-ink-700">You can reply to a review. You cannot hide or remove one.</p>
+            <OperatorReviews operatorSlug={o.slug} />
           </Panel>
           <Panel id="verification" title="Verification centre" sub={`${passed} of ${o.checks.length} checks passed.`}>
             <ul className="space-y-1.5 text-sm">
@@ -221,11 +201,12 @@ export default function OperatorDashboard() {
               <li className="flex gap-2">
                 <Eye size={15} className="mt-0.5 shrink-0 text-ink-400" aria-hidden="true" /> 21 investors saved your profile this month.
               </li>
-              <li>You confirmed &ldquo;Works started&rdquo; on the Sneinton HMO. Waiting for one investor to confirm.</li>
+              <OperatorMilestoneNotice />
               <li>Your November investor report was sent automatically to 3 investors.</li>
             </ul>
           </Panel>
         </div>
+        <ResetDemo />
       </DashboardShell>
     </PublicPage>
   );

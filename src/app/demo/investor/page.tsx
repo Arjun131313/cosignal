@@ -18,10 +18,10 @@ import {
   Users,
 } from "lucide-react";
 import { PublicPage } from "@/components/site-chrome";
-import { DashboardShell, KeysMini, Kpi, Panel } from "@/components/market/dashboard";
+import { DashboardShell, Kpi, Panel } from "@/components/market/dashboard";
 import { DevelopmentCard } from "@/components/market/cards";
 import { Avatar, Tag } from "@/components/market/primitives";
-import { DemoActionButton } from "@/components/market/actions";
+import { AwaitingKpi, InvestorPortfolio, InvestorReviews, InvestorUpdates, ResetDemo } from "@/components/dashboards/panels";
 import { cx } from "@/components/ui";
 import { formatDate, formatPounds } from "@/lib/format";
 import { DEVELOPMENTS, INVESTOR_ACTIVITY, INVESTOR_CHECKS, INVESTOR_LOANS, INVESTOR_MESSAGES, compactPounds, developmentBySlug, operatorBySlug } from "@/lib/marketplace";
@@ -51,7 +51,6 @@ export default function InvestorDashboard() {
   const repaid = INVESTOR_LOANS.filter((l) => l.status === "Repaid");
   const lent = live.reduce((s, l) => s + l.capital, 0);
   const back = repaid.reduce((s, l) => s + l.capital, 0);
-  const awaiting = live.filter((l) => l.milestones.some((x) => x.op && !x.inv)).length;
   const operators = Array.from(new Set(INVESTOR_LOANS.map((l) => l.operatorSlug))).map((s) => operatorBySlug(s)!);
   const suggestions = DEVELOPMENTS.filter((d) => d.status === "Seeking capital" && ["HMO", "BRRR", "Refurbishment"].includes(d.strategy) && !INVESTOR_LOANS.some((l) => l.developmentSlug === d.slug)).slice(0, 3);
   const upcoming = [...live].sort((a, b) => a.due.localeCompare(b.due));
@@ -86,64 +85,11 @@ export default function InvestorDashboard() {
           <Kpi label="Capital lent, live loans" value={compactPounds(lent)} note={`${live.length} loans with ${new Set(live.map((l) => l.operatorSlug)).size} operators`} />
           <Kpi label="Capital repaid" value={compactPounds(back)} note={`${repaid.length} loans, all confirmed by both`} tone="good" />
           <Kpi label="Next repayment due" value={formatDate(upcoming[0]?.due).replace(/ \d{4}$/, "")} note={developmentBySlug(upcoming[0]?.developmentSlug ?? "")?.title} />
-          <Kpi label="Waiting for you" value={String(awaiting)} note="milestones to confirm" tone={awaiting ? "warn" : undefined} />
+          <AwaitingKpi />
         </section>
 
         <Panel id="portfolio" title="Portfolio" sub="Each step counts only when both of you confirm it. Amber means one side has confirmed.">
-          <div className="relative overflow-x-auto" role="region" aria-label="Portfolio table" tabIndex={0}>
-            <table className="w-full min-w-[40rem] text-sm">
-              <caption className="sr-only">Your loans</caption>
-              <thead className="text-left text-xs text-ink-500">
-                <tr className="border-b border-line">
-                  <th className="py-2 pr-3 font-medium">Development</th>
-                  <th className="py-2 pr-3 font-medium">Capital lent</th>
-                  <th className="py-2 pr-3 font-medium">Due</th>
-                  <th className="py-2 pr-3 font-medium">Milestones</th>
-                  <th className="py-2 font-medium">Status</th>
-                </tr>
-              </thead>
-              <tbody>
-                {INVESTOR_LOANS.map((l) => {
-                  const d = developmentBySlug(l.developmentSlug)!;
-                  const o = operatorBySlug(l.operatorSlug)!;
-                  const both = l.milestones.filter((x) => x.op && x.inv).length;
-                  const pending = l.milestones.find((x) => x.op && !x.inv);
-                  return (
-                    <tr key={l.id} className="border-b border-line/70 align-top last:border-b-0">
-                      <td className="py-3 pr-3">
-                        <Link href={`/marketplace/developments/${d.slug}`} className="font-medium text-ink-900 hover:underline">
-                          {d.title}
-                        </Link>
-                        <span className="flex items-center gap-1.5 text-xs text-ink-500">
-                          <Avatar operator={o} size={16} /> {o.company}
-                        </span>
-                      </td>
-                      <td className="num py-3 pr-3 font-semibold">{formatPounds(l.capital)}</td>
-                      <td className="py-3 pr-3 text-ink-700">{formatDate(l.due)}</td>
-                      <td className="py-3 pr-3">
-                        <span className="flex items-center gap-1.5">
-                          {l.milestones.map((x) => (
-                            <KeysMini key={x.label} op={x.op} inv={x.inv} />
-                          ))}
-                        </span>
-                        <span className="text-xs text-ink-500">
-                          {both} of {l.milestones.length} confirmed by both
-                        </span>
-                        {pending && (
-                          <DemoActionButton what="Confirming a milestone on a fictional loan" className="mt-1 block text-xs font-semibold text-amber-700 underline underline-offset-2">
-                            Confirm “{pending.label}”
-                          </DemoActionButton>
-                        )}
-                      </td>
-                      <td className="py-3">
-                        <Tag tone={l.status === "Repaid" ? "good" : l.status === "Due soon" ? "warn" : "plain"}>{l.status}</Tag>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
+          <InvestorPortfolio />
           <p className="mt-3 text-xs text-ink-500">
             Try the full two-key record on the <Link href="/demo" className="underline">loan record demo</Link>. Interest terms are private to you and the operator and are not shown.
           </p>
@@ -174,6 +120,7 @@ export default function InvestorDashboard() {
           </Panel>
 
           <Panel id="updates" title="Updates" sub="From developments you have lent to.">
+            <InvestorUpdates>
             <ul className="space-y-3">
               {INVESTOR_ACTIVITY.filter((a) => a.kind !== "message").map((a) => (
                 <li key={a.date + a.text} className="flex gap-3 text-sm">
@@ -185,6 +132,7 @@ export default function InvestorDashboard() {
                 </li>
               ))}
             </ul>
+            </InvestorUpdates>
           </Panel>
         </div>
 
@@ -266,10 +214,7 @@ export default function InvestorDashboard() {
             </Link>
           </Panel>
           <Panel id="reviews" title="Reviews" sub="You can review an operator once a loan you both confirmed is repaid.">
-            <p className="text-sm text-ink-700">2 reviews left. 1 review can be written for Harbourline Developments.</p>
-            <DemoActionButton what="Writing a review" className="mt-3 inline-flex h-10 items-center rounded-md px-4 text-sm font-semibold ring-1 ring-inset ring-ink-200 hover:ring-ink-400">
-              Write a review
-            </DemoActionButton>
+            <InvestorReviews />
           </Panel>
         </div>
 
@@ -308,6 +253,7 @@ export default function InvestorDashboard() {
             </ul>
           </Panel>
         </div>
+        <ResetDemo />
       </DashboardShell>
     </PublicPage>
   );
