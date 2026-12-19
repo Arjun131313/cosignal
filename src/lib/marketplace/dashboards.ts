@@ -63,10 +63,13 @@ export const INVESTOR_CHECKS: InvestorCheck[] = [
   { label: "Eligibility", state: "waiting", detail: "The questions depend on the regulatory advice we are waiting for, so this cannot be completed yet." },
 ];
 
-export const OPERATOR_ENQUIRIES = [
-  { who: "Investor in Leeds · verified", developmentSlug: "sneinton-seven-bed-hmo", date: "2026-12-15", note: "Asked about the HMO licence timetable." },
-  { who: "Investor in London · verified", developmentSlug: "sneinton-seven-bed-hmo", date: "2026-12-11", note: "Asked for the valuation report." },
-  { who: "Investor in Derby · repeat investor", developmentSlug: "sneinton-seven-bed-hmo", date: "2026-12-03", note: "Would like to take part again." },
+/** Enquiries name the investor only by reference and which checks they passed. */
+export type OperatorEnquiry = { id: string; investorRef: string; checks: string; developmentSlug: string; date: string; note: string };
+
+export const OPERATOR_ENQUIRIES: OperatorEnquiry[] = [
+  { id: "ENQ-3", investorRef: "INV-1D6", checks: "identity checked by our provider; proof of funds seen by a specialist provider. Not a credit check", developmentSlug: "sneinton-seven-bed-hmo", date: "2026-12-15", note: "Asked about the HMO licence timetable." },
+  { id: "ENQ-2", investorRef: "INV-9H3", checks: "identity checked by our provider; proof of funds seen by a specialist provider. Not a credit check", developmentSlug: "sneinton-seven-bed-hmo", date: "2026-12-11", note: "Asked for the valuation report." },
+  { id: "ENQ-1", investorRef: "INV-2B5", checks: "identity checked by our provider; proof of funds seen by a specialist provider. Not a credit check. Has a previous loan with you confirmed by both sides", developmentSlug: "sneinton-seven-bed-hmo", date: "2026-12-03", note: "Asked whether you plan another project." },
 ];
 
 export const OPERATOR_PROFILE_VIEWS = [
