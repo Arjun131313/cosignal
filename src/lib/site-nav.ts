@@ -27,6 +27,7 @@ export const MOBILE_EXTRA_NAV = [
   { href: "/demo/introductions", label: "Introductions (simulation)" },
   { href: "/demo/investor", label: "Investor dashboard" },
   { href: "/demo/operator", label: "Operator dashboard" },
+  { href: "/demo/admin", label: "Staff console (simulation)" },
   { href: "/demo", label: "Two-key loan record" },
 ] as const;
 
@@ -50,6 +51,7 @@ export const FOOTER_NAV = [
       { href: "/demo/introductions", label: "Introductions (simulation)" },
       { href: "/demo/investor", label: "Investor dashboard" },
       { href: "/demo/operator", label: "Operator dashboard" },
+      { href: "/demo/admin", label: "Staff console (simulation)" },
       { href: "/demo", label: "Two-key loan record" },
       { href: "/sample-profile", label: "Shared track record" },
     ],
