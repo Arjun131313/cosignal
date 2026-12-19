@@ -103,7 +103,10 @@ async function Content({ params }: { params: PageProps<"/marketplace/operators/[
               </div>
             </div>
             <div className="flex flex-wrap gap-2">
-              <DemoActionButton what="Requesting an introduction" className="h-10 rounded-md bg-night px-5 text-sm font-semibold text-white hover:bg-ink-800">
+              <DemoActionButton
+                what="Requesting an introduction"
+                simulate={devs.find((d) => d.status === "Seeking capital") ? { href: `/demo/introductions?start=${devs.find((d) => d.status === "Seeking capital")!.slug}`, label: "Try it in the simulation" } : undefined}
+                className="h-10 rounded-md bg-night px-5 text-sm font-semibold text-white hover:bg-ink-800">
                 Request an introduction
               </DemoActionButton>
               <SaveButton kind="operators" slug={o.slug} name={o.company} variant="full" />

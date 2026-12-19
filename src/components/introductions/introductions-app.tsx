@@ -1,0 +1,573 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { FileText, Lock } from "lucide-react";
+import { ExplainButton } from "@/components/explain-button";
+import { buttonClass, cx } from "@/components/ui";
+import { formatDate } from "@/lib/format";
+import {
+  DILIGENCE,
+  STATUS_LABEL,
+  developmentFor,
+  documentsFor,
+  investorShownToOperator,
+  isOpen,
+  openDocument,
+  openingNote,
+  recordTerms,
+  respond,
+  scriptedReply,
+  sendMessage,
+  setDiligence,
+  startIntroduction,
+  stepsFor,
+  withdraw,
+  type Introduction,
+  type Result,
+  type Side,
+} from "@/lib/introductions";
+import { DEVELOPMENTS, compactPounds, operatorBySlug, securityShort, type Development, type Evidence } from "@/lib/marketplace";
+import { INVESTOR_PROFILES } from "@/lib/marketplace/investors";
+import { replaceIntro, resetIntros, setIntros, today, useIntros } from "./store";
+
+/** The demonstration operator the visitor plays on the operator side. */
+const DEMO_OPERATOR = "fernhollow";
+
+/** Who supplied each document. We never say the contents are right. */
+const DOC_SOURCE: Record<Evidence, string> = {
+  verified: "Staff matched it to its source (simulated); contents not checked by us.",
+  both: "Supplied by the operator and acknowledged by investors on earlier loans.",
+  self: "Supplied by the operator.",
+};
+
+const reason = (r: Result) => (r.ok ? null : r.reason);
+
+export function IntroductionsApp() {
+  const params = useSearchParams();
+  const router = useRouter();
+  const { intros, side } = useIntros();
+  const start = params.get("start");
+  const invite = params.get("invite");
+  const id = params.get("id");
+  const as = params.get("as");
+  useEffect(() => {
+    if (as === "operator" || invite) setIntros((s) => (s.side === "operator" ? s : { ...s, side: "operator" }));
+    else if (start) setIntros((s) => (s.side === "investor" ? s : { ...s, side: "investor" }));
+  }, [as, invite, start]);
+
+  // Investor side: only your own introductions. Operator side: you play the operator of each listing
+  // (Fernhollow Homes is your own company), so you can answer your own requests too.
+  const visible = intros.filter((i) => (side === "investor" ? i.investorRef === "YOU" : i.operatorSlug === DEMO_OPERATOR || i.investorRef === "YOU"));
+
+  // A room opens only if it is one of yours on the side you are playing.
+  const current = visible.find((i) => i.id === id) ?? null;
+
+  const go = (next: string | null) => router.replace(next ? `/demo/introductions?id=${next}` : "/demo/introductions", { scroll: false });
+
+  return (
+    <div className="grid gap-8">
+      <SideSwitch side={side} />
+
+      {start && <StartAsInvestor slug={start} onDone={go} />}
+      {invite && <StartAsOperator investorRef={invite} onDone={go} />}
+
+      <div className="grid gap-8 lg:grid-cols-[18rem_minmax(0,1fr)]">
+        <nav aria-label="Introductions" className="min-w-0">
+          <h2 className="font-semibold text-ink-900">{side === "investor" ? "Your introductions" : "Introductions for your listings"}</h2>
+          {visible.length === 0 ? (
+            <p className="mt-3 text-sm text-ink-600">
+              None yet.{" "}
+              <Link href="/marketplace" className="font-semibold text-ink-900 underline underline-offset-2">
+                Find a development
+              </Link>{" "}
+              and choose Express interest.
+            </p>
+          ) : (
+            <ul className="mt-3 border-b border-line">
+              {visible.map((i) => {
+                const d = developmentFor(i);
+                return (
+                  <li key={i.id} className="border-t border-line">
+                    <Link
+                      href={`/demo/introductions?id=${i.id}`}
+                      scroll={false}
+                      aria-current={i.id === id ? "page" : undefined}
+                      className={cx("block py-3 pl-3 pr-2 text-sm", i.id === id ? "border-l-2 border-ink-900 bg-white" : "border-l-2 border-transparent hover:bg-white")}
+                    >
+                      <span className="block font-medium text-ink-900">{d?.title ?? i.developmentSlug}</span>
+                      <span className="block text-ink-600">
+                        {i.id}, {STATUS_LABEL[i.status].toLowerCase()}
+                      </span>
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+          <button type="button" onClick={() => { resetIntros(); go(null); }} className="mt-4 text-sm text-ink-600 underline underline-offset-2 hover:text-ink-900">
+            Reset the simulation
+          </button>
+        </nav>
+
+        <div className="min-w-0">
+          {current ? (
+            <Room key={current.id} intro={current} side={side} />
+          ) : (
+            <div className="border border-dashed border-ink-300 bg-white p-6 text-sm text-ink-700">
+              <p className="font-semibold text-ink-900">Choose an introduction, or start one.</p>
+              <p className="mt-2 max-w-[60ch]">
+                As an investor, open any development seeking capital and press Express interest. As an operator, browse the{" "}
+                <Link href="/marketplace/investors" className="font-semibold text-ink-900 underline underline-offset-2">
+                  investor profiles
+                </Link>{" "}
+                and invite one. A fictional investor has already asked about one of your listings: switch to the operator side to answer.
+              </p>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function SideSwitch({ side }: { side: Side }) {
+  return (
+    <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-y border-line py-3">
+      <p className="text-sm text-ink-700" id="side-label">
+        You are acting as
+      </p>
+      <div role="group" aria-labelledby="side-label" className="flex rounded-md bg-white p-1 ring-1 ring-line">
+        {(["investor", "operator"] as Side[]).map((s) => (
+          <button
+            key={s}
+            type="button"
+            aria-pressed={side === s}
+            onClick={() => setIntros((x) => ({ ...x, side: s }))}
+            className={cx("rounded px-3 py-1.5 text-sm font-semibold", side === s ? "bg-ink-900 text-white" : "text-ink-700 hover:text-ink-900")}
+          >
+            {s === "investor" ? "Capital investor" : "Operator of the listing"}
+          </button>
+        ))}
+      </div>
+      <p className="text-sm text-ink-600">Switch to play the other side. As the operator you answer for each listing; Fernhollow Homes is your own company. Everything stays in this browser.</p>
+    </div>
+  );
+}
+
+function StartAsInvestor({ slug, onDone }: { slug: string; onDone: (id: string) => void }) {
+  const dev = DEVELOPMENTS.find((d) => d.slug === slug);
+  const { intros, next } = useIntros();
+  const [note, setNote] = useState(() => (dev ? openingNote("investor", dev) : ""));
+  if (!dev) return <p className="text-sm text-rust-700">We could not find that development.</p>;
+  const op = operatorBySlug(dev.operatorSlug);
+  const id = `INT-${next}`;
+  const attempt = startIntroduction({ id, dev, investorRef: "YOU", startedBy: "investor", note, now: today(), existing: intros });
+  return (
+    <section aria-labelledby="h-start" className="border border-ink-900 bg-white p-5">
+      <h2 id="h-start" className="font-display text-xl text-ink-900">
+        Ask {op?.company ?? "the operator"} for an introduction
+      </h2>
+      <p className="mt-1 text-sm text-ink-700">
+        About <Link href={`/marketplace/developments/${dev.slug}`} className="font-semibold underline underline-offset-2">{dev.title}</Link>, {dev.place.town}. Seeking{" "}
+        {compactPounds(dev.fundingRequired)}, {securityShort(dev.security)}.
+      </p>
+      <label htmlFor="intro-note" className="mt-4 block text-sm font-medium text-ink-900">
+        Your note to the operator
+      </label>
+      <textarea id="intro-note" value={note} onChange={(e) => setNote(e.target.value)} rows={3} className="mt-1 w-full max-w-[65ch] rounded-md border border-line p-3 text-sm" />
+      <p className="mt-2 max-w-[65ch] text-xs text-ink-600">
+        The operator sees your note and which of your checks passed. They never see your documents, balances or proof of funds. Asking commits you to
+        nothing.
+      </p>
+      <div className="mt-4">
+        <ExplainButton
+          missing={reason(attempt)}
+          onClick={() => {
+            if (!attempt.ok) return;
+            setIntros((s) => ({ ...s, intros: [attempt.intro, ...s.intros], next: s.next + 1, side: "investor" }));
+            onDone(id);
+          }}
+        >
+          Send the request (simulated)
+        </ExplainButton>
+      </div>
+    </section>
+  );
+}
+
+function StartAsOperator({ investorRef, onDone }: { investorRef: string; onDone: (id: string) => void }) {
+  const profile = INVESTOR_PROFILES.find((p) => p.ref === investorRef);
+  const { intros, next } = useIntros();
+  const mine = DEVELOPMENTS.filter((d) => d.operatorSlug === DEMO_OPERATOR && d.status === "Seeking capital");
+  const [slug, setSlug] = useState(mine[0]?.slug ?? "");
+  const dev = mine.find((d) => d.slug === slug);
+  const [note, setNote] = useState(() => (dev ? openingNote("operator", dev) : ""));
+  if (!profile) return <p className="text-sm text-rust-700">We could not find that investor profile.</p>;
+  const id = `INT-${next}`;
+  const attempt: Result = dev
+    ? startIntroduction({ id, dev, investorRef, startedBy: "operator", note, now: today(), existing: intros })
+    : { ok: false, reason: "Choose one of your listings first." };
+  return (
+    <section aria-labelledby="h-invite" className="border border-ink-900 bg-white p-5">
+      <h2 id="h-invite" className="font-display text-xl text-ink-900">
+        Invite investor {profile.ref} to an introduction
+      </h2>
+      <p className="mt-1 text-sm text-ink-700">
+        Checks passed: {profile.checksPassed.join(" and ")}. Interested in {profile.strategies.join(", ")}. You will not see their balances or documents.
+      </p>
+      <label htmlFor="invite-dev" className="mt-4 block text-sm font-medium text-ink-900">
+        Which listing
+      </label>
+      <select id="invite-dev" value={slug} onChange={(e) => setSlug(e.target.value)} className="mt-1 h-10 rounded-md border border-line bg-white px-3 text-sm">
+        {mine.map((d) => (
+          <option key={d.slug} value={d.slug}>
+            {d.title}, {d.place.town}
+          </option>
+        ))}
+      </select>
+      <label htmlFor="invite-note" className="mt-4 block text-sm font-medium text-ink-900">
+        Your note to the investor
+      </label>
+      <textarea id="invite-note" value={note} onChange={(e) => setNote(e.target.value)} rows={3} className="mt-1 w-full max-w-[65ch] rounded-md border border-line p-3 text-sm" />
+      <p className="mt-2 max-w-[65ch] text-xs text-ink-600">Do not mention rates or returns here. Terms are agreed privately, after both sides accept.</p>
+      <div className="mt-4">
+        <ExplainButton
+          missing={reason(attempt)}
+          onClick={() => {
+            if (!attempt.ok) return;
+            setIntros((s) => ({ ...s, intros: [attempt.intro, ...s.intros], next: s.next + 1, side: "operator" }));
+            onDone(id);
+          }}
+        >
+          Send the invitation (simulated)
+        </ExplainButton>
+      </div>
+    </section>
+  );
+}
+
+function Room({ intro, side }: { intro: Introduction; side: Side }) {
+  const dev = developmentFor(intro);
+  if (!dev) return <p className="text-sm text-rust-700">This introduction refers to a listing that no longer exists. Reset the simulation to start again.</p>;
+  const op = operatorBySlug(intro.operatorSlug);
+  const inv = investorShownToOperator(intro.investorRef);
+  const steps = stepsFor(intro);
+  return (
+    <article aria-labelledby="h-room" className="grid gap-8">
+      <header className="border-b border-line pb-5">
+        <p className="text-sm text-ink-600">
+          {intro.id}. Started by {intro.startedBy === "investor" ? "the investor" : "the operator"} on {formatDate(intro.requestedOn)}. Fictional.
+        </p>
+        <h2 id="h-room" className="mt-1 font-display text-[1.8rem] leading-tight text-ink-900">
+          <Link href={`/marketplace/developments/${dev.slug}`} className="hover:underline">
+            {dev.title}
+          </Link>
+        </h2>
+        <dl className="mt-3 grid gap-x-8 gap-y-2 text-sm sm:grid-cols-3">
+          <div>
+            <dt className="text-ink-500">Operator</dt>
+            <dd className="text-ink-900">{op?.company}</dd>
+          </div>
+          <div>
+            <dt className="text-ink-500">Investor</dt>
+            <dd className="text-ink-900">
+              {inv.ref}
+              {inv.checks.length > 0 && (
+                <span className="block text-ink-600">
+                  {inv.checks.join(" and ")} checked by a provider (simulated). Not a credit check; no amounts are shared.
+                </span>
+              )}
+            </dd>
+          </div>
+          <div>
+            <dt className="text-ink-500">Status</dt>
+            <dd data-testid="intro-status" className="font-semibold text-ink-900">
+              {STATUS_LABEL[intro.status]}
+            </dd>
+          </div>
+        </dl>
+        <ol className="mt-5 grid gap-2 text-sm sm:grid-cols-5" aria-label="Progress">
+          {steps.map((s, n) => (
+            <li key={s.label} className={cx("border-t-2 pt-2", s.done ? "border-signal-600 text-ink-900" : "border-line text-ink-500")}>
+              <span className="num mr-1">{n + 1}.</span>
+              {s.label}
+              <span className="sr-only">{s.done ? " (done)" : " (not yet)"}</span>
+            </li>
+          ))}
+        </ol>
+      </header>
+
+      {intro.status === "requested" && <Answer intro={intro} side={side} />}
+      {(intro.status === "declined" || intro.status === "withdrawn") && (
+        <p className="border-l-2 border-ink-300 pl-4 text-ink-700">
+          This introduction was {intro.status} on {formatDate(intro.respondedOn ?? intro.requestedOn)}. Nothing further can happen here. Either side can start a
+          new one later.
+        </p>
+      )}
+      {isOpen(intro) && (
+        <>
+          <div className="grid gap-8 xl:grid-cols-2">
+            <Messages intro={intro} side={side} />
+            <DocumentRoom intro={intro} side={side} />
+          </div>
+          <Diligence key={side} intro={intro} side={side} />
+          <Terms intro={intro} side={side} dev={dev} />
+        </>
+      )}
+      {intro.status === "requested" && <MessageList intro={intro} />}
+    </article>
+  );
+}
+
+function Answer({ intro, side }: { intro: Introduction; side: Side }) {
+  const now = today();
+  const asked = side !== intro.startedBy;
+  if (asked) {
+    return (
+      <section aria-labelledby="h-answer" className="border border-ink-900 bg-white p-5">
+        <h3 id="h-answer" className="font-semibold text-ink-900">
+          {side === "operator" ? "An investor would like an introduction" : "An operator has invited you to an introduction"}
+        </h3>
+        <p className="mt-1 max-w-[65ch] text-sm text-ink-700">
+          Accepting opens private messages and the document room. It commits neither side to anything. Declining closes it politely; the other side sees
+          only that it was declined.
+        </p>
+        <div className="mt-4 flex flex-wrap gap-3">
+          <ExplainButton missing={reason(respond(intro, side, true, now))} onClick={() => { const r = respond(intro, side, true, now); if (r.ok) replaceIntro(r.intro); }}>
+            Accept the introduction
+          </ExplainButton>
+          <ExplainButton variant="secondary" missing={reason(respond(intro, side, false, now))} onClick={() => { const r = respond(intro, side, false, now); if (r.ok) replaceIntro(r.intro); }}>
+            Decline
+          </ExplainButton>
+        </div>
+      </section>
+    );
+  }
+  return (
+    <section aria-labelledby="h-wait" className="border border-line bg-white p-5">
+      <h3 id="h-wait" className="font-semibold text-ink-900">
+        Waiting for {side === "investor" ? "the operator" : "the investor"} to answer
+      </h3>
+      <p className="mt-1 max-w-[65ch] text-sm text-ink-700">
+        Both sides have to accept before anything else opens. In this demonstration you can switch side above and answer as them.
+      </p>
+      <div className="mt-4 flex flex-wrap gap-3">
+        <button type="button" className={buttonClass("primary")} onClick={() => setIntros((s) => ({ ...s, side: side === "investor" ? "operator" : "investor" }))}>
+          Switch side to answer
+        </button>
+        <ExplainButton variant="secondary" missing={reason(withdraw(intro, side, now))} onClick={() => { const r = withdraw(intro, side, now); if (r.ok) replaceIntro(r.intro); }}>
+          Withdraw the request
+        </ExplainButton>
+      </div>
+    </section>
+  );
+}
+
+function MessageList({ intro }: { intro: Introduction }) {
+  return (
+    <ul className="space-y-3" aria-label="Messages">
+      {intro.messages.map((m) => (
+        <li key={m.id} className={cx("max-w-[60ch] border-l-2 pl-3", m.from === "investor" ? "border-sky-600" : "border-ink-900")}>
+          <p className="text-xs text-ink-500">
+            {m.from === "investor" ? "Investor" : "Operator"}, {formatDate(m.at)}
+            {m.scripted ? ". Fictional reply" : ""}
+          </p>
+          <p className="mt-0.5 text-sm text-ink-900">{m.text}</p>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function Messages({ intro, side }: { intro: Introduction; side: Side }) {
+  const [text, setText] = useState("");
+  const pending = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => { if (pending.current) clearTimeout(pending.current); }, []);
+  const attempt = sendMessage(intro, side, text, today());
+  return (
+    <section aria-labelledby="h-msgs" className="min-w-0">
+      <h3 id="h-msgs" className="font-display text-xl text-ink-900">
+        Messages
+      </h3>
+      <p className="mt-1 text-sm text-ink-600">Private to the two sides. Our staff do not read them unless a dispute or review needs it. The other side&rsquo;s replies here are scripted.</p>
+      <div className="mt-4">
+        <MessageList intro={intro} />
+      </div>
+      <label htmlFor="msg" className="mt-4 block text-sm font-medium text-ink-900">
+        Write to {side === "investor" ? "the operator" : "the investor"}
+      </label>
+      <textarea id="msg" value={text} onChange={(e) => setText(e.target.value)} rows={3} className="mt-1 w-full rounded-md border border-line p-3 text-sm" />
+      <div className="mt-2">
+        <ExplainButton
+          missing={reason(attempt)}
+          onClick={() => {
+            if (!attempt.ok) return;
+            replaceIntro(attempt.intro);
+            setText("");
+            const id = attempt.intro.id;
+            const from: Side = side === "investor" ? "operator" : "investor";
+            // Read the latest state when the reply lands, so nothing done in the meantime is lost.
+            pending.current = setTimeout(() => setIntros((s) => ({ ...s, intros: s.intros.map((x) => (x.id === id ? scriptedReply(x, from, today()) : x)) })), 600);
+          }}
+        >
+          Send message
+        </ExplainButton>
+      </div>
+    </section>
+  );
+}
+
+function DocumentRoom({ intro, side }: { intro: Introduction; side: Side }) {
+  const docs = documentsFor(intro);
+  const [openDoc, setOpenDoc] = useState<string | null>(null);
+  const shown = docs.find((d) => d.name === openDoc);
+  const reads = useMemo(() => new Map(intro.docViews.map((v) => [v.doc, v.at])), [intro.docViews]);
+  return (
+    <section aria-labelledby="h-docs" className="min-w-0">
+      <h3 id="h-docs" className="font-display text-xl text-ink-900">
+        Document room
+      </h3>
+      <p className="mt-1 text-sm text-ink-600">
+        The operator&rsquo;s documents for this development only. Investors never upload financial documents here, so operators never see them.
+      </p>
+      <ul className="mt-4 border-b border-line">
+        {docs.map((d) => (
+          <li key={d.name} className="flex flex-wrap items-center justify-between gap-3 border-t border-line py-3">
+            <div className="min-w-0">
+              <p className="flex items-center gap-2 text-sm font-medium text-ink-900">
+                <FileText size={15} aria-hidden="true" /> {d.name}
+              </p>
+              <p className="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-ink-600">
+                {d.kind}, {d.pages} pages. {DOC_SOURCE[d.evidence]}
+                {side === "operator" && (reads.has(d.name) ? <span>Opened by the investor {formatDate(reads.get(d.name)!)}</span> : <span>Not opened by the investor yet</span>)}
+              </p>
+            </div>
+            <button
+              type="button"
+              className={buttonClass("secondary", "sm")}
+              onClick={() => {
+                const r = openDocument(intro, side, d.name, today());
+                if (r.ok) replaceIntro(r.intro);
+                setOpenDoc(d.name);
+              }}
+            >
+              Open
+            </button>
+          </li>
+        ))}
+      </ul>
+      {shown && (
+        <figure className="mt-4 border border-ink-900 bg-white p-5" aria-label={`Preview of ${shown.name}`}>
+          <p className="flex items-center gap-2 text-xs text-ink-600">
+            <Lock size={13} aria-hidden="true" /> Watermarked for {side === "investor" ? "the investor" : "the operator"} in {intro.id}
+          </p>
+          <p className="mt-2 font-display text-lg text-ink-900">{shown.name}</p>
+          <p className="mt-2 max-w-[60ch] text-sm text-ink-700">
+            Fictional document. In the live service this would be the operator&rsquo;s upload, watermarked with the reader&rsquo;s reference so a copy can be
+            traced. Read it with your own adviser: our labels say who supplied a document, not whether its contents are right.
+          </p>
+        </figure>
+      )}
+    </section>
+  );
+}
+
+function Diligence({ intro, side }: { intro: Introduction; side: Side }) {
+  const [blocked, setBlocked] = useState<string | null>(null);
+  return (
+    <section aria-labelledby="h-dd" className="border-t border-line pt-6">
+      <h3 id="h-dd" className="font-display text-xl text-ink-900">
+        Investor&rsquo;s due diligence
+      </h3>
+      <p className="mt-1 max-w-[65ch] text-sm text-ink-600">
+        The investor&rsquo;s own checklist. We do not assess the project or tell anyone whether to lend.{" "}
+        {side === "operator" ? "You can see progress but cannot tick it for them." : "Tick each item when it is true for you."}
+      </p>
+      <ul className="mt-4 space-y-2">
+        {DILIGENCE.map((d) => (
+          <li key={d.key}>
+            <label className="flex max-w-[70ch] items-start gap-3 text-sm text-ink-900">
+              <input
+                type="checkbox"
+                className="mt-0.5 h-4 w-4"
+                checked={!!intro.diligence[d.key]}
+                onChange={(e) => {
+                  const r = setDiligence(intro, side, d.key, e.target.checked);
+                  if (r.ok) {
+                    replaceIntro(r.intro);
+                    setBlocked(null);
+                  } else setBlocked(r.reason);
+                }}
+              />
+              {d.label}
+            </label>
+          </li>
+        ))}
+      </ul>
+      {blocked && (
+        <p role="alert" className="mt-2 text-sm text-rust-700">
+          {blocked}
+        </p>
+      )}
+    </section>
+  );
+}
+
+function Terms({ intro, side, dev }: { intro: Introduction; side: Side; dev: Development }) {
+  const [amount, setAmount] = useState(String(intro.terms?.amount ?? dev.minimumParticipation));
+  const [months, setMonths] = useState(String(intro.terms?.months ?? dev.durationMonths));
+  const terms = { amount: Number(amount.replace(/[£,\s]/g, "")), months: Number(months), security: dev.security };
+  const attempt = recordTerms(intro, side, terms);
+  const done = intro.status === "terms_recorded";
+  return (
+    <section aria-labelledby="h-terms" className="border-t border-line pt-6">
+      <h3 id="h-terms" className="font-display text-xl text-ink-900">
+        Terms agreed privately
+      </h3>
+      <p className="mt-1 max-w-[65ch] text-sm text-ink-600">
+        Agree the terms between yourselves, with your own solicitors. Then each side records the amount and length here. We never set, check or show the
+        interest rate, and we never hold or move money.
+      </p>
+      {intro.terms && (
+        <p className="mt-3 text-sm text-ink-900" data-testid="terms-record">
+          On record: {compactPounds(intro.terms.amount)} for {intro.terms.months} months, {securityShort(intro.terms.security)}. Confirmed by{" "}
+          {intro.termsConfirmedBy.length === 2 ? "both sides" : intro.termsConfirmedBy[0] === "investor" ? "the investor only" : "the operator only"}.
+        </p>
+      )}
+      {done ? (
+        <div className="mt-4 border-l-2 border-signal-600 pl-4">
+          <p className="font-semibold text-ink-900">Both sides have recorded the same terms.</p>
+          <p className="mt-1 max-w-[65ch] text-sm text-ink-700">
+            From here the loan is tracked like any other: every milestone, from funds sent to capital repaid, counts only when both sides confirm it.
+          </p>
+          <Link href="/demo" className={cx(buttonClass("primary"), "mt-3")}>
+            Track the loan with two keys
+          </Link>
+        </div>
+      ) : (
+        <div className="mt-4 grid gap-4 sm:grid-cols-[12rem_10rem_auto] sm:items-end">
+          <div>
+            <label htmlFor="t-amount" className="block text-sm font-medium text-ink-900">
+              Amount agreed (£)
+            </label>
+            <input id="t-amount" inputMode="numeric" value={amount} onChange={(e) => setAmount(e.target.value)} className="mt-1 h-10 w-full rounded-md border border-line px-3 text-sm" />
+          </div>
+          <div>
+            <label htmlFor="t-months" className="block text-sm font-medium text-ink-900">
+              Length (months)
+            </label>
+            <input id="t-months" inputMode="numeric" value={months} onChange={(e) => setMonths(e.target.value)} className="mt-1 h-10 w-full rounded-md border border-line px-3 text-sm" />
+          </div>
+          <ExplainButton missing={reason(attempt)} onClick={() => { if (attempt.ok) replaceIntro(attempt.intro); }}>
+            Confirm these terms as {side === "investor" ? "the investor" : "the operator"}
+          </ExplainButton>
+        </div>
+      )}
+      {!done && intro.termsConfirmedBy.length === 1 && intro.termsConfirmedBy[0] === side && (
+        <p className="mt-3 text-sm text-ink-700">Now switch side and confirm as {side === "investor" ? "the operator" : "the investor"}.</p>
+      )}
+    </section>
+  );
+}

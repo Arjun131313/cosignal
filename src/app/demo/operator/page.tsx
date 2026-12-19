@@ -97,13 +97,22 @@ export default function OperatorDashboard() {
               </li>
             ))}
           </ul>
-          <DemoActionButton what="Listing a new development" className="mt-4 inline-flex h-10 items-center rounded-md bg-ink-900 px-4 text-sm font-semibold text-white hover:bg-ink-800">
+          <Link href="/demo/list" className="mt-4 inline-flex h-10 items-center rounded-md bg-ink-900 px-4 text-sm font-semibold text-white hover:bg-ink-800">
             List a development
-          </DemoActionButton>
+          </Link>
         </Panel>
 
         <div className="grid grid-cols-1 gap-8 xl:grid-cols-2">
-          <Panel id="enquiries" title="Enquiries" sub="Investors who asked about a listing. You see that they are verified, never their documents or balances.">
+          <Panel
+            id="enquiries"
+            title="Enquiries"
+            sub="Investors who asked about a listing. You see which checks they passed, never their documents or balances."
+            action={
+              <Link href="/demo/introductions?as=operator" className="text-sm font-semibold text-brick-600 hover:underline">
+                Answer introduction requests
+              </Link>
+            }
+          >
             <ul className="space-y-3">
               {OPERATOR_ENQUIRIES.map((e) => (
                 <li key={e.date + e.who} className="rounded-xl border border-line p-3 text-sm">
@@ -198,7 +207,7 @@ export default function OperatorDashboard() {
         </div>
 
         <div className="grid grid-cols-1 gap-8 xl:grid-cols-2">
-          <Panel id="documents" title="Documents" sub="Shared with verified investors on a listing once introductions are live.">
+          <Panel id="documents" title="Documents" sub="In the simulation, investors open these after both sides accept an introduction. Not used for real users while introductions are switched off.">
             <ul className="space-y-2 text-sm">
               {(devs[0]?.documents ?? []).map((d) => (
                 <li key={d.name} className="flex items-center gap-2 text-ink-800">
