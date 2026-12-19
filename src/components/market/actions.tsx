@@ -24,7 +24,7 @@ export function SaveButton({ kind, slug, name, variant = "icon" }: { kind: Exclu
         toggleSaved(kind, slug);
       }}
       className={cx(
-        "inline-flex items-center justify-center gap-1.5 rounded-full transition",
+        "inline-flex items-center justify-center gap-1.5 rounded-md transition",
         variant === "icon" ? "h-9 w-9 bg-white/95 text-ink-900 shadow-[var(--shadow-card)] hover:scale-105" : "h-10 px-4 text-sm font-semibold ring-1 ring-inset ring-ink-200 hover:ring-ink-400",
         saved && variant === "full" && "bg-ink-900 text-white ring-ink-900",
       )}
@@ -51,7 +51,7 @@ export function CompareButton({ slug, name, variant = "chip" }: { slug: string; 
         toggleSaved("compare", slug);
       }}
       className={cx(
-        "inline-flex items-center gap-1.5 rounded-full font-medium ring-1 ring-inset transition disabled:cursor-not-allowed disabled:opacity-50",
+        "inline-flex items-center gap-1.5 rounded-md font-medium ring-1 ring-inset transition disabled:cursor-not-allowed disabled:opacity-50",
         variant === "chip" ? "h-7 px-2.5 text-xs" : "h-10 px-4 text-sm font-semibold",
         on ? "bg-ink-900 text-white ring-ink-900" : "bg-white text-ink-800 ring-ink-200 hover:ring-ink-400",
       )}
@@ -69,12 +69,12 @@ export function CompareTray({ names }: { names: Record<string, string> }) {
   if (list.length === 0) return null;
   return (
     <div className="pointer-events-none fixed inset-x-0 bottom-4 z-30 flex justify-center px-4">
-      <div role="region" aria-label="Comparison" className="pointer-events-auto flex max-w-full items-center gap-3 rounded-full bg-night py-2 pl-4 pr-2 text-sm text-white shadow-[var(--shadow-lift)]">
+      <div role="region" aria-label="Comparison" className="pointer-events-auto flex max-w-full items-center gap-3 rounded-md bg-night py-2 pl-4 pr-2 text-sm text-white shadow-[var(--shadow-lift)]">
         <GitCompareArrows size={16} aria-hidden="true" />
         <span className="truncate">
           {list.length} of {COMPARE_LIMIT}: {list.map((s) => names[s] ?? s).join(", ")}
         </span>
-        <Link href="/marketplace/compare" className="shrink-0 rounded-full bg-white px-3 py-1.5 font-semibold text-night hover:bg-paper">
+        <Link href="/marketplace/compare" className="shrink-0 rounded-md bg-white px-3 py-1.5 font-semibold text-night hover:bg-paper">
           Compare
         </Link>
       </div>
@@ -86,7 +86,7 @@ export function CompareTray({ names }: { names: Record<string, string> }) {
  * Anything that would start a regulated activity (an introduction, an
  * expression of interest, an investment) opens this instead. Nothing is sent.
  */
-export function DemoActionButton({ children, what, className }: { children: React.ReactNode; what: string; className?: string }) {
+export function DemoActionButton({ children, what, className, body }: { children: React.ReactNode; what: string; className?: string; body?: React.ReactNode }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
@@ -108,7 +108,7 @@ export function DemoActionButton({ children, what, className }: { children: Reac
       >
         <div className="p-6">
           <div className="flex items-start justify-between gap-4">
-            <span className="grid h-10 w-10 place-items-center rounded-full bg-brick-50 text-brick-600">
+            <span className="grid h-10 w-10 place-items-center rounded-md bg-brick-50 text-brick-600">
               <Lock size={18} aria-hidden="true" />
             </span>
             <button type="button" onClick={() => setOpen(false)} className="rounded-full p-1.5 text-ink-500 hover:bg-ink-100" aria-label="Close">
@@ -119,16 +119,20 @@ export function DemoActionButton({ children, what, className }: { children: Reac
             {what} is switched off in demonstration mode
           </h2>
           <p className="mt-2 text-sm leading-relaxed text-ink-700">
+            {body ?? (
+              <>
             This operator and development are fictional. When the marketplace goes live, this is where a verified investor would ask for an
             introduction. Introducing investors to property borrowers is regulated in the UK, so it stays switched off for real users until a
             specialist solicitor has advised in writing on how to do it lawfully.
+              </>
+            )}
           </p>
           <p className="mt-2 text-sm leading-relaxed text-ink-700">Nothing has been sent and nobody has been contacted.</p>
           <div className="mt-5 flex flex-wrap gap-2">
-            <button type="button" onClick={() => setOpen(false)} className="h-10 rounded-full bg-ink-900 px-4 text-sm font-semibold text-white hover:bg-ink-800">
+            <button type="button" onClick={() => setOpen(false)} className="h-10 rounded-md bg-ink-900 px-4 text-sm font-semibold text-white hover:bg-ink-800">
               Keep exploring
             </button>
-            <Link href="/#pilot" className="inline-flex h-10 items-center rounded-full px-4 text-sm font-semibold ring-1 ring-inset ring-ink-200 hover:ring-ink-400">
+            <Link href="/#pilot" className="inline-flex h-10 items-center rounded-md px-4 text-sm font-semibold ring-1 ring-inset ring-ink-200 hover:ring-ink-400">
               Join the founding pilot
             </Link>
           </div>

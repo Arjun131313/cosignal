@@ -4,9 +4,9 @@ import { DEMONSTRATION_NOTE, DEMONSTRATION_ONLY, JOURNEY, LIVE_TODAY } from "@/l
 /** The four-step journey, numbered, in the same words as the homepage. */
 export function JourneySteps() {
   return (
-    <ol className="grid gap-4 md:grid-cols-4">
+    <ol className="grid gap-x-6 gap-y-8 md:grid-cols-4">
       {JOURNEY.map((j, i) => (
-        <li key={j.key} className="rounded-[var(--radius-card)] border border-line bg-white p-5">
+        <li key={j.key} className="border-t-2 border-ink-900 pt-4">
           <span className="num font-display text-2xl text-brick-600">{i + 1}</span>
           <h3 className="mt-2 font-semibold text-ink-900">{j.title}</h3>
           <p className="mt-1.5 text-sm leading-relaxed text-ink-700">{j.text}</p>

@@ -24,6 +24,7 @@ import {
 } from "@/lib/onboarding";
 import { ScopedBadge, buttonClass, cx } from "@/components/ui";
 import { formatDate, formatPounds } from "@/lib/format";
+import { ExplainButton as Action } from "@/components/explain-button";
 import { resetJoin, setJoin, useJoin } from "./store";
 
 const TODAY = "2026-12-18";
@@ -52,7 +53,7 @@ export function JoinWizard() {
                 aria-current={i === step ? "step" : undefined}
                 className={cx("flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm", i === step ? "bg-ink-900 text-white" : "text-ink-700 hover:bg-white")}
               >
-                <span className={cx("grid h-5 w-5 place-items-center rounded-full text-[0.7rem] font-semibold", i === step ? "bg-white text-ink-900" : "bg-ink-100")}>{i + 1}</span>
+                <span className={cx("grid h-5 w-5 place-items-center rounded-full text-xs font-semibold", i === step ? "bg-white text-ink-900" : "bg-ink-100")}>{i + 1}</span>
                 {t}
               </button>
             </li>
@@ -63,8 +64,8 @@ export function JoinWizard() {
         </button>
       </nav>
       <section aria-labelledby="step-title" className="min-w-0 rounded-[var(--radius-card)] border border-line bg-white p-5 sm:p-6">
-        <p className="text-xs font-semibold uppercase tracking-[0.12em] text-brick-600">
-          {s.side === "investor" ? "Capital investor" : "Operator"} · step {step + 1} of {steps.length}
+        <p className="text-xs font-semibold text-brick-600">
+          {s.side === "investor" ? "Capital investor" : "Operator"}: step {step + 1} of {steps.length}
         </p>
         <h2 id="step-title" className="mt-1 font-display text-2xl text-ink-900">
           {steps[step]}
@@ -469,10 +470,10 @@ function TrackRecordStep({ s, next }: { s: OperatorState; next: () => void }) {
           {s.projects.map((x, i) => (
             <li key={i} className="flex flex-wrap justify-between gap-2 px-4 py-2.5">
               <span>
-                {x.project} · {x.year}
+                {x.project}, {x.year}
               </span>
               <span className="num">
-                {formatPounds(x.amountPounds)} · {OUTCOMES.find((o) => o[0] === x.outcome)![1]} · self-reported
+                {formatPounds(x.amountPounds)}, {OUTCOMES.find((o) => o[0] === x.outcome)![1]}, self-reported
               </span>
             </li>
           ))}
@@ -555,15 +556,28 @@ function Finish({ ready, side }: { ready: boolean; side: "investor" | "operator"
       <p className="mt-1">
         {side === "investor"
           ? "Next you would browse operators and developments. Introductions stay off for real users until we have written specialist regulatory advice."
-          : "Next you would list a development and post updates. Introductions stay off for real users until we have written specialist regulatory advice."}
+          : "Next you can list a development and look for investors. Introductions stay off for real users until we have written specialist regulatory advice."}
       </p>
       <div className="mt-3 flex flex-wrap gap-2">
-        <Link href="/marketplace" className={buttonClass("primary", "sm")}>
-          Explore the marketplace
-        </Link>
-        <Link href={side === "investor" ? "/demo/investor" : "/demo/operator"} className={buttonClass("secondary", "sm")}>
-          See the {side} dashboard
-        </Link>
+        {side === "investor" ? (
+          <>
+            <Link href="/marketplace" className={buttonClass("primary", "sm")}>
+              Explore the marketplace
+            </Link>
+            <Link href="/demo/investor" className={buttonClass("secondary", "sm")}>
+              See the investor dashboard
+            </Link>
+          </>
+        ) : (
+          <>
+            <Link href="/demo/list" className={buttonClass("primary", "sm")}>
+              List a development
+            </Link>
+            <Link href="/marketplace/investors" className={buttonClass("secondary", "sm")}>
+              Browse investor profiles
+            </Link>
+          </>
+        )}
       </div>
     </div>
   );
@@ -574,50 +588,6 @@ function DemoNote({ children }: { children?: React.ReactNode }) {
     <p className="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-700">
       {children ?? "Demonstration: fictional details are filled in. Nothing you type is sent anywhere; it stays in this browser."}
     </p>
-  );
-}
-
-/**
- * Buttons are never disabled (the demonstration's rule). If something is
- * missing, pressing the button says what, instead of doing nothing.
- */
-function Action({
-  onClick,
-  onBlocked,
-  missing,
-  variant = "primary",
-  children,
-}: {
-  onClick: () => void;
-  onBlocked?: () => void;
-  missing: string | null;
-  variant?: "primary" | "secondary";
-  children: React.ReactNode;
-}) {
-  const [shown, setShown] = useState<string | null>(null);
-  return (
-    <div className="grid justify-items-start gap-2">
-      <button
-        type="button"
-        className={buttonClass(variant)}
-        onClick={() => {
-          if (missing) {
-            setShown(missing);
-            onBlocked?.();
-          } else {
-            setShown(null);
-            onClick();
-          }
-        }}
-      >
-        {children}
-      </button>
-      {shown && missing && (
-        <p role="alert" className="text-sm text-rust-700">
-          {missing}
-        </p>
-      )}
-    </div>
   );
 }
 
@@ -655,7 +625,7 @@ function Chips({ legend, all, selected, onChange }: { legend: string; all: reado
         {all.map((x) => {
           const on = selected.includes(x);
           return (
-            <label key={x} className={cx("relative cursor-pointer rounded-full px-3 focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ink-900 py-1.5 text-sm ring-1 ring-inset", on ? "bg-ink-900 text-white ring-ink-900" : "bg-white text-ink-700 ring-line")}>
+            <label key={x} className={cx("relative cursor-pointer rounded-md px-3 focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ink-900 py-1.5 text-sm ring-1 ring-inset", on ? "bg-ink-900 text-white ring-ink-900" : "bg-white text-ink-700 ring-line")}>
               <input type="checkbox" className="sr-only" checked={on} onChange={() => onChange(on ? selected.filter((y) => y !== x) : [...selected, x])} />
               {x}
             </label>

@@ -62,7 +62,7 @@ export async function AppHeader() {
             ))}
           </form>
         )}
-        {ctx.roles.length === 1 && <span className="rounded-full bg-paper px-2.5 py-1 text-xs font-semibold text-ink-700 ring-1 ring-inset ring-line">{ROLE_LABELS[ctx.roles[0]].label}</span>}
+        {ctx.roles.length === 1 && <span className="rounded-md bg-paper px-2.5 py-1 text-xs font-semibold text-ink-700 ring-1 ring-inset ring-line">{ROLE_LABELS[ctx.roles[0]].label}</span>}
         <form action="/auth/sign-out" method="post">
           <button type="submit" className={buttonClass("ghost", "sm")}>
             Sign out

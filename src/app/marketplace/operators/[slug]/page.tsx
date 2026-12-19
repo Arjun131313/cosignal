@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { AlertTriangle, BadgeCheck, CalendarDays, CheckCircle2, ChevronLeft, Clock, Lock, MapPin, MessageSquareQuote, ShieldCheck, Users } from "lucide-react";
+import { AlertTriangle, BadgeCheck, CalendarDays, CheckCircle2, ChevronLeft, Clock, Lock, MessageSquareQuote, Users } from "lucide-react";
 import { PublicPage } from "@/components/site-chrome";
 import { PageSkeleton, cx } from "@/components/ui";
 import { formatDate } from "@/lib/format";
@@ -21,7 +21,7 @@ import {
   type Evidence,
   type Operator,
 } from "@/lib/marketplace";
-import { Avatar, EVIDENCE, EvidenceBadge, EvidenceLegend, Photo, Stars, Tag } from "@/components/market/primitives";
+import { Avatar, EVIDENCE, EvidenceBadge, EvidenceLegend, Stars, Tag } from "@/components/market/primitives";
 import { DevelopmentCard, OperatorFlags } from "@/components/market/cards";
 import { CompareButton, CompareTray, DemoActionButton, SaveButton } from "@/components/market/actions";
 import { RaisedRepaidChart } from "@/components/market/charts";
@@ -59,57 +59,55 @@ async function Content({ params }: { params: PageProps<"/marketplace/operators/[
   const o = operatorBySlug(slug);
   if (!o) notFound();
   const devs = developmentsFor(o.slug);
-  const cover = devs[0]?.photos[0];
   const rating = averageRating(o);
   const level = verificationLevel(o);
 
   return (
     <>
       {/* Header */}
-      <section className="relative overflow-hidden bg-night text-white">
-        {cover && (
-          <div className="absolute inset-0 opacity-30">
-            <Photo stem={cover} alt="" size="lg" priority />
-          </div>
-        )}
-        <div className="absolute inset-0 bg-gradient-to-t from-night via-night/80 to-night/30" />
-        <div className="relative mx-auto max-w-7xl px-4 pb-8 pt-6 sm:px-6">
-          <Link href="/marketplace?tab=operators" className="inline-flex items-center gap-1 text-sm text-white/70 hover:text-white">
+      <section className="border-b border-line bg-white">
+        <div className="mx-auto max-w-7xl px-4 pb-8 pt-5 sm:px-6">
+          <Link href="/marketplace?tab=operators" className="inline-flex items-center gap-1 text-sm text-ink-600 hover:text-ink-900">
             <ChevronLeft size={16} aria-hidden="true" /> All operators
           </Link>
-          <div className="mt-10 flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
-            <div className="flex items-end gap-5">
-              <Avatar operator={o} size={104} ring />
-              <div>
-                <p className="flex flex-wrap items-center gap-2 text-sm text-white/70">
-                  <Tag tone="dark">Fictional example</Tag>
-                  <span>{o.plan} member since {formatDate(o.memberSince)}</span>
+          <div className="mt-6 grid gap-6 md:grid-cols-[minmax(0,1fr)_auto] md:items-end">
+            <div className="flex items-start gap-5">
+              <Avatar operator={o} size={72} />
+              <div className="min-w-0">
+                <h1 className="font-display text-[2rem] leading-tight text-ink-900 sm:text-[2.5rem]">{o.company}</h1>
+                <p className="mt-1 text-ink-700">
+                  {o.lead.name}, {o.lead.role.toLowerCase()}. Based in {o.base.town}, {o.base.region}.
                 </p>
-                <h1 className="mt-2 font-display text-[2rem] leading-tight sm:text-[2.6rem]">{o.company}</h1>
-                <p className="mt-1 text-white/80">
-                  {o.lead.name}, {o.lead.role.toLowerCase()}
-                </p>
-                <p className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-white/70">
-                  <span className="inline-flex items-center gap-1">
-                    <MapPin size={14} aria-hidden="true" /> {o.base.town}, {o.base.region}
-                  </span>
-                  <span className="inline-flex items-center gap-1">
-                    <ShieldCheck size={14} aria-hidden="true" /> {level}
-                  </span>
-                  <Stars value={rating} count={o.reviews.length} className="text-white [&_span]:text-white" />
-                </p>
+                <dl className="mt-4 flex flex-wrap gap-x-8 gap-y-3 text-sm">
+                  <div>
+                    <dt className="text-ink-500">Checks</dt>
+                    <dd className="font-medium text-ink-900">{level}</dd>
+                  </div>
+                  <div>
+                    <dt className="text-ink-500">Reviews</dt>
+                    <dd>
+                      <Stars value={rating} count={o.reviews.length} />
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="text-ink-500">Member</dt>
+                    <dd className="text-ink-900">
+                      {o.plan}, since {formatDate(o.memberSince)}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="text-ink-500">Status</dt>
+                    <dd className="text-ink-900">Fictional example</dd>
+                  </div>
+                </dl>
               </div>
             </div>
             <div className="flex flex-wrap gap-2">
-              <DemoActionButton what="Requesting an introduction" className="h-10 rounded-full bg-white px-5 text-sm font-semibold text-night hover:bg-paper">
+              <DemoActionButton what="Requesting an introduction" className="h-10 rounded-md bg-night px-5 text-sm font-semibold text-white hover:bg-ink-800">
                 Request an introduction
               </DemoActionButton>
-              <span className="[&>button]:bg-white/10 [&>button]:text-white [&>button]:ring-white/20">
-                <SaveButton kind="operators" slug={o.slug} name={o.company} variant="full" />
-              </span>
-              <span className="[&>button]:bg-white/10 [&>button]:text-white [&>button]:ring-white/20">
-                <CompareButton slug={o.slug} name={o.company} variant="full" />
-              </span>
+              <SaveButton kind="operators" slug={o.slug} name={o.company} variant="full" />
+              <CompareButton slug={o.slug} name={o.company} variant="full" />
             </div>
           </div>
         </div>
@@ -117,10 +115,10 @@ async function Content({ params }: { params: PageProps<"/marketplace/operators/[
 
       {/* Section nav */}
       <nav aria-label="On this page" className="sticky top-0 z-20 border-b border-line bg-paper/95 backdrop-blur">
-        <ul className="no-scrollbar mx-auto flex max-w-7xl gap-1 overflow-x-auto px-4 py-2 text-sm sm:px-6">
+        <ul className="no-scrollbar mx-auto flex max-w-7xl gap-6 overflow-x-auto px-4 text-sm sm:px-6">
           {SECTIONS.map(([id, label]) => (
             <li key={id}>
-              <a href={`#${id}`} className="block rounded-full px-3 py-1.5 text-ink-700 hover:bg-ink-100 hover:text-ink-900">
+              <a href={`#${id}`} className="block border-b-2 border-transparent py-3 text-ink-700 hover:border-ink-400 hover:text-ink-900">
                 {label}
               </a>
             </li>
@@ -161,7 +159,7 @@ function H2({ id, children, sub }: { id: string; children: React.ReactNode; sub?
       <h2 id={id} className="font-display text-[1.6rem] leading-tight text-ink-900">
         {children}
       </h2>
-      {sub && <p className="mt-1 text-sm text-ink-600">{sub}</p>}
+      {sub && <p className="mt-1 max-w-[70ch] text-sm text-ink-600">{sub}</p>}
     </div>
   );
 }
@@ -170,12 +168,12 @@ function Overview({ o }: { o: Operator }) {
   return (
     <section id="overview" aria-labelledby="h-overview" className="scroll-mt-20">
       <H2 id="h-overview">Overview</H2>
-      <p className="text-lg leading-relaxed text-ink-800">{o.headline}</p>
-      <p className="mt-4 leading-relaxed text-ink-700">{o.bio}</p>
-      <p className="mt-3 leading-relaxed text-ink-700">{o.background}</p>
+      <p className="max-w-[65ch] text-lg leading-relaxed text-ink-800">{o.headline}</p>
+      <p className="mt-4 max-w-[70ch] leading-relaxed text-ink-700">{o.bio}</p>
+      <p className="mt-3 max-w-[70ch] leading-relaxed text-ink-700">{o.background}</p>
       <dl className="mt-6 grid gap-4 rounded-[var(--radius-card)] border border-line bg-white p-5 sm:grid-cols-2">
         <div>
-          <dt className="text-xs uppercase tracking-[0.1em] text-ink-500">Strategies</dt>
+          <dt className="text-xs text-ink-500">Strategies</dt>
           <dd className="mt-1.5 flex flex-wrap gap-1.5">
             {o.strategies.map((s) => (
               <Tag key={s}>{s}</Tag>
@@ -183,7 +181,7 @@ function Overview({ o }: { o: Operator }) {
           </dd>
         </div>
         <div>
-          <dt className="text-xs uppercase tracking-[0.1em] text-ink-500">Property types</dt>
+          <dt className="text-xs text-ink-500">Property types</dt>
           <dd className="mt-1.5 flex flex-wrap gap-1.5">
             {o.propertyTypes.map((s) => (
               <Tag key={s}>{s}</Tag>
@@ -191,20 +189,20 @@ function Overview({ o }: { o: Operator }) {
           </dd>
         </div>
         <div>
-          <dt className="text-xs uppercase tracking-[0.1em] text-ink-500">Areas</dt>
+          <dt className="text-xs text-ink-500">Areas</dt>
           <dd className="mt-1.5 text-sm text-ink-800">{o.areas.join(", ")}</dd>
         </div>
         <div>
-          <dt className="text-xs uppercase tracking-[0.1em] text-ink-500">Experience</dt>
+          <dt className="text-xs text-ink-500">Experience</dt>
           <dd className="mt-1.5 text-sm text-ink-800">
             {o.yearsExperience} years <EvidenceBadge evidence="self" compact />
           </dd>
         </div>
       </dl>
       <h3 className="mt-8 font-semibold text-ink-900">Team</h3>
-      <ul className="mt-3 grid gap-3 sm:grid-cols-2">
+      <ul className="mt-3 grid gap-x-6 sm:grid-cols-2">
         {[o.lead, ...o.team].map((p, i) => (
-          <li key={p.name} className="flex items-center gap-3 rounded-xl border border-line bg-white p-3">
+          <li key={p.name} className="flex items-center gap-3 border-t border-line py-3">
             {i === 0 ? (
               <Avatar operator={o} size={44} />
             ) : (
@@ -219,7 +217,7 @@ function Overview({ o }: { o: Operator }) {
               <p className="font-medium text-ink-900">{p.name}</p>
               <p className="text-sm text-ink-600">
                 {p.role}
-                {p.years ? ` · ${p.years} years` : ""}
+                {p.years ? `, ${p.years} years` : ""}
               </p>
             </div>
           </li>
@@ -375,18 +373,18 @@ function Reviews({ o }: { o: Operator }) {
           </div>
           <ul className="space-y-4">
             {o.reviews.map((r) => (
-              <li key={r.id} className="rounded-[var(--radius-card)] border border-line bg-white p-5">
+              <li key={r.id} className="border-t border-line pt-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <Stars value={r.rating} size={13} />
                   <span className="text-xs text-ink-500">{formatDate(r.date)}</span>
                 </div>
-                <p className="mt-3 leading-relaxed text-ink-800">&ldquo;{r.text}&rdquo;</p>
+                <p className="mt-2 max-w-[65ch] leading-relaxed text-ink-800">&ldquo;{r.text}&rdquo;</p>
                 <p className="mt-3 flex flex-wrap items-center gap-2 text-xs text-ink-500">
                   <span>{r.author}</span>
                   <EvidenceBadge evidence="both" compact />
                 </p>
                 {r.reply && (
-                  <div className="mt-4 rounded-lg bg-paper p-3 text-sm text-ink-700">
+                  <div className="mt-3 border-l-2 border-line pl-3 text-sm text-ink-700">
                     <p className="mb-1 flex items-center gap-1.5 text-xs font-semibold text-ink-900">
                       <MessageSquareQuote size={13} aria-hidden="true" /> Reply from {o.lead.name}
                     </p>
@@ -403,10 +401,10 @@ function Reviews({ o }: { o: Operator }) {
 }
 
 const STATE: Record<CheckState, { label: string; cls: string; icon: React.ReactNode }> = {
-  passed: { label: "Passed", cls: "text-sky-700 bg-sky-50 ring-sky-700/20", icon: <CheckCircle2 size={14} aria-hidden="true" /> },
-  attention: { label: "Needs attention", cls: "text-amber-700 bg-amber-50 ring-amber-600/30", icon: <AlertTriangle size={14} aria-hidden="true" /> },
-  pending: { label: "In review", cls: "text-ink-700 bg-ink-100 ring-ink-300/60", icon: <Clock size={14} aria-hidden="true" /> },
-  "not-started": { label: "Not started", cls: "text-ink-500 bg-white ring-ink-200", icon: <Clock size={14} aria-hidden="true" /> },
+  passed: { label: "Passed", cls: "text-sky-700", icon: <CheckCircle2 size={15} aria-hidden="true" /> },
+  attention: { label: "Needs attention", cls: "text-amber-700", icon: <AlertTriangle size={15} aria-hidden="true" /> },
+  pending: { label: "In review", cls: "text-ink-600", icon: <Clock size={15} aria-hidden="true" /> },
+  "not-started": { label: "Not started", cls: "text-ink-500", icon: <Clock size={15} aria-hidden="true" /> },
 };
 
 function Checks({ o }: { o: Operator }) {
@@ -415,21 +413,24 @@ function Checks({ o }: { o: Operator }) {
       <H2 id="h-checks" sub="Every check says what was looked at, when, from where, and what it does not tell you. No check is a credit check, a guarantee or an audit.">
         Checks
       </H2>
-      <ul className="grid gap-3 sm:grid-cols-2">
+      <ul className="border-b border-line">
         {o.checks.map((c) => {
           const s = STATE[c.state];
           return (
-            <li key={c.key} className="rounded-xl border border-line bg-white p-4" data-testid="scoped-badge">
-              <div className="flex items-center justify-between gap-2">
+            <li key={c.key} className="grid gap-x-6 gap-y-1 border-t border-line py-4 sm:grid-cols-[12rem_minmax(0,1fr)]" data-testid="scoped-badge">
+              <div>
                 <p className="font-medium text-ink-900">{c.label}</p>
-                <span className={cx("inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium ring-1 ring-inset", s.cls)}>
+                <p className={cx("mt-0.5 inline-flex items-center gap-1 text-sm font-medium", s.cls)}>
                   {s.icon}
                   {s.label}
-                </span>
+                </p>
               </div>
-              <p className="mt-1.5 text-sm text-ink-700">{c.detail}</p>
-              {c.checkedOn && <p className="mt-1 text-xs text-ink-500">Checked {formatDate(c.checkedOn)}</p>}
-              <p className="mt-1 text-xs text-ink-500">Limits: {c.limit}</p>
+              <div className="max-w-[65ch]">
+                <p className="text-sm text-ink-700">{c.detail}</p>
+                <p className="mt-1 text-xs text-ink-500">
+                  {c.checkedOn ? `Checked ${formatDate(c.checkedOn)}. ` : ""}Limits: {c.limit}
+                </p>
+              </div>
             </li>
           );
         })}
@@ -493,7 +494,7 @@ function Sidebar({ o }: { o: Operator }) {
   return (
     <aside className="space-y-4 lg:sticky lg:top-16 lg:self-start" aria-label="Summary">
       <div className="rounded-[var(--radius-card)] border border-line bg-white p-5">
-        <p className="text-xs uppercase tracking-[0.1em] text-ink-500">At a glance</p>
+        <p className="text-xs text-ink-500">At a glance</p>
         <dl className="mt-3 space-y-2.5 text-sm">
           <Row k="Repaid, confirmed by both" v={compactPounds(o.repaid.both)} />
           <Row k="Repaid, independently verified" v={compactPounds(o.repaid.verified)} />

@@ -10,7 +10,7 @@ import { BRAND } from "./brand";
 export const PROPOSITION = {
   eyebrow: "The property investment network",
   headline: "Connecting property expertise with private capital.",
-  lede: "Discover experienced property operators, explore their track records and build meaningful investment relationships through a transparent property network.",
+  lede: "Look up property operators by what they have built, borrowed and repaid. Every figure says how we know it: the operator's word, both sides confirming, or an independent check.",
   /** One sentence used under page titles and in sign-up. */
   short: "A network where private capital investors discover and check property operators, then track every project together once terms are agreed privately. Discovery runs as a demonstration with fictional data today.",
 } as const;

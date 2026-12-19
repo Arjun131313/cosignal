@@ -40,7 +40,7 @@ function load() {
       state = {
         side: p.side === "investor" || p.side === "operator" ? p.side : null,
         step: typeof p.step === "number" && p.step >= 0 ? p.step : 0,
-        investor: { ...START.investor, ...(p.investor ?? {}) },
+        investor: { ...START.investor, ...(p.investor ?? {}), discoverable: p.investor?.discoverable === true },
         operator: { ...START.operator, ...(p.operator ?? {}) },
       };
     }

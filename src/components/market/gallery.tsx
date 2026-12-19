@@ -14,13 +14,13 @@ export function Gallery({ photos, title }: { photos: string[]; title: string }) 
         <Photo key={photos[i]} stem={photos[i]} alt={`${title}, photo ${i + 1} of ${photos.length}`} size="lg" priority={i === 0} className="rise" />
         {photos.length > 1 && (
           <>
-            <button type="button" aria-label="Previous photo" onClick={() => go(-1)} className="absolute left-3 top-1/2 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full bg-white/90 text-ink-900 shadow-[var(--shadow-card)] hover:bg-white">
+            <button type="button" aria-label="Previous photo" onClick={() => go(-1)} className="absolute left-3 top-1/2 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-md bg-white/90 text-ink-900 shadow-[var(--shadow-card)] hover:bg-white">
               <ChevronLeft size={18} aria-hidden="true" />
             </button>
-            <button type="button" aria-label="Next photo" onClick={() => go(1)} className="absolute right-3 top-1/2 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full bg-white/90 text-ink-900 shadow-[var(--shadow-card)] hover:bg-white">
+            <button type="button" aria-label="Next photo" onClick={() => go(1)} className="absolute right-3 top-1/2 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-md bg-white/90 text-ink-900 shadow-[var(--shadow-card)] hover:bg-white">
               <ChevronRight size={18} aria-hidden="true" />
             </button>
-            <p className="num absolute bottom-3 right-3 rounded-full bg-night/70 px-2.5 py-1 text-xs text-white" aria-live="polite">
+            <p className="num absolute bottom-3 right-3 rounded-md bg-night/70 px-2.5 py-1 text-xs text-white" aria-live="polite">
               {i + 1} / {photos.length}
             </p>
           </>
@@ -56,12 +56,12 @@ export function BeforeAfter({ before, after, title }: { before: string; after: s
       </div>
       <div className="pointer-events-none absolute inset-y-0" style={{ left: `${pos}%` }} aria-hidden="true">
         <div className="absolute inset-y-0 -left-px w-0.5 bg-white" />
-        <div className="absolute left-1/2 top-1/2 grid h-10 w-10 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-white text-ink-900 shadow-[var(--shadow-lift)]">
+        <div className="absolute left-1/2 top-1/2 grid h-10 w-10 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-md bg-white text-ink-900 shadow-[var(--shadow-lift)]">
           <MoveHorizontal size={18} />
         </div>
       </div>
-      <span className="absolute left-3 top-3 rounded-full bg-night/75 px-2.5 py-1 text-xs font-medium text-white">Before</span>
-      <span className="absolute right-3 top-3 rounded-full bg-night/75 px-2.5 py-1 text-xs font-medium text-white">After</span>
+      <span className="absolute left-3 top-3 rounded-md bg-night/75 px-2.5 py-1 text-xs font-medium text-white">Before</span>
+      <span className="absolute right-3 top-3 rounded-md bg-night/75 px-2.5 py-1 text-xs font-medium text-white">After</span>
       <label className="absolute inset-0 cursor-ew-resize">
         <span className="sr-only">Compare before and after</span>
         <input type="range" min={0} max={100} value={pos} onChange={(e) => setPos(Number(e.target.value))} className="h-full w-full cursor-ew-resize opacity-0" />

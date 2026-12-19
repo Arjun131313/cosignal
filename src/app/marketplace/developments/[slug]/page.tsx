@@ -79,7 +79,7 @@ async function Content({ params }: { params: PageProps<"/marketplace/development
           </p>
           <h1 className="mt-3 font-display text-[2rem] leading-tight text-ink-900 sm:text-[2.6rem]">{d.title}</h1>
           <p className="mt-1 flex items-center gap-1 text-ink-600">
-            <MapPin size={15} aria-hidden="true" /> {d.place.area}, {d.place.town} · {d.place.region}
+            <MapPin size={15} aria-hidden="true" /> {d.place.area}, {d.place.town}, {d.place.region}
           </p>
         </div>
         <SaveButton kind="developments" slug={d.slug} name={d.title} variant="full" />
@@ -93,8 +93,8 @@ async function Content({ params }: { params: PageProps<"/marketplace/development
         <div className="min-w-0 space-y-12">
           <section aria-labelledby="h-about">
             <H2 id="h-about">About this development</H2>
-            <p className="text-lg leading-relaxed text-ink-800">{d.summary}</p>
-            <p className="mt-3 leading-relaxed text-ink-700">{d.description}</p>
+            <p className="max-w-[65ch] text-lg leading-relaxed text-ink-800">{d.summary}</p>
+            <p className="mt-3 max-w-[70ch] leading-relaxed text-ink-700">{d.description}</p>
           </section>
 
           <Figures d={d} />
@@ -145,7 +145,7 @@ async function Content({ params }: { params: PageProps<"/marketplace/development
                   <span className="min-w-0 flex-1">
                     <span className="block font-medium text-ink-900">{doc.name}</span>
                     <span className="text-xs text-ink-500">
-                      {doc.kind} · {doc.pages} pages
+                      {doc.kind}, {doc.pages} pages
                     </span>
                   </span>
                   <EvidenceBadge evidence={doc.evidence} compact />
@@ -190,7 +190,7 @@ function H2({ id, children, sub }: { id: string; children: React.ReactNode; sub?
       <h2 id={id} className="font-display text-[1.5rem] leading-tight text-ink-900">
         {children}
       </h2>
-      {sub && <p className="mt-1 text-sm text-ink-600">{sub}</p>}
+      {sub && <p className="mt-1 max-w-[70ch] text-sm text-ink-600">{sub}</p>}
     </div>
   );
 }
@@ -380,7 +380,7 @@ function Timeline({ d }: { d: Development }) {
             <p className="text-xs text-ink-500">{formatDate(t.date)}</p>
             <p className={cx("font-medium", t.state === "next" ? "text-ink-600" : "text-ink-900")}>
               {t.label}
-              {t.state === "current" && <span className="ml-2 rounded-full bg-brick-50 px-2 py-0.5 text-xs text-brick-700">In progress</span>}
+              {t.state === "current" && <span className="ml-2 rounded-md bg-brick-50 px-2 py-0.5 text-xs text-brick-700">In progress</span>}
               {t.state === "done" && <span className="sr-only"> (done)</span>}
             </p>
           </li>
@@ -459,7 +459,7 @@ function FundingCard({ d, o }: { d: Development; o: Operator }) {
           <Row k="Listed" v={formatDate(d.listed)} />
         </dl>
         {d.status === "Seeking capital" ? (
-          <DemoActionButton what="Expressing interest" className="mt-5 h-11 w-full rounded-full bg-ink-900 text-sm font-semibold text-white hover:bg-ink-800">
+          <DemoActionButton what="Expressing interest" className="mt-5 h-11 w-full rounded-md bg-ink-900 text-sm font-semibold text-white hover:bg-ink-800">
             Express interest
           </DemoActionButton>
         ) : (

@@ -29,7 +29,7 @@ export function DashboardShell({
                 <a href={`#${n.id}`} className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-ink-700 hover:bg-white hover:text-ink-900">
                   <n.icon size={16} aria-hidden="true" className="text-ink-400" />
                   <span className="flex-1">{n.label}</span>
-                  {n.count !== undefined && <span className="num rounded-full bg-ink-100 px-1.5 text-xs text-ink-700">{n.count}</span>}
+                  {n.count !== undefined && <span className="num rounded-md bg-ink-100 px-1.5 text-xs text-ink-700">{n.count}</span>}
                 </a>
               </li>
             ))}

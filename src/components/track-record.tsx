@@ -194,8 +194,8 @@ export function MaturityCalendar({ loans, asOf = EXAMPLE_AS_OF }: { loans: reado
             return (
               <li key={l.ref} className="grid grid-cols-[auto_1fr_auto] items-center gap-4 py-3">
                 <span className="flex h-11 w-11 flex-col items-center justify-center rounded-md border border-line bg-paper text-center leading-none">
-                  <span className="text-[0.65rem] font-semibold uppercase text-ink-500">{new Date(`${l.due}T12:00:00Z`).toLocaleString("en-GB", { month: "short", timeZone: "UTC" })}</span>
-                  <span className="num mt-0.5 text-[0.7rem] font-semibold text-ink-900">{l.due.slice(0, 4)}</span>
+                  <span className="text-xs font-semibold text-ink-500">{new Date(`${l.due}T12:00:00Z`).toLocaleString("en-GB", { month: "short", timeZone: "UTC" })}</span>
+                  <span className="num mt-0.5 text-xs font-semibold text-ink-900">{l.due.slice(0, 4)}</span>
                 </span>
                 <span className="min-w-0">
                   <span className="block truncate font-medium text-ink-900">{l.project}</span>

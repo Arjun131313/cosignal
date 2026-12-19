@@ -18,8 +18,7 @@ export default function MarketplacePage(props: PageProps<"/marketplace">) {
       <section className="border-b border-line bg-white">
         <div className="mx-auto flex max-w-7xl flex-col gap-6 px-4 py-8 sm:px-6 lg:flex-row lg:items-end lg:justify-between">
           <div>
-            <p className="text-sm font-semibold uppercase tracking-[0.12em] text-brick-600">Marketplace · demonstration</p>
-            <h1 className="mt-2 font-display text-[2rem] leading-tight text-ink-900 sm:text-[2.5rem]">Find operators by what they have delivered</h1>
+            <h1 className="font-display text-[2rem] leading-tight text-ink-900 sm:text-[2.5rem]">Find operators by what they have delivered</h1>
             <p className="mt-2 max-w-2xl text-ink-700">
               Filter developments and operators by strategy, location, track record and checks. Every figure says how we know it.
             </p>

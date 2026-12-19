@@ -108,7 +108,7 @@ export function CompareView() {
         {ROWS.map((g) => (
           <tbody key={g.group}>
             <tr className="bg-paper">
-              <th colSpan={ops.length + 1} scope="colgroup" className="px-4 py-2 text-left text-xs font-semibold uppercase tracking-[0.1em] text-ink-500">
+              <th colSpan={ops.length + 1} scope="colgroup" className="px-4 py-2 text-left text-xs font-semibold text-ink-500">
                 {g.group}
               </th>
             </tr>
@@ -186,7 +186,7 @@ function Empty({ text, href, cta }: { text: string; href: string; cta: string })
   return (
     <div className="flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-card)] border border-dashed border-ink-300 bg-white p-6">
       <p className="text-ink-700">{text}</p>
-      <Link href={href} className="rounded-full bg-ink-900 px-4 py-2 text-sm font-semibold text-white">
+      <Link href={href} className="rounded-md bg-ink-900 px-4 py-2 text-sm font-semibold text-white">
         {cta}
       </Link>
     </div>

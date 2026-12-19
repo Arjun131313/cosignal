@@ -86,16 +86,14 @@ test("'Supabase not configured' notice appears without environment variables", a
   }
 });
 
-test("the homepage hero pairs the development with its own operator and labels the totals", async ({ page }) => {
+test("the homepage hero shows one operator's record extract and labels the totals", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto("/");
   const card = page.getByTestId("hero-operator-card");
-  await expect(card).toContainText("Larchmere Living Ltd");
-  await expect(card).not.toContainText("Fernhollow");
-  // The operator card sits inside the photo, so it never covers the listing title.
-  const title = page.getByText("Twelve-apartment new build").first();
-  const [c, t] = [await card.boundingBox(), await title.boundingBox()];
-  expect(c && t && c.y + c.height <= t.y).toBe(true);
+  await expect(card).toContainText("Fernhollow Homes Ltd");
+  await expect(card).toContainText("13 of 14 due loans repaid on time");
+  // The late loan stays visible in the extract.
+  await expect(page.getByText("The late one stays on the record for good.")).toBeVisible();
   await expect(page.getByText("Repaid, confirmed or verified")).toBeVisible();
   await expect(page.getByText(/including loans still running and self-reported figures/)).toBeVisible();
 });
@@ -252,7 +250,7 @@ test("one proposition on the homepage, investor, operator and sign-up pages", as
   await page.goto("/sign-up");
   await expect(page.getByText("A network where private capital investors discover and check property operators")).toBeVisible();
   await expect(page.getByText(/the marketplace is a demonstration with fictional data and introductions are not live yet/)).toBeVisible();
-  expect(lede).toContain("Discover experienced property operators");
+  expect(lede).toContain("Look up property operators by what they have built");
 });
 
 test("every Fernhollow figure comes from one loan book", async ({ page }) => {
@@ -266,9 +264,9 @@ test("every Fernhollow figure comes from one loan book", async ({ page }) => {
 
 test("the homepage hero shows the featured listing's own security", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByTestId("hero-security")).toHaveText("2nd charge");
-  await page.goto("/marketplace/developments/greenwich-twelve-apartments");
-  await expect(page.locator("body")).toContainText("Second legal charge");
+  await expect(page.getByTestId("hero-security")).toHaveText("1st charge");
+  await page.goto("/marketplace/developments/sneinton-seven-bed-hmo");
+  await expect(page.locator("body")).toContainText("First legal charge");
 });
 
 test("the HMO downside models refinance proceeds against principal", async ({ page }) => {
@@ -281,7 +279,7 @@ test("the HMO downside models refinance proceeds against principal", async ({ pa
   await expect(page.locator("body")).not.toContainText("above all borrowing");
 });
 
-const ALL_PUBLIC = ["/", "/marketplace", "/marketplace?view=map", "/marketplace/operators/fernhollow", "/marketplace/developments/sneinton-seven-bed-hmo", "/for-lenders", "/for-operators", "/pricing", "/demo", "/demo/investor", "/demo/operator", "/sample-profile", "/about", "/trust", "/support", "/contact", "/sign-up", "/demo/join"];
+const ALL_PUBLIC = ["/", "/marketplace", "/marketplace?view=map", "/marketplace/operators/fernhollow", "/marketplace/developments/sneinton-seven-bed-hmo", "/for-lenders", "/for-operators", "/pricing", "/demo", "/demo/investor", "/demo/operator", "/sample-profile", "/about", "/trust", "/support", "/contact", "/sign-up", "/demo/join", "/demo/list", "/marketplace/investors"];
 
 test("no public page scrolls sideways", async ({ page }) => {
   for (const path of ALL_PUBLIC) {

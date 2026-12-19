@@ -51,7 +51,7 @@ export function MobileMenu({ tone = "light" }: { tone?: "light" | "dark" }) {
           setOpenedOn(pathname);
           setOpen((o) => !(o && openedOn === pathname));
         }}
-        className={cx("inline-flex h-9 w-9 items-center justify-center rounded-full", dark ? "text-white hover:bg-white/10" : "text-ink-900 hover:bg-ink-100")}
+        className={cx("inline-flex h-9 w-9 items-center justify-center rounded-md", dark ? "text-white hover:bg-white/10" : "text-ink-900 hover:bg-ink-100")}
       >
         {isOpen ? <X size={20} aria-hidden="true" /> : <Menu size={20} aria-hidden="true" />}
         <span className="sr-only">{isOpen ? "Close menu" : "Open menu"}</span>
@@ -73,7 +73,7 @@ export function MobileMenu({ tone = "light" }: { tone?: "light" | "dark" }) {
               </li>
             ))}
           </ul>
-          <p className="mt-4 px-3 text-xs font-semibold uppercase tracking-[0.12em] text-ink-500">Try the demonstration</p>
+          <p className="mt-4 px-3 text-xs font-semibold text-ink-500">Try the demonstration</p>
           <ul className="mt-1 grid gap-0.5">
             {MOBILE_EXTRA_NAV.map((n) => (
               <li key={n.href}>
@@ -84,10 +84,10 @@ export function MobileMenu({ tone = "light" }: { tone?: "light" | "dark" }) {
             ))}
           </ul>
           <div className="mt-4 grid grid-cols-2 gap-2 px-1">
-            <Link href="/sign-in" className="inline-flex h-11 items-center justify-center rounded-full border border-line font-semibold">
+            <Link href="/sign-in" className="inline-flex h-11 items-center justify-center rounded-md border border-line font-semibold">
               Sign in
             </Link>
-            <Link href="/sign-up" className="inline-flex h-11 items-center justify-center rounded-full bg-ink-900 font-semibold text-white">
+            <Link href="/sign-up" className="inline-flex h-11 items-center justify-center rounded-md bg-ink-900 font-semibold text-white">
               Create account
             </Link>
           </div>

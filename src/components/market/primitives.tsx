@@ -93,7 +93,7 @@ export function EvidenceBadge({ evidence, compact }: { evidence: Evidence; compa
   const e = EVIDENCE[evidence];
   const Icon = evidence === "verified" ? BadgeCheck : evidence === "both" ? Handshake : CircleDashed;
   return (
-    <span title={e.explain} className={cx("inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium ring-1 ring-inset", e.cls)}>
+    <span title={e.explain} className={cx("inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-xs font-medium ring-1 ring-inset", e.cls)}>
       <Icon size={12} aria-hidden="true" />
       {compact ? e.short : e.label}
     </span>
@@ -161,5 +161,5 @@ export function Tag({ children, tone = "plain" }: { children: React.ReactNode; t
     good: "bg-signal-50 text-signal-700 ring-signal-600/25",
     dark: "bg-night/80 text-white ring-white/10",
   }[tone];
-  return <span className={cx("inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium ring-1 ring-inset", t)}>{children}</span>;
+  return <span className={cx("inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-xs font-medium ring-1 ring-inset", t)}>{children}</span>;
 }

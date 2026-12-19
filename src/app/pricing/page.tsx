@@ -50,7 +50,7 @@ export default function PricingPage() {
             const founding = p.id === "founding";
             return (
               <article key={p.id} className={cx("relative flex flex-col rounded-[var(--radius-card)] border bg-white p-6", founding ? "border-ink-900 shadow-[var(--shadow-lift)] ring-1 ring-ink-900" : "border-line")}>
-                {founding && <p className="absolute -top-3 left-6 rounded-full bg-brick-600 px-2.5 py-0.5 text-xs font-semibold text-white">First {FOUNDING_PLACES} only</p>}
+                {founding && <p className="absolute -top-3 left-6 rounded-md bg-brick-600 px-2.5 py-1 text-xs font-semibold text-white">First {FOUNDING_PLACES} only</p>}
                 <h3 className="text-lg font-semibold text-ink-900">{p.name}</h3>
                 <p className="mt-1 min-h-[3.75rem] text-sm text-ink-700">{p.who}</p>
                 <p className="mt-4 font-display text-[2.4rem] leading-none text-ink-900" data-testid={`price-${p.id}`}>
@@ -76,7 +76,7 @@ export default function PricingPage() {
                 <div className="mt-auto pt-8">
                   <Link
                     href={p.available === "now" ? "/sign-up" : "/marketplace"}
-                    className={cx("inline-flex h-10 w-full items-center justify-center rounded-full text-sm font-semibold", founding ? "bg-ink-900 text-white hover:bg-ink-800" : "ring-1 ring-inset ring-ink-200 hover:ring-ink-400")}
+                    className={cx("inline-flex h-10 w-full items-center justify-center rounded-md text-sm font-semibold", founding ? "bg-ink-900 text-white hover:bg-ink-800" : "ring-1 ring-inset ring-ink-200 hover:ring-ink-400")}
                   >
                     {p.id === "investor" ? "Create a free account" : founding ? "Join as a founding operator" : "Opens after the founding places"}
                   </Link>

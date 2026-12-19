@@ -76,7 +76,7 @@ async function Dashboard() {
     <div className="space-y-6">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-brick-600">{ctx.activeRole ? ROLE_LABELS[ctx.activeRole].label : "Member"}</p>
+          <p className="text-xs font-semibold text-brick-600">{ctx.activeRole ? ROLE_LABELS[ctx.activeRole].label : "Member"}</p>
           <h1 className="mt-1 font-display text-3xl text-ink-900 sm:text-4xl">{first ? `Welcome back, ${first}` : "Welcome"}</h1>
           <p className="mt-1 text-sm text-ink-600">
             {attention.length ? `${attention.length} ${attention.length === 1 ? "thing needs" : "things need"} your attention.` : keeps ? "Nothing needs your attention right now." : "Finish setting up to start keeping loan records."}

@@ -48,7 +48,7 @@ async function Content({ searchParams }: { searchParams: Promise<Record<string, 
                   Loan: {r.deal_title} · flagged {formatDateTime(r.flagged_at)}
                 </p>
               </div>
-              <span className="rounded-full bg-amber-100 px-2.5 py-1 text-xs font-semibold text-amber-700">Open</span>
+              <span className="rounded-md bg-amber-100 px-2.5 py-1 text-xs font-semibold text-amber-700">Open</span>
             </div>
             <p className="mt-2 text-sm text-ink-800">{r.staff_note}</p>
             <p className="mt-1 text-xs text-ink-500">{FLAG_LABELS[r.kind].why}</p>
@@ -82,7 +82,7 @@ async function Content({ searchParams }: { searchParams: Promise<Record<string, 
                 <span className="font-semibold text-ink-900">{FLAG_LABELS[r.kind].label}</span>
                 <span className="text-ink-500"> · {r.deal_title}</span>
               </p>
-              <span className={cx("rounded-full px-2.5 py-1 text-xs font-semibold", r.outcome === "upheld" ? "bg-rust-50 text-rust-700" : "bg-ink-100 text-ink-700")}>
+              <span className={cx("rounded-md px-2.5 py-1 text-xs font-semibold", r.outcome === "upheld" ? "bg-rust-50 text-rust-700" : "bg-ink-100 text-ink-700")}>
                 {r.outcome === "upheld" ? "Kept as self-reported" : "Cleared"} {r.reviewed_at ? formatDateTime(r.reviewed_at) : ""}
               </span>
             </div>
