@@ -1,3 +1,14 @@
+/**
+ * Whether a navigation link points at the page being shown. The marketplace's
+ * two tabs share one path, so the tab in the address decides which is lit.
+ */
+export function isNavActive(href: string, pathname: string, tab: string | null): boolean {
+  if (href === "/marketplace") return (pathname === "/marketplace" && tab !== "operators") || pathname.startsWith("/marketplace/developments");
+  if (href === "/marketplace?tab=operators") return (pathname === "/marketplace" && tab === "operators") || pathname.startsWith("/marketplace/operators");
+  if (href.includes("#")) return false;
+  return pathname === href || pathname.startsWith(`${href}/`);
+}
+
 /** Public navigation. Kept outside "use client" files so server components can read it too. */
 export const PUBLIC_NAV = [
   { href: "/marketplace", label: "Marketplace" },
