@@ -34,6 +34,7 @@ import { DemoActionButton, SaveButton } from "@/components/market/actions";
 import { DonutChart, ProgressChart } from "@/components/market/charts";
 import { OperatorFlags, statusTone } from "@/components/market/cards";
 import { UkMap } from "@/components/market/uk-map";
+import { SensitivityPanel } from "@/components/market/sensitivity-panel";
 
 export function generateStaticParams() {
   return DEVELOPMENTS.map((d) => ({ slug: d.slug }));
@@ -100,6 +101,7 @@ async function Content({ params }: { params: PageProps<"/marketplace/development
           <Figures d={d} />
           <UseOfFunds d={d} />
           <Scenarios d={d} />
+          <SensitivityPanel d={d} />
 
           <section aria-labelledby="h-risks">
             <H2 id="h-risks" sub="What could go wrong, and what the operator says they have done about it. Mitigations reduce risk; they do not remove it.">

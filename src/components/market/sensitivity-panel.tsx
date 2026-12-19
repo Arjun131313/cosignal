@@ -1,0 +1,210 @@
+"use client";
+
+import { useId, useState } from "react";
+import { cx } from "@/components/ui";
+import { formatPounds } from "@/lib/format";
+import { defaultAssumptions, percent, sensitivity, sensitivityGrid, type Assumptions, type Development } from "@/lib/marketplace";
+
+/**
+ * "What if" sliders for one development. Runs in the browser on the listing's
+ * self-reported figures and the visitor's own assumptions. Shows amounts
+ * owed and repaid, never a return.
+ */
+export function SensitivityPanel({ d }: { d: Development }) {
+  const [a, setA] = useState<Assumptions>(() => defaultAssumptions(d));
+  const s = sensitivity(d, a);
+  const grid = sensitivityGrid(d, a);
+  const refinance = d.exit.route === "Refinance";
+  const set = <K extends keyof Assumptions>(k: K, v: Assumptions[K]) => setA((p) => ({ ...p, [k]: v }));
+  const short = s.surplus < 0;
+
+  return (
+    <section aria-labelledby="h-sens" className="border-t border-line pt-8" data-testid="sensitivity">
+      <h2 id="h-sens" className="font-display text-[1.6rem] leading-tight text-ink-900">
+        Test your own assumptions
+      </h2>
+      <p className="mt-1 max-w-[70ch] text-sm text-ink-600">
+        Move the sliders to see what the exit would repay. This is arithmetic on the operator&rsquo;s self-reported figures and your own assumptions. It is not a
+        forecast, a valuation or advice, and it leaves out lender fees, other costs and tax. The figures are fictional, for demonstration. Lending puts your
+        capital at risk: you could lose some or all of it, and interest is only what the two sides agree, never guaranteed. Get independent advice.
+      </p>
+
+      <div className="mt-6 grid gap-x-10 gap-y-5 md:grid-cols-2">
+        <Slider label="Finished value falls by" value={a.valueFall} min={0} max={0.5} step={0.05} show={percent(a.valueFall)} onChange={(v) => set("valueFall", v)} />
+        <Slider
+          label="Build costs overrun by"
+          hint={`Share of the ${formatPounds(d.refurbBudget)} refurbishment budget. We assume it is borrowed and repaid before private capital; the real order depends on the loan agreement and any charge.`}
+          value={a.costOverrun}
+          min={0}
+          max={0.5}
+          step={0.05}
+          show={percent(a.costOverrun)}
+          onChange={(v) => set("costOverrun", v)}
+        />
+        <Slider label="Delay beyond the planned term" value={a.delayMonths} min={0} max={24} step={1} show={`${a.delayMonths} month${a.delayMonths === 1 ? "" : "s"}`} onChange={(v) => set("delayMonths", v)} />
+        <NumberField
+          label="Interest to test, in per cent each year"
+          hint="Your own figure, for arithmetic only. Listings never show one; terms are agreed privately. We assume it is added up and paid at the exit. Leave at 0 to look at the amount lent only."
+          value={a.interestRate * 100}
+          onChange={(v) => set("interestRate", v / 100)}
+          step={0.5}
+        />
+        {refinance ? (
+          <>
+            <Slider
+              label="The new lender lends"
+              hint="Share of the finished value. A refinance may be offered on worse terms, or not at all."
+              value={a.refinanceLtv}
+              min={0.5}
+              max={0.8}
+              step={0.05}
+              show={`${percent(a.refinanceLtv)} of value`}
+              onChange={(v) => set("refinanceLtv", v)}
+            />
+            <NumberField label="Monthly rent to test (£)" hint="For the interest cover check. Leave at 0 to skip it." value={a.monthlyRent} onChange={(v) => set("monthlyRent", v)} step={100} />
+            <NumberField
+              label="Rate the new lender tests against, in per cent each year"
+              hint="Your own figure. Leave at 0 to skip the interest cover check."
+              value={a.refinanceRate * 100}
+              onChange={(v) => set("refinanceRate", v / 100)}
+              step={0.5}
+            />
+          </>
+        ) : (
+          <Slider label="Selling costs" hint="Agent, legal and other costs of the sale." value={a.saleCost} min={0} max={0.1} step={0.01} show={percent(a.saleCost)} onChange={(v) => set("saleCost", v)} />
+        )}
+      </div>
+
+      <dl className="mt-8 grid gap-px overflow-hidden border border-line bg-line sm:grid-cols-2 lg:grid-cols-4" aria-live="polite">
+        <Fig k={refinance ? "The refinance would raise" : "The sale would raise"} v={formatPounds(s.exitProceeds)} note={`On the operator’s self-reported finished value of ${formatPounds(s.finishedValue)}`} />
+        <Fig
+          k="Owed at the exit"
+          v={formatPounds(s.owedAtExit)}
+          note={[
+            s.existingBorrowing ? `${formatPounds(s.existingBorrowing)} existing borrowing` : null,
+            s.overrunCost ? `${formatPounds(s.overrunCost)} overrun` : null,
+            `${formatPounds(s.principal)} private capital`,
+            s.interestOwed ? `${formatPounds(s.interestOwed)} interest over ${s.months} months` : null,
+          ]
+            .filter(Boolean)
+            .join(", ")}
+        />
+        <Fig
+          k={short ? "Shortfall" : "Margin after everyone is repaid"}
+          v={short ? `−${formatPounds(-s.surplus)}` : `+${formatPounds(s.surplus)}`}
+          tone={short ? "bad" : undefined}
+          note={short ? `Private capital and interest would get back ${percent(s.privateCapitalRecovered)}` : "On these assumptions the exit would cover everything owed. This margin is not paid to private capital."}
+          testid="sens-surplus"
+        />
+        <Fig
+          k="Lowest value that repays everyone"
+          v={formatPounds(s.breakEvenValue)}
+          note={s.breakEvenFall > 0 ? `The planned value can fall ${percent(s.breakEvenFall)} before anyone is short` : "Short even at the planned value, on these assumptions"}
+          tone={s.breakEvenFall > 0 ? undefined : "bad"}
+          testid="sens-breakeven"
+        />
+      </dl>
+      {s.interestCover !== null && (
+        <p className={cx("mt-3 max-w-[70ch] text-sm", s.interestCover < 1.25 ? "text-amber-700" : "text-ink-700")} data-testid="sens-icr">
+          Interest cover on the new loan: <b className="num">{percent(s.interestCover)}</b> of the interest is covered by rent. Some buy-to-let lenders look for
+          125% or more, and this varies by lender. Low cover can mean a smaller loan than assumed.
+        </p>
+      )}
+
+      <div role="region" aria-label="Your assumptions at each fall in value" tabIndex={0} className="relative mt-6 overflow-x-auto border border-line bg-white">
+        <table className="w-full min-w-[34rem] text-sm">
+          <caption className="sr-only">Your assumptions at each fall in value</caption>
+          <thead>
+            <tr className="border-b border-line bg-paper text-left text-xs text-ink-500">
+              <th scope="col" className="px-4 py-2.5 font-medium">
+                Finished value
+              </th>
+              <th scope="col" className="px-4 py-2.5 text-right font-medium">
+                Exit raises
+              </th>
+              <th scope="col" className="px-4 py-2.5 text-right font-medium">
+                Owed at exit
+              </th>
+              <th scope="col" className="px-4 py-2.5 text-right font-medium">
+                Left over or short
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {grid.map((r) => (
+              <tr key={r.fall} className={cx("border-b border-line last:border-b-0", r.surplus < 0 && "bg-rust-50")}>
+                <th scope="row" className="px-4 py-2.5 text-left font-normal">
+                  <span className="num font-semibold text-ink-900">{formatPounds(r.finishedValue)}</span>
+                  <span className="block text-xs text-ink-500">{r.fall === 0 ? "As self-reported" : `Falls ${percent(r.fall)}`}</span>
+                </th>
+                <td className="num px-4 py-2.5 text-right">{formatPounds(r.exitProceeds)}</td>
+                <td className="num px-4 py-2.5 text-right">{formatPounds(r.owedAtExit)}</td>
+                <td className={cx("num px-4 py-2.5 text-right font-semibold", r.surplus < 0 ? "text-rust-700" : "text-ink-900")}>
+                  {r.surplus >= 0 ? `+${formatPounds(r.surplus)}` : `−${formatPounds(-r.surplus)} short`}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <button type="button" onClick={() => setA(defaultAssumptions(d))} className="mt-4 text-sm text-ink-600 underline underline-offset-2 hover:text-ink-900">
+        Reset to the self-reported figures
+      </button>
+    </section>
+  );
+}
+
+function Slider({ label, hint, value, min, max, step, show, onChange }: { label: string; hint?: string; value: number; min: number; max: number; step: number; show: string; onChange: (v: number) => void }) {
+  const id = useId();
+  return (
+    <div>
+      <div className="flex items-baseline justify-between gap-3">
+        <label htmlFor={id} className="text-sm font-medium text-ink-900">
+          {label}
+        </label>
+        <output htmlFor={id} className="num text-sm font-semibold text-ink-900">
+          {show}
+        </output>
+      </div>
+      <input id={id} type="range" min={min} max={max} step={step} value={value} onChange={(e) => onChange(Number(e.target.value))} className="mt-2 w-full accent-[var(--color-ink-900)]" aria-valuetext={show} />
+      {hint && <p className="mt-1 text-xs text-ink-600">{hint}</p>}
+    </div>
+  );
+}
+
+function NumberField({ label, hint, value, onChange, step }: { label: string; hint?: string; value: number; onChange: (v: number) => void; step: number }) {
+  const id = useId();
+  const [text, setText] = useState(String(Math.round(value * 100) / 100));
+  return (
+    <div>
+      <label htmlFor={id} className="block text-sm font-medium text-ink-900">
+        {label}
+      </label>
+      <input
+        id={id}
+        type="number"
+        inputMode="decimal"
+        min={0}
+        step={step}
+        value={text}
+        onChange={(e) => {
+          setText(e.target.value);
+          const n = Number(e.target.value);
+          onChange(Number.isFinite(n) && n > 0 ? n : 0);
+        }}
+        className="mt-1 h-10 w-40 rounded-md border border-line bg-white px-3 text-sm"
+      />
+      {hint && <p className="mt-1 text-xs text-ink-600">{hint}</p>}
+    </div>
+  );
+}
+
+function Fig({ k, v, note, tone, testid }: { k: string; v: string; note?: string; tone?: "bad"; testid?: string }) {
+  return (
+    <div className="bg-white p-4" data-testid={testid}>
+      <dt className="text-xs text-ink-500">{k}</dt>
+      <dd className={cx("num mt-1 text-xl font-semibold", tone === "bad" ? "text-rust-700" : "text-ink-900")}>{v}</dd>
+      {note && <dd className="mt-0.5 text-xs text-ink-600">{note}</dd>}
+    </div>
+  );
+}
