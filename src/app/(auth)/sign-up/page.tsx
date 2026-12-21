@@ -13,6 +13,7 @@ export default function SignUpPage() {
       <div>
         <h1 className="font-display text-3xl">Create an account</h1>
         <p className="mt-2 text-ink-700">{PROPOSITION.short}</p>
+        <p className="mt-2 text-ink-700">We are in private beta, so you need an invitation code to create an account.</p>
         <p className="mt-2 text-sm text-ink-500">Free for capital investors. Operators choose a plan after their checks.{" "}
           <Link href="/demo/join" className="font-medium text-ink-900 underline underline-offset-2">
             See the checks in the demonstration

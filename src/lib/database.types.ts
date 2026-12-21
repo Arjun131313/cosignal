@@ -321,6 +321,16 @@ export type ContentReportRow = {
   created_at: string;
   decided_at: string | null;
 };
+export type BetaInviteRow = {
+  id: string;
+  label: string;
+  side: MemberRole;
+  created_at: string;
+  expires_at: string;
+  used_at: string | null;
+  used_by: string | null;
+  revoked_at: string | null;
+};
 export type NotificationRow = { id: number; user_id: string; kind: string; target_id: string | null; created_at: string; read_at: string | null };
 export type FeatureAccessRow = { listings: boolean; introductions: boolean; sandbox: boolean };
 
@@ -368,6 +378,7 @@ export type Database = {
       // Private beta: operators write their own drafts; every status change goes through a function.
       listings: Table<ListingRow, Partial<ListingFields>, Partial<ListingFields>>;
       listing_events: Table<ListingEventRow, never, never>;
+      beta_invites: Table<BetaInviteRow, never, never>;
       content_reports: Table<ContentReportRow, never, never>;
       notifications: Table<NotificationRow, never, never>;
     };
@@ -413,6 +424,9 @@ export type Database = {
       change_listing: { Args: { p_listing_id: string; p_action: ListingAction }; Returns: undefined };
       review_listing: { Args: { p_listing_id: string; p_outcome: "published" | "changes_requested"; p_reason: string }; Returns: undefined };
       listing_review_queue: { Args: Record<string, never>; Returns: ListingQueueRow[] };
+      can_sign_up: { Args: { p_code: string }; Returns: boolean };
+      create_beta_invite: { Args: { p_label: string; p_side: MemberRole }; Returns: string };
+      revoke_beta_invite: { Args: { p_invite_id: string }; Returns: undefined };
       report_listing: { Args: { p_listing_id: string; p_reason: string }; Returns: undefined };
       decide_report: { Args: { p_report_id: string; p_outcome: "removed" | "no_action"; p_note: string }; Returns: undefined };
       live_listings: { Args: Record<string, never>; Returns: LiveListingRow[] };

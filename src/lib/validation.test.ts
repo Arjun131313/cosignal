@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { companyNumberSchema, dealSchema, discoveryWaitlistSchema, fieldErrorsFrom, joinDealSchema, messageSchema, milestoneEventSchema, newPasswordSchema, normaliseCompanyNumber, profileSchema, rolesSchema, signInSchema, signUpSchema, termsSchema, totpCodeSchema } from "./validation";
 
-const good = { fullName: "Alex Tester", email: "Alex@Example.com ", password: "long enough 123", terms: "on" };
+const good = { fullName: "Alex Tester", email: "Alex@Example.com ", password: "long enough 123", inviteCode: "1a2b-3c4d-5e6f-7a8b", terms: "on" };
 
 describe("signUpSchema", () => {
   it("accepts valid input and normalises the email", () => {
@@ -14,6 +14,7 @@ describe("signUpSchema", () => {
     [{ ...good, password: "short1" }, "password"],
     [{ ...good, password: "no numbers here at all" }, "password"],
     [{ ...good, terms: undefined }, "terms"],
+    [{ ...good, inviteCode: "1234" }, "inviteCode"],
   ])("rejects bad %s", (input, field) => {
     const r = signUpSchema.safeParse(input);
     expect(r.success).toBe(false);

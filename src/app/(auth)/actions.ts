@@ -30,19 +30,30 @@ export async function signUpAction(_prev: FormState, formData: FormData): Promis
     fullName: String(formData.get("fullName") ?? ""),
     email: String(formData.get("email") ?? ""),
     password: String(formData.get("password") ?? ""),
+    inviteCode: String(formData.get("inviteCode") ?? ""),
     terms: formData.get("terms") ?? undefined,
   };
-  const values = { fullName: raw.fullName, email: raw.email };
+  const values = { fullName: raw.fullName, email: raw.email, inviteCode: raw.inviteCode };
   const parsed = signUpSchema.safeParse(raw);
   if (!parsed.success) return { ok: false, message: "Please fix the highlighted fields.", fieldErrors: fieldErrorsFrom(parsed.error), values };
   if (!isSupabaseConfigured()) return { ...NOT_CONFIGURED, values };
 
   const supabase = (await createClient())!;
+  // A clear answer for a mistyped code. The database checks the code again when it creates the login.
+  const { data: invited, error: inviteError } = await supabase.rpc("can_sign_up", { p_code: parsed.data.inviteCode });
+  if (inviteError) return { ok: false, message: "We could not check your invitation just now. Please try again in a few minutes.", values };
+  if (!invited)
+    return {
+      ok: false,
+      message: "Please fix the highlighted fields.",
+      fieldErrors: { inviteCode: ["That code is not valid, has been used, or has expired. Check it, or ask the person who invited you for a new one."] },
+      values,
+    };
   const { error } = await supabase.auth.signUp({
     email: parsed.data.email,
     password: parsed.data.password,
     options: {
-      data: { full_name: parsed.data.fullName },
+      data: { full_name: parsed.data.fullName, invite_code: parsed.data.inviteCode },
       emailRedirectTo: `${await origin()}/auth/confirm?next=${encodeURIComponent("/app/onboarding")}`,
     },
   });

@@ -1,4 +1,4 @@
-import { createHmac } from "node:crypto";
+import { createHash, createHmac, randomBytes } from "node:crypto";
 import { expect, type Browser, type Page } from "@playwright/test";
 
 /**
@@ -34,9 +34,15 @@ function totp(secret: string): string {
 /** Creates a login, signs in through the real pages and completes two-step sign-in where it is required. */
 export async function person(browser: Browser, name: string, opts: { roles?: string[]; staff?: "admin"; sandbox?: boolean }): Promise<Page> {
   const email = `${name.toLowerCase().replace(/\W+/g, ".")}.${Date.now()}@example.test`;
-  const user = await api("/auth/v1/admin/users", { email, password: PASSWORD, email_confirm: true, user_metadata: { full_name: name } });
-  if (opts.staff) await insert("staff_roles", { user_id: user.id, role: opts.staff });
-  if (opts.roles?.length) await insert("member_roles", opts.roles.map((role) => ({ user_id: user.id, role })));
+  const code = randomBytes(8).toString("hex").toUpperCase();
+  await insert("beta_invites", { code_hash: createHash("sha256").update(code).digest("hex"), label: name, side: opts.roles?.[0] ?? "investor" });
+  const user = await api("/auth/v1/admin/users", { email, password: PASSWORD, email_confirm: true, user_metadata: { full_name: name, invite_code: code } });
+  // The invitation gave the first role; staff hold none.
+  if (opts.staff) {
+    await api(`/rest/v1/member_roles?user_id=eq.${user.id}`, undefined, "DELETE");
+    await insert("staff_roles", { user_id: user.id, role: opts.staff });
+  }
+  if ((opts.roles?.length ?? 0) > 1) await insert("member_roles", opts.roles!.slice(1).map((role) => ({ user_id: user.id, role })));
   if (opts.sandbox) await insert("sandbox_members", { user_id: user.id });
   const page = await (await browser.newContext()).newPage();
   const home = opts.staff ? "/admin" : "/app";

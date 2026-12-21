@@ -8,6 +8,9 @@
 --   sam    ...00d4  staff admin
 --   rita   ...00e5  staff reviewer
 --   nina   ...00f6  signed up, no roles yet
+-- The test people below did not come by invitation; test_36 covers invitations.
+update public.platform_switches set enabled = true where key = 'open_sign_up';
+
 insert into auth.users (id, email, raw_user_meta_data) values
   ('00000000-0000-0000-0000-0000000000a1', 'alice@example.test',  '{"full_name":"Alice Investor"}'),
   ('00000000-0000-0000-0000-0000000000b2', 'bob@example.test',    '{"full_name":"Bob Investor"}'),
