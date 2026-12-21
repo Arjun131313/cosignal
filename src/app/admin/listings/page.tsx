@@ -1,0 +1,73 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { Suspense } from "react";
+import { formatDateTime, humaniseStatus } from "@/lib/format";
+import { requireMember } from "@/lib/session";
+import { ListingFacts } from "@/components/listing-facts";
+import { Button, Card, Notice, PageHeader, PageSkeleton } from "@/components/ui";
+import { reviewListingAction } from "./actions";
+
+export const metadata: Metadata = { title: "Listings to check" };
+
+async function Content({ searchParams }: { searchParams: PageProps<"/admin/listings">["searchParams"] }) {
+  const { supabase } = await requireMember("/admin/listings");
+  const sp = await searchParams;
+  const { data, error } = await supabase.rpc("listing_review_queue");
+  return (
+    <div className="grid gap-6">
+      <Notice>
+        Check that the wording promises nothing, the company matches the operator, and the figures add up. You are not judging whether the project is a good one. Publishing does not show a listing to real investors while listings are switched off.
+      </Notice>
+      {sp.done && <Notice>{sp.done === "published" ? "Published. The operator has been told." : "Sent back. The operator can see your reason."}</Notice>}
+      {sp.error && <Notice kind="warn">Not saved. Give a reason of 5 to 1,000 characters, and check the listing is still waiting.</Notice>}
+      {error && <Notice kind="warn">The list could not be loaded.</Notice>}
+      {data?.length === 0 && <p className="text-sm text-ink-700">Nothing waiting.</p>}
+      {data?.map((r) => (
+        <section key={r.listing.id} aria-label={r.listing.title} className="grid gap-3 border-t border-line pt-6">
+          <h2 className="break-words text-xl font-semibold">{r.listing.title}</h2>
+          <p className="text-sm text-ink-700">
+            {r.operator_name}, sent {formatDateTime(r.listing.updated_at)}
+            {r.sandbox ? ". Test login with made-up details." : "."}
+          </p>
+          <p className="text-sm text-ink-700">
+            {r.company_name
+              ? `${r.company_name} (${r.company_number}), ${humaniseStatus(r.company_status).toLowerCase()}. ${r.has_insolvency_history ? "Insolvency history on record. " : ""}${r.accounts_overdue ? "Accounts overdue. " : ""}${r.director_match ? "A current director's name matches the operator; names can be shared." : "No current director's name matches the operator."}`
+              : "No company linked."}
+          </p>
+          <ListingFacts listing={r.listing} />
+          <Card>
+            <form action={reviewListingAction} className="grid gap-3">
+              <input type="hidden" name="listingId" value={r.listing.id} />
+              <label htmlFor={`reason-${r.listing.id}`} className="text-sm font-semibold">
+                What you checked, or what needs changing (kept permanently, and the operator sees it)
+              </label>
+              <textarea id={`reason-${r.listing.id}`} name="reason" required minLength={5} maxLength={1000} rows={2} className="rounded-md border border-ink-200 px-3 py-2 text-sm" />
+              <div className="flex flex-wrap gap-2">
+                <Button type="submit" name="outcome" value="published">
+                  Checked: publish
+                </Button>
+                <Button type="submit" name="outcome" value="changes_requested" variant="secondary">
+                  Send back for changes
+                </Button>
+              </div>
+            </form>
+          </Card>
+        </section>
+      ))}
+      <Link href="/admin" className="text-sm underline">
+        Back to the staff console
+      </Link>
+    </div>
+  );
+}
+
+export default function AdminListingsPage({ searchParams }: PageProps<"/admin/listings">) {
+  return (
+    <>
+      <PageHeader title="Listings to check" />
+      <Suspense fallback={<PageSkeleton />}>
+        <Content searchParams={searchParams} />
+      </Suspense>
+    </>
+  );
+}

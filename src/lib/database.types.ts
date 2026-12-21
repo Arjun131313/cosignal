@@ -247,6 +247,83 @@ export type IntegrityQueueRow = {
   reviewed_at: string | null;
 };
 
+// ---- Private beta, part 1 (20261221000210): listings, notifications, switches ----
+
+export type ListingStatus = "draft" | "in_review" | "changes_requested" | "published" | "closed";
+export type ListingEventKind = "submitted" | "recalled" | "published" | "changes_requested" | "taken_down" | "closed" | "removed_by_staff";
+export type ListingAction = "submit" | "recall" | "take_down" | "close";
+
+/** What an operator types. Funding sought is worked out by the database. */
+export type ListingFields = {
+  title: string;
+  summary: string;
+  strategy: string | null;
+  property_type: string | null;
+  stage: string;
+  town: string;
+  region: string | null;
+  purchase_price: number;
+  works_budget: number;
+  other_costs: number;
+  finished_value: number;
+  operator_contribution: number;
+  existing_borrowing: number;
+  smallest_loan: number;
+  duration_months: number;
+  security: string;
+  exit_route: string;
+  refinance_ltv: number;
+};
+
+export type ListingRow = ListingFields & {
+  id: string;
+  operator_id: string | null;
+  status: ListingStatus;
+  funding_sought: number;
+  created_at: string;
+  updated_at: string;
+  published_at: string | null;
+};
+
+export type ListingEventRow = { id: number; listing_id: string; kind: ListingEventKind; reason: string | null; as_sent: Json | null; created_at: string };
+
+export type LiveListingRow = ListingFields & {
+  id: string;
+  operator_id: string;
+  operator_name: string;
+  company_name: string | null;
+  funding_sought: number;
+  published_at: string;
+};
+
+export type ListingQueueRow = {
+  listing: ListingRow;
+  operator_name: string;
+  company_name: string | null;
+  company_number: string | null;
+  company_status: string | null;
+  has_insolvency_history: boolean | null;
+  accounts_overdue: boolean | null;
+  director_match: boolean;
+  sandbox: boolean;
+};
+
+export type ReportTarget = "listing" | "introduction" | "message" | "review" | "update";
+export type ContentReportRow = {
+  id: string;
+  reporter_id: string | null;
+  target_type: ReportTarget;
+  target_id: string;
+  reason: string;
+  quoted: string | null;
+  status: "open" | "removed" | "no_action";
+  staff_note: string | null;
+  created_at: string;
+  decided_at: string | null;
+};
+export type NotificationRow = { id: number; user_id: string; kind: string; target_id: string | null; created_at: string; read_at: string | null };
+export type FeatureAccessRow = { listings: boolean; introductions: boolean; sandbox: boolean };
+
 type Table<Row, Insert, Update> = {
   Row: Row;
   Insert: Insert;
@@ -288,6 +365,11 @@ export type Database = {
       deal_messages: Table<DealMessageRow, Pick<DealMessageRow, "deal_id" | "sender_id" | "body">, never>;
       // Stage 3a: read-only for the operator who owns them (token hash is never readable).
       track_record_shares: Table<TrackRecordShareRow, never, never>;
+      // Private beta: operators write their own drafts; every status change goes through a function.
+      listings: Table<ListingRow, Partial<ListingFields>, Partial<ListingFields>>;
+      listing_events: Table<ListingEventRow, never, never>;
+      content_reports: Table<ContentReportRow, never, never>;
+      notifications: Table<NotificationRow, never, never>;
     };
     Views: {
       operator_public_profiles: {
@@ -327,6 +409,14 @@ export type Database = {
       deal_integrity_status: { Args: { p_deal_id: string }; Returns: IntegrityStatus };
       review_integrity_flag: { Args: { p_flag_id: number; p_outcome: "cleared" | "upheld"; p_reason: string }; Returns: number };
       integrity_queue: { Args: Record<string, never>; Returns: IntegrityQueueRow[] };
+      my_feature_access: { Args: Record<string, never>; Returns: FeatureAccessRow[] };
+      change_listing: { Args: { p_listing_id: string; p_action: ListingAction }; Returns: undefined };
+      review_listing: { Args: { p_listing_id: string; p_outcome: "published" | "changes_requested"; p_reason: string }; Returns: undefined };
+      listing_review_queue: { Args: Record<string, never>; Returns: ListingQueueRow[] };
+      report_listing: { Args: { p_listing_id: string; p_reason: string }; Returns: undefined };
+      decide_report: { Args: { p_report_id: string; p_outcome: "removed" | "no_action"; p_note: string }; Returns: undefined };
+      live_listings: { Args: Record<string, never>; Returns: LiveListingRow[] };
+      mark_notifications_read: { Args: Record<string, never>; Returns: undefined };
       my_track_record_share_views: { Args: Record<string, never>; Returns: { share_id: string; views: number }[] };
     };
     Enums: {

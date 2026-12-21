@@ -32,7 +32,7 @@ create table if not exists auth.users (
   raw_user_meta_data jsonb
 );
 
--- Authenticator apps people have set up (only the columns our functions read).
+-- Two-step sign-in factors (only the columns our functions read).
 create table if not exists auth.mfa_factors (
   id      uuid primary key default gen_random_uuid(),
   user_id uuid not null references auth.users (id) on delete cascade,

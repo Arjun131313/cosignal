@@ -13,7 +13,13 @@ async function Content() {
     <Card>
       <p className="text-ink-700">Signed in as staff ({ctx.staffRoles.join(", ")}) with two-step sign-in.</p>
       <div className="mt-4">
-        <Notice>Review queues for company checks and director matches arrive in a later stage. Every staff action is written to the audit log.</Notice>
+        <Notice>Every staff action is written to the audit log. Your view of private messages is blocked by the database.</Notice>
+        <Link href="/admin/listings" className="mt-3 block text-sm text-ink-700 underline">
+          Listings waiting for checks before publishing
+        </Link>
+        <Link href="/admin/reports" className="mt-3 block text-sm text-ink-700 underline">
+          Reports from members
+        </Link>
         <Link href="/admin/integrity" className="mt-3 inline-block text-sm text-ink-700 underline">
           Track record reviews: possible connections between the two sides, or unusually fast repayments
         </Link>

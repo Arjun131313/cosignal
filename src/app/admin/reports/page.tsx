@@ -1,0 +1,82 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { Suspense } from "react";
+import type { ReportTarget } from "@/lib/database.types";
+import { formatDateTime } from "@/lib/format";
+import { requireMember } from "@/lib/session";
+import { Button, Card, Notice, PageHeader, PageSkeleton } from "@/components/ui";
+import { decideReportAction } from "./actions";
+
+export const metadata: Metadata = { title: "Reports from members" };
+
+const WHAT: Record<ReportTarget, string> = { listing: "Listing", introduction: "Introduction", message: "Private message", review: "Review", update: "Project update" };
+
+async function Content({ searchParams }: { searchParams: PageProps<"/admin/reports">["searchParams"] }) {
+  const { supabase } = await requireMember("/admin/reports");
+  const sp = await searchParams;
+  const { data, error } = await supabase.from("content_reports").select("*").order("created_at", { ascending: false }).limit(200);
+  const open = data?.filter((r) => r.status === "open") ?? [];
+  const done = data?.filter((r) => r.status !== "open") ?? [];
+  const listingIds = open.filter((r) => r.target_type === "listing").map((r) => r.target_id);
+  const { data: listings } = listingIds.length ? await supabase.from("listings").select("id, title, summary").in("id", listingIds) : { data: [] };
+  const listingById = new Map((listings ?? []).map((l) => [l.id, l]));
+  return (
+    <div className="grid gap-5">
+      <Notice>Look at what was reported, decide, and say why. Removing takes effect straight away. Never tell the person reported who reported them.</Notice>
+      {sp.done && <Notice>Saved. The person who reported it has been told you looked at it.</Notice>}
+      {sp.error && <Notice kind="warn">Not saved. Give a reason of 5 to 1,000 characters, and check nobody has answered it already.</Notice>}
+      {error && <Notice kind="warn">Reports could not be loaded.</Notice>}
+      <h2 className="font-semibold">To answer ({open.length})</h2>
+      {open.map((r) => (
+        <Card key={r.id}>
+          <p className="font-semibold">
+            {WHAT[r.target_type]}
+            {listingById.get(r.target_id) ? `: ${listingById.get(r.target_id)!.title}` : ""}
+          </p>
+          <p className="text-sm text-ink-500">Reported {formatDateTime(r.created_at)}</p>
+          {listingById.get(r.target_id)?.summary && <blockquote className="mt-3 break-words rounded-md bg-paper p-3 text-sm">{listingById.get(r.target_id)!.summary}</blockquote>}
+          {r.quoted && <blockquote className="mt-3 whitespace-pre-line break-words rounded-md bg-paper p-3 text-sm">{r.quoted}</blockquote>}
+          <p className="mt-3 break-words text-sm">{r.reason}</p>
+          <form action={decideReportAction} className="mt-4 grid gap-2">
+            <input type="hidden" name="reportId" value={r.id} />
+            <label htmlFor={`note-${r.id}`} className="text-sm font-semibold">
+              Your reason (kept; if you remove something, its author sees this)
+            </label>
+            <textarea id={`note-${r.id}`} name="note" required minLength={5} maxLength={1000} rows={2} className="rounded-md border border-ink-200 px-3 py-2 text-sm" />
+            <div className="flex flex-wrap gap-2">
+              <Button type="submit" name="outcome" value="removed" variant="danger" size="sm">
+                Remove it
+              </Button>
+              <Button type="submit" name="outcome" value="no_action" variant="secondary" size="sm">
+                Leave it up
+              </Button>
+            </div>
+          </form>
+        </Card>
+      ))}
+      <h2 className="font-semibold">Answered ({done.length})</h2>
+      {done.map((r) => (
+        <Card key={r.id} className="text-sm">
+          <p className="font-semibold">
+            {WHAT[r.target_type]}: {r.status === "removed" ? "removed" : "left up"} {formatDateTime(r.decided_at)}
+          </p>
+          <p className="break-words">{r.staff_note}</p>
+        </Card>
+      ))}
+      <Link href="/admin" className="text-sm underline">
+        Back to the staff console
+      </Link>
+    </div>
+  );
+}
+
+export default function ReportsPage({ searchParams }: PageProps<"/admin/reports">) {
+  return (
+    <>
+      <PageHeader title="Reports from members" />
+      <Suspense fallback={<PageSkeleton />}>
+        <Content searchParams={searchParams} />
+      </Suspense>
+    </>
+  );
+}

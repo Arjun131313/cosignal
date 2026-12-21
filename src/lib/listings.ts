@@ -1,0 +1,151 @@
+import type { ListingAction, ListingFields, ListingStatus } from "./database.types";
+import { draftProblems, EMPTY_DRAFT, type DraftProblem, type ListingDraft } from "./marketplace/listing-draft";
+import type { Exit, PropertyType, Region, Security, Stage, Strategy } from "./marketplace/types";
+import { PROPERTY_TYPES, REGIONS, SECURITY, STAGES, STRATEGIES } from "./marketplace/types";
+import type { FieldErrors } from "./validation";
+
+/**
+ * Real listings, saved in the database (supabase/migrations/20261221000210).
+ * The rules and the downside maths are the demonstration's own
+ * (marketplace/listing-draft.ts), so both always agree. The database checks
+ * everything again.
+ */
+
+export const LISTING_STATUS: Record<ListingStatus, { label: string; tone: "neutral" | "amber" | "signal"; note: string }> = {
+  draft: { label: "Draft", tone: "neutral", note: "Only you can see this. Send it for checks when it is ready." },
+  in_review: { label: "Being checked", tone: "amber", note: "Our staff are checking the listing before it is published. You can call it back to change something." },
+  changes_requested: { label: "Changes needed", tone: "amber", note: "Our staff sent this back. Their reason is in the history below." },
+  published: { label: "Published", tone: "neutral", note: "Staff have checked this listing. That is not an assessment of the project or its risk." },
+  closed: { label: "Closed", tone: "neutral", note: "No longer shown. The record and its history are kept." },
+};
+
+export const canEdit = (s: ListingStatus) => s === "draft" || s === "changes_requested";
+
+/** What an operator can do next with a listing, in the order the buttons appear. */
+export function listingActions(s: ListingStatus): { action: ListingAction; label: string }[] {
+  if (canEdit(s)) return [{ action: "submit", label: "Send for checks" }];
+  if (s === "in_review") return [{ action: "recall", label: "Call back to edit" }];
+  if (s === "published")
+    return [
+      { action: "take_down", label: "Take down to edit" },
+      { action: "close", label: "Close for good" },
+    ];
+  return [];
+}
+
+export const isListingAction = (v: unknown): v is ListingAction => v === "submit" || v === "recall" || v === "take_down" || v === "close";
+
+export function rowToDraft(r: ListingFields): ListingDraft {
+  return {
+    title: r.title,
+    summary: r.summary,
+    strategy: (r.strategy ?? "") as Strategy | "",
+    propertyType: (r.property_type ?? "") as PropertyType | "",
+    stage: r.stage as Stage,
+    town: r.town,
+    region: (r.region ?? "") as Region | "",
+    purchasePrice: r.purchase_price,
+    refurbBudget: r.works_budget,
+    otherCosts: r.other_costs,
+    gdv: r.finished_value,
+    operatorContribution: r.operator_contribution,
+    existingBorrowing: r.existing_borrowing,
+    minimumParticipation: r.smallest_loan,
+    durationMonths: r.duration_months,
+    security: r.security as Security,
+    exitRoute: r.exit_route as Exit["route"],
+    refinanceLtv: Number(r.refinance_ltv),
+  };
+}
+
+export function draftToRow(d: ListingDraft): ListingFields {
+  return {
+    title: d.title,
+    summary: d.summary,
+    strategy: d.strategy || null,
+    property_type: d.propertyType || null,
+    stage: d.stage,
+    town: d.town,
+    region: d.region || null,
+    purchase_price: d.purchasePrice,
+    works_budget: d.refurbBudget,
+    other_costs: d.otherCosts,
+    finished_value: d.gdv,
+    operator_contribution: d.operatorContribution,
+    existing_borrowing: d.existingBorrowing,
+    smallest_loan: d.minimumParticipation,
+    duration_months: d.durationMonths,
+    security: d.security,
+    exit_route: d.exitRoute,
+    refinance_ltv: d.refinanceLtv,
+  };
+}
+
+const MONEY_FIELDS = ["purchasePrice", "refurbBudget", "otherCosts", "gdv", "operatorContribution", "existingBorrowing", "minimumParticipation"] as const;
+
+const pick = <T extends string>(v: string, options: readonly T[], fallback: T | ""): T | "" => ((options as readonly string[]).includes(v) ? (v as T) : fallback);
+
+/**
+ * Reads the listing form. A draft may be incomplete, so only values that could
+ * not be stored at all are errors here; draftProblems() lists what is missing.
+ */
+export function parseListingForm(get: (name: string) => string): { draft: ListingDraft; errors: FieldErrors } {
+  const errors: FieldErrors = {};
+  const number = (name: string, max: number): number => {
+    const raw = get(name).replace(/[£,%\s]/g, "");
+    if (raw === "") return 0;
+    const n = /^\d+$/.test(raw) ? Number(raw) : Number.NaN;
+    if (Number.isNaN(n) || n > max) {
+      errors[name] = [`Enter a whole number${max > 1000 ? " of pounds" : ""}, up to ${max.toLocaleString("en-GB")}.`];
+      return 0;
+    }
+    return n;
+  };
+  const text = (name: string, max: number): string => {
+    const v = get(name).trim();
+    if (v.length > max) errors[name] = [`Use ${max.toLocaleString("en-GB")} characters or fewer.`];
+    return v;
+  };
+  const money = Object.fromEntries(MONEY_FIELDS.map((f) => [f, number(f, f === "gdv" ? 500_000_000 : 100_000_000)])) as Record<(typeof MONEY_FIELDS)[number], number>;
+  const draft: ListingDraft = {
+    title: text("title", 120),
+    summary: text("summary", 2000),
+    strategy: pick(get("strategy"), STRATEGIES, ""),
+    propertyType: pick(get("propertyType"), PROPERTY_TYPES, ""),
+    stage: pick(get("stage"), STAGES, EMPTY_DRAFT.stage) as Stage,
+    town: text("town", 80),
+    region: pick(get("region"), REGIONS, ""),
+    ...money,
+    durationMonths: number("durationMonths", 120),
+    security: pick(get("security"), SECURITY, EMPTY_DRAFT.security) as Security,
+    exitRoute: get("exitRoute") === "Sale" ? "Sale" : "Refinance",
+    refinanceLtv: number("refinanceLtv", 100) / 100,
+  };
+  return { draft, errors };
+}
+
+/** Problems keyed by form field, for the messages beside each box. "costs" shows on the operator's own money. */
+export function problemsByField(problems: DraftProblem[]): FieldErrors {
+  const out: Record<string, string[]> = {};
+  for (const p of problems) (out[p.field === "costs" ? "operatorContribution" : p.field] ??= []).push(p.message);
+  return out;
+}
+
+export const listingProblems = (r: ListingFields) => draftProblems(rowToDraft(r));
+
+/** Words and link for each in-app notification. Unknown kinds still show, without a link. */
+export function describeNotification(kind: string, targetId: string | null): { text: string; href: string | null } {
+  const listing = targetId ? `/app/listings/${targetId}` : null;
+  switch (kind) {
+    case "listing_published":
+      return { text: "Staff finished checking your listing and published it.", href: listing };
+    case "listing_changes_requested":
+      return { text: "Staff sent your listing back with changes to make.", href: listing };
+    case "listing_removed":
+      return { text: "Staff took your listing down after a report. Their reason is on the listing.", href: listing };
+    case "report_answered":
+      return { text: "Staff have looked at something you reported.", href: null };
+    default:
+      return { text: "Something on your account was updated.", href: null };
+  }
+}
