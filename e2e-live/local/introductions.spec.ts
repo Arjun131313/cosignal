@@ -1,7 +1,6 @@
-import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import { draftListing, sendAndPublish } from "./listing";
-import { isLocal, person } from "./people";
+import { isLocal, noA11yProblems, person, reportCard } from "./people";
 
 /** Introductions, private messages and the document room, with made-up people on the LOCAL copy. */
 test.skip(!isLocal, "local copy not running");
@@ -12,10 +11,6 @@ const PDF = Buffer.from("%PDF-1.4\n% fictional valuation\n%%EOF\n");
 let olga: Page, ian: Page, sue: Page, rob: Page;
 let introUrl = "";
 
-async function noA11yProblems(page: Page) {
-  const { violations } = await new AxeBuilder({ page }).analyze();
-  expect(violations.map((v) => `${v.id}: ${v.nodes[0]?.html}`)).toEqual([]);
-}
 /** Downloads as this person and returns the answer, following the one-minute link. */
 async function fetchFile(page: Page, href: string) {
   const res = await page.request.get(href, { maxRedirects: 0 });
@@ -120,7 +115,7 @@ test("a reported message reaches staff word for word, and they can remove it", a
   await theirs.getByRole("button", { name: "Send report" }).click();
   await expect(ian.getByText("Our staff will look at it.")).toBeVisible();
   await sue.goto("/admin/reports");
-  const card = sue.locator("div").filter({ has: sue.getByText("Testing the report route (fictional).") }).last();
+  const card = reportCard(sue, "Testing the report route (fictional).");
   await expect(sue.getByText("Thank you. The valuation is in the document room.")).toBeVisible();
   await expect(sue.getByText("I would like to read the valuation")).toHaveCount(0);
   await card.getByLabel(/Your reason/).fill("Removed for the test.");

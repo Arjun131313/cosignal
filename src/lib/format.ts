@@ -22,6 +22,11 @@ export function formatDate(value: string | Date | null | undefined): string {
   return d ? DATE.format(d) : "Not recorded";
 }
 
+/** "March 2027" */
+export function formatMonth(value: string | Date | null | undefined): string {
+  return formatDate(value).replace(/^\d+ /, "");
+}
+
 /** "3 March 2027 at 14:05" (UK time) */
 export function formatDateTime(value: string | Date | null | undefined): string {
   if (!value) return "Not recorded";

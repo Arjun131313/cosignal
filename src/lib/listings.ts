@@ -137,6 +137,7 @@ export const listingProblems = (r: ListingFields) => draftProblems(rowToDraft(r)
 export function describeNotification(kind: string, targetId: string | null): { text: string; href: string | null } {
   const listing = targetId ? `/app/listings/${targetId}` : null;
   const intro = targetId ? `/app/introductions/${targetId}` : null;
+  const deal = targetId ? `/app/deals/${targetId}` : null;
   switch (kind) {
     case "listing_published":
       return { text: "Staff finished checking your listing and published it.", href: listing };
@@ -160,6 +161,12 @@ export function describeNotification(kind: string, targetId: string | null): { t
       return { text: "You have a new message.", href: intro };
     case "message_removed":
       return { text: "Staff removed one of your messages after a report.", href: intro };
+    case "deal_update":
+      return { text: "There is a progress update on one of your loans.", href: deal };
+    case "review_received":
+      return { text: "Someone reviewed a loan you both confirmed as repaid. You can reply once.", href: deal };
+    case "wording_removed":
+      return { text: "Staff removed some wording on one of your loans after a report.", href: deal };
     case "report_answered":
       return { text: "Staff have looked at something you reported.", href: null };
     default:

@@ -10,14 +10,16 @@ import { requireMember } from "@/lib/session";
 import { KeyState, RECORD_ONLY_NOTE, StatusPill, TonePill, TwoKeys } from "@/components/deal-ui";
 import { Button, Card, Notice, PageHeader, PageSkeleton, SectionTitle, buttonClass } from "@/components/ui";
 import { withdrawInviteAction } from "../actions";
+import { LoanReviews, ProgressUpdates } from "./updates";
 import { MilestoneActionForm, TermsCorrectionForm } from "../forms";
 
 export const metadata: Metadata = { title: "Loan record" };
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-async function Content({ params }: { params: PageProps<"/app/deals/[id]">["params"] }) {
+async function Content({ params, searchParams }: PageProps<"/app/deals/[id]">) {
   const { id } = await params;
+  const { reported } = await searchParams;
   const { supabase } = await requireMember(`/app/deals/${encodeURIComponent(id)}`);
   if (!UUID.test(id)) notFound();
   const { data: deal } = await supabase.from("my_deals").select("*").eq("id", id).maybeSingle();
@@ -135,7 +137,7 @@ async function Content({ params }: { params: PageProps<"/app/deals/[id]">["param
               return (
                 <li key={m.id} className={`relative px-5 py-4 before:absolute before:inset-y-0 before:left-0 before:w-[3px] sm:px-6 ${rule}`} data-testid={`milestone-${m.pos}`}>
                   <div className="grid grid-cols-[1.75rem_1fr] gap-x-2 sm:grid-cols-[1.75rem_1fr_auto_auto] sm:items-center sm:gap-x-5">
-                    <span className="text-sm font-semibold text-ink-400 tabular-nums">{m.pos}</span>
+                    <span className="text-sm font-semibold text-ink-500 tabular-nums">{m.pos}</span>
                     <p className="font-semibold text-ink-900">{m.title}</p>
                     <span className="col-start-2 mt-2 sm:col-start-auto sm:mt-0">
                       <TwoKeys operator={m.operator_position} investor={m.investor_position} />
@@ -160,6 +162,15 @@ async function Content({ params }: { params: PageProps<"/app/deals/[id]">["param
             })}
           </ol>
         </Card>
+
+        {reported === "1" && <Notice title="Reported">Our staff will look at it. We will tell you in your notifications when they have.</Notice>}
+        {reported === "0" && <Notice kind="warn">Your report was not sent. Say what is wrong in 5 to 1,000 characters.</Notice>}
+        {isActive && (
+          <>
+            <ProgressUpdates supabase={supabase} dealId={id} me={me} />
+            <LoanReviews supabase={supabase} dealId={id} me={me} theirName={theirName} />
+          </>
+        )}
 
         <Card>
           <SectionTitle>History</SectionTitle>
@@ -199,7 +210,7 @@ async function Content({ params }: { params: PageProps<"/app/deals/[id]">["param
 export default function DealPage(props: PageProps<"/app/deals/[id]">) {
   return (
     <Suspense fallback={<PageSkeleton />}>
-      <Content params={props.params} />
+      <Content {...props} />
     </Suspense>
   );
 }

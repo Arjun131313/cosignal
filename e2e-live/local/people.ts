@@ -1,3 +1,4 @@
+import AxeBuilder from "@axe-core/playwright";
 import { createHash, createHmac, randomBytes } from "node:crypto";
 import { expect, type Browser, type Page } from "@playwright/test";
 
@@ -61,4 +62,14 @@ export async function person(browser: Browser, name: string, opts: { roles?: str
   }
   await expect(page).toHaveURL(new RegExp(`${home}$`));
   return page;
+}
+
+/** One report on the staff page. Other journeys may have reports waiting at the same time. */
+export const reportCard = (staff: Page, reason: string) => staff.getByText(reason, { exact: true }).locator("xpath=..");
+
+/** No accessibility problems. Next.js swaps the title while a page refreshes, so wait for one first; a page that never gets one still fails. */
+export async function noA11yProblems(page: Page) {
+  await expect(page).toHaveTitle(/\S/);
+  const { violations } = await new AxeBuilder({ page }).analyze();
+  expect(violations.map((v) => `${v.id}: ${v.nodes[0]?.html}`)).toEqual([]);
 }

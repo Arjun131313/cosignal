@@ -369,6 +369,22 @@ export type ListingFileRow = {
   purged_at: string | null;
 };
 export type RoomFileRow = { id: string; kind: string; file_name: string; size_bytes: number; added_at: string; last_opened_at: string | null };
+// ---- Private beta, part 4 (20261221000040): progress updates and reviews ----
+/** Either an update (with figures) or a correction under one (corrects is set, figures are null). */
+export type DealUpdateRow = { id: string; deal_id: string; corrects: string | null; percent_done: number | null; delay_months: number | null; body: string; created_at: string; removed_at: string | null };
+export type DealReviewRow = {
+  id: string;
+  deal_id: string;
+  written_by: DealParty;
+  rating: number;
+  body: string;
+  created_at: string;
+  removed_at: string | null;
+  reply: string | null;
+  replied_at: string | null;
+  reply_removed_at: string | null;
+};
+export type OperatorReviewRow = { id: string; rating: number; body: string; written_at: string; wording_removed: boolean; reply: string | null; reply_removed: boolean };
 export type NotificationRow = { id: number; user_id: string; kind: string; target_id: string | null; created_at: string; read_at: string | null };
 export type FeatureAccessRow = { listings: boolean; introductions: boolean; sandbox: boolean };
 
@@ -423,6 +439,8 @@ export type Database = {
       introduction_messages: Table<IntroductionMessageRow, never, never>;
       introduction_checklist: Table<{ introduction_id: string; item: ChecklistItem; done_at: string }, { introduction_id: string; item: ChecklistItem }, never>;
       listing_files: Table<ListingFileRow, never, never>;
+      deal_updates: Table<DealUpdateRow, never, never>;
+      deal_reviews: Table<DealReviewRow, never, never>;
     };
     Views: {
       operator_public_profiles: {
@@ -486,6 +504,13 @@ export type Database = {
       // Server code only (service role).
       listing_file_checked: { Args: { p_file_id: string; p_size: number }; Returns: undefined };
       listing_file_purged: { Args: { p_file_id: string }; Returns: undefined };
+      post_deal_update: { Args: { p_deal_id: string; p_percent: number; p_delay_months: number; p_body: string }; Returns: string };
+      correct_deal_update: { Args: { p_update_id: string; p_body: string }; Returns: undefined };
+      can_review_deal: { Args: { p_deal_id: string }; Returns: boolean };
+      write_deal_review: { Args: { p_deal_id: string; p_rating: number; p_body: string }; Returns: undefined };
+      reply_to_review: { Args: { p_review_id: string; p_body: string }; Returns: undefined };
+      operator_reviews: { Args: { p_operator_id: string }; Returns: OperatorReviewRow[] };
+      report_update_or_review: { Args: { p_kind: "update" | "review"; p_id: string; p_reason: string }; Returns: undefined };
       mark_notifications_read: { Args: Record<string, never>; Returns: undefined };
       my_track_record_share_views: { Args: Record<string, never>; Returns: { share_id: string; views: number }[] };
     };
