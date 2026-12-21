@@ -44,7 +44,7 @@ async function Content({ params }: { params: PageProps<"/operators/[id]">["param
                       {c.accounts_overdue ? "overdue" : "not overdue"}. Read from {c.company_source === "companies_house" ? "Companies House" : "fictional test data"}{c.company_checked_at ? ` on ${formatDate(c.company_checked_at)}` : ""}.
                     </>
                   }
-                  limit="Not an audit of the business, a credit check or a recommendation. Public records can be out of date."
+                  limit="Does not show that this person runs or owns the company. Not an audit of the business, a credit check or a recommendation. Public records can be out of date."
                 />
               ))}
             </div>

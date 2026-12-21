@@ -102,5 +102,7 @@ export async function updatePasswordAction(_prev: FormState, formData: FormData)
     if (error.code === "insufficient_aal") return { ok: false, message: "Complete two-step sign-in first, then change your password from Security." };
     return { ok: false, message: "We could not change your password. Try a different one, or request a new link." };
   }
+  // Whoever else was signed in with the old password is signed out.
+  await supabase.auth.signOut({ scope: "others" });
   redirect("/app");
 }

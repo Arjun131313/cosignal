@@ -15,7 +15,8 @@ nothing here has been sent to any hosted service yet.
 | `tests/shim.sql` | A stand-in for the parts Supabase normally provides (sign-in users, the "who is signed in" function, the standard roles), so the tests can run on plain PostgreSQL. |
 | `tests/seed.sql` | Made-up test people: Alice and Bob (investors), Olivia (operator with a company), Sam and Rita (staff), Nina (no roles yet). |
 | `migrations/20261218000001_stage2_deals.sql` (+ `...02_stage2_tighten`, `...03_stage2_hardening`) | Stage 2: loan records, two-key milestones, append-only history and private messages. |
-| `tests/test_*.sql` | Twenty-eight tests, each checking one rule. |
+| `migrations/20261221000100_security_hardening.sql` | Two-step sign-in enforced by the database, a restricted audit log, agreed due dates on shared records and a message limit. See `docs/assessments/security-review.md`. |
+| `tests/test_*.sql` | The tests, each checking one rule. They run as a two-step session unless a test says otherwise. |
 | `tests/run.sh` | Runs all the tests and prints PASS or FAIL for each. |
 
 ## The tables, in plain English

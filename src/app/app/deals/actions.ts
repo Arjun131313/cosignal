@@ -126,7 +126,7 @@ export async function sendMessageAction(_prev: FormState, formData: FormData): P
   const parsed = messageSchema.safeParse(raw);
   if (!parsed.success) return { ok: false, message: "Please fix the message.", fieldErrors: fieldErrorsFrom(parsed.error), values: raw };
   const { error } = await supabase.from("deal_messages").insert({ deal_id: dealId, sender_id: ctx.userId, body: parsed.data.body });
-  if (error) return { ok: false, message: "We could not send your message. Please try again.", values: raw };
+  if (error) return { ok: false, message: error.code === "54000" ? dbErrorMessage(error) : "We could not send your message. Please try again.", values: raw };
   revalidatePath(`/app/deals/${dealId}/messages`);
   // Clear the box after sending.
   return { ok: true, message: "Sent.", values: { body: "" } };

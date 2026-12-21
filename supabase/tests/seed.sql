@@ -45,4 +45,4 @@ insert into public.verification_checks (user_id, kind, status, provider, provide
   ('00000000-0000-0000-0000-0000000000b2', 'identity', 'passed', 'fixture-idv', 'BOB-REF',    now()),
   ('00000000-0000-0000-0000-0000000000c3', 'identity', 'passed', 'fixture-idv', 'OLIVIA-REF', now());
 
-select public.log_event('seed', 'fixtures', 'test data loaded');
+select public.write_audit('seed', 'fixtures', 'test data loaded');
