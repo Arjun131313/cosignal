@@ -226,16 +226,17 @@ test("operators can be saved and compared, and profiles show negative history", 
   await expect(page.getByRole("heading", { name: /Saved operators/ })).toContainText("1");
 });
 
-test("the pilot list asks for consent and, with no database, sends nothing", async ({ page }) => {
+test("the pilot list is paused and asks for no email address", async ({ page }) => {
   await page.goto("/#pilot");
-  const form = page.getByRole("form", { name: "Join the founding pilot" });
-  await form.getByRole("button", { name: "Keep me posted" }).click();
-  await expect(page.getByText("Tick the box so we can email you about this.")).toBeVisible();
-  await form.getByLabel("Email", { exact: true }).fill("someone@example.test");
-  await form.getByLabel("A private lender looking for operators").check();
-  await form.getByRole("checkbox").check();
-  await form.getByRole("button", { name: "Keep me posted" }).click();
-  await expect(page.getByText("Your details were not sent anywhere.")).toBeVisible();
+  await expect(page.getByText("we are not adding email addresses to it")).toBeVisible();
+  await expect(page.getByRole("form", { name: "Join the founding pilot" })).toHaveCount(0);
+});
+
+test("the contact page never puts what you type in the address or sends it", async ({ page }) => {
+  await page.goto("/contact");
+  await page.getByLabel(/email/i).fill("someone@example.test");
+  await page.getByLabel(/email/i).press("Enter");
+  await expect(page).toHaveURL(/\/contact$/);
 });
 
 test("one proposition on the homepage, investor, operator and sign-up pages", async ({ page }) => {

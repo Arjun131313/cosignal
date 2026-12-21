@@ -1,5 +1,13 @@
 -- Discovery waitlist: anyone can join, nobody can read it through the API.
 set local role anon;
+select tests.throws('select public.join_discovery_waitlist(''a@example.test'', ''lender'', true, ''v1'')', 'paused: visitors cannot join', '42501');
+set local role authenticated;
+select tests.throws('select public.join_discovery_waitlist(''a@example.test'', ''lender'', true, ''v1'')', 'paused: members cannot join', '42501');
+
+-- The rules that apply when the list is open again.
+reset role;
+grant execute on function public.join_discovery_waitlist(text, text, boolean, text) to anon, authenticated;
+set local role anon;
 select public.join_discovery_waitlist('  Someone@Example.test ', 'lender', true, 'v1');
 select public.join_discovery_waitlist('someone@example.test', 'lender', true, 'v1');
 select tests.throws('select public.join_discovery_waitlist(''a@example.test'', ''lender'', false, ''v1'')', 'consent is required', '22023');

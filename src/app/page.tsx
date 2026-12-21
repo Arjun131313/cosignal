@@ -278,7 +278,7 @@ export default function Home() {
             </div>
           </div>
           <div id="pilot" className="scroll-mt-6 bg-white p-8 text-ink-900 sm:p-10">
-            <h3 className="font-display text-xl">Join the founding pilot</h3>
+            <h3 className="font-display text-xl">The founding pilot</h3>
             <p className="mt-1 text-sm text-ink-700">
               Loan records and two-key milestones work today. {FOUNDING_PLACES} founding operator places at £40 a month.
             </p>

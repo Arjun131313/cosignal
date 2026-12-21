@@ -3,7 +3,7 @@
 import { isSupabaseConfigured } from "@/lib/env";
 import { createClient } from "@/lib/supabase/server";
 import { discoveryWaitlistSchema, fieldErrorsFrom, type FormState } from "@/lib/validation";
-import { WAITLIST_CONSENT_VERSION } from "./consent";
+import { PILOT_LIST_OPEN, WAITLIST_CONSENT_VERSION } from "./consent";
 
 /**
  * Public on purpose: anyone can ask to hear when discovery opens. It stores an
@@ -11,6 +11,7 @@ import { WAITLIST_CONSENT_VERSION } from "./consent";
  * not the address was already on the list.
  */
 export async function joinDiscoveryWaitlistAction(_prev: FormState, formData: FormData): Promise<FormState> {
+  if (!PILOT_LIST_OPEN) return { ok: false, message: "The pilot list is paused. Your details were not saved." };
   const raw = {
     email: String(formData.get("email") ?? ""),
     side: String(formData.get("side") ?? ""),
