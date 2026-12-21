@@ -13,10 +13,12 @@ async function Content({ searchParams }: { searchParams: PageProps<"/admin/listi
   const { supabase } = await requireMember("/admin/listings");
   const sp = await searchParams;
   const { data, error } = await supabase.rpc("listing_review_queue");
+  const ids = data?.map((r) => r.listing.id) ?? [];
+  const { data: files } = ids.length ? await supabase.from("listing_files").select("id, listing_id, kind, file_name").in("listing_id", ids).not("ready_at", "is", null).is("removed_at", null) : { data: [] };
   return (
     <div className="grid gap-6">
       <Notice>
-        Check that the wording promises nothing, the company matches the operator, and the figures add up. You are not judging whether the project is a good one. Publishing does not show a listing to real investors while listings are switched off.
+        Check that the wording promises nothing, the company matches the operator, the figures add up, and no file holds identity papers or bank details. You are not judging whether the project is a good one. Publishing does not show a listing to real investors while listings are switched off.
       </Notice>
       {sp.done && <Notice>{sp.done === "published" ? "Published. The operator has been told." : "Sent back. The operator can see your reason."}</Notice>}
       {sp.error && <Notice kind="warn">Not saved. Give a reason of 5 to 1,000 characters, and check the listing is still waiting.</Notice>}
@@ -35,6 +37,22 @@ async function Content({ searchParams }: { searchParams: PageProps<"/admin/listi
               : "No company linked."}
           </p>
           <ListingFacts listing={r.listing} />
+          <div className="text-sm">
+            <h3 className="font-semibold">Files (each opening is logged)</h3>
+            <ul>
+              {files
+                ?.filter((f) => f.listing_id === r.listing.id)
+                .map((f) => (
+                  <li key={f.id} className="break-words">
+                    <a href={`/admin/files/${f.id}`} className="underline">
+                      {f.file_name}
+                    </a>{" "}
+                    <span className="text-ink-500">{f.kind}</span>
+                  </li>
+                ))}
+            </ul>
+            {!files?.some((f) => f.listing_id === r.listing.id) && <p className="text-ink-500">None.</p>}
+          </div>
           <Card>
             <form action={reviewListingAction} className="grid gap-3">
               <input type="hidden" name="listingId" value={r.listing.id} />

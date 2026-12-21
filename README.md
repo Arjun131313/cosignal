@@ -64,6 +64,10 @@ See [docs/ROADMAP.md](docs/ROADMAP.md) for what comes next.
 | `/app/account/security` | members | Two-step sign-in (TOTP) |
 | `/app/listings`, `/app/listings/new`, `/app/listings/[id]` | operators (AAL2) | Draft a development, send it for staff checks, take it down or close it |
 | `/app/discover`, `/app/discover/[id]` | investors | Published listings, only while the `listings` switch is on (or for test logins) |
+| `/app/introductions`, `/app/introductions/[id]` | investors, operators | Ask, accept or decline, private messages, document room, the investor's own checklist. Only while the `introductions` switch is on (or for test logins) |
+| `/app/preferences` | investors | Choose whether operators can find you, by reference only |
+| `/app/investors` | operators (AAL2) | Investors who chose to be found |
+| `/app/files/[id]`, `/admin/files/[id]` | both sides, staff | Logs the view, then gives a one-minute download link |
 | `/app/notifications` | members | What needs you, without names or amounts |
 | `/admin/invites` | staff (AAL2) | Make and withdraw one-time codes for the private beta |
 | `/admin/listings`, `/admin/reports` | staff (AAL2) | Check listings before publishing; answer reports from members |

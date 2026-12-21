@@ -7,17 +7,19 @@ export function ReportForm({
   what,
   done,
   failed,
+  compact,
 }: {
   action: (formData: FormData) => Promise<void>;
   hidden: Record<string, string>;
   what: string;
   done?: boolean;
   failed?: boolean;
+  compact?: boolean;
 }) {
   const id = `report-${Object.values(hidden).join("-")}`;
   if (done) return <Notice title="Reported">Our staff will look at it. We will tell you in your notifications when they have.</Notice>;
   return (
-    <details className="mt-5 text-sm" open={failed}>
+    <details className={compact ? "mt-1 text-xs" : "mt-5 text-sm"} open={failed}>
       <summary className="cursor-pointer text-ink-700 underline">Report {what}</summary>
       <form action={action} className="mt-3 grid max-w-xl gap-2">
         {Object.entries(hidden).map(([k, v]) => (

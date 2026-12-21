@@ -9,6 +9,7 @@ import { TonePill } from "@/components/deal-ui";
 import { ListingFacts } from "@/components/listing-facts";
 import { Button, Card, Notice, PageHeader, PageSkeleton, SectionTitle } from "@/components/ui";
 import { changeListingAction, deleteDraftAction } from "../actions";
+import { ListingFiles } from "../files";
 import { ListingForm } from "../forms";
 
 export const metadata: Metadata = { title: "Your listing" };
@@ -28,9 +29,10 @@ async function Content({ params, searchParams }: PageProps<"/app/listings/[id]">
   const { id } = await params;
   const { supabase, ctx } = await requireMember(`/app/listings/${encodeURIComponent(id)}`);
   if (!UUID.test(id)) notFound();
-  const [{ data: l }, { data: events }, sp] = await Promise.all([
+  const [{ data: l }, { data: events }, { data: files }, sp] = await Promise.all([
     supabase.from("listings").select("*").eq("id", id).eq("operator_id", ctx.userId).maybeSingle(),
     supabase.from("listing_events").select("*").eq("listing_id", id).order("id", { ascending: false }),
+    supabase.from("listing_files").select("*").eq("listing_id", id).is("purged_at", null).order("created_at"),
     searchParams,
   ]);
   if (!l) notFound();
@@ -60,6 +62,14 @@ async function Content({ params, searchParams }: PageProps<"/app/listings/[id]">
             {l.status === "published" && <p className="text-sm text-ink-500">If you take it down to edit, staff check it again before it goes back up. Closing cannot be undone.</p>}
           </>
         )}
+        <Card>
+          <SectionTitle>Document room</SectionTitle>
+          <p className="mb-4 text-sm text-ink-700">
+            Only an investor whose introduction you have both accepted can open these, and you can see when they do. Our staff can open them once you send the listing, to check it.
+            {editing ? "" : " Files can be changed only while you are editing the listing."}
+          </p>
+          <ListingFiles listingId={l.id} files={files ?? []} editing={editing} />
+        </Card>
         {events?.length ? (
           <Card>
             <SectionTitle>History</SectionTitle>
@@ -73,7 +83,8 @@ async function Content({ params, searchParams }: PageProps<"/app/listings/[id]">
             </ol>
           </Card>
         ) : (
-          l.status === "draft" && (
+          l.status === "draft" &&
+          !files?.length && (
             <form action={deleteDraftAction}>
               <input type="hidden" name="listingId" value={l.id} />
               <Button type="submit" variant="danger" size="sm">

@@ -136,6 +136,7 @@ export const listingProblems = (r: ListingFields) => draftProblems(rowToDraft(r)
 /** Words and link for each in-app notification. Unknown kinds still show, without a link. */
 export function describeNotification(kind: string, targetId: string | null): { text: string; href: string | null } {
   const listing = targetId ? `/app/listings/${targetId}` : null;
+  const intro = targetId ? `/app/introductions/${targetId}` : null;
   switch (kind) {
     case "listing_published":
       return { text: "Staff finished checking your listing and published it.", href: listing };
@@ -143,6 +144,22 @@ export function describeNotification(kind: string, targetId: string | null): { t
       return { text: "Staff sent your listing back with changes to make.", href: listing };
     case "listing_removed":
       return { text: "Staff took your listing down after a report. Their reason is on the listing.", href: listing };
+    case "introduction_requested":
+      return { text: "Someone has asked for an introduction. Read their note and answer.", href: intro };
+    case "introduction_accepted":
+      return { text: "Your introduction was accepted. You can now message each other.", href: intro };
+    case "introduction_declined":
+      return { text: "An introduction you asked for was declined.", href: intro };
+    case "introduction_withdrawn":
+      return { text: "An introduction was withdrawn before you answered.", href: intro };
+    case "introduction_ended":
+      return { text: "The other side ended an introduction.", href: intro };
+    case "introduction_ended_by_staff":
+      return { text: "Staff ended an introduction after a report.", href: intro };
+    case "introduction_message":
+      return { text: "You have a new message.", href: intro };
+    case "message_removed":
+      return { text: "Staff removed one of your messages after a report.", href: intro };
     case "report_answered":
       return { text: "Staff have looked at something you reported.", href: null };
     default:
