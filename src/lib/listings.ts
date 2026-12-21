@@ -5,7 +5,7 @@ import { PROPERTY_TYPES, REGIONS, SECURITY, STAGES, STRATEGIES } from "./marketp
 import type { FieldErrors } from "./validation";
 
 /**
- * Real listings, saved in the database (supabase/migrations/20261221000010).
+ * Real listings, saved in the database (supabase/migrations/20261221000210).
  * The rules and the downside maths are the demonstration's own
  * (marketplace/listing-draft.ts), so both always agree. The database checks
  * everything again.

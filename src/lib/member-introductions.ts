@@ -3,7 +3,7 @@ import { REGIONS, STRATEGIES } from "./marketplace/types";
 import type { FieldErrors } from "./validation";
 
 /**
- * Real introductions, saved in the database (supabase/migrations/20261221000030).
+ * Real introductions, saved in the database (supabase/migrations/20261221000230).
  * The browser-only demonstration is src/lib/introductions. The database makes
  * every decision again; this file holds the words and the form reading.
  */
