@@ -4,7 +4,7 @@
  * codes; anything else (connection problems, unexpected errors) gets a
  * generic message so internal details are never shown.
  */
-const OUR_CODES = new Set(["42501", "22023", "P0002"]);
+const OUR_CODES = new Set(["42501", "22023", "P0002", "54000"]);
 
 const REWRITES: [RegExp, string][] = [
   [/^this code is not valid or has expired$/i, "That code is not valid or has expired. Ask the other party to check it, or to start a new record."],
