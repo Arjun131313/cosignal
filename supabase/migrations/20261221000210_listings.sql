@@ -50,45 +50,7 @@ create table public.sandbox_members (
 comment on table public.sandbox_members is
   'Logins used with fictional people for testing. They can use switched-off features with each other only. Written only by server code (service_role).';
 
-create or replace function public.has_aal2()
-returns boolean
-language sql
-stable
-set search_path = ''
-as $$
-  select coalesce((auth.jwt() ->> 'aal') = 'aal2', false);
-$$;
-
--- Has this session done everything sign-in asks of this member? Operators, and
--- anyone who has switched on two-step sign-in, need the second step (AAL2);
--- a password-only session of theirs gets nothing, even straight from the API.
-create or replace function public.strong_session()
-returns boolean
-language sql
-stable
-security definer
-set search_path = ''
-as $$
-  select auth.uid() is not null and (
-    public.has_aal2()
-    or not (public.has_role('operator')
-            or exists (select 1 from auth.mfa_factors f where f.user_id = auth.uid() and f.status = 'verified'))
-  );
-$$;
-
--- Audit entries written by our own database functions. Members cannot call it,
--- so an entry made this way can be trusted.
-create or replace function public.write_audit(p_action text, p_target text, p_reason text)
-returns bigint
-language sql
-security definer
-set search_path = ''
-as $$
-  insert into public.audit_log (actor_id, action, target, reason)
-  values (auth.uid(), p_action, p_target, p_reason)
-  returning id;
-$$;
-revoke all on function public.write_audit(text, text, text) from public, anon, authenticated, service_role;
+-- has_aal2(), strong_session() and write_audit() come from 20261221000100.
 
 -- May the signed-in member use this feature with that other member?
 create or replace function public.feature_open_with(p_feature text, p_other uuid)
@@ -531,8 +493,6 @@ grant insert (title, summary, strategy, property_type, stage, town, region, purc
 
 revoke insert, update, delete, truncate on public.listing_events, public.listings, public.notifications from service_role;
 
-revoke all on function public.has_aal2()                          from public, anon;
-revoke all on function public.strong_session()                    from public, anon;
 revoke all on function public.feature_open_with(text, uuid)       from public, anon, authenticated;
 revoke all on function public.my_feature_access()                 from public, anon;
 revoke all on function public.notify_member(uuid, text, uuid)     from public, anon, authenticated;
@@ -546,8 +506,6 @@ revoke all on function public.report_listing(uuid, text)          from public, a
 revoke all on function public.decide_report(uuid, text, text)     from public, anon;
 revoke all on function public.live_listings()                     from public, anon;
 
-grant execute on function public.has_aal2()                       to authenticated, service_role;
-grant execute on function public.strong_session()                 to authenticated, service_role;
 grant execute on function public.my_feature_access()              to authenticated;
 grant execute on function public.mark_notifications_read()        to authenticated;
 grant execute on function public.listing_was_sent(uuid)           to authenticated;
