@@ -10,6 +10,7 @@ import { rolesRequireAal2 } from "./roles";
 export type AalLevel = "aal1" | "aal2" | (string & {}) | null | undefined;
 
 export const SECURITY_PATH = "/app/account/security";
+export const DATA_PATH = "/app/account/data";
 export const ONBOARDING_PATH = "/app/onboarding";
 export const SIGN_IN_PATH = "/sign-in";
 
@@ -98,7 +99,7 @@ export function memberRedirect(input: MemberAccessInput): string | null {
   if (aal) return aal;
   // Staff logins never hold member roles (enforced in the database), so member pages send them to /admin.
   if (staffRoles.length > 0 && !isAdminPath && !path.startsWith(SECURITY_PATH)) return "/admin";
-  const exempt = isAdminPath || path.startsWith(ONBOARDING_PATH) || path.startsWith(SECURITY_PATH);
+  const exempt = isAdminPath || path.startsWith(ONBOARDING_PATH) || path.startsWith(SECURITY_PATH) || path.startsWith(DATA_PATH);
   if (!exempt && roles.length === 0) return ONBOARDING_PATH;
   return null;
 }

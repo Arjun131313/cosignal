@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { sharedLoan } from "./loan";
 import { isLocal, noA11yProblems, person, reportCard } from "./people";
 
 /** Progress updates and reviews on a loan record, with made-up people on the LOCAL copy. */
@@ -8,12 +9,6 @@ test.describe.configure({ mode: "serial" });
 let olly: Page, ines: Page, stan: Page;
 let deal = "";
 
-async function terms(page: Page) {
-  await page.getByLabel("Amount lent (£)").fill("25000");
-  await page.getByLabel("Interest rate agreed (% a year)").fill("9.5");
-  await page.getByLabel("Term (months)").fill("12");
-  await page.getByLabel("Start date").fill("2026-03-03");
-}
 async function confirmRepaid(page: Page) {
   await page.goto(deal, { waitUntil: "networkidle" });
   const m = page.getByTestId("milestone-9");
@@ -30,17 +25,7 @@ test("an operator and an investor join one loan record", async ({ browser }) => 
     person(browser, "Ines Investor", { roles: ["investor"], sandbox: true }),
     person(browser, "Stan Staff", { staff: "admin" }),
   ]);
-  await olly.goto("/app/deals/new", { waitUntil: "networkidle" });
-  await olly.getByLabel("Name for this loan").fill("Bridging loan (fictional)");
-  await terms(olly);
-  await olly.getByRole("button", { name: "Start the record and get a code" }).click();
-  const code = (await olly.getByTestId("invite-code").innerText()).trim();
-  await ines.goto("/app/deals/join", { waitUntil: "networkidle" });
-  await ines.getByLabel("Code from the other party").fill(code);
-  await terms(ines);
-  await ines.getByRole("button", { name: "Join the loan record" }).click();
-  await expect(ines).toHaveURL(/\/app\/deals\/[0-9a-f-]{36}$/);
-  deal = new URL(ines.url()).pathname;
+  deal = await sharedLoan(olly, ines, "Bridging loan (fictional)");
   await expect(ines.getByText("Reviews open once you have both confirmed")).toBeVisible();
 });
 

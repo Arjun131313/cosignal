@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { formatDateTime } from "@/lib/format";
+import { formatDate, formatDateTime } from "@/lib/format";
 import { PARTY_LABELS, otherParty } from "@/lib/milestones";
 import { requireMember } from "@/lib/session";
 import { Card, Notice, PageHeader, PageSkeleton, cx } from "@/components/ui";
@@ -21,6 +21,7 @@ async function Content({ params }: { params: PageProps<"/app/deals/[id]/messages
   const theirName = deal.counterparty_name || `The ${PARTY_LABELS[otherParty(deal.my_side)].toLowerCase()}`;
   // Newest 200 messages, shown oldest first.
   const { data } = deal.status === "active" ? await supabase.from("deal_messages").select("*").eq("deal_id", id).order("id", { ascending: false }).limit(200) : { data: [] };
+  const { data: closedAt } = await supabase.rpc("other_side_closed_at", { p_deal_id: id });
   const messages = (data ?? []).slice().reverse();
 
   return (
@@ -64,9 +65,13 @@ async function Content({ params }: { params: PageProps<"/app/deals/[id]/messages
                 <p className="text-sm text-ink-500">No messages yet.</p>
               )}
             </Card>
-            <Card>
-              <MessageForm dealId={id} />
-            </Card>
+            {closedAt ? (
+              <Notice>They closed their account on {formatDate(closedAt)}, so you can no longer send messages.</Notice>
+            ) : (
+              <Card>
+                <MessageForm dealId={id} />
+              </Card>
+            )}
           </>
         )}
       </div>

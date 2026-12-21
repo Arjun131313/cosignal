@@ -25,12 +25,13 @@ async function Content({ params, searchParams }: PageProps<"/app/deals/[id]">) {
   const { data: deal } = await supabase.from("my_deals").select("*").eq("id", id).maybeSingle();
   if (!deal) notFound();
 
-  const [termsRes, statesRes, eventsRes, messagesRes, integrityRes] = await Promise.all([
+  const [termsRes, statesRes, eventsRes, messagesRes, integrityRes, closedRes] = await Promise.all([
     supabase.from("deal_terms").select("*").eq("deal_id", id).order("id"),
     supabase.rpc("deal_milestone_states", { p_deal_id: id }),
     supabase.from("milestone_events").select("*").eq("deal_id", id).order("id"),
     deal.status === "active" ? supabase.from("deal_messages").select("id", { count: "exact", head: true }).eq("deal_id", id) : Promise.resolve({ count: 0 }),
     deal.status === "active" ? supabase.rpc("deal_integrity_status", { p_deal_id: id }) : Promise.resolve({ data: "clear" as const }),
+    supabase.rpc("other_side_closed_at", { p_deal_id: id }),
   ]);
   const integrity = integrityRes.data ?? "clear";
   const terms = termsRes.data ?? [];
@@ -67,6 +68,11 @@ async function Content({ params, searchParams }: PageProps<"/app/deals/[id]">) {
       />
       <div className="grid gap-5">
         <Notice>{RECORD_ONLY_NOTE}</Notice>
+        {closedRes.data && (
+          <Notice title={`The ${PARTY_LABELS[them].toLowerCase()} closed their account on ${formatDate(closedRes.data)}`}>
+            They can no longer confirm steps or read messages. This record and its history stay. Closing an account does not change what either of you owes.
+          </Notice>
+        )}
         {integrity !== "clear" && (
           <div role="status" data-testid="integrity-notice" className="rounded-[var(--radius-card)] border border-amber-500/40 bg-amber-100 px-4 py-3 text-sm text-amber-700">
             <p className="font-semibold">{MEMBER_INTEGRITY_NOTICE[integrity].title}</p>

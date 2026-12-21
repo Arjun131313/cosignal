@@ -90,3 +90,11 @@ describe("nextFromReferer", () => {
     expect(safeNextPath(nextFromReferer("https://cosignal.test/sign-in?next=%2F%2Fevil.example", "cosignal.test"))).toBe("/app");
   });
 });
+
+describe("your data", () => {
+  it("can be reached before choosing a role, but still needs two-step sign-in where that is required", () => {
+    expect(memberRedirect({ ...base, path: "/app/account/data" })).toBeNull();
+    expect(memberRedirect({ ...base, roles: ["operator"], path: "/app/account/data" })).toMatch(/step=enrol/);
+    expect(memberRedirect({ ...base, staffRoles: ["admin"], currentLevel: "aal2", nextLevel: "aal2", path: "/app/account/data" })).toBe("/admin");
+  });
+});

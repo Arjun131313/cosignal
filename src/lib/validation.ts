@@ -39,6 +39,11 @@ export const newPasswordSchema = z
   .object({ password: passwordRules, confirm: z.string() })
   .refine((v) => v.password === v.confirm, { message: "The passwords do not match.", path: ["confirm"] });
 
+export const closeAccountSchema = z.object({
+  password: z.string().min(1, "Enter your password."),
+  understood: z.literal("on", { error: "Tick the box to show you understand." }),
+});
+
 export const profileSchema = z.object({
   fullName: z.string().trim().min(2, "Enter your full name.").max(100, "Use 100 characters or fewer."),
   country: z.string().trim().max(56, "Use 56 characters or fewer.").optional().transform((v) => v || null),

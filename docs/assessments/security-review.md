@@ -26,12 +26,13 @@ the site is deployed.
 | Needed before | Item |
 | --- | --- |
 | Any real member | Privacy notice, controller name and contact address on the site. Sign-up is open to anyone today. |
-| Any real member | A way to export and erase a member's data. Loan records refer to profiles and cannot currently be deleted. |
+| Any real member | Confirm the periods in `retention_periods` with the solicitor, then switch them on. Members can now export their data and close their account (`20261221000250_export_closing_retention.sql`), but nothing old is deleted until then. |
+| Any real member | Supabase's own sign-in log (`auth.audit_log_entries`) keeps names and email addresses after an account is closed. Decide how long, and turn off database storage of it or clear it. Backups also keep deleted data until they expire. |
 | Any real member | Leaked-password checks and automatic backups. Both need the paid Supabase plan. |
 | Any real member | An email service of our own for sign-in emails, and an alert when something fails. |
 | Any real member | An independent penetration test. |
 | Live company checks | A confirmed link between the member and the company. Today the first operator to enter a company number gets it. |
-| Live company checks | A company with insolvency history must stay on the record after it is unlinked. |
+| Live company checks | A company with insolvency history must stay on the record after it is unlinked. (Since `20261221000250`, a company unlinked from an operator with loan records cannot be linked by someone else without a staff check, but the insolvency fact itself is still lost.) |
 | Shared records leaving the member area | A dispute that is later resolved should still be shown as having happened. |
 | Beta | Confirm `NEXT_PUBLIC_SITE_URL` and the Supabase redirect list hold only our own addresses. |
 | Beta | Sign-in limits: our server makes the calls, so Supabase may see many members as one address. Test, then add our own limit. |

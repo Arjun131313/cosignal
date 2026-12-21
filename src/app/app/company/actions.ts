@@ -58,6 +58,11 @@ export async function checkCompanyAction(_prev: FormState, formData: FormData): 
     await admin.from("company_officers").delete().eq("company_id", companyId);
   } else {
     const { data, error } = await admin.from("companies").insert(mapped.company).select("id").single();
+    // The database refuses a company that left another account with loan records on it.
+    if (error?.code === "42501") {
+      await supabase.rpc("log_event", { action: "company.check_blocked", target: `company:${mapped.company.company_number}`, reason: "company was linked to another account with loan records" });
+      return { ok: false, message: "This company was linked to another account before. A member of staff needs to look into it before you can link it, so please contact us.", values: raw };
+    }
     if (error || !data) return { ok: false, message: "We could not save the result. Please try again.", values: raw };
     companyId = data.id;
   }

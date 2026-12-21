@@ -23,6 +23,9 @@ async function Content() {
         <Link href="/admin/reports" className="mt-3 block text-sm text-ink-700 underline">
           Reports from members
         </Link>
+        <Link href="/admin/retention" className="mt-3 block text-sm text-ink-700 underline">
+          Deleting old data: how long each kind is kept
+        </Link>
         <Link href="/admin/integrity" className="mt-3 inline-block text-sm text-ink-700 underline">
           Track record reviews: possible connections between the two sides, or unusually fast repayments
         </Link>

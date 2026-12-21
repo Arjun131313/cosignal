@@ -41,6 +41,7 @@ export async function AppHeader() {
         ...(ctx.roles.includes("operator") || ctx.roles.includes("investor") ? [{ href: "/app/introductions", label: "Introductions" }] : []),
         ...(ctx.roles.includes("operator") ? [{ href: "/app/track-record", label: "Track record" }, { href: "/app/company", label: "Company" }] : []),
         { href: "/app/account/security", label: "Security" },
+        { href: "/app/account/data", label: "Your data" },
         { href: "/app/notifications", label: unread ? `Notifications (${unread > 99 ? "99+" : unread})` : "Notifications" },
         { href: "/marketplace", label: "Marketplace demonstration" },
       ];
