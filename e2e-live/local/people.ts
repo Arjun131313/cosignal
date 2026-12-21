@@ -1,0 +1,58 @@
+import { createHmac } from "node:crypto";
+import { expect, type Browser, type Page } from "@playwright/test";
+
+/**
+ * Made-up people for signed-in journeys against the LOCAL copy only
+ * (e2e-live/local/stack.sh). Logins are created with the throwaway service
+ * key, so this refuses to run against anything but localhost.
+ */
+const URL_ = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
+const KEY = process.env.SUPABASE_SERVICE_ROLE_KEY ?? "";
+export const isLocal = /^http:\/\/(localhost|127\.0\.0\.1):/.test(URL_) && Boolean(KEY);
+const PASSWORD = "Fictional-people-only-1";
+
+async function api(path: string, body: unknown, method = "POST") {
+  if (!isLocal) throw new Error("Local copy only");
+  const res = await fetch(`${URL_}${path}`, { method, headers: { apikey: KEY, authorization: `Bearer ${KEY}`, "content-type": "application/json", prefer: "return=minimal" }, body: JSON.stringify(body) });
+  if (!res.ok) throw new Error(`${path}: ${res.status} ${await res.text()}`);
+  const text = await res.text();
+  return text ? JSON.parse(text) : null;
+}
+export const insert = (table: string, row: unknown) => api(`/rest/v1/${table}`, row);
+
+function totp(secret: string): string {
+  const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
+  const bits = [...secret.toUpperCase()].map((c) => alphabet.indexOf(c).toString(2).padStart(5, "0")).join("");
+  const key = Buffer.from((bits.match(/.{8}/g) ?? []).map((b) => parseInt(b, 2)));
+  const counter = Buffer.alloc(8);
+  counter.writeBigUInt64BE(BigInt(Math.floor(Date.now() / 30000)));
+  const h = createHmac("sha1", key).update(counter).digest();
+  const o = h[h.length - 1] & 0xf;
+  return ((h.readUInt32BE(o) & 0x7fffffff) % 1_000_000).toString().padStart(6, "0");
+}
+
+/** Creates a login, signs in through the real pages and completes two-step sign-in where it is required. */
+export async function person(browser: Browser, name: string, opts: { roles?: string[]; staff?: "admin"; sandbox?: boolean }): Promise<Page> {
+  const email = `${name.toLowerCase().replace(/\W+/g, ".")}.${Date.now()}@example.test`;
+  const user = await api("/auth/v1/admin/users", { email, password: PASSWORD, email_confirm: true, user_metadata: { full_name: name } });
+  if (opts.staff) await insert("staff_roles", { user_id: user.id, role: opts.staff });
+  if (opts.roles?.length) await insert("member_roles", opts.roles.map((role) => ({ user_id: user.id, role })));
+  if (opts.sandbox) await insert("sandbox_members", { user_id: user.id });
+  const page = await (await browser.newContext()).newPage();
+  const home = opts.staff ? "/admin" : "/app";
+  await page.goto(`/sign-in?next=${home}`, { waitUntil: "networkidle" });
+  await page.getByLabel("Email").fill(email);
+  await page.getByLabel("Password").fill(PASSWORD);
+  await page.getByRole("button", { name: "Sign in" }).click();
+  if (opts.staff || opts.roles?.includes("operator")) {
+    await expect(page).toHaveURL(/step=enrol/);
+    await page.getByRole("button", { name: "Set up two-step sign-in" }).click();
+    const secret = (await page.locator("code").first().innerText()).trim();
+    await page.getByLabel("6-digit code").fill(totp(secret));
+    await page.getByRole("button", { name: "Turn on two-step sign-in" }).click();
+    await expect.poll(async () => !page.url().includes("step=enrol") || (await page.getByText("Two-step sign-in is on").count()) > 0).toBe(true);
+    await page.goto(home);
+  }
+  await expect(page).toHaveURL(new RegExp(`${home}$`));
+  return page;
+}

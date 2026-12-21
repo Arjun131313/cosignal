@@ -20,6 +20,18 @@ CHROME_PATH=/usr/bin/google-chrome npm run test:e2e   # Playwright, desktop and 
 npm run build
 ```
 
+## Signed-in browser tests on a private copy
+
+`e2e-live/local/stack.sh start` runs a throwaway database and sign-in service on this computer (needs local PostgreSQL, see supabase/README.md). Then:
+
+```bash
+set -a; . /tmp/cosignal-local/env; set +a
+npx next build && npx next start --port 3200 &
+npx playwright test -c e2e-live local/
+```
+
+It never touches a hosted project, and the people in it are made up.
+
 ## Connecting Supabase (when a project exists)
 
 1. Apply the migrations in supabase/.
@@ -50,6 +62,10 @@ See [docs/ROADMAP.md](docs/ROADMAP.md) for what comes next.
 | `/app/profile` | members | Edit profile |
 | `/app/company` | operators (AAL2) | Companies House check |
 | `/app/account/security` | members | Two-step sign-in (TOTP) |
+| `/app/listings`, `/app/listings/new`, `/app/listings/[id]` | operators (AAL2) | Draft a development, send it for staff checks, take it down or close it |
+| `/app/discover`, `/app/discover/[id]` | investors | Published listings, only while the `listings` switch is on (or for test logins) |
+| `/app/notifications` | members | What needs you, without names or amounts |
+| `/admin/listings`, `/admin/reports` | staff (AAL2) | Check listings before publishing; answer reports from members |
 | `/app/deals` | investors, operators | Your loan records and their progress |
 | `/app/deals/new` | investors, operators | Start a loan record and get a one-time code for the other party |
 | `/app/deals/join` | investors, operators | Join a loan record with a code |

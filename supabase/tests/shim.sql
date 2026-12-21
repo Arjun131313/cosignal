@@ -32,6 +32,13 @@ create table if not exists auth.users (
   raw_user_meta_data jsonb
 );
 
+-- Two-step sign-in factors (only the columns our functions read).
+create table if not exists auth.mfa_factors (
+  id      uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users (id) on delete cascade,
+  status  text not null
+);
+
 -- On Supabase, auth.uid() reads the signed-in user's id from the request's
 -- JWT. Tests imitate a signed-in user by setting request.jwt.claim.sub.
 create or replace function auth.uid()

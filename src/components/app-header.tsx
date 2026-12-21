@@ -24,8 +24,9 @@ export function AppHeaderShell({ children }: { children?: React.ReactNode }) {
 export async function AppHeader() {
   const session = await getSession();
   if (!session) return <AppHeaderShell />;
-  const { ctx } = session;
+  const { ctx, supabase } = session;
   const isStaff = ctx.staffRoles.length > 0;
+  const { count: unread } = isStaff ? { count: 0 } : await supabase.from("notifications").select("id", { count: "exact", head: true }).is("read_at", null);
   const nav = isStaff
     ? [
         { href: "/admin", label: "Staff" },
@@ -35,9 +36,12 @@ export async function AppHeader() {
         { href: "/app", label: "Dashboard" },
         ...(ctx.roles.includes("operator") || ctx.roles.includes("investor") ? [{ href: "/app/deals", label: "Loans" }, { href: "/app/repayments", label: "Repayments" }] : []),
         { href: "/app/profile", label: "Profile" },
+        ...(ctx.roles.includes("operator") ? [{ href: "/app/listings", label: "Listings" }] : []),
+        ...(ctx.roles.includes("investor") ? [{ href: "/app/discover", label: "Developments" }] : []),
         ...(ctx.roles.includes("operator") ? [{ href: "/app/track-record", label: "Track record" }, { href: "/app/company", label: "Company" }] : []),
         { href: "/app/account/security", label: "Security" },
-        { href: "/marketplace", label: "Marketplace" },
+        { href: "/app/notifications", label: unread ? `Notifications (${unread > 99 ? "99+" : unread})` : "Notifications" },
+        { href: "/marketplace", label: "Marketplace demonstration" },
       ];
   return (
     <AppHeaderShell>
