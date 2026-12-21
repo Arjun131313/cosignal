@@ -21,10 +21,10 @@ export default function ContactPage() {
         </p>
       </PublicHero>
       <div className="mx-auto max-w-6xl px-6 pb-16">
-        <form aria-label="Contact form (demonstration)" className="grid max-w-xl gap-4 rounded-[var(--radius-card)] border border-line bg-white p-5">
+        <div role="group" aria-label="Contact form (demonstration)" className="grid max-w-xl gap-4 rounded-[var(--radius-card)] border border-line bg-white p-5">
           <label className="grid gap-1 text-sm font-medium text-ink-900">
             Topic
-            <select name="topic" className="h-11 rounded-lg border border-line bg-white px-3 font-normal">
+            <select className="h-11 rounded-lg border border-line bg-white px-3 font-normal">
               {TOPICS.map((t) => (
                 <option key={t}>{t}</option>
               ))}
@@ -32,21 +32,21 @@ export default function ContactPage() {
           </label>
           <label className="grid gap-1 text-sm font-medium text-ink-900">
             Your email
-            <input name="email" type="email" autoComplete="email" className="h-11 rounded-lg border border-line px-3 font-normal" />
+            <input type="email" autoComplete="email" className="h-11 rounded-lg border border-line px-3 font-normal" />
           </label>
           <label className="grid gap-1 text-sm font-medium text-ink-900">
             Message
-            <textarea name="message" rows={5} className="rounded-lg border border-line px-3 py-2 font-normal" />
+            <textarea rows={5} className="rounded-lg border border-line px-3 py-2 font-normal" />
           </label>
           <p className="text-xs text-ink-500">In the demonstration this form sends nothing and stores nothing. Please do not include financial details.</p>
           <DemoActionButton what="Sending a message" className={buttonClass("primary")}>
             Send message
           </DemoActionButton>
-        </form>
+        </div>
         <p className="mt-6 text-sm text-ink-600">
-          Want to take part now?{" "}
+          Interested in the pilot? Read{" "}
           <Link href="/#pilot" className="font-semibold text-ink-900 underline underline-offset-2">
-            Join the founding pilot
+            about the founding pilot
           </Link>
           .
         </p>

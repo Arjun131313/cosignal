@@ -160,7 +160,7 @@ export function DemoActionButton({
               Keep exploring
             </button>
             <Link href="/#pilot" onClick={() => setOpen(false)} className="inline-flex h-10 items-center rounded-md px-4 text-sm font-semibold ring-1 ring-inset ring-ink-200 hover:ring-ink-400">
-              Join the founding pilot
+              About the founding pilot
             </Link>
           </div>
         </div>

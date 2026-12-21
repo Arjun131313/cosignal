@@ -5,11 +5,15 @@ import type { FormState } from "@/lib/validation";
 import { Button, Field, FormMessage } from "@/components/ui";
 import { BRAND } from "@/lib/brand";
 import { joinDiscoveryWaitlistAction } from "./actions";
-import { WAITLIST_CONSENT_VERSION } from "./consent";
+import { PILOT_LIST_OPEN, WAITLIST_CONSENT_VERSION } from "./consent";
 
 const initial: FormState = {};
 
 export function DiscoveryWaitlistForm() {
+  return PILOT_LIST_OPEN ? <OpenForm /> : <p className="text-sm text-ink-700">The pilot list is paused, so we are not adding email addresses to it. We plan to open it once our privacy notice is published.</p>;
+}
+
+function OpenForm() {
   const [state, action, pending] = useActionState(joinDiscoveryWaitlistAction, initial);
   if (state.ok) return <FormMessage ok message={state.message} />;
   const e = state.fieldErrors ?? {};
