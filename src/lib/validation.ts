@@ -14,6 +14,10 @@ export const signUpSchema = z.object({
   fullName: z.string().trim().min(2, "Enter your full name.").max(100, "Use 100 characters or fewer."),
   email,
   password: passwordRules,
+  inviteCode: z
+    .string()
+    .transform((v) => v.replace(/[\s-]+/g, "").toUpperCase())
+    .pipe(z.string().regex(/^([0-9A-F]{16})?$/, "Enter the 16-character code from your invitation, for example 1A2B-3C4D-5E6F-7A8B.")),
   terms: z.literal("on", { error: "Confirm you understand what we do and do not do." }),
 });
 
@@ -134,6 +138,8 @@ export type FormState = {
   redirectTo?: string;
   /** Shown once after starting a loan record; never stored in plain text. */
   inviteCode?: string;
+  /** Shown once after making a beta invitation; only its hash is stored. */
+  betaCode?: string;
   /** Shown once after creating a track record link; only its hash is stored. */
   shareToken?: string;
 };

@@ -14,6 +14,9 @@ async function Content() {
       <p className="text-ink-700">Signed in as staff ({ctx.staffRoles.join(", ")}) with two-step sign-in.</p>
       <div className="mt-4">
         <Notice>Every staff action is written to the audit log. Your view of private messages is blocked by the database.</Notice>
+        <Link href="/admin/invites" className="mt-3 block text-sm text-ink-700 underline">
+          Invitations to the private beta
+        </Link>
         <Link href="/admin/listings" className="mt-3 block text-sm text-ink-700 underline">
           Listings waiting for checks before publishing
         </Link>

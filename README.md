@@ -65,6 +65,7 @@ See [docs/ROADMAP.md](docs/ROADMAP.md) for what comes next.
 | `/app/listings`, `/app/listings/new`, `/app/listings/[id]` | operators (AAL2) | Draft a development, send it for staff checks, take it down or close it |
 | `/app/discover`, `/app/discover/[id]` | investors | Published listings, only while the `listings` switch is on (or for test logins) |
 | `/app/notifications` | members | What needs you, without names or amounts |
+| `/admin/invites` | staff (AAL2) | Make and withdraw one-time codes for the private beta |
 | `/admin/listings`, `/admin/reports` | staff (AAL2) | Check listings before publishing; answer reports from members |
 | `/app/deals` | investors, operators | Your loan records and their progress |
 | `/app/deals/new` | investors, operators | Start a loan record and get a one-time code for the other party |

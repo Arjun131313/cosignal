@@ -1,0 +1,75 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { Suspense } from "react";
+import { formatDate } from "@/lib/format";
+import { inviteStatus } from "@/lib/invites";
+import { ROLE_LABELS } from "@/lib/roles";
+import { requireMember } from "@/lib/session";
+import { Button, Card, Notice, PageHeader, PageSkeleton } from "@/components/ui";
+import { withdrawInviteAction } from "./actions";
+import { InviteForm } from "./form";
+
+export const metadata: Metadata = { title: "Invitations" };
+
+async function Content({ searchParams }: { searchParams: PageProps<"/admin/invites">["searchParams"] }) {
+  const { supabase } = await requireMember("/admin/invites");
+  const sp = await searchParams;
+  const { data, error } = await supabase
+    .from("beta_invites")
+    .select("id, label, side, created_at, expires_at, used_at, used_by, revoked_at")
+    .order("created_at", { ascending: false });
+  const now = new Date().toISOString();
+  return (
+    <div className="grid gap-5">
+      {sp.error && <Notice kind="warn">Not withdrawn. The code may already have been used.</Notice>}
+      <Card>
+        <InviteForm />
+      </Card>
+      {error && <Notice kind="warn">Invitations could not be loaded.</Notice>}
+      {data?.length ? (
+        <Card>
+          <ul className="divide-y divide-line text-sm" aria-label="Invitations">
+            {data.map((i) => {
+              const status = inviteStatus(i, now);
+              return (
+                <li key={i.id} className="flex flex-wrap items-center justify-between gap-2 py-3 first:pt-0 last:pb-0">
+                  <span>
+                    <span className="font-semibold">{i.label}</span>, {ROLE_LABELS[i.side].label.toLowerCase()}
+                    <span className="block text-ink-500">
+                      {status === "waiting" && `Waiting. Expires ${formatDate(i.expires_at)}.`}
+                      {status === "used" && `Joined ${formatDate(i.used_at)}.`}
+                      {status === "withdrawn" && `Withdrawn ${formatDate(i.revoked_at)}.`}
+                      {status === "expired" && `Expired ${formatDate(i.expires_at)} without being used.`}
+                    </span>
+                  </span>
+                  {status === "waiting" && (
+                    <form action={withdrawInviteAction}>
+                      <input type="hidden" name="inviteId" value={i.id} />
+                      <Button type="submit" variant="ghost" size="sm">
+                        Withdraw<span className="sr-only"> {i.label}</span>
+                      </Button>
+                    </form>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        </Card>
+      ) : null}
+      <Link href="/admin" className="text-sm underline">
+        Back to the staff console
+      </Link>
+    </div>
+  );
+}
+
+export default function InvitesPage({ searchParams }: PageProps<"/admin/invites">) {
+  return (
+    <>
+      <PageHeader title="Invitations" sub="Accounts can only be created with a one-time code while we are in private beta." />
+      <Suspense fallback={<PageSkeleton />}>
+        <Content searchParams={searchParams} />
+      </Suspense>
+    </>
+  );
+}
