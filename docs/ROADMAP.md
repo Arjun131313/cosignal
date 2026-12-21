@@ -19,7 +19,7 @@ Adopted by the founder after a third outside review. North star: two fictional u
 7. Investor and operator dashboards complete.
 8. Administration and fraud controls.
 9. Security, privacy and regulatory assessments, before anything goes live.
-10. Private beta. The demonstration journey moves onto the real database in parts: listings with staff checks, notifications and reports (`20261221000010_listings.sql`); then invitation-only sign-up; introductions, messages and document rooms; project updates and reviews. All of it stays switched off for real members until the written legal advice; test logins can use it with each other.
+10. Private beta. The demonstration journey moves onto the real database in parts: listings with staff checks, notifications and reports (`20261221000210_listings.sql`); then invitation-only sign-up; introductions, messages and document rooms; project updates and reviews. All of it stays switched off for real members until the written legal advice; test logins can use it with each other.
 
 ## Where we are
 
