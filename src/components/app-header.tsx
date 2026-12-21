@@ -38,6 +38,7 @@ export async function AppHeader() {
         { href: "/app/profile", label: "Profile" },
         ...(ctx.roles.includes("operator") ? [{ href: "/app/listings", label: "Listings" }] : []),
         ...(ctx.roles.includes("investor") ? [{ href: "/app/discover", label: "Developments" }] : []),
+        ...(ctx.roles.includes("operator") || ctx.roles.includes("investor") ? [{ href: "/app/introductions", label: "Introductions" }] : []),
         ...(ctx.roles.includes("operator") ? [{ href: "/app/track-record", label: "Track record" }, { href: "/app/company", label: "Company" }] : []),
         { href: "/app/account/security", label: "Security" },
         { href: "/app/notifications", label: unread ? `Notifications (${unread > 99 ? "99+" : unread})` : "Notifications" },

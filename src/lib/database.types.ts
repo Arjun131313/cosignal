@@ -331,6 +331,44 @@ export type BetaInviteRow = {
   used_by: string | null;
   revoked_at: string | null;
 };
+// ---- Private beta, part 3 (20261221000030): introductions and document rooms ----
+export type IntroductionStatus = "requested" | "accepted" | "declined" | "withdrawn" | "ended";
+export type IntroductionAction = "accept" | "decline" | "withdraw" | "end";
+export type ChecklistItem = "documents" | "visit" | "legal" | "financial" | "risk";
+/** Names are null until the function decides this side may see them. */
+export type MyIntroductionRow = {
+  id: string;
+  listing_id: string;
+  listing_title: string;
+  listing_live: boolean;
+  side: DealParty;
+  started_by: DealParty;
+  status: IntroductionStatus;
+  investor_ref: string;
+  other_name: string | null;
+  other_company: string | null;
+  other_id: string | null;
+  created_at: string;
+  accepted_at: string | null;
+  closed_at: string | null;
+};
+export type IntroductionMessageRow = { id: number; introduction_id: string; sender: DealParty; body: string; created_at: string; removed_at: string | null };
+export type InvestorPreferencesFields = { findable: boolean; strategies: string[]; regions: string[]; months_min: number; months_max: number };
+export type InvestorPreferencesRow = InvestorPreferencesFields & { user_id: string; ref: string; created_at: string; updated_at: string };
+export type FindableInvestorRow = { ref: string; strategies: string[]; regions: string[]; months_min: number; months_max: number; identity_checked_at: string | null };
+export type ListingFileRow = {
+  id: string;
+  listing_id: string;
+  kind: string;
+  file_name: string;
+  storage_path: string;
+  size_bytes: number;
+  created_at: string;
+  ready_at: string | null;
+  removed_at: string | null;
+  purged_at: string | null;
+};
+export type RoomFileRow = { id: string; kind: string; file_name: string; size_bytes: number; added_at: string; last_opened_at: string | null };
 export type NotificationRow = { id: number; user_id: string; kind: string; target_id: string | null; created_at: string; read_at: string | null };
 export type FeatureAccessRow = { listings: boolean; introductions: boolean; sandbox: boolean };
 
@@ -381,6 +419,10 @@ export type Database = {
       beta_invites: Table<BetaInviteRow, never, never>;
       content_reports: Table<ContentReportRow, never, never>;
       notifications: Table<NotificationRow, never, never>;
+      investor_preferences: Table<InvestorPreferencesRow, Partial<InvestorPreferencesFields>, Partial<InvestorPreferencesFields>>;
+      introduction_messages: Table<IntroductionMessageRow, never, never>;
+      introduction_checklist: Table<{ introduction_id: string; item: ChecklistItem; done_at: string }, { introduction_id: string; item: ChecklistItem }, never>;
+      listing_files: Table<ListingFileRow, never, never>;
     };
     Views: {
       operator_public_profiles: {
@@ -430,6 +472,20 @@ export type Database = {
       report_listing: { Args: { p_listing_id: string; p_reason: string }; Returns: undefined };
       decide_report: { Args: { p_report_id: string; p_outcome: "removed" | "no_action"; p_note: string }; Returns: undefined };
       live_listings: { Args: Record<string, never>; Returns: LiveListingRow[] };
+      findable_investors: { Args: Record<string, never>; Returns: FindableInvestorRow[] };
+      my_introductions: { Args: Record<string, never>; Returns: MyIntroductionRow[] };
+      request_introduction: { Args: { p_listing_id: string; p_note: string }; Returns: string };
+      invite_investor: { Args: { p_listing_id: string; p_ref: string; p_note: string }; Returns: string };
+      change_introduction: { Args: { p_introduction_id: string; p_action: IntroductionAction }; Returns: undefined };
+      send_introduction_message: { Args: { p_introduction_id: string; p_body: string }; Returns: undefined };
+      introduction_files: { Args: { p_introduction_id: string }; Returns: RoomFileRow[] };
+      report_introduction: { Args: { p_introduction_id: string; p_message_id: number | null; p_reason: string }; Returns: undefined };
+      add_listing_file: { Args: { p_listing_id: string; p_kind: string; p_name: string; p_size: number }; Returns: { file_id: string; storage_path: string }[] };
+      remove_listing_file: { Args: { p_file_id: string }; Returns: string };
+      open_listing_file: { Args: { p_file_id: string }; Returns: string };
+      // Server code only (service role).
+      listing_file_checked: { Args: { p_file_id: string; p_size: number }; Returns: undefined };
+      listing_file_purged: { Args: { p_file_id: string }; Returns: undefined };
       mark_notifications_read: { Args: Record<string, never>; Returns: undefined };
       my_track_record_share_views: { Args: Record<string, never>; Returns: { share_id: string; views: number }[] };
     };
