@@ -86,7 +86,7 @@ select tests.throws('select * from public.integrity_queue()', 'aal1 staff cannot
 select tests.ok((select count(*) from public.deal_integrity_flags) = 0, 'aal1 staff read no flag rows');
 select tests.ok((select count(*) from public.deal_integrity_reviews) = 0, 'aal1 staff read no review rows');
 
-set local request.jwt.claims = '{}';
+set local request.jwt.claims = '{"aal":"aal2"}';
 set local request.jwt.claim.sub = '00000000-0000-0000-0000-0000000000c3';
 select tests.ok((select basis from public.my_track_record() where deal_id = current_setting('t.da')::uuid) = 'both', 'cleared loan counts as confirmed by both again');
 select tests.ok((select basis from public.my_track_record() where deal_id = current_setting('t.dc')::uuid) = 'self_reported', 'upheld loan stays self-reported');
