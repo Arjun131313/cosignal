@@ -19,6 +19,7 @@ set local request.jwt.claim.sub = '00000000-0000-0000-0000-0000000000b2';
 select tests.ok((select count(*) from public.deal_messages) = 0, 'outsider reads nothing');
 select tests.throws(format('insert into public.deal_messages (deal_id, sender_id, body) values (%L, ''00000000-0000-0000-0000-0000000000b2'', ''hi'')', current_setting('t.deal')), 'outsider cannot send', '42501');
 set local request.jwt.claim.sub = '00000000-0000-0000-0000-0000000000d4';
+set local request.jwt.claims = '{"aal":"aal1"}';
 select tests.ok((select count(*) from public.deals) = 0, 'staff without two-step sign-in see no deals');
 set local request.jwt.claims = '{"aal":"aal2"}';
 select tests.ok((select count(*) from public.deal_messages) = 0, 'staff cannot read private messages');

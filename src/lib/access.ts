@@ -28,7 +28,14 @@ export function isProtectedPath(pathname: string): boolean {
 export function safeNextPath(next: string | null | undefined, fallback = "/app"): string {
   if (!next) return fallback;
   if (!next.startsWith("/") || next.startsWith("//") || next.startsWith("/\\")) return fallback;
-  if (/[\r\n]/.test(next)) return fallback;
+  // Browsers drop tabs and newlines from addresses, so "/<tab>/evil.example" becomes "//evil.example".
+  if (/[\u0000-\u001f\u007f\\]/.test(next)) return fallback;
+  // Last word to the URL parser: whatever it makes of the path must still be this site.
+  try {
+    if (new URL(next, "https://same-site.invalid").origin !== "https://same-site.invalid") return fallback;
+  } catch {
+    return fallback;
+  }
   return next;
 }
 

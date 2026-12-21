@@ -54,6 +54,9 @@ for m in "${migrations[@]}"; do
 done
 setup "helpers.sql" "$HERE/helpers.sql"
 setup "seed.sql" "$HERE/seed.sql"
+# Tests run as a session that has passed two-step sign-in unless they set
+# request.jwt.claims themselves (test_35 checks sessions that have not).
+psql -X -q -d postgres -c "alter database \"$DB\" set request.jwt.claims = '{\"aal\":\"aal2\"}'"
 
 pass=0; fail=0; failed=()
 for t in "$HERE"/test_*.sql; do

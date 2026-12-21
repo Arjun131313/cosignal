@@ -66,6 +66,10 @@ describe("paths", () => {
     expect(safeNextPath("https://evil.example")).toBe("/app");
     expect(safeNextPath("//evil.example")).toBe("/app");
     expect(safeNextPath("/\\evil.example")).toBe("/app");
+    expect(safeNextPath("/\t/evil.example")).toBe("/app");
+    expect(safeNextPath("/\n/evil.example")).toBe("/app");
+    expect(safeNextPath("/app\\..\\x")).toBe("/app");
+    expect(safeNextPath("/app/deals?tab=1#x")).toBe("/app/deals?tab=1#x");
     expect(safeNextPath(undefined)).toBe("/app");
   });
   it("builds the sign-in redirect", () => {
