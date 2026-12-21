@@ -369,7 +369,7 @@ export type ListingFileRow = {
   purged_at: string | null;
 };
 export type RoomFileRow = { id: string; kind: string; file_name: string; size_bytes: number; added_at: string; last_opened_at: string | null };
-// ---- Private beta, part 4 (20261221000040): progress updates and reviews ----
+// ---- Private beta, part 4 (20261221000240): progress updates and reviews ----
 /** Either an update (with figures) or a correction under one (corrects is set, figures are null). */
 export type DealUpdateRow = { id: string; deal_id: string; corrects: string | null; percent_done: number | null; delay_months: number | null; body: string; created_at: string; removed_at: string | null };
 export type DealReviewRow = {
