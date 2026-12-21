@@ -331,7 +331,7 @@ export type BetaInviteRow = {
   used_by: string | null;
   revoked_at: string | null;
 };
-// ---- Private beta, part 3 (20261221000030): introductions and document rooms ----
+// ---- Private beta, part 3 (20261221000230): introductions and document rooms ----
 export type IntroductionStatus = "requested" | "accepted" | "declined" | "withdrawn" | "ended";
 export type IntroductionAction = "accept" | "decline" | "withdraw" | "end";
 export type ChecklistItem = "documents" | "visit" | "legal" | "financial" | "risk";
