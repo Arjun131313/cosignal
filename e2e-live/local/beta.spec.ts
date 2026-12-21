@@ -1,6 +1,5 @@
-import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
-import { isLocal, person } from "./people";
+import { isLocal, noA11yProblems, person, reportCard } from "./people";
 
 /**
  * The private beta journey with made-up people, on the LOCAL copy:
@@ -14,10 +13,8 @@ test.describe.configure({ mode: "serial" });
 
 let owen: Page, ivy: Page, sam: Page, rae: Page;
 
-async function noA11yProblems(page: Page) {
-  const { violations } = await new AxeBuilder({ page }).analyze();
-  expect(violations.map((v) => `${v.id}: ${v.nodes[0]?.html}`)).toEqual([]);
-}
+const listing = () => sam.getByRole("region", { name: "Six-bed HMO, Long Eaton" });
+
 
 test("four people sign in: a test operator, a test investor, staff, and a real investor", async ({ browser }) => {
   test.setTimeout(120_000);
@@ -63,10 +60,10 @@ test("the operator saves a draft, is told what is missing, and sends it for chec
 
 test("staff send it back, then publish it; the operator is told each time", async () => {
   await sam.goto("/admin/listings");
-  await expect(sam.getByText("Test login with made-up details.")).toBeVisible();
+  await expect(listing().getByText("Test login with made-up details.")).toBeVisible();
   await noA11yProblems(sam);
-  await sam.getByLabel(/What you checked/).fill("Please say how many bathrooms there are.");
-  await sam.getByRole("button", { name: "Send back for changes" }).click();
+  await listing().getByLabel(/What you checked/).fill("Please say how many bathrooms there are.");
+  await listing().getByRole("button", { name: "Send back for changes" }).click();
   await expect(sam.getByText("Sent back.")).toBeVisible();
 
   await owen.goto("/app/notifications");
@@ -78,8 +75,8 @@ test("staff send it back, then publish it; the operator is told each time", asyn
   await expect(owen.getByText("Being checked", { exact: true })).toBeVisible();
 
   await sam.goto("/admin/listings");
-  await sam.getByLabel(/What you checked/).fill("Wording and company match checked.");
-  await sam.getByRole("button", { name: "Checked: publish" }).click();
+  await listing().getByLabel(/What you checked/).fill("Wording and company match checked.");
+  await listing().getByRole("button", { name: "Checked: publish" }).click();
   await expect(sam.getByText("Published. The operator has been told.")).toBeVisible();
 });
 
@@ -104,8 +101,9 @@ test("the investor reports it, and staff answer", async () => {
   await sam.goto("/admin/reports");
   await expect(sam.getByText("The town looks wrong (fictional).")).toBeVisible();
   await noA11yProblems(sam);
-  await sam.getByLabel(/Your reason/).fill("Checked: the town is right.");
-  await sam.getByRole("button", { name: "Leave it up" }).click();
+  const card = reportCard(sam, "The town looks wrong (fictional).");
+  await card.getByLabel(/Your reason/).fill("Checked: the town is right.");
+  await card.getByRole("button", { name: "Leave it up" }).click();
   await expect(sam.getByText("Saved.")).toBeVisible();
   await ivy.goto("/app/notifications");
   await expect(ivy.getByText("Staff have looked at something you reported.")).toBeVisible();

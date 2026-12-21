@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { formatDate, humaniseStatus } from "@/lib/format";
+import { formatDate, formatMonth, humaniseStatus } from "@/lib/format";
 import { requireMember } from "@/lib/session";
+import { ReviewText } from "@/components/review-text";
 import { Card, PageHeader, PageSkeleton, ScopedBadge, SectionTitle } from "@/components/ui";
 
 export const metadata: Metadata = { title: "Operator profile" };
@@ -14,7 +15,7 @@ async function Content({ params }: { params: PageProps<"/operators/[id]">["param
   const { supabase } = await requireMember(`/operators/${encodeURIComponent(id)}`);
   if (!UUID.test(id)) notFound();
   // One row per operator company (company columns are null when none is checked yet).
-  const { data: rows } = await supabase.from("operator_public_profiles").select("*").eq("id", id);
+  const [{ data: rows }, { data: reviews }] = await Promise.all([supabase.from("operator_public_profiles").select("*").eq("id", id), supabase.rpc("operator_reviews", { p_operator_id: id })]);
   const op = rows?.[0];
   if (!op) notFound();
   const companies = (rows ?? []).filter((r) => r.company_number);
@@ -52,7 +53,20 @@ async function Content({ params }: { params: PageProps<"/operators/[id]">["param
             <p className="text-sm text-ink-500">No company has been checked yet.</p>
           )}
         </Card>
-        <p className="text-xs text-ink-500">Track records of loans and milestones arrive in the next stage. Get independent advice before lending.</p>
+        {Boolean(reviews?.length) && (
+          <Card>
+            <SectionTitle>Reviews from investors</SectionTitle>
+            <p className="mb-4 text-sm text-ink-700">Each comes from a loan that both sides confirmed as repaid. It is one investor&apos;s opinion. We have not checked it, and past loans do not show how a new one will go.</p>
+            <ul className="grid gap-4" aria-label="Reviews">
+              {reviews!.map((r) => (
+                <li key={r.id}>
+                  <ReviewText rating={r.rating} body={r.body} removed={r.wording_removed} when={formatMonth(r.written_at)} reply={r.reply} replyRemoved={r.reply_removed} replyFrom="The operator" />
+                </li>
+              ))}
+            </ul>
+          </Card>
+        )}
+        <p className="text-xs text-ink-500">Operators can share a link to their loan track record with you. Get independent advice before lending.</p>
       </div>
     </>
   );

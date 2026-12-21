@@ -65,6 +65,7 @@ See [docs/ROADMAP.md](docs/ROADMAP.md) for what comes next.
 | `/app/listings`, `/app/listings/new`, `/app/listings/[id]` | operators (AAL2) | Draft a development, send it for staff checks, take it down or close it |
 | `/app/discover`, `/app/discover/[id]` | investors | Published listings, only while the `listings` switch is on (or for test logins) |
 | `/app/introductions`, `/app/introductions/[id]` | investors, operators | Ask, accept or decline, private messages, document room, the investor's own checklist. Only while the `introductions` switch is on (or for test logins) |
+| `/app/deals/[id]` (progress updates, reviews) | the two sides of a loan | The operator posts progress and delays, corrected but never edited. One review each after both confirm repayment, one reply. Staff can remove wording, never a rating or a delay |
 | `/app/preferences` | investors | Choose whether operators can find you, by reference only |
 | `/app/investors` | operators (AAL2) | Investors who chose to be found |
 | `/app/files/[id]`, `/admin/files/[id]` | both sides, staff | Logs the view, then gives a one-minute download link |

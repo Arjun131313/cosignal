@@ -35,6 +35,7 @@ describe("real listings", () => {
 
   it("notifications never invent a link", () => {
     expect(describeNotification("listing_published", "abc").href).toBe("/app/listings/abc");
+    expect(describeNotification("deal_update", "abc").href).toBe("/app/deals/abc");
     expect(describeNotification("something_new", "abc").href).toBeNull();
   });
 });
