@@ -55,7 +55,7 @@ async function Content() {
                 items={[
                   "Your name, country, town, bio, email address, password, two-step sign-in and backup codes.",
                   "Questions you sent our staff, and the answers.",
-                  "Your company link, business details, check results, preferences, answers about yourself as an investor, notifications and track record links.",
+                  "Your company link, business details, check results, preferences, answers about yourself as an investor, notifications, track record links and any loan invitation still waiting for you.",
                   "Your past projects and their photos.",
                   "Messages you sent us through the contact form, answered or not.",
                   ...(s.unaccepted_records ? [`${count(s.unaccepted_records, "loan record")} nobody else joined.`] : []),

@@ -34,7 +34,7 @@ export function DashboardPreview() {
         <div className="grid gap-3 lg:grid-cols-[1.2fr_1fr] [&>*]:min-w-0">
           <div className="rounded-lg border border-line bg-white p-4">
             <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
-              <p className="text-sm font-semibold text-ink-900">Capital repaid each year</p>
+              <p className="text-sm font-semibold text-ink-900">Capital repaid, by year due</p>
               <BasisLegend />
             </div>
             <RepaidByYearChart data={repaidByYear(EXAMPLE_LOANS)} height={300} />

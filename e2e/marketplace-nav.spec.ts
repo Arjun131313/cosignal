@@ -36,3 +36,19 @@ test("the menu lights up Operators on the operators tab and on operator profiles
   await page.goto("/marketplace/operators/fernhollow");
   await expect(page.locator("header:visible").getByRole("link", { name: "Operators", exact: true })).toHaveAttribute("aria-current", "page");
 });
+
+test("opening the marketplace does not rewrite its own address, which cancelled menu links pressed early", async ({ page }) => {
+  await page.addInitScript(() => {
+    const w = window as unknown as { rewrites: string[] };
+    w.rewrites = [];
+    const original = history.replaceState;
+    // The page's own call passes no state; Next.js always passes one.
+    history.replaceState = function (state, title, url) {
+      if (state === null) w.rewrites.push(String(url));
+      return original.call(this, state, title, url);
+    };
+  });
+  await page.goto("/marketplace?tab=operators", { waitUntil: "networkidle" });
+  await expect(page.locator("[data-testid=result-count]:visible")).toContainText("operators");
+  expect(await page.evaluate(() => (window as unknown as { rewrites: string[] }).rewrites)).toEqual([]);
+});

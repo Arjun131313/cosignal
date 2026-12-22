@@ -24,3 +24,17 @@ export async function recordProblem(admin: SupabaseClient<Database> | null, prob
     // The hosting log already has the failure itself.
   }
 }
+
+/**
+ * One failed page is reported twice: once when it is worked out and again when
+ * it is drawn, a moment later with the same reference. Only the first counts.
+ */
+export function onceOnly(forMs = 2000) {
+  const seen = new Map<string, number>();
+  return (reference: string, source: string | undefined, now = Date.now()): boolean => {
+    for (const [r, at] of seen) if (now - at > forMs) seen.delete(r);
+    if (source === "server-rendering" && seen.has(reference)) return false;
+    seen.set(reference, now);
+    return true;
+  };
+}

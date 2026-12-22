@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { problemFrom, recordProblem } from "./site-problems";
+import { onceOnly, problemFrom, recordProblem } from "./site-problems";
 
 describe("what staff are told about a failure", () => {
   it("names the kind of page and the visitor's reference", () => {
@@ -18,5 +18,13 @@ describe("what staff are told about a failure", () => {
     await expect(recordProblem(null, p)).resolves.toBeUndefined();
     const broken = { rpc: () => ({ abortSignal: () => Promise.reject(new Error("down")) }) } as unknown as Parameters<typeof recordProblem>[0];
     await expect(recordProblem(broken, p)).resolves.toBeUndefined();
+  });
+
+  it("counts one failed visit once, and the next visit again", () => {
+    const first = onceOnly();
+    expect(first("1", "react-server-components", 0)).toBe(true);
+    expect(first("1", "server-rendering", 50)).toBe(false);
+    expect(first("1", "react-server-components", 900)).toBe(true);
+    expect(first("2", "server-rendering", 950)).toBe(true);
   });
 });

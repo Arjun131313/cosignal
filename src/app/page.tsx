@@ -15,10 +15,14 @@ import { TwoKeys } from "@/components/two-keys";
 import { buttonClass, cx } from "@/components/ui";
 import { DiscoveryWaitlistForm } from "./discover/forms";
 
-/** Clean records and difficult ones, side by side. */
+/** Clean records and difficult ones, side by side. Phones show the three in PHONE_OPERATORS, still a mix of both. */
 const FEATURED_OPERATORS = ["fernhollow", "larchmere", "ashgrove-vale", "harbourline", "brackenwold"];
+const PHONE_OPERATORS = ["fernhollow", "harbourline", "brackenwold"];
 
-const OPERATOR_CHECKS = ["Identity", "Companies House", "Directorships", "Insolvency", "Project evidence", "Repayment evidence", "References", "Registered charges"];
+/** Built in the signed-in product. It runs on made-up companies until the site is connected to live Companies House data. */
+const OPERATOR_CHECKS = ["Company status", "Current officers", "Insolvency history", "Whether any charges are registered"];
+/** Not built. Shown only under a "planned" heading. */
+const PLANNED_OPERATOR_CHECKS = ["Identity", "Other directorships", "Project evidence", "Repayment evidence", "References", "Charges compared with recorded loans"];
 const INVESTOR_CHECKS = ["Identity", "Email and phone", "Country of residence", "Declared capital", "Proof of funds", "Preferences", "Investor category (self-declared)"];
 
 const PROTECTIONS = [
@@ -32,7 +36,7 @@ const PROTECTIONS = [
 const TIERS = [
   { op: true, inv: false, dot: "bg-ink-400", title: "Self-reported", text: "The operator entered it. Nobody else has confirmed it, so it never counts towards a repayment record." },
   { op: true, inv: true, dot: "bg-signal-600", title: "Confirmed by both sides", text: "The operator and the investor each confirmed it on their own account. If they disagree, it shows as disputed." },
-  { op: true, inv: true, dot: "bg-sky-600", title: "Independently verified", text: "Checked against a separate source, such as Companies House or a document we reviewed. We say which one, and when." },
+  { op: true, inv: true, dot: "bg-sky-600", title: "Independently verified", text: "Checked against a separate source, and we say which one and when. Today only company details are checked this way. Checking loans against documents is planned." },
 ];
 
 const FAQ = [
@@ -46,7 +50,7 @@ const FAQ = [
   },
   {
     q: "What stops an operator making up a track record?",
-    a: "Figures are split by how we know them. Loans count as confirmed only when the investor confirms them on their own account. We compare registered charges with recorded loans, flag related parties and accept reviews only from the other side of a confirmed loan.",
+    a: "Figures are split by how we know them. Loans count as confirmed only when the investor confirms them on their own account. Loans where the two sides may be connected go to a staff review, and reviews come only from the other side of a loan both confirmed as repaid. Comparing registered charges with recorded loans is planned.",
   },
   {
     q: "Can operators see my financial documents?",
@@ -81,6 +85,12 @@ export default function Home() {
             <Link href="/for-operators" className={buttonClass("secondary", "lg")}>
               I&rsquo;m an operator
             </Link>
+            <p className="w-full text-ink-600">
+              Already have private lenders?{" "}
+              <Link href="/for-operators#today" className="font-semibold text-ink-900 underline decoration-ink-300 underline-offset-4 hover:decoration-ink-900">
+                See what works for your own loans today
+              </Link>
+            </p>
           </div>
         </div>
         <div className="relative">
@@ -101,7 +111,7 @@ export default function Home() {
 
       {/* The demonstration in numbers, each with how it is counted. */}
       <section aria-label="The demonstration in numbers" className="border-b border-line">
-        <dl className="wrap grid grid-cols-2 gap-x-8 gap-y-8 py-12 lg:grid-cols-[1fr_1fr_1.4fr_1.6fr]">
+        <dl className="wrap grid grid-cols-2 gap-x-8 gap-y-8 py-10 sm:py-12 lg:grid-cols-[1fr_1fr_1.4fr_1.6fr]">
           <Stat label="Operators" value={String(OPERATORS.length)} note="Every one fictional" />
           <Stat label="Developments" value={String(DEVELOPMENTS.length)} note="Every one fictional" />
           <Stat label="Repaid, confirmed by both" value={compactPounds(repaidBoth)} note="The operator and the investor each confirmed it" />
@@ -109,12 +119,12 @@ export default function Home() {
         </dl>
       </section>
 
-      <section aria-labelledby="h-try" className="wrap py-16 lg:py-28">
+      <section aria-labelledby="h-try" className="wrap py-12 sm:py-16 lg:py-28">
         <SectionHead id="h-try" title="Browse the marketplace" sub="Each listing shows the costs, the funding sought, loan to value, what happens if values fall, and the risks. Never a rate." />
         <MarketplaceTeaser />
       </section>
 
-      <section aria-labelledby="h-ops" className="border-y border-line bg-paper py-16 lg:py-28">
+      <section aria-labelledby="h-ops" className="border-y border-line bg-paper py-12 sm:py-16 lg:py-28">
         <div className="wrap">
           <SectionHead
             id="h-ops"
@@ -126,12 +136,12 @@ export default function Home() {
         </div>
       </section>
 
-      <section id="how" aria-labelledby="h-how" className="wrap py-16 lg:py-28">
+      <section id="how" aria-labelledby="h-how" className="wrap py-12 sm:py-16 lg:py-28">
         <SectionHead id="h-how" title="How it works" sub="From a first look to the final repayment, on one record." />
         <JourneySteps />
       </section>
 
-      <section aria-labelledby="h-paths" className="wrap pb-16 lg:pb-28">
+      <section aria-labelledby="h-paths" className="wrap pb-12 sm:pb-16 lg:pb-28">
         <h2 id="h-paths" className="sr-only">
           Two ways in
         </h2>
@@ -155,7 +165,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section id="checks" aria-labelledby="h-checks" className="border-y border-line bg-paper py-16 lg:py-28">
+      <section id="checks" aria-labelledby="h-checks" className="border-y border-line bg-paper py-12 sm:py-16 lg:py-28">
         <div className="wrap">
           <SectionHead id="h-checks" title="Every figure says how we know it" sub="Three kinds of figure, shown beside every number and never blended into one total." />
           <ul className="grid gap-px overflow-hidden rounded-[var(--radius-card)] border border-line bg-line lg:grid-cols-3">
@@ -173,31 +183,32 @@ export default function Home() {
 
           <h3 className="font-display mt-16 max-w-2xl text-2xl text-ink-900">What we check, and what each check doesn&rsquo;t tell you</h3>
           <p className="mt-2 max-w-2xl text-ink-600">No check is a credit check, a guarantee or an audit. Nobody can pay for a better result.</p>
-          <div className="mt-8 grid gap-x-12 gap-y-10 lg:grid-cols-3">
-            <CheckList title="Operators" items={OPERATOR_CHECKS} note="Charges registered at Companies House are compared with loans recorded here, so registered borrowing missing from the record can be spotted. Unregistered borrowing will not show." />
-            <CheckList title="Investors, before any introduction" items={INVESTOR_CHECKS} note="Planned, and simulated today. A specialist provider would hold the documents. Operators only ever see that a check passed." />
+          <div className="mt-8 grid gap-x-12 gap-y-10 sm:grid-cols-2">
+            <CheckList title="Operators, from Companies House" items={OPERATOR_CHECKS} note="Tested with made-up companies so far, not yet connected to live Companies House data. It does not confirm who someone is or how good their projects are." />
+            <CheckList title="Operators, planned" items={PLANNED_OPERATOR_CHECKS} planned note="Simulated in the demonstration. We do not do these checks today." />
+            <CheckList title="Investors, before any introduction" items={INVESTOR_CHECKS} planned note="Planned, and simulated today. A specialist provider would hold the documents. Operators only ever see that a check passed." />
             <CheckList title="The record itself" items={PROTECTIONS} wide />
           </div>
         </div>
       </section>
 
-      <section aria-labelledby="h-price" className="wrap py-16 lg:py-28">
+      <section aria-labelledby="h-price" className="wrap py-12 sm:py-16 lg:py-28">
         <SectionHead id="h-price" title="Free for investors. A flat fee for operators." sub="No commission. No completion fees. No paying for a better score." link={{ href: "/pricing", label: "Full pricing" }} />
-        <ul className="grid gap-px overflow-hidden rounded-[var(--radius-card)] border border-line bg-line sm:grid-cols-2 lg:grid-cols-5">
-          {PLANS.map((p) => (
-            <li key={p.id} className={cx("p-6", p.id === "founding" ? "bg-ink-900 text-white" : "bg-white", p.id === "investor" && "sm:max-lg:col-span-2")}>
+        <ul className="grid gap-px overflow-hidden rounded-[var(--radius-card)] border border-line bg-line sm:grid-cols-2">
+          {PLANS.filter((p) => p.available === "now").map((p) => (
+            <li key={p.id} className={cx("p-6", p.id === "founding" ? "bg-ink-900 text-white" : "bg-white")}>
               <p className="text-sm font-medium">{p.name}</p>
               <p className="num font-display mt-6 text-[2rem] leading-none">
                 {p.monthlyPounds === 0 ? "Free" : `£${p.monthlyPounds}`}
                 {p.monthlyPounds > 0 && <span className={cx("text-sm font-normal tracking-normal", p.id === "founding" ? "text-white/75" : "text-ink-600")}> a month</span>}
               </p>
-              <p className={cx("mt-3 text-sm leading-snug", p.id === "founding" ? "text-white/80" : "text-ink-600")}>{p.id === "founding" ? `First ${FOUNDING_PLACES}, kept while subscribed` : p.who}</p>
+              <p className={cx("mt-3 text-sm leading-snug", p.id === "founding" ? "text-white/80" : "text-ink-600")}>{p.id === "founding" ? `First ${FOUNDING_PLACES} operators. Your price stays at £40 while you stay subscribed.` : p.who}</p>
             </li>
           ))}
         </ul>
       </section>
 
-      <section aria-labelledby="h-faq" className="border-t border-line py-16 lg:py-28">
+      <section aria-labelledby="h-faq" className="border-t border-line py-12 sm:py-16 lg:py-28">
         <div className="wrap grid gap-x-16 gap-y-8 lg:grid-cols-[1fr_2fr]">
           <div className="self-start">
             <h2 id="h-faq" className="font-display text-[2rem] leading-[1.08] text-ink-900 sm:text-[2.6rem]">
@@ -266,7 +277,7 @@ export default function Home() {
 
 function SectionHead({ id, title, sub, link }: { id: string; title: string; sub?: string; link?: { href: string; label: string } }) {
   return (
-    <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
+    <div className="mb-7 flex flex-wrap sm:mb-10 items-end justify-between gap-4">
       <div className="max-w-2xl">
         <h2 id={id} className="font-display text-[2rem] leading-[1.08] text-ink-900 sm:text-[2.6rem]">
           {title}
@@ -297,7 +308,7 @@ function OperatorTable() {
   return (
     <div className="overflow-hidden rounded-[var(--radius-card)] border border-line bg-white shadow-[var(--shadow-card)]">
       <table className="w-full text-sm">
-        <caption className="sr-only">Five fictional operators and their repayment records</caption>
+        <caption className="sr-only">Fictional operators and their repayment records</caption>
         <thead className="max-md:sr-only">
           <tr className="border-b border-line text-left text-xs text-ink-600">
             {["Operator", "Completed", "Repaid on time", "Late", "Defaults", "Open disputes", "Checks", "Reviews"].map((h, i) => (
@@ -318,7 +329,7 @@ function OperatorTable() {
               </span>
             );
             return (
-              <tr key={slug} className="relative border-b border-line/70 transition-colors last:border-b-0 hover:bg-paper max-md:grid max-md:grid-cols-3 max-md:gap-x-3 max-md:gap-y-3 max-md:p-5">
+              <tr key={slug} className={cx("relative border-b border-line/70 transition-colors last:border-b-0 hover:bg-paper max-md:grid-cols-3 max-md:gap-x-3 max-md:gap-y-3 max-md:p-5", PHONE_OPERATORS.includes(slug) ? "max-md:grid" : "max-md:hidden")}>
                 <th scope="row" className="py-4 pl-6 pr-4 text-left font-normal max-md:col-span-3 max-md:p-0">
                   <span className="flex items-center gap-3">
                     <Avatar operator={o} size={38} />
@@ -352,7 +363,7 @@ function OperatorTable() {
                   {name("Open disputes")}
                   {o.disputes.open}
                 </td>
-                <td className={cx(cell, "whitespace-nowrap")}>
+                <td className={cx(cell, "md:whitespace-nowrap")}>
                   {name("Checks")}
                   {level}
                 </td>
@@ -372,7 +383,7 @@ function OperatorTable() {
 function Pathway({ photo, who, title, points, href, cta }: { photo: string; who: string; title: string; points: string[]; href: string; cta: string }) {
   return (
     <article className="lift group relative flex flex-col overflow-hidden rounded-xl border border-line bg-white">
-      <div className="aspect-[16/8] overflow-hidden bg-paper-2">
+      <div className="aspect-[16/8] overflow-hidden bg-paper-2 max-md:hidden">
         <Photo stem={photo} size="lg" sizes="(min-width: 768px) 50vw, 100vw" alt="" />
       </div>
       <div className="flex flex-1 flex-col p-6 sm:p-8">
@@ -394,14 +405,18 @@ function Pathway({ photo, who, title, points, href, cta }: { photo: string; who:
   );
 }
 
-function CheckList({ title, items, note, wide }: { title: string; items: string[]; note?: string; wide?: boolean }) {
+function CheckList({ title, items, note, wide, planned }: { title: string; items: string[]; note?: string; wide?: boolean; planned?: boolean }) {
   return (
     <div className="border-t border-ink-900 pt-5">
       <h4 className="font-semibold text-ink-900">{title}</h4>
       <ul className={cx("mt-4 grid gap-x-4 gap-y-2 text-sm text-ink-700", !wide && "grid-cols-2")}>
         {items.map((i) => (
           <li key={i} className="flex gap-2">
-            <Check size={15} className="mt-0.5 shrink-0 text-ink-500" aria-hidden="true" />
+            {planned ? (
+              <span className="mt-1 h-3 w-3 shrink-0 rounded-full border border-dashed border-ink-400" aria-hidden="true" />
+            ) : (
+              <Check size={15} className="mt-0.5 shrink-0 text-ink-500" aria-hidden="true" />
+            )}
             {i}
           </li>
         ))}

@@ -343,7 +343,12 @@ export type BetaInviteRow = {
   used_at: string | null;
   used_by: string | null;
   revoked_at: string | null;
+  /** The operator whose loan invitation opened this account; null for invitations made by staff. */
+  invited_by: string | null;
+  from_loan: boolean;
 };
+/** A loan waiting for the lender who opened their account with its code (20261223000100). */
+export type LoanInviteRow = { deal_id: string; title: string; from_name: string; expires_at: string };
 // ---- Private beta, part 3 (20261221000230): introductions and document rooms ----
 export type IntroductionStatus = "requested" | "accepted" | "declined" | "withdrawn" | "ended";
 export type IntroductionAction = "accept" | "decline" | "withdraw" | "end";
@@ -553,6 +558,10 @@ export type Database = {
         Args: { p_title: string; p_side: DealParty } & TermsArgs;
         Returns: { deal_id: string; invite_code: string }[];
       };
+      opened_by_loan_invite: { Args: Record<string, never>; Returns: boolean };
+      my_loan_invites: { Args: Record<string, never>; Returns: LoanInviteRow[] };
+      accept_my_loan_invite: { Args: { p_deal_id: string } & TermsArgs; Returns: string };
+      decline_my_loan_invite: { Args: { p_deal_id: string }; Returns: undefined };
       accept_deal_invite: { Args: { p_code: string } & TermsArgs; Returns: string };
       withdraw_deal_invite: { Args: { p_deal_id: string }; Returns: undefined };
       record_deal_terms: { Args: { p_deal_id: string } & TermsArgs; Returns: undefined };

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { diffRoles, isMemberRole, normaliseRoles, resolveActiveRole, rolesRequireAal2 } from "./roles";
+import { diffRoles, isMemberRole, keepsOperatorRole, normaliseRoles, resolveActiveRole, rolesRequireAal2 } from "./roles";
 
 describe("role helpers", () => {
   it("recognises member roles only", () => {
@@ -23,5 +23,13 @@ describe("role helpers", () => {
   it("requires two-step sign-in for operators only", () => {
     expect(rolesRequireAal2(["operator"])).toBe(true);
     expect(rolesRequireAal2(["investor", "builder"])).toBe(false);
+  });
+});
+
+describe("keepsOperatorRole", () => {
+  it("holds on to the operator role once there are loans to show", () => {
+    expect(keepsOperatorRole(["operator"], 1)).toBe(true);
+    expect(keepsOperatorRole(["operator"], 0)).toBe(false);
+    expect(keepsOperatorRole(["investor"], 3)).toBe(false);
   });
 });
