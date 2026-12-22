@@ -11,6 +11,7 @@ async function Content() {
   // Staff only, and only after two-step sign-in (see memberRedirect).
   const { ctx, supabase } = await requireMember("/admin");
   const { count: waiting } = await supabase.from("contact_messages").select("id", { count: "exact", head: true }).eq("status", "open");
+  const { count: problems } = await supabase.from("site_problems").select("route", { count: "exact", head: true }).gte("last_at", new Date(new Date().getTime() - 86_400_000).toISOString());
   return (
     <Card>
       <p className="text-ink-700">Signed in as staff ({ctx.staffRoles.join(", ")}) with two-step sign-in.</p>
@@ -26,6 +27,7 @@ async function Content() {
             ["/admin/messages", `Contact form messages${waiting ? ` (${waiting} to answer)` : ""}`, "Sent through the contact form. Reply by email, then mark them as answered."],
             ["/admin/integrity", "Track record reviews", "Possible connections between the two sides, or unusually fast repayments."],
             ["/admin/invites", "Invitations to the private beta", "Make an invitation code and see which have been used."],
+            ["/admin/problems", `Site problems${problems ? ` (${problems} in the last day)` : ""}`, "Pages and automatic jobs that failed, with the reference people were shown."],
             ["/admin/retention", "Deleting old data", "How long each kind of data is kept, and what is past its period."],
           ].map(([href, title, text]) => (
             <li key={href}>

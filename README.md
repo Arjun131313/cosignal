@@ -86,6 +86,7 @@ See [docs/ROADMAP.md](docs/ROADMAP.md) for what comes next.
 | `/admin/retention` | staff (AAL2) | How long each kind of data is kept and what is past its period (read only) |
 | `/admin/members`, `/admin/members/[id]` | staff (AAL2) | Find a member. Administrators can suspend, lift a suspension and reset two-step sign-in, always with a reason |
 | `/admin/loans`, `/admin/loans/[id]` | staff (AAL2) | Loans with a disputed step, read only and logged, without private messages |
+| `/admin/problems` | staff (AAL2) | Server failures by page and reference, and when the nightly job last worked |
 | `/admin/help` | staff (AAL2) | Answer questions and complaints |
 | `/admin/listings`, `/admin/reports` | staff (AAL2) | Check listings before publishing; answer reports from members |
 | `/app/deals` | investors, operators | Your loan records and their progress |
