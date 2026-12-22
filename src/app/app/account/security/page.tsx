@@ -3,19 +3,25 @@ import { Suspense } from "react";
 import { safeNextPath } from "@/lib/access";
 import { rolesRequireAal2 } from "@/lib/roles";
 import { requireMember } from "@/lib/session";
-import { Card, PageHeader, PageSkeleton } from "@/components/ui";
+import { Card, Notice, PageHeader, PageSkeleton } from "@/components/ui";
 import { MfaPanel } from "./mfa";
 
 export const metadata: Metadata = { title: "Security" };
 
 async function Content({ searchParams }: { searchParams: PageProps<"/app/account/security">["searchParams"] }) {
-  const { ctx } = await requireMember("/app/account/security");
+  const { ctx, supabase } = await requireMember("/app/account/security");
   const sp = await searchParams;
   const next = safeNextPath(typeof sp.next === "string" ? sp.next : undefined, "/app");
+  const { data: codesLeft } = ctx.currentLevel === "aal2" ? await supabase.rpc("two_step_backup_codes_left") : { data: null };
   const required = rolesRequireAal2(ctx.roles) || ctx.staffRoles.length > 0;
   return (
     <Card>
-      <MfaPanel required={required} next={next} />
+      {sp.reset === "1" && ctx.nextLevel !== "aal2" && (
+        <div className="mb-4">
+          <Notice title="Your old authenticator app has been removed">Set up two-step sign-in on your new phone now. If you think someone else has your password, change it as well.</Notice>
+        </div>
+      )}
+      <MfaPanel required={required} next={next} codesLeft={codesLeft} />
     </Card>
   );
 }

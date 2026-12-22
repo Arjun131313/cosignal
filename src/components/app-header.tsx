@@ -20,6 +20,9 @@ export async function AppHeader() {
         {
           items: [
             { href: "/admin", label: "Staff", icon: "dashboard" },
+            { href: "/admin/members", label: "Members", icon: "profile" },
+            { href: "/admin/loans", label: "Disputed loans", icon: "loans" },
+            { href: "/admin/help", label: "Questions and complaints", icon: "help" },
             { href: "/app/account/security", label: "Security", icon: "security" },
           ],
         },
@@ -65,6 +68,7 @@ export async function AppHeader() {
             { href: "/app/profile", label: "Profile", icon: "profile" },
             { href: "/app/account/security", label: "Security", icon: "security" },
             { href: "/app/account/data", label: "Your data", icon: "data" },
+            { href: "/app/help", label: "Help and complaints", icon: "help" },
             { href: "/marketplace", label: "Marketplace demonstration", icon: "external" },
           ],
         },

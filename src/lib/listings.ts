@@ -187,6 +187,12 @@ export function describeNotification(kind: string, targetId: string | null): { t
       return { text: "Staff removed one of your messages about a loan after a report.", href: deal && `${deal}/messages` };
     case "account_closed":
       return { text: "The other side of one of your loans closed their account. The loan record stays.", href: deal };
+    case "help_answered":
+      return { text: "Our staff answered a question or complaint you sent.", href: "/app/help" };
+    case "two_step_reset":
+      return { text: "The authenticator app on your account was removed so you could set up a new one. If this was not you, change your password and tell us.", href: "/app/account/security" };
+    case "suspension_lifted":
+      return { text: "Your account is open again.", href: null };
     case "report_answered":
       return { text: "Staff have looked at something you reported.", href: null };
     default:

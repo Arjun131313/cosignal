@@ -17,6 +17,9 @@ async function Content() {
         <Notice>Every staff action is written to the audit log. Private messages are blocked by the database, except one that a member has reported.</Notice>
         <ul className="mt-5 divide-y divide-line border-y border-line">
           {[
+            ["/admin/help", "Questions and complaints", "What members have asked us, oldest first."],
+            ["/admin/loans", "Disputed loans", "Loans where the two sides disagree about a step."],
+            ["/admin/members", "Members", "Find a member, suspend an account or help with a lost phone."],
             ["/admin/listings", "Listings waiting for checks", "Check wording and completeness before a listing is published."],
             ["/admin/reports", "Reports from members", "Updates, reviews and messages that a member has reported."],
             ["/admin/integrity", "Track record reviews", "Possible connections between the two sides, or unusually fast repayments."],
