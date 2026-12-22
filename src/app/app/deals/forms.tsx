@@ -1,13 +1,13 @@
 "use client";
 
 import { useActionState, useEffect, useRef, useState } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { DealParty } from "@/lib/database.types";
 import type { ActionChoice } from "@/lib/milestones";
 import type { FormState } from "@/lib/validation";
-import { forgetInvite, inviteMessage, useInviteCode } from "@/lib/invite-link";
-import { Button, Field, FormMessage, buttonClass } from "@/components/ui";
+import { forgetInvite, useInviteCode } from "@/lib/invite-link";
+import { Button, Field, FormMessage } from "@/components/ui";
+import { InvitePanel } from "@/components/invite-panel";
 import { createDealAction, joinDealAction, joinInvitedAction, recordMilestoneAction, recordTermsAction, sendMessageAction } from "./actions";
 
 const initial: FormState = {};
@@ -30,7 +30,24 @@ export function NewDealForm({ sides }: { sides: DealParty[] }) {
   const [state, action, pending] = useActionState(createDealAction, initial);
   const v = state.values ?? {};
   const e = state.fieldErrors ?? {};
-  if (state.ok && state.inviteCode) return <InviteCodePanel code={state.inviteCode} fromOperator={v.side === "operator"} href={state.redirectTo ?? "/app/deals"} />;
+  if (state.ok && state.inviteCode) {
+    const fromOperator = v.side === "operator";
+    return (
+      <InvitePanel
+        code={state.inviteCode}
+        what="loan"
+        days={14}
+        withLink={fromOperator}
+        intro={
+          fromOperator
+            ? "Loan record started. Send your lender the invitation privately, for example by text or email. It opens a free account for them if they need one, and takes them to this loan."
+            : "Loan record started. Send this code to the operator privately, for example by text or email. If they are not a member yet, they also need an invitation from us."
+        }
+        href={state.redirectTo ?? "/app/deals"}
+        hrefLabel="Go to the record"
+      />
+    );
+  }
   return (
     <form action={action} noValidate className="grid gap-5" aria-label="Start a loan record">
       <FormMessage ok={state.ok} message={state.message} />
@@ -50,42 +67,6 @@ export function NewDealForm({ sides }: { sides: DealParty[] }) {
         {pending ? "Starting…" : "Start the record and get a code"}
       </Button>
     </form>
-  );
-}
-
-function InviteCodePanel({ code, fromOperator, href }: { code: string; fromOperator: boolean; href: string }) {
-  const [copied, setCopied] = useState<"link" | "code" | null>(null);
-  const copy = async (what: "link" | "code") => {
-    await navigator.clipboard?.writeText(what === "code" ? code : inviteMessage(window.location.origin, code));
-    setCopied(what);
-  };
-  return (
-    <div className="grid gap-4" data-testid="invite-code-panel">
-      <p role="status" className="rounded-lg bg-signal-50 px-3 py-2 text-sm text-signal-700">
-        {fromOperator
-          ? "Loan record started. Send your lender the invitation privately, for example by text or email. It opens a free account for them if they need one, and takes them to this loan."
-          : "Loan record started. Send this code to the operator privately, for example by text or email. If they are not a member yet, they also need an invitation from us."}
-      </p>
-      <p className="rounded-lg border border-dashed border-ink-300 bg-paper px-4 py-6 text-center font-mono text-2xl tracking-[0.18em] text-ink-900 sm:text-3xl" data-testid="invite-code">
-        {code}
-      </p>
-      <p className="text-sm text-ink-700">
-        This is the only time we show the code: we keep only a scrambled copy. It works for one person and expires in 14 days. Check you are sending it to the right one. If it is lost, withdraw the record and start again.
-      </p>
-      <div className="flex flex-wrap gap-2">
-        {fromOperator && (
-          <Button type="button" onClick={() => copy("link")}>
-            {copied === "link" ? "Copied" : "Copy the invitation"}
-          </Button>
-        )}
-        <Button type="button" variant="secondary" onClick={() => copy("code")}>
-          {copied === "code" ? "Copied" : "Copy only the code"}
-        </Button>
-        <Link href={href} className={buttonClass(fromOperator ? "ghost" : "primary")}>
-          Go to the record
-        </Link>
-      </div>
-    </div>
   );
 }
 

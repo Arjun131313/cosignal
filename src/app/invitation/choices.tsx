@@ -5,7 +5,7 @@ import { useInviteCode } from "@/lib/invite-link";
 import { buttonClass } from "@/components/ui";
 
 /** Both routes pick the code up again from this browser tab, so nobody has to copy it. */
-export function InvitationChoices() {
+export function InvitationChoices({ joinHref = "/app/deals/join" }: { joinHref?: "/app/deals/join" | "/app/past-loans/open" }) {
   const code = useInviteCode();
   return (
     <div className="grid gap-4 rounded-[var(--radius-card)] border border-line bg-white p-6">
@@ -20,7 +20,7 @@ export function InvitationChoices() {
       <Link href="/sign-up" className={buttonClass("primary", "lg")}>
         Create a free account
       </Link>
-      <Link href="/app/deals/join" className={buttonClass("secondary", "lg")}>
+      <Link href={joinHref} className={buttonClass("secondary", "lg")}>
         I already have an account
       </Link>
     </div>

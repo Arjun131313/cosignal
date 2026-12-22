@@ -13,6 +13,7 @@ export const EXPORT_SECTIONS: readonly [key: string, heading: string][] = [
   ["unlinked_companies", "Companies you unlinked that we still hold on file"],
   ["checks", "Results of checks"],
   ["loan_records", "Loan records"],
+  ["past_loans", "Past loans"],
   ["loan_invitations_waiting", "Loans waiting for you to join"],
   ["accounts_opened_by_your_invitations", "When people opened accounts with your loan invitations"],
   ["track_record_links", "Track record links you made"],

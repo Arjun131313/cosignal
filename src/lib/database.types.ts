@@ -38,7 +38,7 @@ export type ProfileRow = {
   updated_at: string;
 };
 
-export type RetentionKind = "loan_records" | "loan_records_negative" | "introductions" | "checks" | "reports" | "audit_log" | "notifications" | "invitations" | "pilot_list" | "contact_messages";
+export type RetentionKind = "loan_records" | "loan_records_negative" | "introductions" | "checks" | "reports" | "audit_log" | "notifications" | "invitations" | "pilot_list" | "contact_messages" | "past_loans";
 export type RetentionPreviewRow = { kind: RetentionKind; keep_for: string | null; enabled: boolean; due: number | null };
 export type ClosingSummaryRow = { loan_records: number; open_loans: number; unaccepted_records: number; introductions: number; listings: number; files: number };
 
@@ -349,6 +349,45 @@ export type BetaInviteRow = {
 };
 /** A loan waiting for the lender who opened their account with its code (20261223000100). */
 export type LoanInviteRow = { deal_id: string; title: string; from_name: string; expires_at: string };
+// ---- Past loans (20261223000110) ----
+export type PastLoanOutcome = "repaid" | "not_repaid" | "not_recognised";
+export type PastLoanState = "self_reported" | "both" | "differ" | "review";
+export type PastLoanResult = "repaid_by_due" | "repaid_late" | "not_repaid";
+/** The other side's answer and the result are null for a lender who has not answered yet. */
+export type MyPastLoanRow = {
+  group_id: string;
+  my_side: DealParty;
+  label: string | null;
+  other_name: string | null;
+  joined: boolean;
+  answered_any: boolean;
+  code_expires_at: string | null;
+  added_at: string;
+  loan_id: string;
+  title: string;
+  amount_pounds: number;
+  start_on: string;
+  due_on: string;
+  my_outcome: PastLoanOutcome | null;
+  my_repaid_on: string | null;
+  their_outcome: PastLoanOutcome | null;
+  their_repaid_on: string | null;
+  state: PastLoanState;
+  result: PastLoanResult | null;
+  changes: number;
+};
+export type SharedPastLoanRow = { amount_pounds: number; start_month: string; due_month: string; state: PastLoanState; result: PastLoanResult };
+export type PastLoanLinkRow = {
+  group_id: string;
+  kind: "lender_is_officer" | "shared_surname";
+  operator_name: string;
+  investor_name: string;
+  loans: number;
+  joined_at: string;
+  outcome: "cleared" | "upheld" | null;
+  reason: string | null;
+  decided_at: string | null;
+};
 // ---- Private beta, part 3 (20261221000230): introductions and document rooms ----
 export type IntroductionStatus = "requested" | "accepted" | "declined" | "withdrawn" | "ended";
 export type IntroductionAction = "accept" | "decline" | "withdraw" | "end";
@@ -521,6 +560,18 @@ export type Database = {
         Returns: { deal_id: string; invite_code: string }[];
       };
       opened_by_loan_invite: { Args: Record<string, never>; Returns: boolean };
+      add_past_loans: {
+        Args: { p_label: string; p_loans: { title: string; amount: number; start_on: string; due_on: string; outcome: "repaid" | "not_repaid"; repaid_on: string | null }[] };
+        Returns: { group_id: string; invite_code: string }[];
+      };
+      renew_past_loans_code: { Args: { p_group_id: string }; Returns: string };
+      remove_past_loans: { Args: { p_group_id: string }; Returns: undefined };
+      open_past_loans: { Args: { p_code: string }; Returns: string };
+      answer_past_loan: { Args: { p_loan_id: string; p_outcome: PastLoanOutcome; p_repaid_on: string | null }; Returns: undefined };
+      my_past_loans: { Args: Record<string, never>; Returns: MyPastLoanRow[] };
+      past_loans_for_share: { Args: { p_token: string }; Returns: SharedPastLoanRow[] };
+      past_loan_links: { Args: Record<string, never>; Returns: PastLoanLinkRow[] };
+      decide_past_loan_link: { Args: { p_group_id: string; p_outcome: "cleared" | "upheld"; p_reason: string }; Returns: undefined };
       my_loan_invites: { Args: Record<string, never>; Returns: LoanInviteRow[] };
       accept_my_loan_invite: { Args: { p_deal_id: string } & TermsArgs; Returns: string };
       decline_my_loan_invite: { Args: { p_deal_id: string }; Returns: undefined };

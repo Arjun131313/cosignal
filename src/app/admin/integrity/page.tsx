@@ -5,7 +5,7 @@ import { formatDateTime } from "@/lib/format";
 import { FLAG_LABELS } from "@/lib/integrity";
 import { requireMember } from "@/lib/session";
 import { Button, Card, Notice, PageHeader, PageSkeleton, cx } from "@/components/ui";
-import { reviewFlagAction } from "./actions";
+import { decidePastLoansAction, reviewFlagAction } from "./actions";
 
 export const metadata: Metadata = { title: "Track record reviews" };
 
@@ -21,6 +21,7 @@ async function Content({ searchParams }: { searchParams: Promise<Record<string, 
   const done = typeof sp.done === "string" ? MESSAGES[sp.done] : undefined;
   const error = typeof sp.error === "string" ? ERRORS[sp.error] : undefined;
   const { data, error: loadError } = await supabase.rpc("integrity_queue");
+  const { data: links } = await supabase.rpc("past_loan_links");
   const rows = data ?? [];
   const open = rows.filter((r) => r.outcome === null);
   const reviewed = rows.filter((r) => r.outcome !== null);
@@ -90,6 +91,44 @@ async function Content({ searchParams }: { searchParams: Promise<Record<string, 
           </Card>
         ))}
       </section>
+      {links && links.length > 0 && (
+        <section aria-labelledby="past-h" className="grid gap-3">
+          <h2 id="past-h" className="font-semibold text-ink-900">
+            Past loans between people who may be connected ({links.filter((l) => !l.outcome).length} to review)
+          </h2>
+          {links.map((l) => (
+            <Card key={l.group_id} className="text-sm">
+              <p className="font-semibold text-ink-900">
+                {l.operator_name} and {l.investor_name}, {Number(l.loans) === 1 ? "one past loan" : `${l.loans} past loans`}
+              </p>
+              <p className="mt-1 text-ink-700">
+                {l.kind === "lender_is_officer" ? "One of them has the same name as a current officer of the other's company." : "They share a surname. That is common and often means nothing."}
+              </p>
+              {l.outcome ? (
+                <p className="mt-2 text-ink-700">
+                  <span className="font-semibold">{l.outcome === "upheld" ? "Kept under review" : "Cleared"}</span> {l.decided_at ? formatDateTime(l.decided_at) : ""}: {l.reason}
+                </p>
+              ) : (
+                <form action={decidePastLoansAction} className="mt-3 grid gap-2">
+                  <input type="hidden" name="groupId" value={l.group_id} />
+                  <label className="font-medium text-ink-800" htmlFor={`past-${l.group_id}`}>
+                    Reason (kept permanently)
+                  </label>
+                  <textarea id={`past-${l.group_id}`} name="reason" required minLength={5} maxLength={1000} rows={2} className="rounded-lg border border-line bg-white px-3 py-2" />
+                  <div className="flex flex-wrap gap-2">
+                    <Button type="submit" name="outcome" value="cleared" size="sm">
+                      Clear: count as confirmed by both
+                    </Button>
+                    <Button type="submit" name="outcome" value="upheld" variant="danger" size="sm">
+                      Keep under review
+                    </Button>
+                  </div>
+                </form>
+              )}
+            </Card>
+          ))}
+        </section>
+      )}
       <p className="text-sm">
         <Link href="/admin" className="underline">
           Back to the staff console

@@ -8,8 +8,21 @@ export async function LoanInvites() {
   const { supabase, ctx } = await requireMember("/app");
   if (!ctx.roles.includes("investor")) return null;
   const { data } = await supabase.rpc("my_loan_invites");
-  if (!data?.length) return null;
+  const { data: past } = await supabase.rpc("my_past_loans");
+  const unanswered = (past ?? []).filter((l) => l.my_side === "investor" && !l.my_outcome);
+  const pastCard = unanswered.length > 0 && (
+    <Card className="mb-6 border-ink-900">
+      <SectionTitle>{unanswered.length === 1 ? "One past loan needs your answer" : `${unanswered.length} past loans need your answer`}</SectionTitle>
+      <p className="text-sm text-ink-700">{unanswered[0].other_name || "An operator"} says you lent to them. Tell us whether each loan was repaid, and when.</p>
+      <Link href="/app/past-loans" className={buttonClass("primary", "md", "mt-4")}>
+        Answer now
+      </Link>
+    </Card>
+  );
+  if (!data?.length) return pastCard || null;
   return (
+    <>
+    {pastCard}
     <Card className="mb-6 border-ink-900">
       <SectionTitle>{data.length === 1 ? "A loan is waiting for you" : `${data.length} loans are waiting for you`}</SectionTitle>
       <ul className="divide-y divide-line" aria-label="Loans waiting for you">
@@ -28,5 +41,6 @@ export async function LoanInvites() {
         ))}
       </ul>
     </Card>
+    </>
   );
 }

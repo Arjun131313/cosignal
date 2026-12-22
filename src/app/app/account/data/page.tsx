@@ -56,6 +56,7 @@ async function Content() {
                   "Your name, country, town, bio, email address, password and two-step sign-in.",
                   "Your company link, business details, check results, preferences, answers about yourself as an investor, notifications, track record links and any loan invitation still waiting for you.",
                   "Your past projects and their photos.",
+                  "Past loans you added that the lender has not answered, and your private notes of who each lender is.",
                   "Messages you sent us through the contact form, answered or not.",
                   ...(s.unaccepted_records ? [`${count(s.unaccepted_records, "loan record")} nobody else joined.`] : []),
                   ...(s.listings ? [`Your ${count(s.listings, "listing")} and ${count(s.files, "file")}. If someone has an introduction about a listing, its title, town, property details, figures and history are kept for them, without your name.`] : []),
@@ -69,6 +70,7 @@ async function Content() {
                   s.loan_records
                     ? `${count(s.loan_records, "loan record")} you share with someone else, with the terms, milestones, delays, disputes, updates, reviews and messages. It is their record too. It shows “Former member” in place of your name, though anything typed into a note or message stays as written.`
                     : "Loan records you share with someone else. You have none.",
+                  "Past loans both sides have answered, with every answer, without your name.",
                   ...(s.introductions ? [`Messages in your ${count(s.introductions, "introduction")}, for the other person. Open introductions end.`] : []),
                   `The log of actions on your account, so ${BRAND} can answer questions about what happened. It does not show your name, but it keeps the number of any company you checked and any reason staff typed.`,
                   "Reports you made or that were made about you, including words quoted in them, and our staff's notes on reports and loan checks. Your name is taken off the reports you made, but anything typed stays as written.",

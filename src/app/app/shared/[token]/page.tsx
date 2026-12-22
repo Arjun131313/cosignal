@@ -5,6 +5,7 @@ import { Building2, MapPin } from "lucide-react";
 import { formatDate } from "@/lib/format";
 import { requireMember } from "@/lib/session";
 import { isShareToken, loansFromShared, recordGaps, sharedTotals } from "@/lib/track-record";
+import { PastLoansCard } from "@/components/past-loans";
 import { BasisBar, GapsNotice, LoanHistoryTable, RecordFigures, RepaidChartCard } from "@/components/track-record";
 import { Card, Notice, PageSkeleton, SectionTitle } from "@/components/ui";
 
@@ -24,6 +25,7 @@ async function Content({ params }: { params: PageProps<"/app/shared/[token]">["p
   if (!isShareToken(token)) return <NotFound />;
   const { data: rows, error } = await supabase.rpc("track_record_for_share", { p_token: token });
   if (error || !rows) return <NotFound />;
+  const { data: past } = await supabase.rpc("past_loans_for_share", { p_token: token });
   const operatorId = rows[0]?.operator_id;
   const { data: op } = operatorId
     ? await supabase.from("operator_public_profiles").select("*").eq("id", operatorId).maybeSingle()
@@ -90,6 +92,11 @@ async function Content({ params }: { params: PageProps<"/app/shared/[token]">["p
             <LoanHistoryTable loans={loans} monthOnly />
             <p className="mt-4 text-xs text-ink-500">Amounts are rounded to the nearest £5,000 (never below £5,000) and dates to the month. Lenders and interest rates are never shown.</p>
           </Card>
+        </div>
+      )}
+      {past && past.length > 0 && (
+        <div className="mt-6">
+          <PastLoansCard monthOnly loans={past.map((l) => ({ amount: Number(l.amount_pounds), start: l.start_month, due: l.due_month, state: l.state, result: l.result }))} />
         </div>
       )}
     </>
