@@ -28,7 +28,7 @@ export const LIVE_TODAY = [
   "Record a loan you have agreed privately and invite the other side",
   "Confirm each milestone with two keys, so disputes show as disputed",
   "Message the other side about a loan",
-  "Repayment calendar, reminders and monthly reports",
+  "Repayment calendar, due dates for your own calendar app and monthly reports",
   "A track record you can share with signed-in members",
 ] as const;
 
@@ -45,3 +45,6 @@ export const DEMONSTRATION_NOTE =
 
 /** The sign-up acknowledgement. Covers both what is live and what is a demonstration. */
 export const SIGN_UP_ACKNOWLEDGEMENT = `I understand the marketplace is a demonstration with fictional data and introductions are not live yet. Today I can record loans and milestones I have agreed privately. ${BRAND} never holds or moves money and does not give advice.`;
+
+/** Shown beside every button that leads to sign-up, so nobody meets the invitation code by surprise. */
+export const BETA_NOTE = "Accounts are by invitation only for now, so you need an invitation code to create one.";

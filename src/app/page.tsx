@@ -15,8 +15,9 @@ import { TwoKeys } from "@/components/two-keys";
 import { buttonClass, cx } from "@/components/ui";
 import { DiscoveryWaitlistForm } from "./discover/forms";
 
-/** Clean records and difficult ones, side by side. */
+/** Clean records and difficult ones, side by side. Phones show the three in PHONE_OPERATORS, still a mix of both. */
 const FEATURED_OPERATORS = ["fernhollow", "larchmere", "ashgrove-vale", "harbourline", "brackenwold"];
+const PHONE_OPERATORS = ["fernhollow", "harbourline", "brackenwold"];
 
 const OPERATOR_CHECKS = ["Identity", "Companies House", "Directorships", "Insolvency", "Project evidence", "Repayment evidence", "References", "Registered charges"];
 const INVESTOR_CHECKS = ["Identity", "Email and phone", "Country of residence", "Declared capital", "Proof of funds", "Preferences", "Investor category (self-declared)"];
@@ -81,6 +82,12 @@ export default function Home() {
             <Link href="/for-operators" className={buttonClass("secondary", "lg")}>
               I&rsquo;m an operator
             </Link>
+            <p className="w-full text-ink-600">
+              Already have private lenders?{" "}
+              <Link href="/for-operators#today" className="font-semibold text-ink-900 underline decoration-ink-300 underline-offset-4 hover:decoration-ink-900">
+                See what works for your own loans today
+              </Link>
+            </p>
           </div>
         </div>
         <div className="relative">
@@ -101,7 +108,7 @@ export default function Home() {
 
       {/* The demonstration in numbers, each with how it is counted. */}
       <section aria-label="The demonstration in numbers" className="border-b border-line">
-        <dl className="wrap grid grid-cols-2 gap-x-8 gap-y-8 py-12 lg:grid-cols-[1fr_1fr_1.4fr_1.6fr]">
+        <dl className="wrap grid grid-cols-2 gap-x-8 gap-y-8 py-10 sm:py-12 lg:grid-cols-[1fr_1fr_1.4fr_1.6fr]">
           <Stat label="Operators" value={String(OPERATORS.length)} note="Every one fictional" />
           <Stat label="Developments" value={String(DEVELOPMENTS.length)} note="Every one fictional" />
           <Stat label="Repaid, confirmed by both" value={compactPounds(repaidBoth)} note="The operator and the investor each confirmed it" />
@@ -109,12 +116,12 @@ export default function Home() {
         </dl>
       </section>
 
-      <section aria-labelledby="h-try" className="wrap py-16 lg:py-28">
+      <section aria-labelledby="h-try" className="wrap py-12 sm:py-16 lg:py-28">
         <SectionHead id="h-try" title="Browse the marketplace" sub="Each listing shows the costs, the funding sought, loan to value, what happens if values fall, and the risks. Never a rate." />
         <MarketplaceTeaser />
       </section>
 
-      <section aria-labelledby="h-ops" className="border-y border-line bg-paper py-16 lg:py-28">
+      <section aria-labelledby="h-ops" className="border-y border-line bg-paper py-12 sm:py-16 lg:py-28">
         <div className="wrap">
           <SectionHead
             id="h-ops"
@@ -126,12 +133,12 @@ export default function Home() {
         </div>
       </section>
 
-      <section id="how" aria-labelledby="h-how" className="wrap py-16 lg:py-28">
+      <section id="how" aria-labelledby="h-how" className="wrap py-12 sm:py-16 lg:py-28">
         <SectionHead id="h-how" title="How it works" sub="From a first look to the final repayment, on one record." />
         <JourneySteps />
       </section>
 
-      <section aria-labelledby="h-paths" className="wrap pb-16 lg:pb-28">
+      <section aria-labelledby="h-paths" className="wrap pb-12 sm:pb-16 lg:pb-28">
         <h2 id="h-paths" className="sr-only">
           Two ways in
         </h2>
@@ -155,7 +162,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section id="checks" aria-labelledby="h-checks" className="border-y border-line bg-paper py-16 lg:py-28">
+      <section id="checks" aria-labelledby="h-checks" className="border-y border-line bg-paper py-12 sm:py-16 lg:py-28">
         <div className="wrap">
           <SectionHead id="h-checks" title="Every figure says how we know it" sub="Three kinds of figure, shown beside every number and never blended into one total." />
           <ul className="grid gap-px overflow-hidden rounded-[var(--radius-card)] border border-line bg-line lg:grid-cols-3">
@@ -181,23 +188,23 @@ export default function Home() {
         </div>
       </section>
 
-      <section aria-labelledby="h-price" className="wrap py-16 lg:py-28">
+      <section aria-labelledby="h-price" className="wrap py-12 sm:py-16 lg:py-28">
         <SectionHead id="h-price" title="Free for investors. A flat fee for operators." sub="No commission. No completion fees. No paying for a better score." link={{ href: "/pricing", label: "Full pricing" }} />
-        <ul className="grid gap-px overflow-hidden rounded-[var(--radius-card)] border border-line bg-line sm:grid-cols-2 lg:grid-cols-5">
-          {PLANS.map((p) => (
-            <li key={p.id} className={cx("p-6", p.id === "founding" ? "bg-ink-900 text-white" : "bg-white", p.id === "investor" && "sm:max-lg:col-span-2")}>
+        <ul className="grid gap-px overflow-hidden rounded-[var(--radius-card)] border border-line bg-line sm:grid-cols-2">
+          {PLANS.filter((p) => p.available === "now").map((p) => (
+            <li key={p.id} className={cx("p-6", p.id === "founding" ? "bg-ink-900 text-white" : "bg-white")}>
               <p className="text-sm font-medium">{p.name}</p>
               <p className="num font-display mt-6 text-[2rem] leading-none">
                 {p.monthlyPounds === 0 ? "Free" : `£${p.monthlyPounds}`}
                 {p.monthlyPounds > 0 && <span className={cx("text-sm font-normal tracking-normal", p.id === "founding" ? "text-white/75" : "text-ink-600")}> a month</span>}
               </p>
-              <p className={cx("mt-3 text-sm leading-snug", p.id === "founding" ? "text-white/80" : "text-ink-600")}>{p.id === "founding" ? `First ${FOUNDING_PLACES}, kept while subscribed` : p.who}</p>
+              <p className={cx("mt-3 text-sm leading-snug", p.id === "founding" ? "text-white/80" : "text-ink-600")}>{p.id === "founding" ? `First ${FOUNDING_PLACES} operators. Your price stays at £40 while you stay subscribed.` : p.who}</p>
             </li>
           ))}
         </ul>
       </section>
 
-      <section aria-labelledby="h-faq" className="border-t border-line py-16 lg:py-28">
+      <section aria-labelledby="h-faq" className="border-t border-line py-12 sm:py-16 lg:py-28">
         <div className="wrap grid gap-x-16 gap-y-8 lg:grid-cols-[1fr_2fr]">
           <div className="self-start">
             <h2 id="h-faq" className="font-display text-[2rem] leading-[1.08] text-ink-900 sm:text-[2.6rem]">
@@ -266,7 +273,7 @@ export default function Home() {
 
 function SectionHead({ id, title, sub, link }: { id: string; title: string; sub?: string; link?: { href: string; label: string } }) {
   return (
-    <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
+    <div className="mb-7 flex flex-wrap sm:mb-10 items-end justify-between gap-4">
       <div className="max-w-2xl">
         <h2 id={id} className="font-display text-[2rem] leading-[1.08] text-ink-900 sm:text-[2.6rem]">
           {title}
@@ -297,7 +304,7 @@ function OperatorTable() {
   return (
     <div className="overflow-hidden rounded-[var(--radius-card)] border border-line bg-white shadow-[var(--shadow-card)]">
       <table className="w-full text-sm">
-        <caption className="sr-only">Five fictional operators and their repayment records</caption>
+        <caption className="sr-only">Fictional operators and their repayment records</caption>
         <thead className="max-md:sr-only">
           <tr className="border-b border-line text-left text-xs text-ink-600">
             {["Operator", "Completed", "Repaid on time", "Late", "Defaults", "Open disputes", "Checks", "Reviews"].map((h, i) => (
@@ -318,7 +325,7 @@ function OperatorTable() {
               </span>
             );
             return (
-              <tr key={slug} className="relative border-b border-line/70 transition-colors last:border-b-0 hover:bg-paper max-md:grid max-md:grid-cols-3 max-md:gap-x-3 max-md:gap-y-3 max-md:p-5">
+              <tr key={slug} className={cx("relative border-b border-line/70 transition-colors last:border-b-0 hover:bg-paper max-md:grid-cols-3 max-md:gap-x-3 max-md:gap-y-3 max-md:p-5", PHONE_OPERATORS.includes(slug) ? "max-md:grid" : "max-md:hidden")}>
                 <th scope="row" className="py-4 pl-6 pr-4 text-left font-normal max-md:col-span-3 max-md:p-0">
                   <span className="flex items-center gap-3">
                     <Avatar operator={o} size={38} />
@@ -352,7 +359,7 @@ function OperatorTable() {
                   {name("Open disputes")}
                   {o.disputes.open}
                 </td>
-                <td className={cx(cell, "whitespace-nowrap")}>
+                <td className={cx(cell, "md:whitespace-nowrap")}>
                   {name("Checks")}
                   {level}
                 </td>
@@ -372,7 +379,7 @@ function OperatorTable() {
 function Pathway({ photo, who, title, points, href, cta }: { photo: string; who: string; title: string; points: string[]; href: string; cta: string }) {
   return (
     <article className="lift group relative flex flex-col overflow-hidden rounded-xl border border-line bg-white">
-      <div className="aspect-[16/8] overflow-hidden bg-paper-2">
+      <div className="aspect-[16/8] overflow-hidden bg-paper-2 max-md:hidden">
         <Photo stem={photo} size="lg" sizes="(min-width: 768px) 50vw, 100vw" alt="" />
       </div>
       <div className="flex flex-1 flex-col p-6 sm:p-8">
