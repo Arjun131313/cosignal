@@ -83,7 +83,7 @@ async function Content({ searchParams }: PageProps<"/app/lending/summary">) {
         </Card>
       ) : (
         <Card className="border-dashed text-center">
-          <p className="font-semibold text-ink-900">Nothing received in this tax year</p>
+          <p className="font-semibold text-ink-900">No payments noted for this tax year</p>
           <p className="mt-1 text-sm text-ink-700">Add payments you received on your lending page and they appear here.</p>
         </Card>
       )}

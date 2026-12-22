@@ -7,7 +7,7 @@ import { byOperator, formatPence, taxYear, taxYearLabel, yearSummary } from "@/l
 import { summarise } from "@/lib/repayments";
 import { requireMember } from "@/lib/session";
 import { ActionForm } from "@/components/action-form";
-import { RECORD_ONLY_NOTE, TonePill } from "@/components/deal-ui";
+import { TonePill } from "@/components/deal-ui";
 import { Kpi, KpiStrip } from "@/components/market/dashboard";
 import { RepaymentCalendar, RepaymentTable } from "@/components/repayment-ui";
 import { Button, Card, Field, Notice, PageHeader, PageSkeleton, SectionTitle, buttonClass } from "@/components/ui";
@@ -38,7 +38,7 @@ async function Content() {
       </>
     );
   }
-  if (!rows.length) {
+  if (!rows.length && !receipts.length) {
     return (
       <>
         {header}
@@ -86,6 +86,7 @@ async function Content() {
         <Card>
           <SectionTitle>By operator</SectionTitle>
           <ul className="divide-y divide-line" aria-label="Your lending by operator">
+            {groups.length === 0 && <li className="text-sm text-ink-700">No open loan records. Your payment notes are below.</li>}
             {groups.map((g) => (
               <li key={g.key} className="grid gap-1 py-4 text-sm first:pt-0 last:pb-0 sm:grid-cols-[1fr_auto] sm:gap-4">
                 <div>
@@ -96,7 +97,7 @@ async function Content() {
                   </p>
                   <p className="mt-0.5 text-ink-700">
                     {count(g.loans)}
-                    {g.nextDue ? `, next due ${formatDate(g.nextDue)}` : ", all confirmed as repaid"}
+                    {g.nextDue ? (g.nextDue < today ? `, repayment due ${formatDate(g.nextDue)} is not confirmed` : `, next due ${formatDate(g.nextDue)}`) : ", all confirmed as repaid"}
                   </p>
                   {!g.joined && (
                     <details className="mt-2">
@@ -108,7 +109,7 @@ async function Content() {
                             Operator for {about(id).title}
                             <input name="operatorName" defaultValue={typed.get(id) ?? ""} maxLength={120} autoComplete="off" className="rounded-lg border border-ink-200 px-3 py-2 font-normal" />
                           </label>
-                          <p className="text-ink-500">Only you see this. It is replaced by their name once they join.</p>
+                          <p className="text-ink-500">Only you see this. Leave it empty to take it off. It is deleted once they join, and their own name shows instead.</p>
                           <div>
                             <Button type="submit" variant="secondary" size="sm">
                               Save name
@@ -196,7 +197,7 @@ async function Content() {
             </Link>
           </p>
         </Card>
-        <Notice>{RECORD_ONLY_NOTE}</Notice>
+        <Notice>We never hold or move money, set rates or sign anything. Loans the operator has not joined, and your payment notes, are your own record only.</Notice>
       </div>
     </>
   );

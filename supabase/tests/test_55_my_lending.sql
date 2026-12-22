@@ -16,6 +16,10 @@ select tests.throws('insert into public.lender_receipts (deal_id, lender_id, rec
 select tests.ok(jsonb_array_length(public.export_my_data() -> 'payments_received') = 1, 'in a copy of your data');
 select tests.ok((select outcome = 'overdue' from public.my_repayments() where deal_id = current_setting('t.d')::uuid), 'the loan record itself does not count it');
 
+select public.name_my_operator(current_setting('t.d')::uuid, ' ');
+select tests.ok((select count(*) from public.lender_loan_names) = 0, 'an empty name takes it off');
+select public.name_my_operator(current_setting('t.d')::uuid, 'Fictional Homes Ltd');
+
 select pg_temp.act('c3');
 select public.accept_deal_invite(current_setting('t.c'), 20000, 8, 6, (current_date - 300)::date);
 select tests.ok((select count(*) from public.lender_receipts) + (select count(*) from public.lender_loan_names) = 0, 'the operator sees neither');
@@ -24,6 +28,7 @@ select tests.throws(format('select public.remove_lender_receipt(%L)', current_se
 select tests.ok(jsonb_array_length(public.export_my_data() -> 'payments_received') = 0, 'or export one');
 
 select pg_temp.act('a1');
+select tests.ok((select count(*) from public.lender_loan_names) = 0, 'the typed name goes once they join');
 select public.remove_lender_receipt(current_setting('t.r')::uuid);
 select public.add_lender_receipt(current_setting('t.d')::uuid, current_date, 100, 0);
 reset role;

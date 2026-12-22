@@ -28,6 +28,6 @@ describe("my lending", () => {
   it("adds up one tax year and makes a file a spreadsheet cannot run", () => {
     const s = yearSummary([paid("a", "2026-05-01", 0, 5025), paid("a", "2026-12-01", 100000, 0), paid("a", "2026-04-05", 999, 0)], 2026, () => ({ title: "=SUM(A1), the loan", operator: null }));
     expect(s).toMatchObject({ capital: 100000, interest: 5025 });
-    expect(yearCsv(s).split("\r\n")[1]).toBe(`1 May 2026,"'=SUM(A1), the loan",,0.00,50.25`);
+    expect(yearCsv(s).split("\r\n")[1]).toBe(`1 May 2026,"'=SUM(A1), the loan",,0.00,50.25,"Investor's own note, not checked"`);
   });
 });

@@ -81,6 +81,6 @@ function cell(v: string): string {
 }
 
 export function yearCsv(summary: ReturnType<typeof yearSummary>): string {
-  const rows = summary.loans.flatMap((l) => l.payments.map((p) => [formatDate(p.received_on), l.title, l.operator ?? "", (p.capital_pence / 100).toFixed(2), (p.interest_pence / 100).toFixed(2)]));
-  return `\uFEFF${[["Date received", "Loan", "Operator", "Capital (£)", "Interest (£)"], ...rows].map((r) => r.map(cell).join(",")).join("\r\n")}\r\n`;
+  const rows = summary.loans.flatMap((l) => l.payments.map((p) => [formatDate(p.received_on), l.title, l.operator ?? "", (p.capital_pence / 100).toFixed(2), (p.interest_pence / 100).toFixed(2), "Investor's own note, not checked"]));
+  return `\uFEFF${[["Date received", "Loan", "Operator", "Capital (£)", "Interest (£)", "Source"], ...rows].map((r) => r.map(cell).join(",")).join("\r\n")}\r\n`;
 }

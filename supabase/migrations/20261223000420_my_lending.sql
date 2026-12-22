@@ -56,6 +56,10 @@ declare words text := btrim(coalesce(p_name, ''));
 begin
   if not public.strong_session() then raise exception 'sign in required' using errcode = '42501'; end if;
   perform public.my_lent_loan(p_deal_id);
+  if words = '' then
+    delete from public.lender_loan_names n where n.deal_id = p_deal_id and n.lender_id = auth.uid();
+    return;
+  end if;
   if char_length(words) not between 2 and 120 then raise exception 'enter a name of 2 to 120 characters' using errcode = '22023'; end if;
   insert into public.lender_loan_names (deal_id, lender_id, operator_name) values (p_deal_id, auth.uid(), words)
   on conflict (deal_id) do update set operator_name = excluded.operator_name;
@@ -79,7 +83,7 @@ begin
   if p_capital_pence is null or p_interest_pence is null or p_capital_pence not between 0 and 10000000000 or p_interest_pence not between 0 and 10000000000 or p_capital_pence + p_interest_pence = 0 then
     raise exception 'enter what you received, as capital, interest or both' using errcode = '22023';
   end if;
-  if (select count(*) from public.lender_receipts r where r.deal_id = p_deal_id) >= 200 then raise exception 'too many payments on one loan' using errcode = '54000'; end if;
+  if (select count(*) from public.lender_receipts r where r.deal_id = p_deal_id) >= 200 then raise exception 'you can note up to 200 payments on one loan' using errcode = '54000'; end if;
   insert into public.lender_receipts (deal_id, lender_id, received_on, capital_pence, interest_pence)
   values (p_deal_id, auth.uid(), p_received_on, p_capital_pence, p_interest_pence) returning id into new_id;
   perform public.write_audit('lending.receipt_added', 'deal:' || p_deal_id, null);
@@ -101,6 +105,21 @@ begin
   perform public.write_audit('lending.receipt_removed', 'deal:' || loan, null);
 end;
 $$;
+
+-- The typed name is only for a loan the operator has not joined.
+create or replace function public.forget_typed_operator()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  delete from public.lender_loan_names n where n.deal_id = new.id;
+  return null;
+end;
+$$;
+create trigger deals_forget_typed_operator after update of status on public.deals
+  for each row when (new.status <> 'invited') execute function public.forget_typed_operator();
 
 create or replace function public.lending_on_close()
 returns trigger
@@ -140,7 +159,7 @@ grant select on public.lender_loan_names, public.lender_receipts to authenticate
 do $$
 declare f text;
 begin
-  foreach f in array array['my_lent_loan(uuid)', 'lending_on_close()'] loop
+  foreach f in array array['my_lent_loan(uuid)', 'lending_on_close()', 'forget_typed_operator()'] loop
     execute format('revoke all on function public.%s from public, anon, authenticated, service_role', f);
   end loop;
   foreach f in array array['name_my_operator(uuid, text)', 'add_lender_receipt(uuid, date, bigint, bigint)', 'remove_lender_receipt(uuid)'] loop
