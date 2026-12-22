@@ -1,13 +1,16 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { PublicHero, PublicPage } from "@/components/site-chrome";
 import { InfoSection } from "@/components/info-page";
 
 export const metadata: Metadata = { title: "Support" };
 
 const QUESTIONS = [
-  { id: "upload", q: "What do I need to upload after I sign up?", a: "Investors upload nothing. Operators upload nothing to get started, and can add PDFs about a property if they write a listing. We do not ask for passports, bank statements or card details, so please do not send them. Getting started in your account lists each step and what you need for it." },
-  { id: "sign-in", q: "I cannot sign in", a: "Use Forgot password on the sign-in page. If you lost the device for two-step sign-in, we will need to check who you are before resetting it. A monitored support address opens before the private beta." },
+  { id: "upload", q: "What do I need to upload after I sign up?", a: "Investors upload nothing. Operators upload nothing to get started, and can add photos to past projects and PDFs about a property to a listing. We do not ask for passports, bank statements or card details, so please do not send them. Getting started in your account lists each step and what you need for it." },
+  { id: "sign-in", q: "I cannot sign in", a: "Use Forgot password on the sign-in page. If you lost the device for two-step sign-in, sign in with your password and write to us from the Contact page. We will need to check who you are before resetting it." },
   { id: "two-step", q: "Why do operators need two-step sign-in?", a: "Other members rely on what an operator's account shows, so we protect it with a code from an authenticator app as well as a password." },
+  { id: "sole-trader", q: "I am a sole trader. Can I join as an operator?", a: "Yes. Choose Sole trader or Partnership on the Business page and give your trading name, business address and the year you started. Your profile says plainly that there is no Companies House record to check." },
+  { id: "projects", q: "Can I show projects I finished before joining?", a: "You can add them now on the Past projects page, including any that went badly. Investors cannot see them while listings are switched off. They are always labelled self-reported and never counted with your loan track record. Once one is on your profile you can correct it but not delete it, unless you close your account." },
   { id: "record", q: "How do I record a loan?", a: "From your dashboard, create a loan record, enter the terms you agreed privately and send the invite code to the other side. It counts as confirmed by both once they join and record the same terms." },
   { id: "dispute", q: "The other side confirmed a step I disagree with", a: "Press Dispute on that milestone. It shows as disputed to both of you and stays on the record, so use messages to sort it out." },
   { id: "delete", q: "Can I delete my account?", a: "Yes, from Your data in your account, where you can also download a copy of what we hold. Your profile and sign-in details are deleted. Some records are kept. Loan records you share with someone else stay, because they are their records too, and show \"Former member\" in place of your name. Your data lists everything we keep before you decide." },
@@ -18,7 +21,13 @@ export default function SupportPage() {
   return (
     <PublicPage>
       <PublicHero title="Support" eyebrow="Help for members">
-        <p>Quick answers to common questions. A monitored support address opens before the private beta.</p>
+        <p>
+          Quick answers to common questions. Members can also{" "}
+          <Link href="/contact" className="font-semibold text-ink-900 underline underline-offset-2">
+            write to us
+          </Link>
+          .
+        </p>
       </PublicHero>
       <div className="wrap pb-16">
         {QUESTIONS.map((x) => (

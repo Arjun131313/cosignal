@@ -8,15 +8,19 @@ import { formatDate, formatDateTime } from "./format";
 export const EXPORT_SECTIONS: readonly [key: string, heading: string][] = [
   ["account", "Your account"],
   ["roles", "Your roles"],
+  ["business", "Your business"],
   ["companies", "Your companies"],
   ["unlinked_companies", "Companies you unlinked that we still hold on file"],
   ["checks", "Results of checks"],
   ["loan_records", "Loan records"],
   ["track_record_links", "Track record links you made"],
+  ["past_projects", "Your past projects"],
   ["listings", "Your listings"],
+  ["investor_questionnaire", "Your answers about yourself as an investor"],
   ["investor_preferences", "What you told us you look for"],
   ["introductions", "Introductions"],
   ["reports_you_made", "Reports you sent us"],
+  ["messages_to_us", "Messages you sent us through the contact form"],
   ["notifications", "Notifications"],
   ["invitation", "The invitation you used"],
   ["test_login", "Whether this is a test login"],
@@ -26,8 +30,9 @@ export const EXPORT_SECTIONS: readonly [key: string, heading: string][] = [
 
 /** Said in both files and on the page, so nobody takes the copy for more than it is. */
 export const NOT_IN_COPY = [
-  "The PDF files on your listings. You can download those from each listing.",
-  "Reports other members sent us about you, and our staff's notes when they review a report or a loan.",
+  "The PDF files on your listings and the photos on your past projects. You can open those from each listing or project.",
+  "Reports other members sent us about you, and our staff's notes when they review a report or a loan, or answer a message.",
+  "Messages sent through the contact form without signing in, because we cannot be sure who wrote them.",
   "The words of anything you reported. The copy shows your reason and whether staff have answered.",
   "The name of an investor, if the introduction between you was never accepted. While introductions are switched off for you, the copy has only your own side of them.",
   "Your two-step sign-in device, and the security log of the service that runs our sign-in, which can include your name and email address.",

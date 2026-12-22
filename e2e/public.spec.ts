@@ -269,11 +269,10 @@ test("the pilot list is paused and asks for no email address", async ({ page }) 
   await expect(page.getByRole("form", { name: "Join the founding pilot" })).toHaveCount(0);
 });
 
-test("the contact page never puts what you type in the address or sends it", async ({ page }) => {
+test("the contact page offers no form when messages cannot be saved", async ({ page }) => {
   await page.goto("/contact");
-  await page.getByLabel(/email/i).fill("someone@example.test");
-  await page.getByLabel(/email/i).press("Enter");
-  await expect(page).toHaveURL(/\/contact$/);
+  await expect(page.getByText("Messages are not set up on this site yet")).toBeVisible();
+  await expect(page.getByLabel(/email/i)).toHaveCount(0);
 });
 
 test("one proposition on the homepage, investor, operator and sign-up pages", async ({ page }) => {

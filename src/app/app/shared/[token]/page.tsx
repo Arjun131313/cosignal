@@ -1,3 +1,4 @@
+import { businessStatement } from "@/lib/business";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { Building2, MapPin } from "lucide-react";
@@ -27,6 +28,7 @@ async function Content({ params }: { params: PageProps<"/app/shared/[token]">["p
   const { data: op } = operatorId
     ? await supabase.from("operator_public_profiles").select("*").eq("id", operatorId).maybeSingle()
     : { data: null };
+  const statement = op && businessStatement(op);
   const loans = loansFromShared(rows);
   const totals = sharedTotals(rows);
 
@@ -38,9 +40,9 @@ async function Content({ params }: { params: PageProps<"/app/shared/[token]">["p
       </Notice>
       <header className="mt-8 border-b border-line pb-6">
         <p className="text-sm text-ink-500">Operator track record</p>
-        <h1 className="mt-1 font-display text-[2rem] leading-tight text-ink-900 sm:text-[2.44rem]">{op?.company_name ?? op?.full_name ?? "Operator"}</h1>
+        <h1 className="mt-1 font-display text-[2rem] leading-tight text-ink-900 sm:text-[2.44rem]">{(statement ? op?.full_name : (op?.company_name ?? op?.full_name)) ?? "Operator"}</h1>
         <p className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-ink-700">
-          {op?.full_name && op.company_name && (
+          {op?.full_name && op.company_name && !statement && (
             <span className="inline-flex items-center gap-1.5">
               <Building2 size={16} aria-hidden="true" className="text-ink-400" />
               {op.full_name}
@@ -53,10 +55,15 @@ async function Content({ params }: { params: PageProps<"/app/shared/[token]">["p
             </span>
           )}
         </p>
+        {statement && (
+          <p className="mt-1 text-sm text-ink-600">
+            {statement.title}. {statement.detail} {statement.limit}
+          </p>
+        )}
         {op?.company_number && (
           <p className="mt-1 text-sm text-ink-500">
-            Company number {op.company_number}
-            {op.company_checked_at ? `, details read from Companies House on ${formatDate(op.company_checked_at)}. This shows the company is registered, not how it is doing financially. It is not a credit check` : ""}.
+            {statement ? "Also linked: company number" : "Company number"} {op.company_number}
+            {op.company_checked_at ? `, details read from ${op.company_source === "companies_house" ? "Companies House" : "fictional test data"} on ${formatDate(op.company_checked_at)}. This does not show that this person runs or owns the company, or how it is doing financially. It is not a credit check` : ""}.
           </p>
         )}
       </header>

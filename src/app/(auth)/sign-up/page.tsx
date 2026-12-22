@@ -26,11 +26,11 @@ export default function SignUpPage() {
         <dl className="mt-2 grid gap-3">
           <div>
             <dt className="font-semibold text-ink-900">Investors</dt>
-            <dd>The terms of a loan you have already agreed, or the code an operator sent you. Nothing to upload.</dd>
+            <dd>A few questions about your country, experience, investor category, how much you might lend and the main risks, then the terms of a loan you have already agreed, or the code an operator sent you. Nothing to upload.</dd>
           </div>
           <div>
             <dt className="font-semibold text-ink-900">Operators</dt>
-            <dd>An authenticator app on your phone, your company number, a short introduction, and the terms of a loan you already have.</dd>
+            <dd>An authenticator app on your phone, your company number (or your trading name and business address if you are a sole trader or partnership), a short introduction, and the terms of a loan you already have.</dd>
           </div>
         </dl>
         <p className="mt-3">

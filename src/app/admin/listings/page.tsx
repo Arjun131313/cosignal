@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { businessLabel } from "@/lib/business";
 import { Suspense } from "react";
 import { formatDateTime, humaniseStatus } from "@/lib/format";
 import { requireMember } from "@/lib/session";
@@ -18,7 +19,7 @@ async function Content({ searchParams }: { searchParams: PageProps<"/admin/listi
   return (
     <div className="grid gap-6">
       <Notice>
-        Check that the wording promises nothing, the company matches the operator, the figures add up, and no file holds identity papers or bank details. You are not judging whether the project is a good one. Publishing does not show a listing to real investors while listings are switched off.
+        Check that the wording promises nothing, any company matches the operator (a trading name cannot be checked, so do not record it as checked), the figures add up, and no file holds identity papers or bank details. You are not judging whether the project is a good one. Publishing does not show a listing to real investors while listings are switched off.
       </Notice>
       {sp.done && <Notice>{sp.done === "published" ? "Published. The operator has been told." : "Sent back. The operator can see your reason."}</Notice>}
       {sp.error && <Notice kind="warn">Not saved. Give a reason of 5 to 1,000 characters, and check the listing is still waiting.</Notice>}
@@ -34,7 +35,10 @@ async function Content({ searchParams }: { searchParams: PageProps<"/admin/listi
           <p className="text-sm text-ink-700">
             {r.company_name
               ? `${r.company_name} (${r.company_number}), ${humaniseStatus(r.company_status).toLowerCase()}. ${r.has_insolvency_history ? "Insolvency history on record. " : ""}${r.accounts_overdue ? "Accounts overdue. " : ""}${r.director_match ? "A current director's name matches the operator; names can be shared." : "No current director's name matches the operator."}`
-              : "No company linked."}
+              : r.business_type && r.business_type !== "limited_company"
+                ? `${businessLabel(r.business_type)}, trading as ${r.trading_name} since ${r.trading_since}, at ${r.business_address}. Typed in by the operator; there is no Companies House record to compare.`
+                : "No company linked."}{" "}
+            {r.companies_checked && r.companies_checked !== r.company_number && `Company numbers this member has checked here: ${r.companies_checked}. If one is missing above, ask why.`}
           </p>
           <ListingFacts listing={r.listing} />
           <div className="text-sm">

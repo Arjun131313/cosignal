@@ -167,6 +167,8 @@ export function describeNotification(kind: string, targetId: string | null): { t
       return { text: "Someone reviewed a loan you both confirmed as repaid. You can reply once.", href: deal };
     case "wording_removed":
       return { text: "Staff removed some wording on one of your loans after a report.", href: deal };
+    case "project_wording_removed":
+      return { text: "Staff removed the wording and photos on one of your past projects after a report. The facts and figures stay.", href: targetId ? `/app/projects/${targetId}` : null };
     case "account_closed":
       return { text: "The other side of one of your loans closed their account. The loan record stays.", href: deal };
     case "report_answered":

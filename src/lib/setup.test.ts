@@ -2,29 +2,36 @@ import { describe, expect, it } from "vitest";
 import { NOT_ASKED, UPLOADS, setupProgress, setupSteps, type SetupFacts } from "./setup";
 
 const facts = (o: Partial<SetupFacts>): SetupFacts => ({
-  roles: ["investor"], twoStepOn: false, country: null, location: null, bio: null, companyChecked: false, dealStatuses: [], listingStatuses: [], preferencesSaved: false, ...o,
+  roles: ["investor"], twoStepOn: false, country: null, location: null, bio: null, companyChecked: false, noCompanyToCheck: false, projectsAdded: 0, questionsAnswered: false, dealStatuses: [], listingStatuses: [], preferencesSaved: false, ...o,
 });
 const keys = (o: Partial<SetupFacts>, optional: boolean) => setupSteps(facts(o)).filter((s) => s.optional === optional).map((s) => s.key);
 const step = (o: Partial<SetupFacts>, key: string) => setupSteps(facts(o)).find((s) => s.key === key)!;
 
 describe("setupSteps", () => {
-  it("asks an investor for one thing, and marks the rest optional", () => {
-    expect(keys({}, false)).toEqual(["loan"]);
+  it("asks an investor for their answers and a loan, and marks the rest optional", () => {
+    expect(keys({}, false)).toEqual(["questions", "loan"]);
     expect(keys({}, true)).toEqual(["two-step", "preferences"]);
   });
 
   it("takes an operator through two-step, company, profile and a first loan, in that order", () => {
     expect(keys({ roles: ["operator"] }, false)).toEqual(["two-step", "company", "profile", "loan"]);
-    expect(keys({ roles: ["operator"] }, true)).toEqual(["listing"]);
+    expect(keys({ roles: ["operator"] }, true)).toEqual(["projects", "listing"]);
   });
 
   it("gives someone with both roles every step once", () => {
-    expect(setupSteps(facts({ roles: ["investor", "operator"] })).map((s) => s.key)).toEqual(["two-step", "company", "profile", "loan", "listing", "preferences"]);
+    expect(setupSteps(facts({ roles: ["investor", "operator"] })).map((s) => s.key)).toEqual(["two-step", "company", "profile", "questions", "loan", "projects", "listing", "preferences"]);
   });
 
   it("needs nothing from a builder", () => {
     expect(keys({ roles: ["builder"] }, false)).toEqual([]);
     expect(setupProgress(setupSteps(facts({ roles: ["builder"] })))).toEqual({ needed: 0, done: 0, left: 0, next: null });
+  });
+
+  it("lets a sole trader finish the business step without a company", () => {
+    const roles = ["operator"] as const;
+    expect(step({ roles }, "company").done).toBe(false);
+    expect(step({ roles, companyChecked: true }, "company").done).toBe(true);
+    expect(step({ roles, noCompanyToCheck: true }, "company").done).toBe(true);
   });
 
   it("does not tick the profile until country, town and introduction are all filled in", () => {

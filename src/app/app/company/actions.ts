@@ -2,9 +2,11 @@
 
 import { revalidatePath } from "next/cache";
 import { checkStatusFor, expiryFrom, mapCompaniesHouse } from "@/lib/companies-house/map";
-import { CompaniesHouseUnavailableError, CompanyNotFoundError, fetchCompanyBundle } from "@/lib/companies-house/client";
+import { CompaniesHouseBusyError, CompaniesHouseKeyError, CompaniesHouseUnavailableError, CompanyNotFoundError, fetchCompanyBundle } from "@/lib/companies-house/client";
 import { requireMember } from "@/lib/session";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { businessSchema } from "@/lib/business";
+import { dbErrorMessage } from "@/lib/db-errors";
 import { companyNumberSchema, fieldErrorsFrom, type FormState } from "@/lib/validation";
 
 /**
@@ -24,6 +26,10 @@ export async function checkCompanyAction(_prev: FormState, formData: FormData): 
   const admin = createAdminClient();
   if (!admin) return { ok: false, message: "Company checks are not set up on this server yet (the server key is missing).", values: raw };
 
+  // Companies House limits how often we may ask, for everyone together.
+  const { count: recent } = await supabase.from("verification_checks").select("id", { count: "exact", head: true }).eq("user_id", ctx.userId).eq("kind", "company").gte("checked_at", new Date(Date.now() - 3_600_000).toISOString());
+  if ((recent ?? 0) >= 10) return { ok: false, message: "You have checked a company 10 times in the last hour. Please try again later.", values: raw };
+
   let result;
   try {
     result = await fetchCompanyBundle(companyNumber);
@@ -31,6 +37,11 @@ export async function checkCompanyAction(_prev: FormState, formData: FormData): 
     if (e instanceof CompanyNotFoundError) {
       return { ok: false, message: `We could not find a company with number ${companyNumber}.`, fieldErrors: { companyNumber: ["No company found with this number."] }, values: raw };
     }
+    if (e instanceof CompaniesHouseKeyError) {
+      console.error("Companies House refused our key. Check COMPANIES_HOUSE_API_KEY in the site settings.");
+      return { ok: false, message: "Company checks are not working at the moment. This is a problem on our side, not with your company. Please try again later.", values: raw };
+    }
+    if (e instanceof CompaniesHouseBusyError) return { ok: false, message: "Companies House is busy. Please try again in 5 minutes.", values: raw };
     if (e instanceof CompaniesHouseUnavailableError) return { ok: false, message: "Companies House did not respond. Please try again later.", values: raw };
     throw e;
   }
@@ -82,6 +93,8 @@ export async function checkCompanyAction(_prev: FormState, formData: FormData): 
   });
   if (checkError) return { ok: false, message: "We saved the company but could not record the check. Please run it again.", values: raw };
 
+  // The company record already says what kind of business this is, so a failure here loses nothing.
+  await supabase.rpc("save_operator_business", { p_type: "limited_company", p_trading_name: "", p_address: "", p_since: null });
   await supabase.rpc("log_event", {
     action: "company.checked",
     target: `company:${mapped.company.company_number}`,
@@ -90,4 +103,16 @@ export async function checkCompanyAction(_prev: FormState, formData: FormData): 
 
   revalidatePath("/app/company");
   return { ok: true, message: `Company record read${source === "fixture" ? " from fictional test data" : " from Companies House"}.` };
+}
+
+/** For a sole trader or an ordinary partnership: nothing to look up, so we keep what they tell us. */
+export async function saveBusinessAction(_prev: FormState, formData: FormData): Promise<FormState> {
+  const { supabase } = await requireMember("/app/company");
+  const parsed = businessSchema.safeParse(Object.fromEntries(["type", "tradingName", "address", "tradingSince"].map((k) => [k, String(formData.get(k) ?? "")])));
+  if (!parsed.success) return { ok: false, fieldErrors: fieldErrorsFrom(parsed.error) };
+  const { type, tradingName, address, tradingSince } = parsed.data;
+  const { error } = await supabase.rpc("save_operator_business", { p_type: type, p_trading_name: tradingName, p_address: address, p_since: tradingSince });
+  if (error) return { ok: false, message: dbErrorMessage(error) };
+  revalidatePath("/app/company");
+  return { ok: true, message: "Saved." };
 }

@@ -171,6 +171,45 @@ export function Field({
   );
 }
 
+/** Options are plain words, or a stored key with the words to show for it. */
+export function Select({ label, name, value, options, placeholder, errors, hint }: { label: string; name: string; value: string; options: readonly (string | { key: string; label: string })[]; placeholder?: string; errors?: string[]; hint?: string }) {
+  const id = `f-${name}`;
+  const describedBy = [hint ? `${id}-hint` : null, errors?.length ? `${id}-error` : null].filter(Boolean).join(" ") || undefined;
+  return (
+    <div className="grid content-start gap-1.5 text-sm font-semibold">
+      <label htmlFor={id}>{label}</label>
+      {hint && (
+        <p id={`${id}-hint`} className="text-xs font-normal text-ink-500">
+          {hint}
+        </p>
+      )}
+      <select
+        id={id}
+        name={name}
+        defaultValue={value}
+        aria-invalid={errors?.length ? true : undefined}
+        aria-describedby={describedBy}
+        className={cx("h-10 w-full rounded-md border bg-white px-3 font-normal", errors?.length ? "border-rust-600" : "border-ink-200")}
+      >
+        {placeholder && <option value="">{placeholder}</option>}
+        {options.map((o) => {
+          const { key, label } = typeof o === "string" ? { key: o, label: o } : o;
+          return (
+            <option key={key} value={key}>
+              {label}
+            </option>
+          );
+        })}
+      </select>
+      {errors?.[0] && (
+        <p id={`${id}-error`} className="font-normal text-rust-700">
+          {errors[0]}
+        </p>
+      )}
+    </div>
+  );
+}
+
 export function FormMessage({ ok, message }: { ok?: boolean; message?: string }) {
   if (!message) return null;
   return (

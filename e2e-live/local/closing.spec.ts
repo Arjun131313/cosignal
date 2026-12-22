@@ -161,7 +161,7 @@ test("staff see the periods, all off, and the nightly job runs cleanly", async (
   await sid.goto("/admin");
   await sid.getByRole("link", { name: /Deleting old data/ }).click();
   await expect(sid.getByText("Nothing is being deleted.")).toBeVisible();
-  await expect(sid.getByRole("cell", { name: "Off", exact: true })).toHaveCount(9);
+  await expect(sid.getByRole("cell", { name: "Off", exact: true })).toHaveCount(10);
   await expect(sid.getByRole("cell", { name: "Not decided" })).toBeVisible();
   await noA11yProblems(sid);
   await nightlyCleanUp();
