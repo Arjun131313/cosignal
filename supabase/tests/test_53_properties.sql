@@ -73,6 +73,8 @@ select public.report_update_or_review('update', (select deal_update_id from publ
 select pg_temp.act('d4');
 select tests.ok((select count(*) from public.reported_update_photos()) = 1 and public.open_property_photo(current_setting('t.ph')::uuid) is not null, 'staff see the photo while the report is open');
 select public.decide_report((select id from public.content_reports), 'removed', 'Personal details (fictional).');
+select pg_temp.act('c3');
+select tests.ok((select count(*) from public.notifications where kind = 'wording_removed') = 2, 'one alert for each loan, so none points to the reporter');
 select pg_temp.act('a1');
 select tests.ok((select bool_and(body = '' and delay_months = 1) from public.deal_updates where percent_done = 40), 'gone from the other loan too');
 select tests.ok((select photos -> 0 ->> 'removed_at' is not null and spent_pounds = 61000 from public.deal_update_extras(current_setting('t.d1')::uuid) where budget_pounds is not null), 'photo gone, figures stay');
@@ -91,7 +93,7 @@ select tests.throws(format('select public.post_property_update(%L, 100, 1, ''Eve
 -- Closing: lenders keep what they were sent; the name goes. Erasing the loans clears the rest.
 reset role;
 select public.close_account('00000000-0000-0000-0000-0000000000c3');
-select tests.ok((select name from public.properties) = 'Property', 'the private name goes');
+select tests.ok((select name from public.properties) = 'Property' and (select count(*) from public.property_loans) = 0, 'the private name and the list of loans go');
 select tests.ok((select count(*) from public.property_updates) = 2, 'what was sent stays');
 select public.erase_loan_record(current_setting('t.d1')::uuid);
 select public.erase_loan_record(current_setting('t.d2')::uuid);

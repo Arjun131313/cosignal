@@ -16,7 +16,7 @@ import { UpdatePhotos } from "../photos";
 export const metadata: Metadata = { title: "Property" };
 
 const WEEK = 7 * 86_400_000;
-const REMOVED = "Our staff removed the wording after a report.";
+const REMOVED = "Our staff removed this wording.";
 
 async function Content({ params }: PageProps<"/app/properties/[id]">) {
   const { id } = await params;
@@ -123,13 +123,13 @@ async function Content({ params }: PageProps<"/app/properties/[id]">) {
             <ActionForm action={postPropertyUpdateAction} label="Send an update" className={updates?.length ? "mt-4" : undefined}>
               <input type="hidden" name="propertyId" value={id} />
               <p className="text-sm text-ink-700">
-                Goes to {targets.length === 1 ? "1 loan" : `${targets.length} loans`}, as an ordinary progress update on each. Updates can be corrected but never changed or deleted.
+                Goes to {targets.length === 1 ? "1 loan" : `${targets.length} loans`}, as an ordinary progress update on each. You can correct the words and figures underneath, but never change or delete them. You can add photos for 7 days. If you delete one, lenders see that a photo was removed.
               </p>
               <div className="grid gap-3 sm:grid-cols-2">
                 <Field label="Work complete (%)" name="percent" inputMode="numeric" />
                 <Field label="Running late by (months)" name="delay" inputMode="numeric" defaultValue="0" hint="0 if on time. A delay stays on the record." />
                 <Field label="Budget for the works (£)" name="budget" inputMode="numeric" hint="Leave both empty if you would rather not say." />
-                <Field label="Spent so far (£)" name="spent" inputMode="numeric" hint="If the budget has gone up, lenders see the first one too." />
+                <Field label="Spent so far (£)" name="spent" inputMode="numeric" hint="If the budget changes, each lender also sees the first one they were sent." />
               </div>
               <Field label="What has happened" name="body" as="textarea" rows={3} hint="The same words go to every lender. Leave out names, addresses, bank details and anything about other lenders." />
               <div>

@@ -17,6 +17,8 @@ export function budgetNow(rows: readonly BudgetFigures[]) {
     asOf: last.created_at,
     usedPercent: Math.round((last.spent_pounds / last.budget_pounds) * 100),
     over: Math.max(0, last.spent_pounds - last.budget_pounds),
+    /** The most it was ever reported over budget, so a later lower figure does not hide it. */
+    mostOver: Math.max(0, ...said.map((r) => r.spent_pounds - r.budget_pounds)),
     raisedBy: last.budget_pounds - first.budget_pounds,
   };
 }

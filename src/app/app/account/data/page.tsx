@@ -21,7 +21,7 @@ async function Content() {
       <Card>
         <SectionTitle>Download a copy</SectionTitle>
         <p className="text-sm text-ink-700">
-          Your profile, loan records, past loans, messages, past projects, listings, introductions and the log of your actions. The file has private details about you and the people you deal with, so keep it somewhere private.
+          Your profile, loan records, past loans, properties, budget figures, messages, past projects, listings, introductions and the log of your actions. The file has private details about you and the people you deal with, so keep it somewhere private.
         </p>
         <div className="mt-4 flex flex-wrap gap-2">
           <a href={`${DATA_PATH}/download`} download className={buttonClass("secondary")}>
@@ -57,7 +57,7 @@ async function Content() {
                   "Questions you sent our staff, and the answers.",
                   "Your company link, business details, check results, preferences, answers about yourself as an investor, notifications, track record links and any loan invitation still waiting for you.",
                   "Your past projects and their photos.",
-                  "Your properties: their names and which loans were on them. Budget figures and photos you sent with an update stay on those loans.",
+                  "The names and towns of your properties, and the lists of loans on them.",
                   "Past loans you added for a lender who has not answered any of them, and your private notes of who each lender is.",
                   "Messages you sent us through the contact form, answered or not.",
                   ...(s.unaccepted_records ? [`${count(s.unaccepted_records, "loan record")} nobody else joined.`] : []),
@@ -73,6 +73,7 @@ async function Content() {
                     ? `${count(s.loan_records, "loan record")} you share with someone else, with the terms, milestones, delays, disputes, updates, reviews and messages. It is their record too. It shows “Former member” in place of your name, though anything typed into a note or message stays as written.`
                     : "Loan records you share with someone else. You have none.",
                   "Past loans you added or were asked about, if the lender answered at least one: that whole group, with every answer. Your name is not shown, but loan names stay as typed.",
+                  "Budget figures and photos you sent with a loan update, on the loans they were sent to, and our record of which loans were sent the same update. Lenders are not shown that record.",
                   ...(s.introductions ? [`Messages in your ${count(s.introductions, "introduction")}, for the other person. Open introductions end.`] : []),
                   `The log of actions on your account, so ${BRAND} can answer questions about what happened. It does not show your name, but it keeps the number of any company you checked and any reason staff typed.`,
                   "Reports you made or that were made about you, including words quoted in them, and our staff's notes on reports and loan checks. Your name is taken off the reports you made, but anything typed stays as written.",

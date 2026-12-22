@@ -42,11 +42,13 @@ export async function ProgressUpdates({ supabase, dealId, me }: { supabase: Serv
   const extraOf = new Map((extras ?? []).map((x) => [x.deal_update_id, x]));
   const updates = data?.filter((u) => !u.corrects) ?? [];
   const correctionsOf = (id: string) => (data ?? []).filter((c) => c.corrects === id).reverse();
-  const removed = "Our staff removed the wording after a report.";
+  const removed = "Our staff removed this wording.";
   return (
     <Card>
       <SectionTitle>Progress updates</SectionTitle>
-      <p className="mb-4 text-sm text-ink-700">Written by the operator and not checked by us. An update can be corrected but never changed or deleted.</p>
+      <p className="mb-4 text-sm text-ink-700">Written by the operator and not checked by us. The operator can correct an update, but cannot change or delete its words or figures. Photos can be added for 7 days, or removed later.
+        {me === "investor" && " This record covers your loan only: ask the operator about any other borrowing on the property."}
+      </p>
       {place && (
         <p className="mb-4 text-sm">
           This loan is on one of your properties.{" "}
@@ -57,7 +59,7 @@ export async function ProgressUpdates({ supabase, dealId, me }: { supabase: Serv
       )}
       {updates.some((u) => extraOf.get(u.id)?.budget_pounds != null) && (
         <div className="mb-5">
-          <BudgetSummary rows={updates.map((u) => ({ created_at: u.created_at, budget_pounds: extraOf.get(u.id)?.budget_pounds ?? null, spent_pounds: extraOf.get(u.id)?.spent_pounds ?? null }))} />
+          <BudgetSummary oneLoan rows={updates.map((u) => ({ created_at: u.created_at, budget_pounds: extraOf.get(u.id)?.budget_pounds ?? null, spent_pounds: extraOf.get(u.id)?.spent_pounds ?? null }))} />
         </div>
       )}
       {error ? (

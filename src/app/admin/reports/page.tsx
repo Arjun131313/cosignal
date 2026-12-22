@@ -25,7 +25,7 @@ async function Content({ searchParams }: { searchParams: PageProps<"/admin/repor
   const listingById = new Map((listings ?? []).map((l) => [l.id, l]));
   return (
     <div className="grid gap-5">
-      <Notice>Look at what was reported, decide, and say why. Removing takes effect straight away. On a past project it takes off the wording and photos; the facts, figures and problems stay. If an update went to several loans, it goes from all of them, with its photos; the percentage, delay and budget stay. Never tell the person reported who reported them.</Notice>
+      <Notice>Look at what was reported, decide, and say why. Removing takes effect straight away. On a past project it takes off the wording and photos; the facts, figures and problems stay. If an update went to several loans, its wording and photos go from all of them; the percentage, delay and budget stay. An update and its corrections are removed separately. Never tell the person reported who reported them.</Notice>
       {sp.done && <Notice>Saved. The person who reported it has been told you looked at it.</Notice>}
       {sp.error && <Notice kind="warn">Not saved. Give a reason of 5 to 1,000 characters, and check nobody has answered it already.</Notice>}
       {error && <Notice kind="warn">Reports could not be loaded.</Notice>}

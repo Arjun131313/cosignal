@@ -4,7 +4,7 @@ import { budgetNow } from "@/lib/budget";
 import { cx } from "./ui";
 
 /** Budget against spending, as the operator last reported it. */
-export function BudgetSummary({ rows }: { rows: readonly BudgetFigures[] }) {
+export function BudgetSummary({ rows, oneLoan }: { rows: readonly BudgetFigures[]; oneLoan?: boolean }) {
   const b = budgetNow(rows);
   if (!b) return null;
   return (
@@ -17,7 +17,8 @@ export function BudgetSummary({ rows }: { rows: readonly BudgetFigures[] }) {
       </div>
       <p className="mt-2 text-ink-700">
         {b.over ? <span className="font-semibold text-amber-700">{formatPounds(b.over)} over budget. </span> : null}
-        {b.raisedBy !== 0 ? `The budget was first given as ${formatPounds(b.firstBudget)}. ` : ""}
+        {b.raisedBy !== 0 ? `The first budget ${oneLoan ? "sent to this loan" : "you gave"} was ${formatPounds(b.firstBudget)}. ` : ""}
+        {b.mostOver > b.over ? `It was earlier reported as ${formatPounds(b.mostOver)} over budget. ` : ""}
         Self-reported by the operator on {formatDate(b.asOf)}, not checked by us.
       </p>
     </div>

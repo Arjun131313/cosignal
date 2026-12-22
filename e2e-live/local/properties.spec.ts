@@ -51,7 +51,7 @@ test("one update reaches every lender on a property, and no lender learns of ano
   for (const [lender, loan] of [[lou, louLoan], [max, maxLoan]] as const) {
     await lender.goto(loan);
     await expect(lender.getByText("Roof on and windows in, for more than planned.")).toBeVisible();
-    await expect(lender.getByTestId("budget")).toContainText("The budget was first given as £90,000.");
+    await expect(lender.getByTestId("budget")).toContainText("The first budget sent to this loan was £90,000.");
     const img = lender.getByRole("img", { name: "Photo: The new roof" });
     await expect.poll(() => img.evaluate((el: HTMLImageElement) => el.naturalWidth)).toBeGreaterThan(100);
     await expect(lender.getByText("Six flats project")).toHaveCount(0);

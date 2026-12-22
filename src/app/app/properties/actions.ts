@@ -101,7 +101,7 @@ export async function finishUpdatePhotoAction(pictureId: string): Promise<FormSt
     return { ok: false, message: checked.problem };
   }
   const { error } = await admin.rpc("property_photo_checked", { p_picture_id: x.id, p_size: checked.size });
-  return error ? { ok: false, message: "The photo was stored but could not be checked. Delete it and try again." } : { ok: true, message: "Photo added. Your lenders can see it." };
+  return error ? { ok: false, message: "The photo was stored but could not be checked. Delete it and try again." } : { ok: true, message: "Photo added. Lenders who were sent this update can see it." };
 }
 
 export async function deleteUpdatePhotoAction(_prev: FormState, f: FormData): Promise<FormState> {

@@ -279,13 +279,20 @@ set search_path = ''
 as $$
 declare
   src uuid;
+  other record;
 begin
   select x.property_update_id into src from public.property_update_loans x where x.deal_update_id = coalesce(new.corrects, new.id);
   if src is null then return null; end if;
-  update public.deal_updates u set body = '', removed_at = now()
-    from public.property_update_loans x
-   where x.property_update_id = src and x.deal_update_id = coalesce(u.corrects, u.id) and u.removed_at is null
-     and u.body = old.body and (u.corrects is null) = (new.corrects is null);
+  -- One alert for each loan, or the only loan named would be the reporter's.
+  for other in
+    update public.deal_updates u set body = '', removed_at = now()
+      from public.property_update_loans x
+     where x.property_update_id = src and x.deal_update_id = coalesce(u.corrects, u.id) and u.removed_at is null
+       and u.body = old.body and (u.corrects is null) = (new.corrects is null)
+    returning u.deal_id
+  loop
+    perform public.notify_member(d.operator_id, 'wording_removed', d.id) from public.deals d where d.id = other.deal_id;
+  end loop;
   if new.corrects is null then
     insert into public.files_to_delete (storage_path, store)
     select p.storage_path, 'project-photos' from public.property_photos p where p.property_update_id = src and p.storage_path is not null on conflict do nothing;
@@ -430,6 +437,7 @@ set search_path = ''
 as $$
 begin
   delete from public.properties p where p.operator_id = new.user_id and not exists (select 1 from public.property_updates u where u.property_id = p.id);
+  delete from public.property_loans l using public.properties p where p.id = l.property_id and p.operator_id = new.user_id;
   -- What lenders were sent stays on their loans. The name was only ever the operator's.
   update public.properties set name = 'Property', town = '' where operator_id = new.user_id;
   return new;
