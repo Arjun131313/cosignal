@@ -7,6 +7,7 @@ import { requireMember } from "@/lib/session";
 import { NOT_ASKED, NOT_ASKED_NOTE, UPLOADS } from "@/lib/setup";
 import { loadSetup } from "@/lib/setup-facts";
 import { RECORD_ONLY_NOTE } from "@/components/deal-ui";
+import { LoanInvites } from "@/components/loan-invites";
 import { SetupSteps } from "@/components/setup-steps";
 import { Card, Notice, PageHeader, PageSkeleton, SectionTitle, buttonClass } from "@/components/ui";
 
@@ -36,6 +37,7 @@ async function Content() {
         }
         actions={progress.left ? undefined : <Link href="/app" className={buttonClass("primary")}>Go to your dashboard</Link>}
       />
+      <LoanInvites />
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
         <div className="grid gap-6">
           {progress.needed > 0 && (

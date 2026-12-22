@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { isSupabaseConfigured } from "@/lib/env";
 import { SetupNotice } from "@/components/setup-notice";
-import { PROPOSITION } from "@/lib/proposition";
+import { BETA_NOTE, PROPOSITION } from "@/lib/proposition";
 import { SignUpForm } from "../forms";
 
 export const metadata: Metadata = { title: "Create an account" };
@@ -13,7 +13,7 @@ export default function SignUpPage() {
       <div>
         <h1 className="font-display text-3xl">Create an account</h1>
         <p className="mt-2 text-ink-700">{PROPOSITION.short}</p>
-        <p className="mt-2 text-ink-700">We are in private beta, so you need an invitation code to create an account.</p>
+        <p className="mt-2 text-ink-700">{BETA_NOTE}</p>
       </div>
       {!isSupabaseConfigured() && <SetupNotice />}
       <div className="rounded-[var(--radius-card)] border border-line bg-white p-5">
@@ -26,11 +26,11 @@ export default function SignUpPage() {
         <dl className="mt-2 grid gap-3">
           <div>
             <dt className="font-semibold text-ink-900">Investors</dt>
-            <dd>The terms of a loan you have already agreed, or the code an operator sent you. Nothing to upload.</dd>
+            <dd>A few questions about your country, experience, investor category, how much you might lend and the main risks, then the terms of a loan you have already agreed, or the code an operator sent you. Nothing to upload.</dd>
           </div>
           <div>
             <dt className="font-semibold text-ink-900">Operators</dt>
-            <dd>An authenticator app on your phone, your company number, a short introduction, and the terms of a loan you already have.</dd>
+            <dd>An authenticator app on your phone, your company number (or your trading name and business address if you are a sole trader or partnership), a short introduction, and the terms of a loan you already have.</dd>
           </div>
         </dl>
         <p className="mt-3">

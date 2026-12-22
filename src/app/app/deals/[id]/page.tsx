@@ -85,7 +85,7 @@ async function Content({ params, searchParams }: PageProps<"/app/deals/[id]">) {
             <SectionTitle>Waiting for the other party</SectionTitle>
             <p className="text-sm text-ink-700">
               {deal.is_creator
-                ? `Send the code you were given to the ${PARTY_LABELS[them].toLowerCase()}. It expires on ${formatDate(deal.invite_expires_at)}. Milestones can be confirmed once they join.`
+                ? `Send the invitation you were given to the ${PARTY_LABELS[them].toLowerCase()}. It expires on ${formatDate(deal.invite_expires_at)}. Milestones can be confirmed once they join. If it went to the wrong person, or they signed up with a mistyped email address, withdraw this record and start a new one.`
                 : "The other party has not finished joining yet."}
             </p>
             {deal.is_creator && (
@@ -98,7 +98,7 @@ async function Content({ params, searchParams }: PageProps<"/app/deals/[id]">) {
             )}
           </Card>
         )}
-        {deal.status === "withdrawn" && <Notice kind="warn">This record was withdrawn before the other party joined.</Notice>}
+        {deal.status === "withdrawn" && <Notice kind="warn">This record was withdrawn before the other party joined, either by the person who started it or because the other person did not recognise the loan.</Notice>}
 
         <Card>
           <SectionTitle aside={diffs && (diffs.length ? <TonePill tone="rust">Terms differ</TonePill> : <TonePill tone="signal">Both recorded the same terms</TonePill>)}>Terms</SectionTitle>
@@ -142,13 +142,13 @@ async function Content({ params, searchParams }: PageProps<"/app/deals/[id]">) {
               const rule = status === "both" || status === "evidence" ? "before:bg-signal-600" : status === "disputed" ? "before:bg-rust-600" : status === "delayed" || status === "one_party" ? "before:bg-amber-600" : "before:bg-transparent";
               return (
                 <li key={m.id} className={`relative px-5 py-4 before:absolute before:inset-y-0 before:left-0 before:w-[3px] sm:px-6 ${rule}`} data-testid={`milestone-${m.pos}`}>
-                  <div className="grid grid-cols-[1.25rem_1fr_auto] items-center gap-x-4 sm:grid-cols-[1.25rem_1fr_auto_auto] sm:gap-x-5">
+                  <div className="grid grid-cols-[1.25rem_1fr] items-center gap-x-4 sm:grid-cols-[1.25rem_1fr_auto_auto] sm:gap-x-5">
                     <span className="text-sm font-semibold text-ink-500 num">{m.pos}</span>
                     <p className="font-semibold text-ink-900">{m.title}</p>
                     <span className="max-sm:hidden">
                       <TwoKeys operator={m.operator_position} investor={m.investor_position} />
                     </span>
-                    <span className="text-right sm:min-w-28">
+                    <span className="max-sm:col-start-2 max-sm:row-start-2 max-sm:mt-1 sm:min-w-28 sm:text-right">
                       <StatusPill status={status} />
                     </span>
                   </div>
@@ -182,7 +182,14 @@ async function Content({ params, searchParams }: PageProps<"/app/deals/[id]">) {
 
         <Card>
           <SectionTitle>History</SectionTitle>
-          <p className="mb-3 text-xs text-ink-500">Neither of you, nor our staff, can edit or delete anything in this history. Our staff can see loan records and their history to help with disputes, but not your messages.</p>
+          <p className="mb-3 text-xs text-ink-500">Neither of you, nor our staff, can edit or delete anything in this history. Our staff can see loan records and their history to help with disputes. They see a message only if one of you reports it.</p>
+          {isActive && (
+            <p className="mb-3 text-sm">
+              <Link href={`/app/help?loan=${id}`} className="underline underline-offset-4">
+                Ask our staff for help with this loan
+              </Link>
+            </p>
+          )}
           {events.length || terms.length ? (
             <ol className="grid gap-3 text-sm" aria-label="History">
               {[

@@ -69,9 +69,11 @@ See [docs/ROADMAP.md](docs/ROADMAP.md) for what comes next.
 | `/app/onboarding` | members | Choose investor / operator / builder |
 | `/app/profile` | members | Edit profile |
 | `/app/company` | operators (AAL2) | Companies House check |
-| `/app/account/security` | members | Two-step sign-in (TOTP) |
+| `/app/account/security` | members | Two-step sign-in (TOTP), backup codes, and replacing a lost phone with a code |
 | `/app/account/data` | members | Download a copy of your data (to read, or as JSON), or close your account |
 | `/account-closed` | everyone | Where closing an account ends |
+| `/account-suspended` | suspended members | The only page they can open until staff lift it |
+| `/app/help` | members | Write to staff about a loan, your account or a complaint, and read the answers |
 | `/app/listings`, `/app/listings/new`, `/app/listings/[id]` | operators (AAL2) | Draft a development, send it for staff checks, take it down or close it |
 | `/app/discover`, `/app/discover/[id]` | investors | Published listings, only while the `listings` switch is on (or for test logins) |
 | `/app/introductions`, `/app/introductions/[id]` | investors, operators | Ask, accept or decline, private messages, document room, the investor's own checklist. Only while the `introductions` switch is on (or for test logins) |
@@ -82,6 +84,9 @@ See [docs/ROADMAP.md](docs/ROADMAP.md) for what comes next.
 | `/app/notifications` | members | What needs you, without names or amounts |
 | `/admin/invites` | staff (AAL2) | Make and withdraw one-time codes for the private beta |
 | `/admin/retention` | staff (AAL2) | How long each kind of data is kept and what is past its period (read only) |
+| `/admin/members`, `/admin/members/[id]` | staff (AAL2) | Find a member. Administrators can suspend, lift a suspension and reset two-step sign-in, always with a reason |
+| `/admin/loans`, `/admin/loans/[id]` | staff (AAL2) | Loans with a disputed step, read only and logged, without private messages |
+| `/admin/help` | staff (AAL2) | Answer questions and complaints |
 | `/admin/listings`, `/admin/reports` | staff (AAL2) | Check listings before publishing; answer reports from members |
 | `/app/deals` | investors, operators | Your loan records and their progress |
 | `/app/deals/new` | investors, operators | Start a loan record and get a one-time code for the other party |

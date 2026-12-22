@@ -45,14 +45,15 @@ export default function TrustPage() {
             items={[
               "Self-reported: entered by the operator only, or under staff review.",
               "Confirmed by both: the investor joined the record and recorded the same terms.",
-              "Independently verified: confirmed by both, and staff checked a supporting document. This is not an audit.",
+              "Independently verified: confirmed by both, and staff checked a supporting document. This is not an audit. It appears only in the demonstration: we do not check loan documents yet.",
             ]}
           />
         </InfoSection>
         <InfoSection id="checks" title="What our checks mean">
           <p>
-            Each check shows what was checked, when, from where, and its limits. Identity confirms who someone is, not their finances. Companies House
-            data is registry data, and small company accounts are not audited. None of our checks is a credit check or a guarantee.
+            Each check shows what was checked, when, from where, and its limits. The only check built so far reads an operator&rsquo;s Companies House
+            record, and it has been tested with made-up companies. Companies House data is registry data, and small company accounts are not audited.
+            Identity, project, repayment and reference checks are planned, and simulated in the demonstration. None of our checks is a credit check or a guarantee.
           </p>
           <p>
             Proof of funds is planned for investors before any live introduction, through a specialist provider, subject to legal and privacy
@@ -62,9 +63,9 @@ export default function TrustPage() {
         <InfoSection id="privacy" title="Privacy">
           <Bullets
             items={[
-              "Operators never see investor documents, balances or account details: only that a check passed.",
+              "Operators never see investor documents, balances or account details. Identity checks do not run yet. When they do, operators will see only that a check passed.",
               "Investors appear on profiles under labels such as Investor A, never by name.",
-              "The app gives our staff no screen for reading your messages.",
+              "The app gives our staff no screen for reading members' private messages. They see one only if somebody in the conversation reports it, and they read what you send to us.",
             ]}
           />
         </InfoSection>
@@ -73,7 +74,7 @@ export default function TrustPage() {
             items={[
               "Two-step sign-in is required for operators and staff, and optional for investors.",
               "Significant actions are written to an audit log that cannot be edited.",
-              "Each member can only read records they are party to.",
+              "Another member can read a loan record or private messages only if they are on them. Members can also read operator profiles, and a track record an operator has shared with them by link.",
             ]}
           />
         </InfoSection>
@@ -85,8 +86,9 @@ export default function TrustPage() {
         </InfoSection>
         <InfoSection id="disputes" title="Disputes and complaints">
           <p>
-            If the two sides disagree about a milestone it shows as disputed, and stays on the record even once settled. A complaints route, with a
-            monitored address and published response times, will be in place before the private beta. In this demonstration there is none yet.
+            If the two sides disagree about a milestone it shows as disputed, and stays on the record even once settled. Members can send us a
+            complaint from Help and complaints in their account. Our staff can open the loan record to help, which is logged, but cannot change it and do
+            not decide who is right. We do not have published response times yet.
           </p>
         </InfoSection>
       </div>

@@ -1,55 +1,64 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Suspense } from "react";
+import { getSession } from "@/lib/session";
+import { createClient } from "@/lib/supabase/server";
 import { PublicHero, PublicPage } from "@/components/site-chrome";
-import { DemoActionButton } from "@/components/market/actions";
-import { buttonClass } from "@/components/ui";
+import { Card, Notice, buttonClass } from "@/components/ui";
+import { ContactForm } from "./form";
 
 export const metadata: Metadata = { title: "Contact" };
 
-const TOPICS = ["A question about my account", "Joining the founding pilot", "Press or partnerships"] as const;
+const link = "font-semibold text-ink-900 underline underline-offset-2";
+
+async function Form() {
+  const session = await getSession();
+  const supabase = await createClient();
+  if (!supabase) return <Notice kind="warn">Messages are not set up on this site yet, so there is no form to fill in.</Notice>;
+  const { data: open } = await supabase.rpc("contact_form_open");
+  if (open) {
+    return (
+      <Card>
+        <ContactForm email={session?.ctx.email ?? null} />
+      </Card>
+    );
+  }
+  return (
+    <Card>
+      <h2 className="text-lg font-semibold text-ink-900">Members can write to us now</h2>
+      <p className="mt-2 text-sm text-ink-700">Sign in and the form appears here. We will open it to everyone once our privacy notice is published, because until then we do not collect email addresses from visitors.</p>
+      <Link href="/sign-in?next=/contact" className={buttonClass("primary", "md", "mt-4")}>
+        Sign in to write to us
+      </Link>
+    </Card>
+  );
+}
 
 export default function ContactPage() {
   return (
     <PublicPage>
-      <PublicHero title="Contact us" eyebrow="Demonstration">
+      <PublicHero title="Contact us">
         <p>
-          This form does not send yet: a monitored address opens before the private beta. For quick answers, see{" "}
-          <Link href="/support" className="font-semibold text-ink-900 underline underline-offset-2">
+          A person reads every message. For quick answers, see{" "}
+          <Link href="/support" className={link}>
             Support
           </Link>
           .
         </p>
       </PublicHero>
       <div className="wrap pb-16">
-        <div role="group" aria-label="Contact form (demonstration)" className="grid max-w-xl gap-4 rounded-[var(--radius-card)] border border-line bg-white p-5">
-          <label className="grid gap-1 text-sm font-medium text-ink-900">
-            Topic
-            <select className="h-11 rounded-lg border border-line bg-white px-3 font-normal">
-              {TOPICS.map((t) => (
-                <option key={t}>{t}</option>
-              ))}
-            </select>
-          </label>
-          <label className="grid gap-1 text-sm font-medium text-ink-900">
-            Your email
-            <input type="email" autoComplete="email" className="h-11 rounded-lg border border-line px-3 font-normal" />
-          </label>
-          <label className="grid gap-1 text-sm font-medium text-ink-900">
-            Message
-            <textarea rows={5} className="rounded-lg border border-line px-3 py-2 font-normal" />
-          </label>
-          <p className="text-xs text-ink-500">In the demonstration this form sends nothing and stores nothing. Please do not include financial details.</p>
-          <DemoActionButton what="Sending a message" className={buttonClass("primary")}>
-            Send message
-          </DemoActionButton>
+        <div className="max-w-xl">
+          <Suspense fallback={<div className="h-40 animate-pulse rounded-[var(--radius-card)] bg-ink-100" role="status" aria-label="Loading the form" />}>
+            <Form />
+          </Suspense>
+          <p className="mt-6 text-sm text-ink-600">
+            Interested in the pilot? Read{" "}
+            <Link href="/#pilot" className={link}>
+              about the founding pilot
+            </Link>
+            .
+          </p>
         </div>
-        <p className="mt-6 text-sm text-ink-600">
-          Interested in the pilot? Read{" "}
-          <Link href="/#pilot" className="font-semibold text-ink-900 underline underline-offset-2">
-            about the founding pilot
-          </Link>
-          .
-        </p>
       </div>
     </PublicPage>
   );

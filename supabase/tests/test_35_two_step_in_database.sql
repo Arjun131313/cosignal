@@ -60,13 +60,16 @@ select tests.ok(not exists (
   select 1 from pg_proc p
   where p.pronamespace = 'public'::regnamespace and p.prosecdef
     and has_function_privilege('authenticated', p.oid, 'execute')
-    and p.prosrc !~ 'member_uid\(|strong_session\(|has_aal2\(|is_staff_aal2\(|deal_side\(|is_deal_party\('
+    and p.prosrc !~ 'member_uid\(|strong_session\(|has_aal2\(|is_staff_aal2\(|is_admin_aal2\(|deal_side\(|is_deal_party\('
     and p.proname not in (
       'is_staff', 'has_role',             -- say only what the caller is
       'has_aal2', 'is_staff_aal2',        -- the checks themselves
       'log_event',                        -- records the caller's own sign-in steps
-      'join_discovery_waitlist')),        -- public form
+      'use_two_step_backup_code',         -- for someone whose phone is lost; only says whether the code was right
+      'my_suspension',                    -- a suspended member has no strong session
+      'join_discovery_waitlist',          -- public form
+      'contact_form_open', 'send_contact_message')), -- for someone who lost their authenticator app
   'every member-callable function checks two-step sign-in: ' || coalesce((
     select string_agg(p.proname, ', ') from pg_proc p
     where p.pronamespace = 'public'::regnamespace and p.prosecdef and has_function_privilege('authenticated', p.oid, 'execute')
-      and p.prosrc !~ 'member_uid\(|strong_session\(|has_aal2\(|is_staff_aal2\(|deal_side\(|is_deal_party\('), ''));
+      and p.prosrc !~ 'member_uid\(|strong_session\(|has_aal2\(|is_staff_aal2\(|is_admin_aal2\(|deal_side\(|is_deal_party\('), ''));

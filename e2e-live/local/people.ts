@@ -32,6 +32,9 @@ export function totp(secret: string): string {
   return ((h.readUInt32BE(o) & 0x7fffffff) % 1_000_000).toString().padStart(6, "0");
 }
 
+/** The authenticator key of each person who set up two-step sign-in, for journeys that sign in again. */
+export const authenticatorKeys = new WeakMap<Page, string>();
+
 /** Creates a login, signs in through the real pages and completes two-step sign-in where it is required. */
 export async function person(browser: Browser, name: string, opts: { roles?: string[]; staff?: "admin"; sandbox?: boolean }): Promise<Page> {
   const email = `${name.toLowerCase().replace(/\W+/g, ".")}.${Date.now()}@example.test`;
@@ -55,12 +58,14 @@ export async function person(browser: Browser, name: string, opts: { roles?: str
     await expect(page).toHaveURL(/step=enrol/);
     await page.getByRole("button", { name: "Set up two-step sign-in" }).click();
     const secret = (await page.locator("code").first().innerText()).trim();
+    authenticatorKeys.set(page, secret);
     await page.getByLabel("6-digit code").fill(totp(secret));
     await page.getByRole("button", { name: "Turn on two-step sign-in" }).click();
     await expect.poll(async () => !page.url().includes("step=enrol") || (await page.getByText("Two-step sign-in is on").count()) > 0).toBe(true);
     await page.goto(home);
   }
-  await expect(page).toHaveURL(new RegExp(`${home}$`));
+  // The path only: "/sign-in?next=/app" also ends in "/app".
+  await expect(page).toHaveURL((url) => url.pathname === home);
   return page;
 }
 
@@ -68,8 +73,9 @@ export async function person(browser: Browser, name: string, opts: { roles?: str
 export const reportCard = (staff: Page, reason: string) => staff.getByText(reason, { exact: true }).locator("xpath=..");
 
 /** No accessibility problems. Next.js swaps the title while a page refreshes, so wait for one first; a page that never gets one still fails. */
-export async function noA11yProblems(page: Page) {
+export async function noA11yProblems(page: Page, exclude?: string) {
   await expect(page).toHaveTitle(/\S/);
-  const { violations } = await new AxeBuilder({ page }).analyze();
+  const axe = new AxeBuilder({ page });
+  const { violations } = await (exclude ? axe.exclude(exclude) : axe).analyze();
   expect(violations.map((v) => `${v.id}: ${v.nodes[0]?.html}`)).toEqual([]);
 }

@@ -37,6 +37,7 @@ test("a dashboard shows one view at a time, and Back returns to the last one", a
 test("a missing page keeps the header, the demonstration banner and a way back", async ({ page }) => {
   const res = await page.goto("/nope");
   expect(res?.status()).toBe(404);
+  await expect(page).toHaveTitle(/Page not found/);
   await expect(page.getByTestId("demo-banner")).toBeVisible();
   await expect(page.getByRole("contentinfo")).toBeVisible();
   await expect(page.locator("main").getByRole("link").first()).toBeVisible();

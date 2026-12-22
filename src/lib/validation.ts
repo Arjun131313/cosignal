@@ -70,7 +70,7 @@ export const companyNumberSchema = z.object({
   companyNumber: z
     .string()
     .transform(normaliseCompanyNumber)
-    .pipe(z.string().regex(/^[A-Z0-9]{8}$/, "Enter an 8-character company number, for example ZZ000001.")),
+    .pipe(z.string().regex(/^[A-Z0-9]{8}$/, "Enter the 8-character company number, for example ZZ000001. Shorter all-number ones are fine too.")),
 });
 
 export const totpCodeSchema = z.object({
@@ -86,6 +86,13 @@ export const totpCodeSchema = z.object({
 function poundsFrom(raw: string): number {
   const cleaned = raw.replace(/[£,\s]/g, "").replace(/\.0+$/, "");
   return /^\d+$/.test(cleaned) ? Number(cleaned) : Number.NaN;
+}
+
+/** Catches slips such as 1026 or 2206, which would show a loan as centuries overdue. */
+function startDateIsPlausible(date: string): boolean {
+  const latest = new Date();
+  latest.setUTCFullYear(latest.getUTCFullYear() + 2);
+  return date >= "1990-01-01" && date <= latest.toISOString().slice(0, 10);
 }
 
 export const termsSchema = z.object({
@@ -105,7 +112,7 @@ export const termsSchema = z.object({
     .pipe(z.string().regex(/^\d{1,3}$/, "Enter the term in whole months, for example 12."))
     .transform(Number)
     .pipe(z.number().min(1, "Enter at least 1 month.").max(600, "Enter 600 months or fewer.")),
-  startOn: z.iso.date({ error: "Enter the start date." }),
+  startOn: z.iso.date({ error: "Enter the start date." }).refine(startDateIsPlausible, "Check the year. The start date must be after 1990 and no more than two years from now."),
 });
 
 export const dealSchema = termsSchema.extend({
@@ -145,6 +152,8 @@ export type FormState = {
   inviteCode?: string;
   /** Shown once after making a beta invitation; only its hash is stored. */
   betaCode?: string;
+  /** Shown once after making backup codes; only their hashes are stored. */
+  backupCodes?: string[];
   /** Shown once after creating a track record link; only its hash is stored. */
   shareToken?: string;
 };

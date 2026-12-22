@@ -1,5 +1,6 @@
 import "server-only";
 import { cookies } from "next/headers";
+import { io } from "next/cache";
 import { redirect } from "next/navigation";
 import { cache } from "react";
 import { memberRedirect, signInRedirect, type AalLevel } from "./access";
@@ -17,6 +18,7 @@ export type SessionContext = {
   activeRole: MemberRole | null;
   currentLevel: AalLevel;
   nextLevel: AalLevel;
+  suspended: boolean;
 };
 
 /**
@@ -27,17 +29,21 @@ export const getSession = cache(async (): Promise<{ supabase: ServerSupabase; ct
   // Always read the request first, so protected pages are rendered per request
   // (never prerendered), whether or not Supabase is configured.
   const cookieStore = await cookies();
+  // Supabase compares the session's expiry with the clock. Without this, a prefetch
+  // that is still prerendering stops there and logs an error for every link on screen.
+  await io();
   const supabase = await createClient();
   if (!supabase) return null;
   const { data: userData, error } = await supabase.auth.getUser();
   const user = userData?.user;
   if (error || !user) return null;
 
-  const [profileRes, rolesRes, staffRes, aalRes] = await Promise.all([
+  const [profileRes, rolesRes, staffRes, aalRes, suspendedRes] = await Promise.all([
     supabase.from("profiles").select("full_name").eq("id", user.id).maybeSingle(),
     supabase.from("member_roles").select("role").eq("user_id", user.id),
     supabase.from("staff_roles").select("role").eq("user_id", user.id),
     supabase.auth.mfa.getAuthenticatorAssuranceLevel(),
+    supabase.rpc("my_suspension"),
   ]);
 
   const roles = normaliseRoles((rolesRes.data ?? []).map((r) => r.role));
@@ -55,6 +61,7 @@ export const getSession = cache(async (): Promise<{ supabase: ServerSupabase; ct
       activeRole: resolveActiveRole(roles, cookieStore.get(ACTIVE_ROLE_COOKIE)?.value),
       currentLevel: aalRes.data?.currentLevel ?? null,
       nextLevel: aalRes.data?.nextLevel ?? null,
+      suspended: Boolean(suspendedRes.data),
     },
   };
 });

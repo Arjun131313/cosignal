@@ -167,8 +167,34 @@ export function describeNotification(kind: string, targetId: string | null): { t
       return { text: "Someone reviewed a loan you both confirmed as repaid. You can reply once.", href: deal };
     case "wording_removed":
       return { text: "Staff removed some wording on one of your loans after a report.", href: deal };
+    case "loan_joined":
+      return { text: "The other side joined your loan record. You can both confirm steps now.", href: deal };
+    case "loan_step_confirm":
+      return { text: "The other side confirmed a step on one of your loans.", href: deal };
+    case "loan_step_dispute":
+      return { text: "The other side disputed a step on one of your loans.", href: deal };
+    case "loan_step_delay":
+      return { text: "The other side reported a delay on one of your loans.", href: deal };
+    case "loan_step_evidence":
+      return { text: "The other side described evidence for a step on one of your loans.", href: deal };
+    case "loan_step_cancel":
+      return { text: "The other side asked to cancel a step on one of your loans.", href: deal };
+    case "loan_terms_changed":
+      return { text: "The other side corrected their record of the terms on one of your loans.", href: deal };
+    case "loan_message":
+      return { text: "You have a new message about one of your loans.", href: deal && `${deal}/messages` };
+    case "loan_message_removed":
+      return { text: "Staff removed one of your messages about a loan after a report.", href: deal && `${deal}/messages` };
+    case "project_wording_removed":
+      return { text: "Staff removed the wording and photos on one of your past projects after a report. The facts and figures stay.", href: targetId ? `/app/projects/${targetId}` : null };
     case "account_closed":
       return { text: "The other side of one of your loans closed their account. The loan record stays.", href: deal };
+    case "help_answered":
+      return { text: "Our staff answered a question or complaint you sent.", href: "/app/help" };
+    case "two_step_reset":
+      return { text: "The authenticator app on your account was removed so you could set up a new one. If this was not you, change your password and tell us.", href: "/app/account/security" };
+    case "suspension_lifted":
+      return { text: "Your account is open again.", href: null };
     case "report_answered":
       return { text: "Staff have looked at something you reported.", href: null };
     default:

@@ -11,8 +11,9 @@ import { START_PATH } from "@/lib/setup";
 import { loadSetup } from "@/lib/setup-facts";
 import { Kpi, KpiStrip, Panel } from "@/components/market/dashboard";
 import { RECORD_ONLY_NOTE } from "@/components/deal-ui";
+import { LoanInvites } from "@/components/loan-invites";
 import { SetupSteps } from "@/components/setup-steps";
-import { PageSkeleton, buttonClass, cx } from "@/components/ui";
+import { Notice, PageSkeleton, buttonClass, cx } from "@/components/ui";
 
 export const metadata: Metadata = { title: "Dashboard" };
 
@@ -31,10 +32,11 @@ async function Dashboard() {
   const keeps = isOperator || ctx.roles.includes("investor");
   const today = new Date().toISOString().slice(0, 10);
 
-  const [setup, { data: dealRows }, { data: repaymentRows }] = await Promise.all([
+  const [setup, { data: dealRows }, { data: repaymentRows }, { data: codesLeft }] = await Promise.all([
     loadSetup(),
     keeps ? supabase.from("my_deals").select("*").order("created_at", { ascending: false }) : Promise.resolve({ data: [] }),
     keeps ? supabase.rpc("my_repayments") : Promise.resolve({ data: [] as RepaymentRow[] }),
+    ctx.currentLevel === "aal2" ? supabase.rpc("two_step_backup_codes_left") : Promise.resolve({ data: null }),
   ]);
   const deals = dealRows ?? [];
   const repayments = repaymentRows ?? [];
@@ -89,6 +91,8 @@ async function Dashboard() {
         )}
       </header>
 
+      <LoanInvites />
+
       {setup && left > 0 && (
         <Panel
           id="setup"
@@ -102,6 +106,15 @@ async function Dashboard() {
         >
           <SetupSteps steps={setup.steps.filter((x) => !x.optional)} nextKey={setup.progress.next?.key} label="Your steps" />
         </Panel>
+      )}
+
+      {codesLeft === 0 && (
+        <Notice title="Make your backup codes">
+          If you lose your phone, a backup code is the quickest way back in.{" "}
+          <Link href="/app/account/security" className="underline">
+            Make backup codes
+          </Link>
+        </Notice>
       )}
 
       {started && (

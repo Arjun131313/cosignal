@@ -27,8 +27,8 @@ const BENEFITS = [
   },
   {
     icon: CalendarClock,
-    t: "Never lose track of a repayment date",
-    d: "A calendar of every loan you have outstanding, with reminders before each one is due and monthly reports.",
+    t: "Keep repayment dates in view",
+    d: "A calendar of every loan you have outstanding, and a file that adds each due date to your own calendar app, with a reminder 14 days before. Download it again if dates change. Monthly reports too.",
   },
   {
     icon: FileText,
@@ -42,7 +42,7 @@ export default function ForOperatorsPage() {
     <PublicPage>
       <AudienceHero
         title="Show private investors a track record they can check."
-        primary={{ href: "/sign-up", label: "Join as an operator" }}
+        primary={{ href: "/sign-up", label: "Join with an invitation" }}
         secondary={{ href: "/marketplace/operators/fernhollow", label: "See an example profile" }}
         photo="reno-scaffold"
         proof={
@@ -113,7 +113,7 @@ export default function ForOperatorsPage() {
         </div>
       </section>
 
-      <section aria-labelledby="h-live" className="wrap py-14">
+      <section id="today" aria-labelledby="h-live" className="wrap scroll-mt-20 py-14">
         <h2 id="h-live" className="mb-5 font-display text-[1.6rem] leading-tight">
           What works today
         </h2>

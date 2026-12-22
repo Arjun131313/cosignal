@@ -29,6 +29,40 @@ test("an operator and an investor join one loan record", async ({ browser }) => 
   await expect(ines.getByText("Reviews open once you have both confirmed")).toBeVisible();
 });
 
+test("the other side is alerted about steps and messages, and can report one message", async () => {
+  await olly.goto("/app/notifications");
+  await expect(olly.getByText("The other side joined your loan record.", { exact: false })).toBeVisible();
+  await olly.goto(`${deal}/messages`, { waitUntil: "networkidle" });
+  for (const words of ["The survey is booked.", "Rude words (fictional)."]) {
+    await olly.getByRole("form", { name: "Send a message" }).getByRole("textbox").fill(words);
+    await olly.getByRole("button", { name: /send/i }).click();
+    await expect(olly.getByRole("list", { name: "Conversation" }).getByText(words)).toBeVisible();
+  }
+  await expect(olly.getByText("Report this message")).toHaveCount(0);
+
+  await ines.goto("/app/notifications");
+  const alert = ines.getByRole("link", { name: "You have a new message about one of your loans." });
+  await expect(alert).toHaveCount(1);
+  await alert.click();
+  const rude = ines.getByRole("list", { name: "Conversation" }).locator("li", { hasText: "Rude words (fictional)." });
+  await rude.getByText("Report this message").click();
+  await rude.getByLabel("What is wrong?").fill("Testing the message report (fictional).");
+  await rude.getByRole("button", { name: "Send report" }).click();
+  await expect(ines.getByText("Our staff will look at it.")).toBeVisible();
+  await noA11yProblems(ines);
+
+  await stan.goto("/admin/reports");
+  const card = reportCard(stan, "Testing the message report (fictional).");
+  await expect(card).toContainText("Rude words (fictional).");
+  await card.getByLabel(/Your reason/).fill("Removed for the test.");
+  await card.getByRole("button", { name: "Remove it" }).click();
+  await expect(stan.getByText("Saved.", { exact: false })).toBeVisible();
+  await olly.reload();
+  await expect(olly.getByText("Our staff removed this message after a report.")).toBeVisible();
+  await expect(olly.getByText("The survey is booked.")).toBeVisible();
+  await expect(olly.getByText("Rude words (fictional).")).toHaveCount(0);
+});
+
 test("the operator posts an update and corrects it; the investor reads and reports it", async () => {
   await olly.goto(deal, { waitUntil: "networkidle" });
   const post = olly.getByRole("form", { name: "Post an update" });

@@ -31,7 +31,8 @@ export function MarketplaceTeaser() {
           Open the full marketplace <ArrowRight size={15} aria-hidden="true" />
         </Link>
       </div>
-      <ul className="mt-6 grid gap-5 md:grid-cols-3" aria-live="polite">
+      {/* Phones swipe through the cards instead of scrolling past three full-height ones. */}
+      <ul className="mt-6 grid gap-5 max-md:-mx-5 max-md:flex max-md:snap-x max-md:snap-mandatory max-md:gap-4 max-md:overflow-x-auto max-md:scroll-px-5 max-md:px-5 max-md:pb-3 md:grid-cols-3" aria-live="polite">
         <AnimatePresence mode="popLayout" initial={false}>
           {list.map((d) => (
             <motion.li
@@ -41,6 +42,7 @@ export function MarketplaceTeaser() {
               animate={{ opacity: 1, y: 0 }}
               exit={reduce ? undefined : { opacity: 0, scale: 0.97 }}
               transition={{ duration: 0.25 }}
+              className="max-md:w-[82%] max-md:shrink-0 max-md:snap-start"
             >
               <DevelopmentCard d={d} />
             </motion.li>

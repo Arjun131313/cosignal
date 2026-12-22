@@ -18,7 +18,7 @@ export const PROPOSITION = {
 /** Four steps, in the same words on every page. */
 export const JOURNEY = [
   { key: "discover", title: "Discover", text: "Browse operators and developments by strategy, location and a track record split into self-reported, confirmed by both sides and independently verified." },
-  { key: "check", title: "Check", text: "Operators complete identity, Companies House, director, insolvency and charges checks. Each check says what it covered, when, and what it did not." },
+  { key: "check", title: "Check", text: "See an operator's Companies House record: status, officers, insolvency history and charges. It says when it was read and what it leaves out. Identity and reference checks are planned." },
   { key: "agree", title: "Agree privately", text: "Investor and operator agree terms between themselves with their own solicitors. We never set rates, hold or move money, or sign anything." },
   { key: "track", title: "Track together", text: "Every milestone, from funds sent to capital repaid, counts only when both sides confirm it. Delays and disputes stay on the record for good." },
 ] as const;
@@ -28,8 +28,9 @@ export const LIVE_TODAY = [
   "Record a loan you have agreed privately and invite the other side",
   "Confirm each milestone with two keys, so disputes show as disputed",
   "Message the other side about a loan",
-  "Repayment calendar, reminders and monthly reports",
+  "Repayment calendar, due dates for your own calendar app and monthly reports",
   "A track record you can share with signed-in members",
+  "Operators can add past projects, labelled as self-reported (investors see them once listings open)",
 ] as const;
 
 /** What runs in the demonstration with fictional data only. */
@@ -45,3 +46,6 @@ export const DEMONSTRATION_NOTE =
 
 /** The sign-up acknowledgement. Covers both what is live and what is a demonstration. */
 export const SIGN_UP_ACKNOWLEDGEMENT = `I understand the marketplace is a demonstration with fictional data and introductions are not live yet. Today I can record loans and milestones I have agreed privately. ${BRAND} never holds or moves money and does not give advice.`;
+
+/** Shown beside every button that leads to sign-up, so nobody meets the invitation code by surprise. */
+export const BETA_NOTE = "Accounts are by invitation only for now, so you need an invitation code to create one.";
