@@ -14,6 +14,9 @@
 --     and the record says so.
 --   * Once a lender has answered anything, nothing in that group can be removed.
 --     Either side can add a corrected answer; earlier ones stay.
+--   * An operator cannot take out or improve bad news: loans listed as late or
+--     not repaid stay, and once the lender has answered the operator can only
+--     agree with them or report something worse.
 --   * If the two people look connected, the loans stay self-reported until staff
 --     have looked, as with loan records.
 -- =============================================================================
@@ -27,13 +30,7 @@ create table public.past_loan_groups (
   code_expires_at timestamptz,
   created_at      timestamptz not null default now(),
   joined_at       timestamptz,
-  link_kind       text check (link_kind in ('lender_is_officer', 'shared_surname')),
-  link_outcome    text check (link_outcome in ('cleared', 'upheld')),
-  link_reason     text check (char_length(btrim(link_reason)) between 5 and 1000),
-  link_decided_at timestamptz,
-  link_decided_by uuid references public.profiles (id),
-  constraint past_loan_groups_sides_differ check (operator_id is distinct from investor_id),
-  constraint past_loan_groups_decision check ((link_outcome is null) = (link_decided_at is null) and (link_outcome is null or (link_kind is not null and link_reason is not null)))
+  constraint past_loan_groups_sides_differ check (operator_id is distinct from investor_id)
 );
 create index past_loan_groups_operator_idx on public.past_loan_groups (operator_id);
 create index past_loan_groups_investor_idx on public.past_loan_groups (investor_id) where investor_id is not null;
@@ -63,11 +60,30 @@ create table public.past_loan_answers (
 );
 create index past_loan_answers_loan_idx on public.past_loan_answers (loan_id, side, id desc);
 
+-- The two people look connected. Never deleted, except when the loans themselves
+-- pass their retention period; staff add one decision. No foreign keys, so a
+-- removed group or a deleted login leaves the flag where it is.
+create table public.past_loan_flags (
+  id          bigint generated always as identity primary key,
+  group_id    uuid not null,
+  operator_id uuid not null,
+  investor_id uuid not null,
+  kind        text not null check (kind in ('lender_is_officer', 'shared_surname')),
+  created_at  timestamptz not null default now(),
+  outcome     text check (outcome in ('cleared', 'upheld')),
+  reason      text check (char_length(btrim(reason)) between 5 and 1000),
+  decided_at  timestamptz,
+  decided_by  uuid,
+  unique (group_id, investor_id),
+  constraint past_loan_flags_decision check ((outcome is null) = (decided_at is null) and (outcome is null) = (reason is null))
+);
+
+alter table public.past_loan_flags   enable row level security;
 alter table public.past_loan_groups  enable row level security;
 alter table public.past_loans        enable row level security;
 alter table public.past_loan_answers enable row level security;
 -- No policies and no grants: everything goes through the functions below.
-revoke all on table public.past_loan_groups, public.past_loans, public.past_loan_answers from public, anon, authenticated, service_role;
+revoke all on table public.past_loan_groups, public.past_loans, public.past_loan_answers, public.past_loan_flags from public, anon, authenticated, service_role;
 
 -- History. Rows go only inside erase_past_loans().
 create or replace function public.past_loans_block_changes()
@@ -77,17 +93,23 @@ set search_path = ''
 as $$
 begin
   if tg_op = 'DELETE' and current_setting('cosignal.erasing_past_loans', true) = 'on' then return old; end if;
+  -- A flag takes one decision and is otherwise fixed.
+  if tg_op = 'UPDATE' and tg_table_name = 'past_loan_flags' then
+    if old.outcome is null and (to_jsonb(new) - 'outcome' - 'reason' - 'decided_at' - 'decided_by') = (to_jsonb(old) - 'outcome' - 'reason' - 'decided_at' - 'decided_by') then return new; end if;
+  end if;
   raise exception '% is append-only', tg_table_name using errcode = '42501';
 end;
 $$;
 create trigger past_loans_append_only before update or delete on public.past_loans for each row execute function public.past_loans_block_changes();
 create trigger past_loan_answers_append_only before update or delete on public.past_loan_answers for each row execute function public.past_loans_block_changes();
 create trigger past_loan_groups_no_delete before delete on public.past_loan_groups for each row execute function public.past_loans_block_changes();
+create trigger past_loan_flags_no_change before update or delete on public.past_loan_flags for each row execute function public.past_loans_block_changes();
+create trigger past_loan_flags_no_truncate before truncate on public.past_loan_flags for each statement execute function public.past_loans_block_changes();
 create trigger past_loans_no_truncate before truncate on public.past_loans for each statement execute function public.past_loans_block_changes();
 create trigger past_loan_answers_no_truncate before truncate on public.past_loan_answers for each statement execute function public.past_loans_block_changes();
 create trigger past_loan_groups_no_truncate before truncate on public.past_loan_groups for each statement execute function public.past_loans_block_changes();
 
-create or replace function public.erase_past_loans(p_group_id uuid)
+create or replace function public.erase_past_loans(p_group_id uuid, p_with_flags boolean default false)
 returns void
 language plpgsql
 security definer
@@ -98,6 +120,7 @@ begin
   delete from public.past_loan_answers a using public.past_loans l where l.id = a.loan_id and l.group_id = p_group_id;
   delete from public.past_loans where group_id = p_group_id;
   delete from public.past_loan_groups where id = p_group_id;
+  if p_with_flags then delete from public.past_loan_flags where group_id = p_group_id; end if;
   perform set_config('cosignal.erasing_past_loans', '', true);
 end;
 $$;
@@ -110,6 +133,26 @@ security definer
 set search_path = ''
 as $$
   select exists (select 1 from public.past_loan_answers a join public.past_loans l on l.id = a.loan_id where l.group_id = p_group_id and a.side = 'investor');
+$$;
+
+-- 0 repaid by the due date, 1 repaid late, 2 not repaid.
+create or replace function public.past_loan_severity(p_outcome text, p_repaid_on date, p_due_on date)
+returns integer
+language sql
+immutable
+set search_path = ''
+as $$ select case when p_outcome = 'not_repaid' then 2 when p_repaid_on > p_due_on then 1 else 0 end $$;
+
+-- Bad news the operator has listed, whatever they said later.
+create or replace function public.past_loans_bad_news(p_group_id uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select exists (select 1 from public.past_loan_answers a join public.past_loans l on l.id = a.loan_id
+                  where l.group_id = p_group_id and a.side = 'operator' and public.past_loan_severity(a.outcome, a.repaid_on, l.due_on) > 0);
 $$;
 
 -- Each side's latest answer, and what the two add up to.
@@ -127,16 +170,18 @@ as $$
          o.outcome, o.repaid_on, i.outcome, i.repaid_on, s.state,
          -- Where both agree, the lender's date decides whether it was late.
          case when o.outcome = 'not_repaid' then 'not_repaid'
-              when (case when s.state = 'both' or s.state = 'review' then i.repaid_on else o.repaid_on end) > l.due_on then 'repaid_late'
+              when (case when s.state in ('both', 'review', 'reviewed') then i.repaid_on else o.repaid_on end) > l.due_on then 'repaid_late'
               else 'repaid_by_due' end
     from public.past_loans l
     join public.past_loan_groups g on g.id = l.group_id
     join lateral (select a.outcome, a.repaid_on from public.past_loan_answers a where a.loan_id = l.id and a.side = 'operator' order by a.id desc limit 1) o on true
     left join lateral (select a.outcome, a.repaid_on from public.past_loan_answers a where a.loan_id = l.id and a.side = 'investor' order by a.id desc limit 1) i on true
+    left join public.past_loan_flags f on f.group_id = g.id and f.investor_id = g.investor_id
     cross join lateral (select case
       when i.outcome is null then 'self_reported'
       when i.outcome <> o.outcome or abs(i.repaid_on - o.repaid_on) > 14 then 'differ'
-      when g.link_kind is not null and g.link_outcome is distinct from 'cleared' then 'review'
+      when f.id is not null and f.outcome is null then 'review'
+      when f.outcome = 'upheld' then 'reviewed'
       else 'both' end as state) s
    where l.group_id = p_group_id
    order by l.start_on, l.id;
@@ -161,6 +206,20 @@ as $$
   from n;
 $$;
 
+create or replace function public.check_past_loans_link(p_group_id uuid)
+returns void
+language sql
+security definer
+set search_path = ''
+as $$
+  insert into public.past_loan_flags (group_id, operator_id, investor_id, kind)
+  select g.id, g.operator_id, g.investor_id, x.kind
+    from public.past_loan_groups g cross join lateral (select public.past_loans_link(g.operator_id, g.investor_id) as kind) x
+   where g.id = p_group_id and g.investor_id is not null and x.kind is not null
+     and not public.is_closed(g.operator_id) and not public.is_closed(g.investor_id) -- closing renames people to "Former member"
+  on conflict (group_id, investor_id) do nothing;
+$$;
+
 create or replace function public.join_past_loans(p_group_id uuid, p_investor uuid)
 returns void
 language sql
@@ -168,9 +227,27 @@ security definer
 set search_path = ''
 as $$
   update public.past_loan_groups g
-     set investor_id = p_investor, joined_at = now(), code_hash = null, code_expires_at = null, link_kind = public.past_loans_link(g.operator_id, p_investor)
+     set investor_id = p_investor, joined_at = now(), code_hash = null, code_expires_at = null
    where g.id = p_group_id and g.investor_id is null;
+  select public.check_past_loans_link(p_group_id);
 $$;
+
+-- Changing a name afterwards must not dodge the check. It can only add a flag.
+create or replace function public.past_loans_after_rename()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if new.full_name is distinct from old.full_name then
+    perform public.check_past_loans_link(g.id) from public.past_loan_groups g where new.id in (g.operator_id, g.investor_id);
+  end if;
+  return null;
+end;
+$$;
+revoke all on function public.past_loans_after_rename() from public, anon, authenticated, service_role;
+create trigger profiles_past_loans_checks after update of full_name on public.profiles for each row execute function public.past_loans_after_rename();
 
 create or replace function public.new_invite_code()
 returns text
@@ -183,8 +260,9 @@ as $$
     from (select md5(gen_random_uuid()::text || gen_random_uuid()::text) as x) r;
 $$;
 
-revoke all on function public.past_loans_block_changes(), public.erase_past_loans(uuid), public.past_loans_answered(uuid), public.past_loan_results(uuid),
-  public.past_loans_link(uuid, uuid), public.join_past_loans(uuid, uuid), public.new_invite_code() from public, anon, authenticated;
+revoke all on function public.past_loans_block_changes(), public.erase_past_loans(uuid, boolean), public.past_loans_answered(uuid), public.past_loan_results(uuid),
+  public.past_loan_severity(text, date, date), public.past_loans_bad_news(uuid), public.past_loans_link(uuid, uuid), public.check_past_loans_link(uuid),
+  public.join_past_loans(uuid, uuid), public.new_invite_code() from public, anon, authenticated;
 
 -- -----------------------------------------------------------------------------
 -- What members can do
@@ -265,7 +343,7 @@ begin
   perform 1 from public.past_loan_groups g where g.id = p_group_id and g.operator_id = me for update;
   if not found or public.past_loans_answered(p_group_id) then raise exception 'this invitation cannot be sent again' using errcode = 'P0002'; end if;
   update public.past_loan_groups
-     set investor_id = null, joined_at = null, link_kind = null, link_outcome = null, link_reason = null, link_decided_at = null, link_decided_by = null,
+     set investor_id = null, joined_at = null,
          code_hash = public.invite_code_hash(code), code_expires_at = now() + interval '30 days'
    where id = p_group_id;
   perform public.write_audit('past_loans.code_renewed', 'past_loans:' || p_group_id, null);
@@ -286,6 +364,9 @@ begin
   perform 1 from public.past_loan_groups g where g.id = p_group_id and g.operator_id = me for update;
   if not found or public.past_loans_answered(p_group_id) then
     raise exception 'the lender has answered, so these loans stay on the record' using errcode = '42501';
+  end if;
+  if public.past_loans_bad_news(p_group_id) then
+    raise exception 'one of these was late or not repaid, so they stay on the record' using errcode = '42501';
   end if;
   perform public.erase_past_loans(p_group_id);
   perform public.write_audit('past_loans.removed', 'past_loans:' || p_group_id, null);
@@ -327,6 +408,9 @@ declare
   me uuid := (select public.member_uid());
   l public.past_loans%rowtype;
   my_side text;
+  worst integer;
+  mine integer;
+  theirs record;
 begin
   if me is null then raise exception 'sign in required' using errcode = '42501'; end if;
   select x.* into l from public.past_loans x where x.id = p_loan_id;
@@ -339,6 +423,19 @@ begin
   perform public.check_past_answer(p_outcome, p_repaid_on, l.start_on);
   if (select count(*) from public.past_loan_answers a where a.loan_id = p_loan_id and a.side = my_side) >= 10 then
     raise exception 'this answer has been changed too many times' using errcode = '54000';
+  end if;
+  if my_side = 'operator' then
+    mine := public.past_loan_severity(p_outcome, p_repaid_on, l.due_on);
+    select a.outcome, a.repaid_on into theirs from public.past_loan_answers a where a.loan_id = p_loan_id and a.side = 'investor' order by a.id desc limit 1;
+    if found then
+      select public.past_loan_severity(a.outcome, a.repaid_on, l.due_on) into worst
+        from public.past_loan_answers a where a.loan_id = p_loan_id and a.side = 'operator' order by a.id desc limit 1;
+      if mine <= worst and not (theirs.outcome = p_outcome and (p_outcome = 'not_repaid' or abs(theirs.repaid_on - p_repaid_on) <= 14)) then
+        raise exception 'your lender has answered, so you can only agree with them or report something worse' using errcode = '42501';
+      end if;
+    elsif mine = 0 and exists (select 1 from public.past_loan_answers a where a.loan_id = p_loan_id and a.side = 'operator' and public.past_loan_severity(a.outcome, a.repaid_on, l.due_on) > 0) then
+      raise exception 'you listed this as late or not repaid. Only your lender''s answer can change that' using errcode = '42501';
+    end if;
   end if;
   insert into public.past_loan_answers (loan_id, side, outcome, repaid_on) values (p_loan_id, my_side, p_outcome, case when p_outcome = 'repaid' then p_repaid_on end);
   perform public.write_audit('past_loan.answered', 'past_loan:' || p_loan_id, 'side=' || my_side);
@@ -384,7 +481,8 @@ stable
 security definer
 set search_path = ''
 as $$
-  select greatest(5000, (round(r.amount_pounds / 5000.0) * 5000))::integer, date_trunc('month', r.start_on)::date, date_trunc('month', r.due_on)::date, r.state, r.result
+  select greatest(5000, (round(r.amount_pounds / 5000.0) * 5000))::integer, date_trunc('month', r.start_on)::date, date_trunc('month', r.due_on)::date, r.state,
+         case when g.investor_id is distinct from (select public.member_uid()) or r.inv_outcome is not null then r.result end -- the lender is asked before being told
     from public.track_record_shares s
     join public.past_loan_groups g on g.operator_id = s.operator_id
     cross join lateral public.past_loan_results(g.id) r
@@ -397,19 +495,20 @@ $$;
 -- Staff: groups where the two people look connected
 -- -----------------------------------------------------------------------------
 create or replace function public.past_loan_links()
-returns table (group_id uuid, kind text, operator_name text, investor_name text, loans bigint, joined_at timestamptz, outcome text, reason text, decided_at timestamptz)
+returns table (flag_id bigint, kind text, operator_name text, investor_name text, loans bigint, flagged_at timestamptz, outcome text, reason text, decided_at timestamptz)
 language sql
 stable
 security definer
 set search_path = ''
 as $$
-  select g.id, g.link_kind, o.full_name, i.full_name, (select count(*) from public.past_loans l where l.group_id = g.id), g.joined_at, g.link_outcome, g.link_reason, g.link_decided_at
-    from public.past_loan_groups g join public.profiles o on o.id = g.operator_id join public.profiles i on i.id = g.investor_id
-   where g.link_kind is not null and (select public.is_staff_aal2())
-   order by g.joined_at;
+  select f.id, f.kind, coalesce(o.full_name, 'Former member'), coalesce(i.full_name, 'Former member'),
+         (select count(*) from public.past_loans l where l.group_id = f.group_id), f.created_at, f.outcome, f.reason, f.decided_at
+    from public.past_loan_flags f left join public.profiles o on o.id = f.operator_id left join public.profiles i on i.id = f.investor_id
+   where (select public.is_staff_aal2())
+   order by f.created_at, f.id;
 $$;
 
-create or replace function public.decide_past_loan_link(p_group_id uuid, p_outcome text, p_reason text)
+create or replace function public.decide_past_loan_link(p_flag_id bigint, p_outcome text, p_reason text)
 returns void
 language plpgsql
 security definer
@@ -420,10 +519,10 @@ begin
   if p_outcome is null or p_outcome not in ('cleared', 'upheld') or char_length(btrim(coalesce(p_reason, ''))) not between 5 and 1000 then
     raise exception 'choose an outcome and give a reason' using errcode = '22023';
   end if;
-  update public.past_loan_groups set link_outcome = p_outcome, link_reason = btrim(p_reason), link_decided_at = now(), link_decided_by = (select auth.uid())
-   where id = p_group_id and link_kind is not null and link_outcome is null;
+  update public.past_loan_flags set outcome = p_outcome, reason = btrim(p_reason), decided_at = now(), decided_by = (select auth.uid())
+   where id = p_flag_id and outcome is null;
   if not found then raise exception 'already decided' using errcode = 'P0002'; end if;
-  perform public.write_audit('past_loans.link_' || p_outcome, 'past_loans:' || p_group_id, btrim(p_reason));
+  perform public.write_audit('past_loans.link_' || p_outcome, 'past_loans_flag:' || p_flag_id, btrim(p_reason));
 end;
 $$;
 
@@ -431,7 +530,7 @@ do $$
 declare f text;
 begin
   foreach f in array array['add_past_loans(text, jsonb)', 'renew_past_loans_code(uuid)', 'remove_past_loans(uuid)', 'open_past_loans(text)', 'answer_past_loan(uuid, text, date)',
-                           'my_past_loans()', 'past_loans_for_share(text)', 'past_loan_links()', 'decide_past_loan_link(uuid, text, text)'] loop
+                           'my_past_loans()', 'past_loans_for_share(text)', 'past_loan_links()', 'decide_past_loan_link(bigint, text, text)'] loop
     execute format('revoke all on function public.%s from public, anon', f);
     execute format('grant execute on function public.%s to authenticated', f);
   end loop;
@@ -542,10 +641,10 @@ begin
             where new.user_id in (x.operator_id, x.investor_id) for update loop
     if g.answered then
       update public.past_loan_groups set label = null, code_hash = null, code_expires_at = null where id = g.id; -- shared history stays, without the private note
-    elsif g.operator_id = new.user_id then
+    elsif g.operator_id = new.user_id then -- nobody else has a part in it
       perform public.erase_past_loans(g.id);
     else
-      update public.past_loan_groups set investor_id = null, joined_at = null, link_kind = null, link_outcome = null, link_reason = null, link_decided_at = null, link_decided_by = null where id = g.id;
+      update public.past_loan_groups set investor_id = null, joined_at = null where id = g.id;
     end if;
   end loop;
   return new;
@@ -577,6 +676,11 @@ begin
                      from public.past_loan_answers a where a.loan_id = x.loan_id and (a.side = x.my_side or x.their_outcome is not null)))), ''[]'') from public.my_past_loans() x),
     ''invitation'', (select');
 
+  -- A closed account's profile stays while an answered past loan points at it.
+  def := pg_get_functiondef('public.clean_up_queue()'::regprocedure);
+  if strpos(def, '(d.created_by, d.operator_id, d.investor_id))') = 0 then raise exception 'clean_up_queue(): place not found'; end if;
+  execute replace(def, '(d.created_by, d.operator_id, d.investor_id))', '(d.created_by, d.operator_id, d.investor_id)) or exists (select 1 from public.past_loan_groups g where c.user_id in (g.operator_id, g.investor_id))');
+
   def := pg_get_functiondef('public.retention_due(text, interval)'::regprocedure);
   if strpos(def, function_text) = 0 then raise exception 'retention_due(): place not found'; end if;
   execute replace(def, function_text, E'    when ''past_loans'' then\n      return query select g.id::text from public.past_loan_groups g where g.created_at < cutoff;\n' || function_text);
@@ -584,6 +688,6 @@ begin
   def := pg_get_functiondef('public.run_retention()'::regprocedure);
   function_text := E'      when ''introductions'' then';
   if strpos(def, function_text) = 0 then raise exception 'run_retention(): place not found'; end if;
-  execute replace(def, function_text, E'      when ''past_loans'' then perform public.erase_past_loans(x::uuid) from unnest(ids) x;\n' || function_text);
+  execute replace(def, function_text, E'      when ''past_loans'' then perform public.erase_past_loans(x::uuid, true) from unnest(ids) x;\n' || function_text);
 end;
 $$;

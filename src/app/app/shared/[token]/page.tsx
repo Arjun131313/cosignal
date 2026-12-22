@@ -37,7 +37,7 @@ async function Content({ params }: { params: PageProps<"/app/shared/[token]">["p
   return (
     <>
       <Notice title="Shared with you by the operator">
-        Built only from loan records on this site. We never hold or move money, and this is not an offer or a recommendation. A good track record does
+        The main figures come only from loan records on this site. Any past loans the operator listed afterwards are shown separately. We never hold or move money, and this is not an offer or a recommendation. A good track record does
         not mean future loans will be repaid: anyone lending can lose some or all of their money. Get independent advice.
       </Notice>
       <header className="mt-8 border-b border-line pb-6">

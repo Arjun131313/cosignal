@@ -73,7 +73,7 @@ async function Content() {
   return (
     <div className="grid gap-6">
       <Notice>
-        Past loans are written down after they ended, so they are always shown apart from loan records and never added to those figures. Both sides&apos; answers show, good or bad, and an earlier answer is never deleted.
+        Past loans are written down after they ended, so they are always shown apart from loan records and never added to those figures. You and the other side see each other&apos;s answers once the lender has answered. People the operator shares with see the result, or that the two answers differ. Earlier answers are kept.
       </Notice>
       {groups.size === 0 && (
         <Card className="border-dashed text-center">
@@ -108,7 +108,7 @@ async function Content() {
             </ul>
             {mine && !g.answered_any && (
               <div className="border-t border-line pt-4">
-                <GroupActions groupId={id} label={name} joined={g.joined} />
+                <GroupActions groupId={id} label={name} joined={g.joined} canRemove={loans.every((l) => l.result === "repaid_by_due")} />
               </div>
             )}
           </Card>

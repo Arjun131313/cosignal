@@ -351,7 +351,7 @@ export type BetaInviteRow = {
 export type LoanInviteRow = { deal_id: string; title: string; from_name: string; expires_at: string };
 // ---- Past loans (20261223000110) ----
 export type PastLoanOutcome = "repaid" | "not_repaid" | "not_recognised";
-export type PastLoanState = "self_reported" | "both" | "differ" | "review";
+export type PastLoanState = "self_reported" | "both" | "differ" | "review" | "reviewed";
 export type PastLoanResult = "repaid_by_due" | "repaid_late" | "not_repaid";
 /** The other side's answer and the result are null for a lender who has not answered yet. */
 export type MyPastLoanRow = {
@@ -376,14 +376,14 @@ export type MyPastLoanRow = {
   result: PastLoanResult | null;
   changes: number;
 };
-export type SharedPastLoanRow = { amount_pounds: number; start_month: string; due_month: string; state: PastLoanState; result: PastLoanResult };
+export type SharedPastLoanRow = { amount_pounds: number; start_month: string; due_month: string; state: PastLoanState; result: PastLoanResult | null };
 export type PastLoanLinkRow = {
-  group_id: string;
+  flag_id: number;
   kind: "lender_is_officer" | "shared_surname";
   operator_name: string;
   investor_name: string;
   loans: number;
-  joined_at: string;
+  flagged_at: string;
   outcome: "cleared" | "upheld" | null;
   reason: string | null;
   decided_at: string | null;
@@ -571,7 +571,7 @@ export type Database = {
       my_past_loans: { Args: Record<string, never>; Returns: MyPastLoanRow[] };
       past_loans_for_share: { Args: { p_token: string }; Returns: SharedPastLoanRow[] };
       past_loan_links: { Args: Record<string, never>; Returns: PastLoanLinkRow[] };
-      decide_past_loan_link: { Args: { p_group_id: string; p_outcome: "cleared" | "upheld"; p_reason: string }; Returns: undefined };
+      decide_past_loan_link: { Args: { p_flag_id: number; p_outcome: "cleared" | "upheld"; p_reason: string }; Returns: undefined };
       my_loan_invites: { Args: Record<string, never>; Returns: LoanInviteRow[] };
       accept_my_loan_invite: { Args: { p_deal_id: string } & TermsArgs; Returns: string };
       decline_my_loan_invite: { Args: { p_deal_id: string }; Returns: undefined };

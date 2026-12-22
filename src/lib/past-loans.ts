@@ -9,9 +9,10 @@ export const MAX_ROWS = 20;
 
 export const PAST_STATE: Record<PastLoanState, { label: string; tone: Tone }> = {
   self_reported: { label: "Self-reported", tone: "neutral" },
-  both: { label: "Confirmed by both, afterwards", tone: "signal" },
+  both: { label: "Both say the same, afterwards", tone: "signal" },
   differ: { label: "Answers differ", tone: "rust" },
   review: { label: "Under review", tone: "amber" },
+  reviewed: { label: "Reviewed, counts as self-reported", tone: "neutral" },
 };
 
 export const PAST_RESULT: Record<PastLoanResult, string> = {
@@ -77,7 +78,7 @@ export function pastLoanTotals(loans: readonly { state: PastLoanState; result: P
     bothByDue: both.filter((l) => l.result === "repaid_by_due").length,
     bothLate: both.filter((l) => l.result === "repaid_late").length,
     bothNotRepaid: both.filter((l) => l.result === "not_repaid").length,
-    waiting: loans.filter((l) => l.state === "self_reported").length,
+    waiting: loans.filter((l) => l.state === "self_reported" || l.state === "reviewed").length,
     differ: loans.filter((l) => l.state === "differ").length,
     review: loans.filter((l) => l.state === "review").length,
   };

@@ -57,7 +57,7 @@ test("an operator brings in past loans, and the lender's own answers decide what
   await one.getByLabel("Repaid in full", { exact: true }).check();
   await one.getByLabel("Date it was repaid").fill("2025-01-12");
   await one.getByRole("button", { name: "Record my answer" }).click();
-  await expect(one.getByText("Confirmed by both, afterwards")).toBeVisible();
+  await expect(one.getByText("Both say the same, afterwards")).toBeVisible();
   await expect(one.getByText("Repaid late")).toBeVisible(); // the lender's date decides
   const two = gil.getByRole("listitem").filter({ hasText: "phase two" });
   await two.getByLabel("Not repaid in full").check();
@@ -69,7 +69,7 @@ test("an operator brings in past loans, and the lender's own answers decide what
   await expect(pat.getByText("Gil Marsh has opened these.")).toBeVisible();
   await expect(pat.getByRole("button", { name: /Take them out/ })).toHaveCount(0);
   await pat.goto("/app/track-record");
-  await expect(pat.getByText("1 of 2 are confirmed by both sides: 0 repaid by the due date, 1 repaid late, 0 not repaid in full.")).toBeVisible();
+  await expect(pat.getByText("1 of 2 have the same answer from both sides: 0 repaid by the due date, 1 repaid late, 0 not repaid in full.")).toBeVisible();
   await expect(pat.getByText("No loans recorded yet")).toBeVisible();
   await noA11yProblems(pat);
 
@@ -109,8 +109,8 @@ test("staff look at past loans between people who may be connected", async ({ br
   await staff.goto("/admin/integrity");
   await staff.getByLabel("Reason (kept permanently)").last().fill("Checked: different families.");
   await noA11yProblems(staff);
-  await staff.getByRole("button", { name: "Clear: count as confirmed by both" }).last().click();
+  await staff.getByRole("button", { name: "Clear: no concern after review" }).last().click();
   await expect(staff.getByText(/Checked: different families/)).toBeVisible();
   await una.reload();
-  await expect(una.getByText("Confirmed by both, afterwards")).toBeVisible();
+  await expect(una.getByText("Both say the same, afterwards")).toBeVisible();
 });

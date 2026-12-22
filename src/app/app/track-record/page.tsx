@@ -36,7 +36,7 @@ async function Content() {
     <>
       <PageHeader
         title="Your track record"
-        sub="Built only from your loan records. You cannot type figures in here: a loan counts as confirmed by both only when the lender has joined the record and recorded the same terms. Delays and disputes stay on it for good."
+        sub="The main figures come only from your loan records: a loan counts as confirmed by both only when the lender has joined the record and recorded the same terms. Delays and disputes stay on it for good. Past loans you typed in are shown separately below."
       />
       {loans.length === 0 ? (
         <Card className="border-dashed text-center">

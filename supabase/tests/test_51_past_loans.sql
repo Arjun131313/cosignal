@@ -53,6 +53,16 @@ select tests.throws(format('select public.renew_past_loans_code(%L)', current_se
 select tests.throws(format('select public.answer_past_loan(%L, ''not_recognised'', null)', current_setting('t.l2')), 'only a lender can say that', '22023');
 select public.answer_past_loan(current_setting('t.l2')::uuid, 'repaid', '2025-02-12');
 select tests.ok((select state = 'both' and changes = 1 from public.my_past_loans() where title = 'Second terrace' and group_id::text = current_setting('t.g')), 'a correction counts and is visible');
+-- Bad news both sides agree on cannot be improved or removed by the operator.
+select tests.throws(format('select public.answer_past_loan(%L, ''repaid'', ''2024-12-01'')', current_setting('t.l1')), 'no more favourable date once the lender has answered', '42501');
+select public.answer_past_loan(current_setting('t.l1')::uuid, 'not_repaid', null);
+select tests.ok((select state from public.my_past_loans() where loan_id::text = current_setting('t.l1')) = 'differ', 'something worse is allowed');
+select public.answer_past_loan(current_setting('t.l1')::uuid, 'repaid', '2025-01-15');
+select tests.throws(format('select public.remove_past_loans(%L)', current_setting('t.g2')), 'bad news listed by the operator stays, answered or not', '42501');
+select tests.throws((select format('select public.answer_past_loan(%L, ''repaid'', ''2025-02-01'')', loan_id) from public.my_past_loans() where group_id::text = current_setting('t.g2') and title = 'Second terrace'), 'nor improved to on time', '42501');
+select set_config('t.g4', group_id::text, true) from public.add_past_loans('Typed wrong', jsonb_build_array(pg_temp.loans('2025-01-05') -> 0));
+select public.remove_past_loans(current_setting('t.g4')::uuid);
+select tests.ok(not exists (select 1 from public.my_past_loans() where group_id::text = current_setting('t.g4')), 'good news with no answer can be taken out');
 reset role;
 select tests.throws('update public.past_loan_answers set outcome = ''repaid''', 'answers never edited', '42501');
 select tests.throws('delete from public.past_loans', 'loans never deleted directly', '42501');
@@ -75,14 +85,24 @@ update public.profiles set full_name = 'Bob Samesurname' where id::text = curren
 set local role authenticated;
 select public.open_past_loans(current_setting('t.c2'));
 select tests.throws(format('select public.open_past_loans(%L)', current_setting('t.c2')), 'once only', 'P0002');
+select tests.ok((select count(*) from public.past_loans_for_share(current_setting('t.token')) where result is null) = 2, 'a share link does not give the operator''s answer away to a lender still to answer');
 select public.answer_past_loan(loan_id, 'repaid', '2025-03-05') from public.my_past_loans() where title = 'First terrace';
 select tests.ok((select state from public.my_past_loans() where title = 'First terrace') = 'review', 'looks connected: not counted yet');
 select tests.ok((select count(*) from public.past_loan_links()) = 0, 'members cannot see the staff list');
 select pg_temp.as_member('00000000-0000-0000-0000-0000000000d4');
-select public.decide_past_loan_link(current_setting('t.g2')::uuid, 'cleared', 'Different families, checked');
-select tests.throws(format('select public.decide_past_loan_link(%L, ''upheld'', ''Changed my mind'')', current_setting('t.g2')), 'decided once', 'P0002');
+select set_config('t.f', flag_id::text, true) from public.past_loan_links();
+select public.decide_past_loan_link(current_setting('t.f')::bigint, 'cleared', 'Different families, checked');
+select tests.throws(format('select public.decide_past_loan_link(%L, ''upheld'', ''Changed my mind'')', current_setting('t.f')), 'decided once', 'P0002');
 select pg_temp.as_member(current_setting('t.inv'));
 select tests.ok((select state from public.my_past_loans() where title = 'First terrace') = 'both', 'counts once cleared');
+
+reset role;
+select tests.throws('delete from public.past_loan_flags', 'a flag is never deleted', '42501');
+select tests.throws('update public.past_loan_flags set outcome = ''upheld''', 'or decided again', '42501');
+update public.profiles set full_name = 'Renamed Samesurname' where id = '00000000-0000-0000-0000-0000000000f1';
+select tests.ok((select count(*) from public.past_loan_flags) = 2, 'changing a name runs the check again');
+select tests.ok((select bool_or(state = 'review') from public.past_loan_results(current_setting('t.g')::uuid)), 'and the loans wait for staff');
+set local role authenticated;
 
 -- Closing accounts, and the clean-up job.
 select pg_temp.as_member(current_setting('t.op'));
@@ -91,9 +111,11 @@ reset role;
 select public.close_account(current_setting('t.op')::uuid);
 select tests.ok(not exists (select 1 from public.past_loan_groups where id::text = current_setting('t.g3')), 'unanswered loans go with the account');
 select tests.ok((select label is null from public.past_loan_groups where id::text = current_setting('t.g')), 'answered ones stay, without the private note');
+select tests.ok((select (x ->> 'keep_profile')::boolean from jsonb_array_elements(public.clean_up_queue() -> 'logins') x where x ->> 'user_id' = current_setting('t.op')), 'the profile stays while past loans point at it');
 select tests.ok((public.run_retention() ? 'past_loans') is false, 'no period decided, nothing deleted');
 update public.retention_periods set keep_for = interval '1 year', enabled = true where kind = 'past_loans';
 select set_config('session_replication_role', 'replica', true);
 update public.past_loan_groups set created_at = now() - interval '2 years' where id::text = current_setting('t.g');
 select set_config('session_replication_role', 'origin', true);
 select tests.ok(public.run_retention() ->> 'past_loans' = '1', 'the job can delete them once a period is set');
+select tests.ok(not exists (select 1 from public.past_loan_flags where group_id::text = current_setting('t.g')), 'flags go with the loans then');

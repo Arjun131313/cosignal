@@ -97,30 +97,30 @@ async function Content({ searchParams }: { searchParams: Promise<Record<string, 
             Past loans between people who may be connected ({links.filter((l) => !l.outcome).length} to review)
           </h2>
           {links.map((l) => (
-            <Card key={l.group_id} className="text-sm">
+            <Card key={l.flag_id} className="text-sm">
               <p className="font-semibold text-ink-900">
                 {l.operator_name} and {l.investor_name}, {Number(l.loans) === 1 ? "one past loan" : `${l.loans} past loans`}
               </p>
               <p className="mt-1 text-ink-700">
-                {l.kind === "lender_is_officer" ? "One of them has the same name as a current officer of the other's company." : "They share a surname. That is common and often means nothing."}
+                {l.kind === "lender_is_officer" ? "One of them has the same name as a current officer of the other's company." : "They share a surname. That is common and often means nothing."} Flagged {formatDateTime(l.flagged_at)}.
               </p>
               {l.outcome ? (
                 <p className="mt-2 text-ink-700">
-                  <span className="font-semibold">{l.outcome === "upheld" ? "Kept under review" : "Cleared"}</span> {l.decided_at ? formatDateTime(l.decided_at) : ""}: {l.reason}
+                  <span className="font-semibold">{l.outcome === "upheld" ? "Kept as self-reported" : "Cleared"}</span> {l.decided_at ? formatDateTime(l.decided_at) : ""}: {l.reason}
                 </p>
               ) : (
                 <form action={decidePastLoansAction} className="mt-3 grid gap-2">
-                  <input type="hidden" name="groupId" value={l.group_id} />
-                  <label className="font-medium text-ink-800" htmlFor={`past-${l.group_id}`}>
+                  <input type="hidden" name="flagId" value={l.flag_id} />
+                  <label className="font-medium text-ink-800" htmlFor={`past-${l.flag_id}`}>
                     Reason (kept permanently)
                   </label>
-                  <textarea id={`past-${l.group_id}`} name="reason" required minLength={5} maxLength={1000} rows={2} className="rounded-lg border border-line bg-white px-3 py-2" />
+                  <textarea id={`past-${l.flag_id}`} name="reason" required minLength={5} maxLength={1000} rows={2} className="rounded-lg border border-line bg-white px-3 py-2" />
                   <div className="flex flex-wrap gap-2">
                     <Button type="submit" name="outcome" value="cleared" size="sm">
-                      Clear: count as confirmed by both
+                      Clear: no concern after review
                     </Button>
                     <Button type="submit" name="outcome" value="upheld" variant="danger" size="sm">
-                      Keep under review
+                      Keep as self-reported
                     </Button>
                   </div>
                 </form>

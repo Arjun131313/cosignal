@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: "Your invitation", referrer: "no-refe
 
 const POINTS = [
   ["Say what really happened", "For each loan, say whether it was repaid in full and when, or that you do not recognise it. You answer before you see what the operator said."],
-  ["Your name stays private", "The operator sees your name and your answers. People they share their record with see the answers, never your name."],
+  ["Who sees your name", "The operator sees your name and your answers. Our staff can see your name if they review the loans. People the operator shares with see the result, or that your answers differ, but not your name."],
   ["Nothing to upload", "A free account needs your name, an email address and a password. No documents or bank details."],
 ] as const;
 

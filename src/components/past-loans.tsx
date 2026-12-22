@@ -14,9 +14,13 @@ export function PastLoansCard({ loans, monthOnly, aside }: { loans: PastLoanLine
     <Card>
       <SectionTitle aside={aside}>Past loans, written down afterwards</SectionTitle>
       <p className="max-w-3xl text-sm text-ink-700">
-        The operator listed these after they ended. They are not part of the figures from loan records. {t.both} of {t.all} {t.all === 1 ? "is" : "are"} confirmed by both sides
+        The operator listed these after they ended. They are not part of the figures from loan records. {t.both} of {t.all} {t.all === 1 ? "has" : "have"} the same answer from both sides
         {t.both > 0 ? `: ${t.bothByDue} repaid by the due date, ${t.bothLate} repaid late, ${t.bothNotRepaid} not repaid in full` : ""}.
         {t.differ > 0 && ` The two sides gave different answers on ${t.differ}.`} An operator may not have listed every loan.
+      </p>
+      <p className="mt-2 max-w-3xl text-xs text-ink-500">
+        The lender was asked only whether each loan was repaid, and when. Dates up to 14 days apart count as the same, and we use the lender&apos;s. We have not checked bank records or documents, and this is not a credit check.
+        {monthOnly && " Amounts are rounded to the nearest £5,000 (never below £5,000) and dates to the month."}
       </p>
       <div className="relative mt-4 overflow-x-auto" role="region" aria-label="Past loans" tabIndex={0}>
         <table className="stack w-full text-sm">
@@ -37,7 +41,7 @@ export function PastLoansCard({ loans, monthOnly, aside }: { loans: PastLoanLine
                 <td data-label="Due back" className="py-2.5 pr-4 text-ink-700">{day(l.due)}</td>
                 <td data-label="What happened" className="py-2.5 pr-4 text-ink-700">
                   {l.result ? PAST_RESULT[l.result] : "Not recorded"}
-                  {l.state === "differ" && ", says the operator. The lender says otherwise"}
+                  {l.state === "differ" && ", says the operator. The lender gave a different answer or date, or does not recognise the loan"}
                 </td>
                 <td data-label="How we know" className="py-2.5">
                   <TonePill tone={PAST_STATE[l.state].tone}>{PAST_STATE[l.state].label}</TonePill>

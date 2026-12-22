@@ -135,7 +135,7 @@ export function AnswerForm({ loanId, title, outcome, repaidOn, lender }: { loanI
 }
 
 /** Before the lender has answered anything, the operator can send a new link or take the loans out. */
-export function GroupActions({ groupId, label, joined }: { groupId: string; label: string; joined: boolean }) {
+export function GroupActions({ groupId, label, joined, canRemove }: { groupId: string; label: string; joined: boolean; canRemove: boolean }) {
   const [renewed, renew, renewing] = useActionState(renewCodeAction, initial);
   const [removed, remove, removing] = useActionState(removePastLoansAction, initial);
   const [asking, setAsking] = useState(false);
@@ -151,7 +151,9 @@ export function GroupActions({ groupId, label, joined }: { groupId: string; labe
             <span className="sr-only"> for {label}</span>
           </Button>
         </form>
-        {asking ? (
+        {!canRemove ? (
+          <p className="text-sm text-ink-600">One of these was late or not repaid, so they stay on your record.</p>
+        ) : asking ? (
           <form action={remove} className="flex flex-wrap items-center gap-2">
             <input type="hidden" name="groupId" value={groupId} />
             <span className="text-sm text-ink-700">Take out every loan in this group?</span>
