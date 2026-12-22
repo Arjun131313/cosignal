@@ -1,8 +1,9 @@
 import Link from "next/link";
-import type { RepaymentRow } from "@/lib/database.types";
+import type { LoanExtensionRow, RepaymentRow } from "@/lib/database.types";
 import { formatDate, formatPounds } from "@/lib/format";
 import { OUTCOME_LABELS } from "@/lib/demo-data";
 import { monthLabel } from "@/lib/track-record";
+import { dueDates } from "@/lib/repayment-plan";
 import { daysUntil, maturityMonths } from "@/lib/repayments";
 import { TonePill } from "./deal-ui";
 import type { Tone } from "@/lib/milestones";
@@ -63,7 +64,8 @@ export function RepaymentCalendar({ rows, today }: { rows: readonly RepaymentRow
   );
 }
 
-export function RepaymentTable({ rows }: { rows: readonly RepaymentRow[] }) {
+export function RepaymentTable({ rows, extensions = [] }: { rows: readonly RepaymentRow[]; extensions?: readonly LoanExtensionRow[] }) {
+  const dates = new Map(rows.map((r) => [r.deal_id, dueDates(r.due_on, extensions.filter((x) => x.deal_id === r.deal_id))]));
   return (
     <div className="relative overflow-x-auto" role="region" aria-label="Every loan" tabIndex={0}>
       <table className="stack w-full text-sm">
@@ -91,7 +93,10 @@ export function RepaymentTable({ rows }: { rows: readonly RepaymentRow[] }) {
                 </span>
               </th>
               <td data-label="Amount" className="num py-2.5 pr-4 text-right">{formatPounds(r.amount_pounds)}</td>
-              <td data-label="Due" className="py-2.5 pr-4 whitespace-nowrap text-ink-700">{formatDate(r.due_on)}</td>
+              <td data-label="Due" className="py-2.5 pr-4 whitespace-nowrap text-ink-700">{formatDate(r.due_on)}
+                {dates.get(r.deal_id)!.extended && <span className="block text-xs text-ink-500">Extended to {formatDate(dates.get(r.deal_id)!.now)}</span>}
+                {dates.get(r.deal_id)!.waiting && <span className="block text-xs text-amber-700">More time asked for</span>}
+              </td>
               <td data-label="Repayment" className="py-2.5 pr-4">
                 <div className="flex flex-wrap gap-1.5">
                   <TonePill tone={outcomeTone(r)}>{OUTCOME_LABELS[r.outcome]}</TonePill>

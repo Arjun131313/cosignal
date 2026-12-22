@@ -70,7 +70,7 @@ async function Content() {
               <Bullets
                 items={[
                   s.loan_records
-                    ? `${count(s.loan_records, "loan record")} you share with someone else, with the terms, milestones, delays, disputes, updates, reviews and messages. It is their record too. It shows “Former member” in place of your name, though anything typed into a note or message stays as written.`
+                    ? `${count(s.loan_records, "loan record")} you share with someone else, with the terms, milestones, delays, disputes, updates, repayment plans, requests for more time, reviews and messages. It is their record too. It shows “Former member” in place of your name, though anything typed into a note or message stays as written.`
                     : "Loan records you share with someone else. You have none.",
                   "Past loans you added or were asked about, if the lender answered at least one: that whole group, with every answer. Your name is not shown, but loan names stay as typed.",
                   "Budget figures and photos you sent with a loan update, on the loans they were sent to, and our record of which loans were sent the same update. Lenders are not shown that record.",

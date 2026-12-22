@@ -321,7 +321,7 @@ export type ListingQueueRow = {
   companies_checked: string | null;
 };
 
-export type ReportTarget = "listing" | "introduction" | "message" | "review" | "update" | "past_project" | "loan_message";
+export type ReportTarget = "listing" | "introduction" | "message" | "review" | "update" | "past_project" | "loan_message" | "extension";
 export type ContentReportRow = {
   id: string;
   reporter_id: string | null;
@@ -356,6 +356,11 @@ export type PropertyUpdateRow = { id: string; property_id: string; percent_done:
 export type PropertyUpdateLoanRow = { deal_update_id: string; property_update_id: string };
 export type PropertyPhotoRow = { id: string; property_update_id: string; caption: string; storage_path: string | null; size_bytes: number; created_at: string; ready_at: string | null; removed_at: string | null };
 export type DealUpdateExtrasRow = { deal_update_id: string; budget_pounds: number | null; spent_pounds: number | null; photos: { id: string; caption: string; removed_at: string | null }[] };
+// ---- Repayment plan and more time (20261223000410): both sides read, written through functions only ----
+export type RepaymentRoute = "sale" | "refinance" | "own_funds";
+export type RepaymentStep = "agent_instructed" | "offer_accepted" | "solicitor_instructed" | "contracts_exchanged" | "completion_booked" | "application_sent" | "valuation_booked" | "valuation_done" | "offer_received" | "date_agreed";
+export type RepaymentPlanEventRow = { id: number; deal_id: string; kind: "route" | "done" | "undone"; value: string; created_at: string };
+export type LoanExtensionRow = { id: string; deal_id: string; was_due_on: string; new_due_on: string; reason: string; removed_at: string | null; asked_at: string; answer: "accepted" | "refused" | "withdrawn" | null; answered_at: string | null };
 // ---- Past loans (20261223000110) ----
 export type PastLoanOutcome = "repaid" | "not_repaid" | "not_recognised";
 export type PastLoanState = "self_reported" | "both" | "differ" | "review" | "reviewed";
@@ -578,6 +583,8 @@ export type Database = {
       property_loans: Table<PropertyLoanRow, never, never>;
       property_updates: Table<PropertyUpdateRow, never, never>;
       property_update_loans: Table<PropertyUpdateLoanRow, never, never>;
+      repayment_plan_events: Table<RepaymentPlanEventRow, never, never>;
+      loan_extensions: Table<LoanExtensionRow, never, never>;
       property_photos: Table<PropertyPhotoRow, never, never>;
       investor_profiles: Table<InvestorProfileRow, never, never>;
       contact_messages: Table<ContactMessageRow, never, never>;
@@ -678,6 +685,12 @@ export type Database = {
       reply_to_review: { Args: { p_review_id: string; p_body: string }; Returns: undefined };
       operator_reviews: { Args: { p_operator_id: string }; Returns: OperatorReviewRow[] };
       report_update_or_review: { Args: { p_kind: "update" | "review"; p_id: string; p_reason: string }; Returns: undefined };
+      set_repayment_route: { Args: { p_deal_id: string; p_route: RepaymentRoute }; Returns: undefined };
+      tick_repayment_step: { Args: { p_deal_id: string; p_step: RepaymentStep; p_done: boolean }; Returns: undefined };
+      ask_for_extension: { Args: { p_deal_id: string; p_new_due_on: string; p_reason: string }; Returns: string };
+      withdraw_extension: { Args: { p_extension_id: string }; Returns: undefined };
+      answer_extension: { Args: { p_extension_id: string; p_accept: boolean }; Returns: undefined };
+      report_extension: { Args: { p_extension_id: string; p_reason: string }; Returns: undefined };
       report_loan_message: { Args: { p_message_id: number; p_reason: string }; Returns: undefined };
       make_two_step_backup_codes: { Args: Record<string, never>; Returns: string[] };
       two_step_backup_codes_left: { Args: Record<string, never>; Returns: number };

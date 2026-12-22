@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { AlertTriangle, ArrowRight, CalendarClock, Clock, KeyRound, MailOpen, MessageSquare, Search, ShieldAlert } from "lucide-react";
+import { AlertTriangle, ArrowRight, CalendarClock, Clock, Hourglass, KeyRound, ListChecks, MailOpen, MessageSquare, Search, ShieldAlert } from "lucide-react";
 import type { MilestoneStateRow, RepaymentRow } from "@/lib/database.types";
 import { formatDate, formatPounds } from "@/lib/format";
 import { attentionItems, confirmedShare, previewText, upcomingRepayments, type AttentionKind } from "@/lib/member-dashboard";
@@ -22,6 +22,8 @@ const ATTENTION_STYLE: Record<AttentionKind, { icon: typeof Clock; tone: string;
   disputed: { icon: ShieldAlert, tone: "text-rust-700 bg-rust-50", label: "Disputed" },
   confirm: { icon: KeyRound, tone: "text-amber-700 bg-amber-100", label: "Your key needed" },
   delayed: { icon: Clock, tone: "text-amber-700 bg-amber-100", label: "Delay reported" },
+  extension: { icon: Hourglass, tone: "text-amber-700 bg-amber-100", label: "More time asked for" },
+  plan: { icon: ListChecks, tone: "text-ink-700 bg-ink-100", label: "Repayment plan needed" },
   due_soon: { icon: CalendarClock, tone: "text-ink-700 bg-ink-100", label: "Due soon" },
   invite: { icon: MailOpen, tone: "text-ink-700 bg-ink-100", label: "Invite sent" },
 };
@@ -32,11 +34,13 @@ async function Dashboard() {
   const keeps = isOperator || ctx.roles.includes("investor");
   const today = new Date().toISOString().slice(0, 10);
 
-  const [setup, { data: dealRows }, { data: repaymentRows }, { data: codesLeft }] = await Promise.all([
+  const [setup, { data: dealRows }, { data: repaymentRows }, { data: codesLeft }, { data: extensions }, { data: routes }] = await Promise.all([
     loadSetup(),
     keeps ? supabase.from("my_deals").select("*").order("created_at", { ascending: false }) : Promise.resolve({ data: [] }),
     keeps ? supabase.rpc("my_repayments") : Promise.resolve({ data: [] as RepaymentRow[] }),
     ctx.currentLevel === "aal2" ? supabase.rpc("two_step_backup_codes_left") : Promise.resolve({ data: null }),
+    supabase.from("loan_extensions").select("*"),
+    supabase.from("repayment_plan_events").select("deal_id").eq("kind", "route"),
   ]);
   const deals = dealRows ?? [];
   const repayments = repaymentRows ?? [];
@@ -59,7 +63,7 @@ async function Dashboard() {
   const titleById = new Map(deals.map((d) => [d.id, d.title]));
   const nameById = new Map(deals.map((d) => [d.id, d.counterparty_name]));
 
-  const attention = attentionItems(deals, states, repayments, today);
+  const attention = attentionItems(deals, states, repayments, today, { extensions: extensions ?? [], planned: new Set(routes?.map((r) => r.deal_id)) });
   const summary = summarise(repayments, today);
   const share = confirmedShare(states);
   const upcoming = upcomingRepayments(repayments);

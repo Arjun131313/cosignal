@@ -36,7 +36,7 @@ async function Content() {
       </>
     );
   }
-  const { data } = await supabase.rpc("my_repayments");
+  const [{ data }, { data: extensions }] = await Promise.all([supabase.rpc("my_repayments"), supabase.from("loan_extensions").select("*")]);
   const rows = data ?? [];
   const today = new Date().toISOString().slice(0, 10);
   const s = summarise(rows, today);
@@ -89,7 +89,7 @@ async function Content() {
             </Card>
             <Card>
               <SectionTitle>Every loan</SectionTitle>
-              <RepaymentTable rows={rows} />
+              <RepaymentTable rows={rows} extensions={extensions ?? []} />
             </Card>
           </div>
           <Notice>{RECORD_ONLY_NOTE}</Notice>

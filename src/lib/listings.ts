@@ -163,6 +163,16 @@ export function describeNotification(kind: string, targetId: string | null): { t
       return { text: "Staff removed one of your messages after a report.", href: intro };
     case "deal_update":
       return { text: "There is a progress update on one of your loans.", href: deal };
+    case "repayment_plan":
+      return { text: "The operator updated how they will repay one of your loans.", href: deal };
+    case "extension_asked":
+      return { text: "The operator has asked for more time to repay one of your loans. You can accept or refuse.", href: deal };
+    case "extension_withdrawn":
+      return { text: "The operator withdrew a request for more time on one of your loans.", href: deal };
+    case "extension_accepted":
+      return { text: "The lender accepted your request for more time on one of your loans.", href: deal };
+    case "extension_refused":
+      return { text: "The lender refused your request for more time on one of your loans.", href: deal };
     case "review_received":
       return { text: "Someone reviewed a loan you both confirmed as repaid. You can reply once.", href: deal };
     case "wording_removed":

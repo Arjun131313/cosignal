@@ -1,4 +1,6 @@
-import type { DealParty, MilestoneStateRow, MyDealRow, RepaymentRow } from "./database.types";
+import type { DealParty, LoanExtensionRow, MilestoneStateRow, MyDealRow, RepaymentRow } from "./database.types";
+import { dueDates, planOpen } from "./repayment-plan";
+import { formatDate } from "./format";
 import { daysUntil } from "./repayments";
 
 /**
@@ -7,7 +9,7 @@ import { daysUntil } from "./repayments";
  * labels. Nothing here sends anything or moves money.
  */
 
-export type AttentionKind = "confirm" | "disputed" | "delayed" | "invite" | "overdue" | "due_soon";
+export type AttentionKind = "confirm" | "disputed" | "delayed" | "invite" | "overdue" | "due_soon" | "extension" | "plan";
 
 export type AttentionItem = {
   kind: AttentionKind;
@@ -18,7 +20,7 @@ export type AttentionItem = {
   rank: number;
 };
 
-const RANK: Record<AttentionKind, number> = { overdue: 0, disputed: 1, confirm: 2, delayed: 3, due_soon: 4, invite: 5 };
+const RANK: Record<AttentionKind, number> = { overdue: 0, disputed: 1, confirm: 2, delayed: 3, extension: 2, plan: 4, due_soon: 4, invite: 5 };
 
 function myPosition(m: MilestoneStateRow, me: DealParty) {
   return me === "operator" ? m.operator_position : m.investor_position;
@@ -37,6 +39,7 @@ export function attentionItems(
   states: ReadonlyMap<string, readonly MilestoneStateRow[]>,
   repayments: readonly RepaymentRow[],
   today: string,
+  plans: { extensions: readonly LoanExtensionRow[]; planned: ReadonlySet<string> } = { extensions: [], planned: new Set() },
 ): AttentionItem[] {
   const items: AttentionItem[] = [];
   for (const d of deals) {
@@ -57,8 +60,18 @@ export function attentionItems(
   }
   for (const r of repayments) {
     if (r.deal_status !== "active") continue;
+    if (r.outcome !== "overdue" && r.outcome !== "outstanding") continue;
+    const mine = plans.extensions.filter((x) => x.deal_id === r.deal_id);
+    const due = dueDates(r.due_on, mine);
+    if (r.my_side === "investor" && due.waiting) {
+      items.push({ kind: "extension", dealId: r.deal_id, title: r.title, detail: `The operator asks for more time, until ${formatDate(mine.find((x) => !x.answer)!.new_due_on)}. Accept or refuse.`, rank: RANK.extension });
+    }
+    if (r.my_side === "operator" && !plans.planned.has(r.deal_id) && r.terms_match && planOpen(due.now, today)) {
+      items.push({ kind: "plan", dealId: r.deal_id, title: r.title, detail: "Tell the lender how you will repay this loan.", rank: RANK.plan });
+    }
     if (r.outcome === "overdue") {
-      items.push({ kind: "overdue", dealId: r.deal_id, title: r.title, detail: `Repayment was due ${-daysUntil(r.due_on, today)} days ago and is not confirmed by both`, rank: RANK.overdue });
+      const agreed = due.extended && daysUntil(due.now!, today) >= 0 ? `. You both agreed a new date, ${formatDate(due.now)}` : "";
+      items.push({ kind: "overdue", dealId: r.deal_id, title: r.title, detail: `Repayment was due ${-daysUntil(r.due_on, today)} days ago and is not confirmed by both${agreed}`, rank: RANK.overdue });
     } else if (r.outcome === "outstanding") {
       const days = daysUntil(r.due_on, today);
       if (days >= 0 && days <= 30) {
