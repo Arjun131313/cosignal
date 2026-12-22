@@ -75,7 +75,7 @@ async function Content() {
                   "Reports you made or that were made about you, including words quoted in them, and our staff's notes on reports and loan checks. Your name is taken off the reports you made, but anything typed stays as written.",
                   "Any complaint you made and our answer, with your name taken off. Anything typed stays as written.",
                   "The security log of the service that runs our sign-in, which can include your name and email address.",
-                  ...(s.loan_records && ctx.roles.includes("operator") ? ["The number of any company you linked, so another account cannot link it without a staff check."] : []),
+                  ...(s.loan_records && ctx.roles.includes("operator") ? ["The name and number of any company you linked, and whether it had insolvency history, so another account cannot link it without a staff check."] : []),
                 ]}
               />
             </div>

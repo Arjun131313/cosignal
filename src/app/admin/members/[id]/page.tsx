@@ -9,7 +9,7 @@ import { ROLE_LABELS } from "@/lib/roles";
 import { requireMember } from "@/lib/session";
 import { ActionForm } from "@/components/action-form";
 import { Button, Card, Field, Notice, PageHeader, PageSkeleton, SectionTitle } from "@/components/ui";
-import { liftSuspensionAction, resetTwoStepAction, suspendAction } from "../actions";
+import { liftSuspensionAction, resetTwoStepAction, suspendAction, unlinkCompanyAction } from "../actions";
 
 export const metadata: Metadata = { title: "Member (staff)" };
 
@@ -28,7 +28,7 @@ async function Content({ params }: { params: PageProps<"/admin/members/[id]">["p
     ["Where", [m.town, m.country].filter(Boolean).join(", ") || "Not given"],
     ["Joined", formatDate(m.joined_at)],
     ["Two-step sign-in", m.two_step ? "On" : "Off"],
-    ["Company", m.companies.map((c) => `${c.name} (${c.number}), ${c.status ?? "status unknown"}`).join("; ") || "None linked"],
+    ["Company", m.companies.map((c) => `${c.name} (${c.number}), ${c.status ?? "status unknown"}, ${c.proven_at ? `letter code entered ${formatDate(c.proven_at)}` : "link not proven"}`).join("; ") || "None linked"],
   ];
   return (
     <>
@@ -92,6 +92,34 @@ async function Content({ params }: { params: PageProps<"/admin/members/[id]">["p
                 </ActionForm>
               )}
             </Card>
+            {[...m.companies, ...m.old_companies].length > 0 && (
+              <Card>
+                <SectionTitle>Remove a company</SectionTitle>
+                <p className="mb-3 text-sm text-ink-700">For a company linked by the wrong person. It frees the company for someone else and takes it off this member&apos;s profile, including any insolvency history. They are told.</p>
+                <ActionForm action={unlinkCompanyAction} label="Remove a company" className="max-w-xl">
+                  <input type="hidden" name="id" value={id} />
+                  <div className="grid gap-1.5 text-sm font-semibold">
+                    <label htmlFor="unlink-number">Company</label>
+                    <select id="unlink-number" name="number" className="h-10 rounded-md border border-ink-200 bg-white px-3 font-normal">
+                      {[...m.companies, ...m.old_companies.filter((o) => !m.companies.some((c) => c.number === o.number))].map((c) => (
+                        <option key={c.number} value={c.number}>
+                          {c.name ?? "Name not kept"} ({c.number}){"unlinked_at" in c ? ", unlinked by the member" : ""}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div className="grid gap-1.5 text-sm font-semibold">
+                    <label htmlFor="unlink-reason">Why are you removing it?</label>
+                    <input id="unlink-reason" name="reason" className="rounded-lg border border-ink-200 bg-white px-3 py-2 font-normal" />
+                  </div>
+                  <div>
+                    <Button type="submit" variant="danger">
+                      Remove company
+                    </Button>
+                  </div>
+                </ActionForm>
+              </Card>
+            )}
             {m.two_step && (
               <Card>
                 <SectionTitle>Reset two-step sign-in</SectionTitle>

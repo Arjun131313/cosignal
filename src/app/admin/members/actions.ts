@@ -46,3 +46,12 @@ export async function resetTwoStepAction(_prev: FormState, f: FormData): Promise
   if (error) return { ok: false, message: dbErrorMessage(error) };
   return (await removeTwoStep(admin, id)) ? { ok: true, message: "Done. They set up a new authenticator app when they next sign in." } : { ok: false, message: "The old app could not be removed. Please try again." };
 }
+
+/** For a company linked by the wrong person. staff_unlink_company() checks for an administrator, tells the member and logs the reason. */
+export async function unlinkCompanyAction(_prev: FormState, f: FormData): Promise<FormState> {
+  const { supabase } = await requireMember("/admin/members");
+  const id = f.get("id");
+  if (!isUuid(id)) return NOT_FOUND;
+  const { error } = await supabase.rpc("staff_unlink_company", { p_user: id, p_number: String(f.get("number") ?? ""), p_reason: String(f.get("reason") ?? "") });
+  return error ? { ok: false, message: dbErrorMessage(error) } : { ok: true, message: "Removed. Someone else can link the company now." };
+}

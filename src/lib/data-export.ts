@@ -10,6 +10,7 @@ export const EXPORT_SECTIONS: readonly [key: string, heading: string][] = [
   ["roles", "Your roles"],
   ["business", "Your business"],
   ["companies", "Your companies"],
+  ["company_letters", "Letters to your company's registered office"],
   ["unlinked_companies", "Companies you unlinked that we still hold on file"],
   ["checks", "Results of checks"],
   ["loan_records", "Loan records"],
