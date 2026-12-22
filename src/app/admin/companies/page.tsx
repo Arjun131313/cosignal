@@ -22,6 +22,10 @@ async function Content() {
   const today = formatDate(new Date().toISOString());
   return (
     <div className="grid gap-5">
+      {/* A director who gets a letter is told to write to us, and visitors cannot do that yet (contact_form_open). */}
+      <Notice kind="warn" title="Not ready for real companies yet">
+        Before the first real letter, add our postal address to it and open the contact form to visitors, so a director who does not know the operator can reach us.
+      </Notice>
       <Notice>Post each letter to the address shown, which comes from the public record. Never give the code to anyone by phone, email or message: the letter is the check.</Notice>
       {data.map((r) => (
         <Card key={r.id}>
