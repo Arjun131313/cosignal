@@ -307,3 +307,16 @@ test("development cards show security, smallest share and exit", async ({ page }
   const card = page.locator("article").first();
   for (const t of ["Security offered", "Smallest loan", "Exit", "Capital at risk"]) await expect(card).toContainText(t);
 });
+
+test("the homepage separates the operator checks we have built from the planned ones", async ({ page }) => {
+  await page.goto("/");
+  const list = (title: string) => page.locator("#checks div", { has: page.getByRole("heading", { name: title, exact: true }) }).last();
+  const built = list("Operators, from Companies House");
+  await expect(built).toContainText("Insolvency history");
+  await expect(built).toContainText("Tested with made-up companies so far");
+  for (const planned of ["Identity", "References", "Project evidence", "Repayment evidence", "Charges compared with recorded loans"]) {
+    await expect(built.getByText(planned, { exact: true })).toHaveCount(0);
+    await expect(list("Operators, planned").getByText(planned, { exact: true })).toBeVisible();
+  }
+  await expect(list("Operators, planned")).toContainText("We do not do these checks today");
+});

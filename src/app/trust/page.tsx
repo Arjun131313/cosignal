@@ -45,14 +45,15 @@ export default function TrustPage() {
             items={[
               "Self-reported: entered by the operator only, or under staff review.",
               "Confirmed by both: the investor joined the record and recorded the same terms.",
-              "Independently verified: confirmed by both, and staff checked a supporting document. This is not an audit.",
+              "Independently verified: confirmed by both, and staff checked a supporting document. This is not an audit. It appears only in the demonstration: we do not check loan documents yet.",
             ]}
           />
         </InfoSection>
         <InfoSection id="checks" title="What our checks mean">
           <p>
-            Each check shows what was checked, when, from where, and its limits. Identity confirms who someone is, not their finances. Companies House
-            data is registry data, and small company accounts are not audited. None of our checks is a credit check or a guarantee.
+            Each check shows what was checked, when, from where, and its limits. The only check built so far reads an operator&rsquo;s Companies House
+            record, and it has been tested with made-up companies. Companies House data is registry data, and small company accounts are not audited.
+            Identity, project, repayment and reference checks are planned, and simulated in the demonstration. None of our checks is a credit check or a guarantee.
           </p>
           <p>
             Proof of funds is planned for investors before any live introduction, through a specialist provider, subject to legal and privacy

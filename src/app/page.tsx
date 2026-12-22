@@ -18,7 +18,10 @@ import { DiscoveryWaitlistForm } from "./discover/forms";
 /** Clean records and difficult ones, side by side. */
 const FEATURED_OPERATORS = ["fernhollow", "larchmere", "ashgrove-vale", "harbourline", "brackenwold"];
 
-const OPERATOR_CHECKS = ["Identity", "Companies House", "Directorships", "Insolvency", "Project evidence", "Repayment evidence", "References", "Registered charges"];
+/** Built in the signed-in product. It runs on made-up companies until the site is connected to live Companies House data. */
+const OPERATOR_CHECKS = ["Company status", "Current officers", "Insolvency history", "Whether any charges are registered"];
+/** Not built. Shown only under a "planned" heading. */
+const PLANNED_OPERATOR_CHECKS = ["Identity", "Other directorships", "Project evidence", "Repayment evidence", "References", "Charges compared with recorded loans"];
 const INVESTOR_CHECKS = ["Identity", "Email and phone", "Country of residence", "Declared capital", "Proof of funds", "Preferences", "Investor category (self-declared)"];
 
 const PROTECTIONS = [
@@ -32,7 +35,7 @@ const PROTECTIONS = [
 const TIERS = [
   { op: true, inv: false, dot: "bg-ink-400", title: "Self-reported", text: "The operator entered it. Nobody else has confirmed it, so it never counts towards a repayment record." },
   { op: true, inv: true, dot: "bg-signal-600", title: "Confirmed by both sides", text: "The operator and the investor each confirmed it on their own account. If they disagree, it shows as disputed." },
-  { op: true, inv: true, dot: "bg-sky-600", title: "Independently verified", text: "Checked against a separate source, such as Companies House or a document we reviewed. We say which one, and when." },
+  { op: true, inv: true, dot: "bg-sky-600", title: "Independently verified", text: "Checked against a separate source, and we say which one and when. Today only company details are checked this way. Checking loans against documents is planned." },
 ];
 
 const FAQ = [
@@ -46,7 +49,7 @@ const FAQ = [
   },
   {
     q: "What stops an operator making up a track record?",
-    a: "Figures are split by how we know them. Loans count as confirmed only when the investor confirms them on their own account. We compare registered charges with recorded loans, flag related parties and accept reviews only from the other side of a confirmed loan.",
+    a: "Figures are split by how we know them. Loans count as confirmed only when the investor confirms them on their own account. Loans where the two sides may be connected go to a staff review, and reviews come only from the other side of a loan both confirmed as repaid. Comparing registered charges with recorded loans is planned.",
   },
   {
     q: "Can operators see my financial documents?",
@@ -173,9 +176,10 @@ export default function Home() {
 
           <h3 className="font-display mt-16 max-w-2xl text-2xl text-ink-900">What we check, and what each check doesn&rsquo;t tell you</h3>
           <p className="mt-2 max-w-2xl text-ink-600">No check is a credit check, a guarantee or an audit. Nobody can pay for a better result.</p>
-          <div className="mt-8 grid gap-x-12 gap-y-10 lg:grid-cols-3">
-            <CheckList title="Operators" items={OPERATOR_CHECKS} note="Charges registered at Companies House are compared with loans recorded here, so registered borrowing missing from the record can be spotted. Unregistered borrowing will not show." />
-            <CheckList title="Investors, before any introduction" items={INVESTOR_CHECKS} note="Planned, and simulated today. A specialist provider would hold the documents. Operators only ever see that a check passed." />
+          <div className="mt-8 grid gap-x-12 gap-y-10 sm:grid-cols-2">
+            <CheckList title="Operators, from Companies House" items={OPERATOR_CHECKS} note="Tested with made-up companies so far, not yet connected to live Companies House data. It does not confirm who someone is or how good their projects are." />
+            <CheckList title="Operators, planned" items={PLANNED_OPERATOR_CHECKS} planned note="Simulated in the demonstration. We do not do these checks today." />
+            <CheckList title="Investors, before any introduction" items={INVESTOR_CHECKS} planned note="Planned, and simulated today. A specialist provider would hold the documents. Operators only ever see that a check passed." />
             <CheckList title="The record itself" items={PROTECTIONS} wide />
           </div>
         </div>
@@ -394,14 +398,18 @@ function Pathway({ photo, who, title, points, href, cta }: { photo: string; who:
   );
 }
 
-function CheckList({ title, items, note, wide }: { title: string; items: string[]; note?: string; wide?: boolean }) {
+function CheckList({ title, items, note, wide, planned }: { title: string; items: string[]; note?: string; wide?: boolean; planned?: boolean }) {
   return (
     <div className="border-t border-ink-900 pt-5">
       <h4 className="font-semibold text-ink-900">{title}</h4>
       <ul className={cx("mt-4 grid gap-x-4 gap-y-2 text-sm text-ink-700", !wide && "grid-cols-2")}>
         {items.map((i) => (
           <li key={i} className="flex gap-2">
-            <Check size={15} className="mt-0.5 shrink-0 text-ink-500" aria-hidden="true" />
+            {planned ? (
+              <span className="mt-1 h-3 w-3 shrink-0 rounded-full border border-dashed border-ink-400" aria-hidden="true" />
+            ) : (
+              <Check size={15} className="mt-0.5 shrink-0 text-ink-500" aria-hidden="true" />
+            )}
             {i}
           </li>
         ))}
