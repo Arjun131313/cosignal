@@ -3,6 +3,7 @@ import { ArrowUpRight, type LucideIcon } from "lucide-react";
 import { Photo } from "./market/primitives";
 import { TwoKeys } from "./two-keys";
 import { buttonClass } from "./ui";
+import { BETA_NOTE } from "@/lib/proposition";
 
 type Action = { href: string; label: string };
 
@@ -21,6 +22,7 @@ export function AudienceHero({ title, children, primary, secondary, photo, proof
             {secondary.label}
           </Link>
         </div>
+        <p className="mt-4 text-sm text-ink-600">{BETA_NOTE}</p>
       </div>
       <div className="relative">
         <div className="aspect-[4/3] overflow-hidden rounded-[var(--radius-card)] bg-paper-2 lg:aspect-[5/5]">

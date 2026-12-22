@@ -2,7 +2,7 @@
 
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { nextFromReferer, safeNextPath } from "@/lib/access";
+import { nextFromReferer, safeNextPath, updatePasswordVerifyPath } from "@/lib/access";
 import { isSupabaseConfigured, siteUrl } from "@/lib/env";
 import { createClient } from "@/lib/supabase/server";
 import {
@@ -97,7 +97,7 @@ export async function resetRequestAction(_prev: FormState, formData: FormData): 
     redirectTo: `${await origin()}/auth/confirm?next=${encodeURIComponent("/update-password")}`,
   });
   // Same answer whether or not the account exists.
-  return { ok: true, message: "If an account uses that address, we have emailed a link to choose a new password." };
+  return { ok: true, message: "If an account uses that address, we have emailed a link to choose a new password. Nothing after a few minutes? Look in your spam folder, then try again." };
 }
 
 export async function updatePasswordAction(_prev: FormState, formData: FormData): Promise<FormState> {
@@ -110,7 +110,9 @@ export async function updatePasswordAction(_prev: FormState, formData: FormData)
   if (!data.user) return { ok: false, message: "Your reset link has expired. Request a new one." };
   const { error } = await supabase.auth.updateUser({ password: parsed.data.password });
   if (error) {
-    if (error.code === "insufficient_aal") return { ok: false, message: "Complete two-step sign-in first, then change your password from Security." };
+    if (error.code === "insufficient_aal") redirect(updatePasswordVerifyPath());
+    if (error.code === "same_password") return { ok: false, message: "That is already your password. Choose a different one." };
+    if (error.code === "reauthentication_needed") return { ok: false, message: "For your safety, sign out, sign in again and then change your password." };
     return { ok: false, message: "We could not change your password. Try a different one, or request a new link." };
   }
   // Whoever else was signed in with the old password is signed out.

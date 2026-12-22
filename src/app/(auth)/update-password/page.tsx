@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { Suspense } from "react";
+import { updatePasswordVerifyPath } from "@/lib/access";
 import { getSession } from "@/lib/session";
 import { Notice, PageSkeleton } from "@/components/ui";
 import { UpdatePasswordForm } from "../forms";
@@ -16,6 +18,7 @@ async function Content() {
       </Notice>
     );
   }
+  if (session.ctx.nextLevel === "aal2" && session.ctx.currentLevel !== "aal2") redirect(updatePasswordVerifyPath());
   return (
     <div className="rounded-[var(--radius-card)] border border-line bg-white p-5">
       <UpdatePasswordForm />

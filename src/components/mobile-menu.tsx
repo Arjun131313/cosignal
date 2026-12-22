@@ -82,12 +82,12 @@ export function MobileMenu() {
               </li>
             ))}
           </ul>
-          <div className="mt-4 grid grid-cols-2 gap-2 px-1">
+          <div className="mt-4 grid grid-cols-[2fr_3fr] gap-2 px-1">
             <Link href="/sign-in" className="inline-flex h-11 items-center justify-center rounded-lg border border-line font-semibold">
               Sign in
             </Link>
             <Link href="/sign-up" className="inline-flex h-11 items-center justify-center rounded-lg bg-ink-900 font-semibold text-white">
-              Create account
+              Join with an invitation
             </Link>
           </div>
         </nav>
