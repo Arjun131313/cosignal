@@ -8,6 +8,8 @@ import { ActionForm } from "@/components/action-form";
 import { BudgetSummary } from "@/components/budget";
 import { ReportForm } from "@/components/report-form";
 import { ReviewText } from "@/components/review-text";
+import { MonthlyFactsList } from "@/components/monthly-facts";
+import { monthLabel } from "@/lib/track-record";
 import { Button, Card, Field, Notice, SectionTitle } from "@/components/ui";
 import { correctUpdateAction, postUpdateAction, replyToReviewAction, reportUpdateOrReviewAction, writeReviewAction } from "../update-actions";
 
@@ -33,12 +35,14 @@ function UpdatePictures({ photos }: { photos: DealUpdateExtrasRow["photos"] }) {
 
 /** The operator's own progress reports. Corrected underneath, never edited. */
 export async function ProgressUpdates({ supabase, dealId, me }: { supabase: ServerSupabase; dealId: string; me: DealParty }) {
-  const [{ data, error }, { data: extras }, { data: place }] = await Promise.all([
+  const [{ data, error }, { data: extras }, { data: place }, { data: monthly }] = await Promise.all([
     supabase.from("deal_updates").select("*").eq("deal_id", dealId).order("created_at", { ascending: false }),
     supabase.rpc("deal_update_extras", { p_deal_id: dealId }),
     // Only the operator can read this: a lender is never told that a loan shares its property with others.
     me === "operator" ? supabase.from("property_loans").select("property_id").eq("deal_id", dealId).maybeSingle() : Promise.resolve({ data: null }),
+    supabase.from("monthly_updates").select("deal_update_id, deal_id, month, facts").eq("deal_id", dealId),
   ]);
+  const monthOf = new Map((monthly ?? []).map((m) => [m.deal_update_id, m]));
   const extraOf = new Map((extras ?? []).map((x) => [x.deal_update_id, x]));
   const updates = data?.filter((u) => !u.corrects) ?? [];
   const correctionsOf = (id: string) => (data ?? []).filter((c) => c.corrects === id).reverse();
@@ -68,6 +72,7 @@ export async function ProgressUpdates({ supabase, dealId, me }: { supabase: Serv
         <ol className="grid gap-5" aria-label="Progress updates">
           {updates.map((u) => (
             <li key={u.id} className="text-sm">
+              {monthOf.has(u.id) && <p className="font-semibold text-ink-900">Update for {monthLabel(monthOf.get(u.id)!.month)}</p>}
               <p>
                 <span className="font-semibold">{u.percent_done}% complete</span>
                 {u.delay_months ? <span className="font-semibold text-amber-700">, {u.delay_months === 1 ? "1 month" : `${u.delay_months} months`} late</span> : null}{" "}
@@ -75,6 +80,11 @@ export async function ProgressUpdates({ supabase, dealId, me }: { supabase: Serv
               </p>
               {extraOf.get(u.id)?.budget_pounds != null && <p className="mt-1 text-ink-700">{budgetLine(extraOf.get(u.id)!.budget_pounds!, extraOf.get(u.id)!.spent_pounds!)}</p>}
               <p className="mt-1 whitespace-pre-line break-words text-ink-700">{u.removed_at ? removed : u.body}</p>
+              {monthOf.has(u.id) && (
+                <div className="mt-2">
+                  <MonthlyFactsList facts={monthOf.get(u.id)!.facts} sent />
+                </div>
+              )}
               <UpdatePictures photos={extraOf.get(u.id)?.photos ?? []} />
               {correctionsOf(u.id).map((c) => (
                 <div key={c.id} className="mt-2 border-l-2 border-line pl-3">

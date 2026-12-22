@@ -18,6 +18,7 @@ export const EXPORT_SECTIONS: readonly [key: string, heading: string][] = [
   ["past_loans", "Past loans"],
   ["properties", "Your properties"],
   ["budget_figures_and_photos", "Budget figures and photos sent with loan updates"],
+  ["monthly_updates", "Monthly updates, and what the record said"],
   ["repayment_plans", "Repayment plans on your loans"],
   ["requests_for_more_time", "Requests for more time on your loans"],
   ["loan_security", "What secures your loans"],

@@ -577,6 +577,23 @@ export type InvestorExperience = "none" | "some" | "regular";
 export type InvestorCategory = "hnw" | "sophisticated" | "restricted" | "unsure";
 export type InvestorCapitalBand = "10-50" | "50-100" | "100-250" | "250+";
 export type InvestorProfileRow = { user_id: string; experience: InvestorExperience; category: InvestorCategory; capital_band: InvestorCapitalBand; risks_read_at: string; created_at: string; updated_at: string };
+/** Built by monthly_facts() in the database. */
+export type MonthlyFacts = {
+  as_of: string;
+  due_on: string | null;
+  first_due_on: string | null;
+  repaid: boolean;
+  repaid_on: string | null;
+  disputed: string[];
+  delayed: string[];
+  /** The longest delay in months the operator has ever reported on this loan. */
+  worst_delay: number;
+  steps: { title: string; side: DealParty; entry: MilestoneEventKind; at: string }[];
+  updates: number;
+  extensions: { new_due_on: string; asked_at: string; answer: "accepted" | "refused" | "withdrawn" | null }[];
+};
+export type MonthlyUpdateRow = { deal_update_id: string; deal_id: string; month: string; facts: MonthlyFacts };
+export type MonthlyDraftRow = { deal_id: string; title: string; month: string; facts: MonthlyFacts; last_percent: number | null; sent_at: string | null; sent_percent: number | null; sent_delay: number | null; sent_body: string | null; corrections: string[] };
 export type InvitationRequestRow = { id: string; email: string; side: "investor" | "operator"; about: string; created_at: string; invited_at: string | null };
 export type ContactMessageRow = { id: string; member_id: string | null; email: string; topic: string; body: string; status: "open" | "answered"; staff_note: string | null; created_at: string; answered_at: string | null };
 
@@ -655,6 +672,7 @@ export type Database = {
       property_photos: Table<PropertyPhotoRow, never, never>;
       investor_profiles: Table<InvestorProfileRow, never, never>;
       contact_messages: Table<ContactMessageRow, never, never>;
+      monthly_updates: Table<MonthlyUpdateRow, never, never>;
       invitation_requests: Table<InvitationRequestRow, never, never>;
     };
     Views: {
@@ -818,6 +836,9 @@ export type Database = {
       operator_past_projects: { Args: { p_operator_id: string }; Returns: OperatorPastProjectRow[] };
       report_past_project: { Args: { p_project_id: string; p_reason: string }; Returns: undefined };
       save_investor_profile: { Args: { p_experience: InvestorExperience; p_category: InvestorCategory; p_capital_band: InvestorCapitalBand; p_risks_read: boolean }; Returns: undefined };
+      my_monthly_drafts: { Args: Record<string, never>; Returns: MonthlyDraftRow[] };
+      send_monthly_updates: { Args: { p_month: string; p_items: Json }; Returns: number };
+      remind_monthly_updates: { Args: Record<string, never>; Returns: number };
       invitation_requests_open: { Args: Record<string, never>; Returns: boolean };
       request_invitation: { Args: { p_email: string; p_side: string; p_about: string }; Returns: undefined };
       answer_invitation_request: { Args: { p_request_id: string; p_invite: boolean }; Returns: string | null };

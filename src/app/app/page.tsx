@@ -8,6 +8,7 @@ import { statesByDeal } from "@/lib/milestones";
 import { attentionItems, confirmedShare, previewText, upcomingRepayments, type AttentionKind } from "@/lib/member-dashboard";
 import { daysUntil, summarise } from "@/lib/repayments";
 import { requireMember } from "@/lib/session";
+import { monthLabel } from "@/lib/track-record";
 import { START_PATH } from "@/lib/setup";
 import { loadSetup } from "@/lib/setup-facts";
 import { Kpi, KpiStrip, Panel } from "@/components/market/dashboard";
@@ -35,14 +36,16 @@ async function Dashboard() {
   const keeps = isOperator || ctx.roles.includes("investor");
   const today = new Date().toISOString().slice(0, 10);
 
-  const [setup, { data: dealRows }, { data: repaymentRows }, { data: codesLeft }, { data: extensions }, { data: routes }] = await Promise.all([
+  const [setup, { data: dealRows }, { data: repaymentRows }, { data: codesLeft }, { data: extensions }, { data: routes }, { data: drafts }] = await Promise.all([
     loadSetup(),
     keeps ? supabase.from("my_deals").select("*").order("created_at", { ascending: false }) : Promise.resolve({ data: [] }),
     keeps ? supabase.rpc("my_repayments") : Promise.resolve({ data: [] as RepaymentRow[] }),
     ctx.currentLevel === "aal2" ? supabase.rpc("two_step_backup_codes_left") : Promise.resolve({ data: null }),
     supabase.from("loan_extensions").select("*"),
     supabase.from("repayment_plan_events").select("deal_id").eq("kind", "route"),
+    isOperator && ctx.currentLevel === "aal2" ? supabase.rpc("my_monthly_drafts") : Promise.resolve({ data: null }),
   ]);
+  const unsent = (drafts ?? []).filter((d) => !d.sent_at);
   const deals = dealRows ?? [];
   const repayments = repaymentRows ?? [];
   const active = deals.filter((d) => d.status === "active");
@@ -118,6 +121,15 @@ async function Dashboard() {
           If you lose your phone, a backup code is the quickest way back in.{" "}
           <Link href="/app/account/security" className="underline">
             Make backup codes
+          </Link>
+        </Notice>
+      )}
+
+      {unsent.length > 0 && (
+        <Notice title={`${unsent.length === 1 ? "1 monthly update" : `${unsent.length} monthly updates`} to check`}>
+          Your {monthLabel(unsent[0].month)} update{unsent.length === 1 ? " is" : "s are"} drafted from the loan record.{" "}
+          <Link href="/app/monthly-updates" className="underline">
+            Check and send
           </Link>
         </Notice>
       )}

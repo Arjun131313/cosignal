@@ -163,6 +163,8 @@ export function describeNotification(kind: string, targetId: string | null): { t
       return { text: "Staff removed one of your messages after a report.", href: intro };
     case "deal_update":
       return { text: "There is a progress update on one of your loans.", href: deal };
+    case "monthly_drafts":
+      return { text: "Your monthly updates are ready to check and send.", href: "/app/monthly-updates" };
     case "repayment_plan":
       return { text: "The operator updated their plan for repaying one of your loans.", href: deal };
     case "extension_asked":
