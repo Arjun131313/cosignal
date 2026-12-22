@@ -18,9 +18,10 @@ export const PRIVACY: LegalDocument = {
           head: ["What", "Why", "Legal basis"],
           rows: [
             ["Your email address, password (kept only in scrambled form), two-step sign-in set-up and backup codes (scrambled)", "To open your account and keep it secure", "Our contract with you"],
-            ["Your name, country, town, short bio and whether you are an investor, operator or builder. If you change your name, the earlier one", "To run your profile, and so the other side of a loan knows who they are dealing with", "Our contract with you, and our and other members' legitimate interest in an accurate record"],
+            ["Your name, country, town, short bio and whether you are an investor, operator or builder. If you change your name while you have a loan record, the earlier one", "To run your profile, and so the other side of a loan knows who they are dealing with", "Our contract with you, and our and other members' legitimate interest in an accurate record"],
             ["The invitation you used, and who sent it", "To keep the beta to invited people and to spot made-up accounts", "Our legitimate interest in preventing fraud"],
             ["If you are an operator: your company's details, officers and filing history from Companies House, or your trading name, business address and the year you started", "To show members facts about your business", "Our legitimate interest in giving members reliable facts"],
+            ["If you ask us to write to your company: its registered office, a scrambled copy of the code we post, and when you entered it. The letter gives your name to whoever opens the company's post", "To show members that you received our letter at the company", "Our legitimate interest in giving members reliable facts"],
             ["Past projects you add, with their figures, problems and photos", "To show on your profile, always marked as self-reported", "Our contract with you"],
             ["If you are an investor: your answers about experience, investor category, the range you might lend and the risks you have read, and what you look for", "So you can see where you stand. We do not assess you from them, and operators never see your answers", "[Legal basis for the investor answers, to be confirmed]"],
             ["Loan records you enter: title, amount, agreed rate, dates, steps, notes, updates, reviews and disputes", "To keep a record both sides can rely on", "Our contract with you, and our and other members' legitimate interest in a record that cannot be rewritten"],
@@ -47,7 +48,7 @@ export const PRIVACY: LegalDocument = {
         {
           bullets: [
             "Other members can see an operator's name, town, bio and business facts. They do not see an investor's profile.",
-            "The other side of a loan sees your name, the record you share and your messages to them.",
+            "The other side of a loan sees your name, any earlier name you used while the loan was on record, the record you share and your messages to them.",
             "A signed-in member who has a track record link from an operator sees rounded amounts and dates. Lenders are never named.",
             "Our staff can see profiles, loan records, checks, and what you send to us, when they need to. Opening a member or a loan is logged. They cannot open your private messages, except one that somebody in the conversation reports.",
             "Companies that work for us: Supabase (database and sign-in, stored in London), Netlify (website hosting) and [email provider].",
@@ -69,13 +70,15 @@ export const PRIVACY: LegalDocument = {
           rows: [
             ["Your account, profile, past projects and investor answers", "Until you close your account, which deletes them at once. Backups keep a copy for up to [backup period]"],
             ["Loan records, steps, updates, reviews and disputes", "[Six years, to be confirmed] after the loan ends"],
+            ["Earlier names", "Until you close your account"],
+            ["Letters to your company's registered office", "Until you close your account"],
             ["Messages about a loan", "[Six years, to be confirmed] after the loan ends"],
             ["Questions and contact form messages", "[12 months, to be confirmed], or until you close your account"],
             ["Complaints", "[Period to be decided]. If you close your account we keep the complaint without your name"],
             ["Results of checks", "[12 months, to be confirmed] after the check runs out"],
             ["Security log", "[Two years, to be confirmed]"],
             ["Our sign-in supplier's own log, which can include your name and email address", "[Period to be decided]"],
-            ["The number of a company you linked as an operator, if you have shared loan records", "[As long as those records]"],
+            ["The name and number of a company you linked as an operator, and whether it had insolvency history, if you have shared loan records or entered a code from our letter", "[As long as those records]"],
           ],
         },
         "When you close your account, loan records that both sides joined stay, because they are the other person's record too. They show \"Former member\" in place of your name. Your data, in your account, lists everything that is kept and deleted before you decide.",
