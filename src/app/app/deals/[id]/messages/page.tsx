@@ -3,17 +3,20 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { formatDate, formatDateTime } from "@/lib/format";
-import { PARTY_LABELS, otherParty } from "@/lib/milestones";
+import { PARTY_LABELS, REMOVED_MESSAGE, otherParty } from "@/lib/milestones";
 import { requireMember } from "@/lib/session";
 import { Card, Notice, PageHeader, PageSkeleton, cx } from "@/components/ui";
+import { ReportForm } from "@/components/report-form";
 import { MessageForm } from "../../forms";
+import { reportLoanMessageAction } from "../../update-actions";
 
 export const metadata: Metadata = { title: "Messages" };
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-async function Content({ params }: { params: PageProps<"/app/deals/[id]/messages">["params"] }) {
+async function Content({ params, searchParams }: PageProps<"/app/deals/[id]/messages">) {
   const { id } = await params;
+  const { reported } = await searchParams;
   const { supabase, ctx } = await requireMember(`/app/deals/${encodeURIComponent(id)}/messages`);
   if (!UUID.test(id)) notFound();
   const { data: deal } = await supabase.from("my_deals").select("*").eq("id", id).maybeSingle();
@@ -39,8 +42,10 @@ async function Content({ params }: { params: PageProps<"/app/deals/[id]/messages
         }
       />
       <div className="grid gap-4">
+        {reported === "1" && <Notice title="Reported">Our staff will look at it. We will tell you in your notifications when they have.</Notice>}
+        {reported === "0" && <Notice kind="warn">Your report was not sent. Say what is wrong in 5 to 1,000 characters.</Notice>}
         <Notice title="Keep it safe">
-          Only you and {theirName} can see these messages here. Our staff cannot open them in the app. Messages cannot be edited or deleted. Never send bank details, passwords or sign-in codes here: we will never ask for them.
+          Only you and {theirName} can see these messages here. Our staff cannot open them in the app. If one of you reports a message, staff see a copy of that one and can remove it. Neither of you can edit or delete a message. Never send bank details, passwords or sign-in codes here: we will never ask for them.
         </Notice>
         {deal.status !== "active" ? (
           <Notice kind="warn">Messages open once both of you have joined the record.</Notice>
@@ -57,6 +62,7 @@ async function Content({ params }: { params: PageProps<"/app/deals/[id]/messages
                           {mine ? "You" : theirName}, {formatDateTime(m.created_at)}
                         </p>
                         <p className="whitespace-pre-line break-words">{m.body}</p>
+                        {!mine && m.body !== REMOVED_MESSAGE && <ReportForm action={reportLoanMessageAction} hidden={{ dealId: id, messageId: String(m.id) }} what="this message" compact />}
                       </li>
                     );
                   })}
@@ -82,7 +88,7 @@ async function Content({ params }: { params: PageProps<"/app/deals/[id]/messages
 export default function MessagesPage(props: PageProps<"/app/deals/[id]/messages">) {
   return (
     <Suspense fallback={<PageSkeleton />}>
-      <Content params={props.params} />
+      <Content {...props} />
     </Suspense>
   );
 }

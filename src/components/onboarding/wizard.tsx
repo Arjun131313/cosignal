@@ -33,15 +33,15 @@ const INVESTOR_STEPS = ["About you", "Preferences", "Risks", "Identity", "Proof 
 const OPERATOR_STEPS = ["You and your company", "Track record", "Identity", "References", "Your checks"] as const;
 
 /** Steps the real sign-up does not have today. */
-const PLANNED: ReadonlySet<string> = new Set(["Risks", "Identity", "Proof of funds", "References"]);
+const PLANNED: ReadonlySet<string> = new Set(["Identity", "Proof of funds", "References"]);
 const TODAY_NOTE: Record<string, string> = {
-  Risks: "Planned. Signing up today does not include these questions.",
+  Risks: "Signing up today asks the same questions.",
   Identity: "Planned. We do not ask for photo ID today. If we add this check, a specialist provider will run it.",
   "Proof of funds": "Planned. We do not ask for bank statements today. If we add this check, a specialist provider will run it.",
   References: "Planned. We do not ask for references today.",
-  "About you": "Today we ask only for your name and email. We do not ask about lending experience or investor category.",
-  Preferences: "Today you can choose strategies, regions and loan lengths. We do not ask how much you might lend.",
-  "Track record": "Today your track record is built only from loans you record with the lender, not typed in.",
+  "About you": "Signing up today asks for these too. Operators never see your country, experience or investor category. The other side of a loan you record sees your name.",
+  Preferences: "Signing up today asks for these too. Operators never see how much you might lend.",
+  "Track record": "Today your loan track record comes only from loans you record with the lender. You can type in past projects, which are kept apart and labelled self-reported.",
 };
 
 const input = "h-11 w-full rounded-lg border border-line bg-white px-3 text-[0.95rem]";
@@ -100,7 +100,7 @@ function ChooseSide() {
     <div className="grid gap-4 md:grid-cols-2">
       {(
         [
-          ["investor", UserRound, "I have capital to lend", "Your preferences, then the risk, identity and proof of funds checks we plan to add."],
+          ["investor", UserRound, "I have capital to lend", "Your preferences, then the risk questions, and the identity and proof of funds checks we plan to add."],
           ["operator", Building2, "I run property projects", "Companies House lookup and your track record, then the identity and reference checks we plan to add."],
         ] as const
       ).map(([side, Icon, title, text]) => (
@@ -180,7 +180,7 @@ function InvestorStep({ step, s, next }: { step: number; s: InvestorState; next:
               </option>
             ))}
           </select>
-          <span className="text-xs font-normal text-ink-500">Only you and our staff see this range. Operators never do.</span>
+          <span className="text-xs font-normal text-ink-500">Only you see this range. Operators never do. Operators never do.</span>
         </label>
         <div className="grid grid-cols-2 gap-3">
           {(["Shortest loan", "Longest loan"] as const).map((t, i) => (

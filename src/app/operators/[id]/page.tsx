@@ -1,23 +1,29 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { businessStatement } from "@/lib/business";
 import { formatDate, formatMonth, humaniseStatus } from "@/lib/format";
 import { requireMember } from "@/lib/session";
+import { PastProjects } from "@/components/past-projects";
 import { ReviewText } from "@/components/review-text";
 import { Card, PageHeader, PageSkeleton, ScopedBadge, SectionTitle } from "@/components/ui";
+import { reportPastProjectAction } from "./actions";
 
 export const metadata: Metadata = { title: "Operator profile" };
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-async function Content({ params }: { params: PageProps<"/operators/[id]">["params"] }) {
-  const { id } = await params;
-  const { supabase } = await requireMember(`/operators/${encodeURIComponent(id)}`);
+const first = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
+
+async function Content({ params, searchParams }: PageProps<"/operators/[id]">) {
+  const [{ id }, sp] = await Promise.all([params, searchParams]);
+  const { supabase, ctx } = await requireMember(`/operators/${encodeURIComponent(id)}`);
   if (!UUID.test(id)) notFound();
   // One row per operator company (company columns are null when none is checked yet).
-  const [{ data: rows }, { data: reviews }] = await Promise.all([supabase.from("operator_public_profiles").select("*").eq("id", id), supabase.rpc("operator_reviews", { p_operator_id: id })]);
+  const [{ data: rows }, { data: reviews }, { data: projects }] = await Promise.all([supabase.from("operator_public_profiles").select("*").eq("id", id), supabase.rpc("operator_reviews", { p_operator_id: id }), supabase.rpc("operator_past_projects", { p_operator_id: id })]);
   const op = rows?.[0];
   if (!op) notFound();
+  const statement = businessStatement(op);
   const companies = (rows ?? []).filter((r) => r.company_number);
 
   return (
@@ -31,9 +37,10 @@ async function Content({ params }: { params: PageProps<"/operators/[id]">["param
           </Card>
         )}
         <Card>
-          <SectionTitle>{companies.length > 1 ? "Companies" : "Company"}</SectionTitle>
-          {companies.length ? (
+          <SectionTitle>Business</SectionTitle>
+          {companies.length || statement ? (
             <div className="grid gap-3">
+              {statement && <ScopedBadge ok={false} {...statement} />}
               {companies.map((c) => (
                 <ScopedBadge
                   key={c.company_number}
@@ -53,6 +60,7 @@ async function Content({ params }: { params: PageProps<"/operators/[id]">["param
             <p className="text-sm text-ink-500">No company has been checked yet.</p>
           )}
         </Card>
+        {Boolean(projects?.length) && <PastProjects projects={projects!} own={id === ctx.userId} report={{ action: reportPastProjectAction, operatorId: id, done: first(sp.reported), failed: first(sp.reportError) }} />}
         {Boolean(reviews?.length) && (
           <Card>
             <SectionTitle>Reviews from investors</SectionTitle>
@@ -75,7 +83,7 @@ async function Content({ params }: { params: PageProps<"/operators/[id]">["param
 export default function OperatorPage(props: PageProps<"/operators/[id]">) {
   return (
     <Suspense fallback={<PageSkeleton />}>
-      <Content params={props.params} />
+      <Content {...props} />
     </Suspense>
   );
 }

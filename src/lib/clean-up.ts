@@ -19,11 +19,12 @@ export async function cleanUp(admin: Admin): Promise<CleanUpResult> {
   const { data: queue, error } = await admin.rpc("clean_up_queue");
   if (error || !queue) return { ...result, problems: [`queue: ${error?.message ?? "no answer"}`] };
 
-  if (queue.files.length) {
-    const { error: storeError } = await admin.storage.from("listing-files").remove(queue.files);
-    const { error: doneError } = storeError ? { error: storeError } : await admin.rpc("files_deleted", { p_paths: queue.files });
+  for (const [store, paths] of [["listing-files", queue.files], ["project-photos", queue.photos ?? []]] as const) {
+    if (!paths.length) continue;
+    const { error: storeError } = await admin.storage.from(store).remove(paths);
+    const { error: doneError } = storeError ? { error: storeError } : await admin.rpc("files_deleted", { p_paths: paths });
     if (doneError) result.problems.push(`files: ${doneError.message}`);
-    else result.files = queue.files.length;
+    else result.files += paths.length;
   }
 
   for (const { user_id, keep_profile } of queue.logins) {

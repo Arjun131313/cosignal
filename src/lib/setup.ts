@@ -13,13 +13,17 @@ export type SetupFacts = {
   location: string | null;
   bio: string | null;
   companyChecked: boolean;
+  /** A sole trader or partnership has said so. They have no company to check. */
+  noCompanyToCheck: boolean;
+  projectsAdded: number;
+  questionsAnswered: boolean;
   dealStatuses: readonly DealStatus[];
   listingStatuses: readonly ListingStatus[];
   preferencesSaved: boolean;
 };
 
 export type SetupStep = {
-  key: "two-step" | "company" | "profile" | "loan" | "listing" | "preferences";
+  key: "two-step" | "company" | "profile" | "questions" | "loan" | "projects" | "listing" | "preferences";
   title: string;
   why: string;
   /** What to have to hand before starting. */
@@ -35,7 +39,7 @@ export const START_PATH = "/app/start";
 /** The honest answer to "what do I upload?", for each side. */
 export const UPLOADS = {
   investor: "Nothing. You do not upload any documents.",
-  operator: "Nothing to get started. If you write a listing, you can add PDFs about the property, such as a valuation or planning papers.",
+  operator: "Nothing to get started. You can add photos to past projects, and PDFs about the property, such as a valuation or planning papers, to a listing.",
   builder: "Nothing. You do not upload any documents.",
 } satisfies Record<MemberRole, string>;
 
@@ -64,12 +68,12 @@ export function setupSteps(f: SetupFacts): SetupStep[] {
   if (operator) {
     steps.push({
       key: "company",
-      title: "Check your company",
-      why: "We read its public record at Companies House. Members see a summary on your operator profile.",
-      need: "Your 8-character company number.",
+      title: "Tell us about your business",
+      why: "Limited company, partnership or sole trader. We read a company's public record at Companies House. Members see a summary on your operator profile.",
+      need: "Your 8-character company number or, if you have no company, your trading name, business address and the year you started.",
       href: "/app/company",
-      action: "Check company",
-      done: f.companyChecked,
+      action: "Add business",
+      done: f.companyChecked || f.noCompanyToCheck,
       optional: false,
     });
     steps.push({
@@ -83,13 +87,25 @@ export function setupSteps(f: SetupFacts): SetupStep[] {
       optional: false,
     });
   }
+  if (investor) {
+    steps.push({
+      key: "questions",
+      title: "Answer a few questions about you",
+      why: "Your experience, investor category, how much you might lend, and whether you know the main risks. Operators never see your answers.",
+      need: "About five minutes. Nothing to upload.",
+      href: "/app/questions",
+      action: "Answer",
+      done: f.questionsAnswered,
+      optional: false,
+    });
+  }
   if (operator || investor) {
     steps.push({
       key: "loan",
       title: operator && !investor ? "Record a loan you already have" : "Record or join your first loan",
       why:
         operator && !investor
-          ? "Your track record is built from loans, not typed in. You get a code to send to the lender, and the loan counts as confirmed by both once they join and enter the same terms."
+          ? "Your track record is built only from loans. You get a code to send to the lender, and the loan counts as confirmed by both once they join and enter the same terms."
           : "If the other side sent you a code, join their record. If not, start one and send them the code. You each enter the terms yourselves, and each see the other's name.",
       need: "The amount, interest rate, length and start date you agreed. We do not need the agreement itself.",
       href: "/app/deals/new",
@@ -99,6 +115,16 @@ export function setupSteps(f: SetupFacts): SetupStep[] {
     });
   }
   if (operator) {
+    steps.push({
+      key: "projects",
+      title: "Add your past projects",
+      why: "Projects you have finished, including any that went badly. They are shown as self-reported and kept apart from your loan track record.",
+      need: "Dates, costs, and the sale price or refinance value. You can add photos of the building.",
+      href: "/app/projects",
+      action: "Add a project",
+      done: f.projectsAdded > 0,
+      optional: true,
+    });
     steps.push({
       key: "listing",
       title: "Write a listing for a development",
