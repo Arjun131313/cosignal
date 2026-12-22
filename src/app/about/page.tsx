@@ -7,13 +7,16 @@ import { buttonClass } from "@/components/ui";
 import { BRAND } from "@/lib/brand";
 import { PROPOSITION } from "@/lib/proposition";
 
-export const metadata: Metadata = { title: "About" };
+export const metadata: Metadata = {
+  title: "About",
+  description: "Why we built a place to record private property loans, how it works and what we stand by. We never hold or move money.",
+};
 
 const PRINCIPLES = [
   "We record, we never execute: no holding or moving money, no setting rates, no signing agreements.",
   "Two keys: a milestone counts only when both sides confirm it. Disagreements show as disputed.",
-  "Bad news stays: delays, defaults and disputes cannot be deleted or hidden by anyone.",
-  "Every figure says where it came from: self-reported, confirmed by both sides, or independently verified.",
+  "Bad news stays: no member can delete or hide a delay, a default or a dispute.",
+  "Every figure says where it came from: self-reported, confirmed by both sides or, once we check documents, independently verified.",
   "No commission, no completion fees, and nobody can pay to improve their record.",
 ] as const;
 

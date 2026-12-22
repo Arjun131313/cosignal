@@ -4,7 +4,7 @@ set local role authenticated;
 set local request.jwt.claim.sub = '00000000-0000-0000-0000-0000000000c3';
 select set_config('t.c1', (select invite_code from public.create_deal('Loan at 12 Secret Road for Alice', 'operator', 62400, 9.5, 12, '2026-03-17')), true);
 set local request.jwt.claim.sub = '00000000-0000-0000-0000-0000000000a1';
-select public.accept_deal_invite(current_setting('t.c1'), 62400, 9.5, 12, '2026-03-17');
+select tests.confirm_funds(public.accept_deal_invite(current_setting('t.c1'), 62400, 9.5, 12, '2026-03-17'));
 -- Only operators can make links.
 select tests.throws('select * from public.create_track_record_share(''For Bob'')', 'investors cannot create links', '42501');
 set local request.jwt.claim.sub = '00000000-0000-0000-0000-0000000000c3';

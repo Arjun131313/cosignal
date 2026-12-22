@@ -14,7 +14,7 @@ import { QuickSearch } from "./quick-search";
  */
 export function DemoBanner() {
   return (
-    <div data-testid="demo-banner" role="note" aria-label="Demonstration mode" className="border-b border-amber-500/30 bg-amber-50 text-ink-900">
+    <div data-testid="demo-banner" role="region" aria-label="Demonstration mode" className="border-b border-amber-500/30 bg-amber-50 text-ink-900">
       <div className="wrap flex items-center justify-center gap-2.5 py-1.5 text-[0.8125rem] leading-snug">
         <span className="inline-flex shrink-0 items-center gap-1 rounded-md bg-amber-700 px-2 py-0.5 text-xs font-semibold text-white">
           <FlaskConical size={12} aria-hidden="true" /> Demo

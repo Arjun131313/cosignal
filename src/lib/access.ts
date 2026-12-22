@@ -14,6 +14,13 @@ export const DATA_PATH = "/app/account/data";
 export const ONBOARDING_PATH = "/app/onboarding";
 export const SIGN_IN_PATH = "/sign-in";
 
+export const UPDATE_PASSWORD_PATH = "/update-password";
+
+/** Someone with two-step sign-in must enter a code before the password can change, then comes back to finish. */
+export function updatePasswordVerifyPath(): string {
+  return `${SECURITY_PATH}?step=verify&next=${encodeURIComponent(UPDATE_PASSWORD_PATH)}`;
+}
+
 export function isProtectedPath(pathname: string): boolean {
   return (
     pathname === "/app" ||

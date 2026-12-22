@@ -179,6 +179,8 @@ export function describeNotification(kind: string, targetId: string | null): { t
       return { text: "The other side described evidence for a step on one of your loans.", href: deal };
     case "loan_step_cancel":
       return { text: "The other side asked to cancel a step on one of your loans.", href: deal };
+    case "loan_name_changed":
+      return { text: "The other side of one of your loans changed the name on their account.", href: deal };
     case "loan_terms_changed":
       return { text: "The other side corrected their record of the terms on one of your loans.", href: deal };
     case "loan_message":

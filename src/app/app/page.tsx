@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { AlertTriangle, ArrowRight, CalendarClock, Clock, KeyRound, MailOpen, MessageSquare, Search, ShieldAlert } from "lucide-react";
 import type { MilestoneStateRow, RepaymentRow } from "@/lib/database.types";
 import { formatDate, formatPounds } from "@/lib/format";
+import { statesByDeal } from "@/lib/milestones";
 import { attentionItems, confirmedShare, previewText, upcomingRepayments, type AttentionKind } from "@/lib/member-dashboard";
 import { daysUntil, summarise } from "@/lib/repayments";
 import { requireMember } from "@/lib/session";
@@ -42,8 +43,8 @@ async function Dashboard() {
   const active = deals.filter((d) => d.status === "active");
 
   // Milestone statuses for each active loan come from the database, as on the loan pages.
-  const stateResults = await Promise.all(active.map((d) => supabase.rpc("deal_milestone_states", { p_deal_id: d.id })));
-  const states = new Map<string, MilestoneStateRow[]>(active.map((d, i) => [d.id, stateResults[i].data ?? []]));
+  const { data: stateRows } = active.length ? await supabase.rpc("my_milestone_states") : { data: [] };
+  const states = statesByDeal(active, stateRows ?? []);
 
   // Latest messages from the other side. Only the two parties can read them (database rules).
   const { data: messageRows } = active.length

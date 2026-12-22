@@ -10,6 +10,7 @@ select set_config('t.ca', (select invite_code from public.create_deal('Loan A', 
 set local request.jwt.claim.sub = '00000000-0000-0000-0000-0000000000a1';
 select set_config('t.da', public.accept_deal_invite(current_setting('t.ca'), 50000, 9, 12, (current_date - 5)::date)::text, true);
 
+select tests.confirm_funds(current_setting('t.da')::uuid);
 select tests.ok(public.deal_integrity_status(current_setting('t.da')::uuid) = 'clear', 'no link between Olivia and Alice: clear');
 set local request.jwt.claim.sub = '00000000-0000-0000-0000-0000000000c3';
 select tests.ok((select basis from public.my_track_record() where deal_id = current_setting('t.da')::uuid) = 'both', 'clear loan counts as confirmed by both');

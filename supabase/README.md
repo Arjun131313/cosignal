@@ -19,6 +19,7 @@ nothing here has been sent to any hosted service yet.
 | `migrations/20261221000250_export_closing_retention.sql` | A member's copy of their data, closing an account, and deleting old data (every period off until confirmed). |
 | `migrations/20261222000260_member_details.sql` | Kind of business (company, partnership or sole trader), past projects with photos, the investor questionnaire, and the contact form with its staff inbox. |
 | `migrations/20261223000100_lender_invitations.sql` | An operator's loan code also opens the lender's account: one person, that one loan, as an investor only, at most 25 new people in 30 days for each operator. |
+| `migrations/20261223000300_audit_fixes.sql` | Fixes from the site audit: name changes are kept and shown to the other side of a loan, both sides see one outcome during a staff review, "confirmed by both" also needs both sides to confirm the funds step, start dates and the operator role are checked by the database, and a lost loan code can be replaced. |
 | `tests/test_*.sql` | The tests, each checking one rule. They run as a two-step session unless a test says otherwise. |
 | `tests/run.sh` | Runs all the tests and prints PASS or FAIL for each. |
 

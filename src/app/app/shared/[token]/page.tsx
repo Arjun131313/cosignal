@@ -88,7 +88,7 @@ async function Content({ params }: { params: PageProps<"/app/shared/[token]">["p
           <Card>
             <SectionTitle>Every recorded loan</SectionTitle>
             <LoanHistoryTable loans={loans} monthOnly />
-            <p className="mt-4 text-xs text-ink-500">Amounts are rounded to the nearest £5,000 (never below £5,000) and dates to the month. Lenders and interest rates are never shown.</p>
+            <p className="mt-4 text-xs text-ink-500">Amounts are rounded to the nearest £5,000 (never below £5,000) and dates to the month. Investors and interest rates are never shown.</p>
           </Card>
         </div>
       )}

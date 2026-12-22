@@ -31,7 +31,7 @@ async function Content() {
       <>
         <PageHeader title="Repayments" />
         <Notice kind="warn">
-          Repayments are for lenders and operators. Add one of those roles from <Link className="underline" href="/app/onboarding">your roles</Link>.
+          Repayments are for investors and operators. Add one of those roles from <Link className="underline" href="/app/onboarding">your roles</Link>.
         </Notice>
       </>
     );
@@ -75,7 +75,7 @@ async function Content() {
             <Tile label="Open loans" value={formatPounds(s.openPounds)} sub={loans(s.openLoans)} />
             <Tile label="Due in the next 90 days" value={formatPounds(s.dueWithin90DaysPounds)} sub={loans(s.dueWithin90Days)} tone={s.dueWithin90Days ? "amber" : undefined} />
             <Tile label="Past due, repayment not confirmed" value={formatPounds(s.overduePounds)} sub={loans(s.overdue)} tone={s.overdue ? "rust" : undefined} />
-            <Tile label="Repaid, confirmed by both" value={String(s.repaid)} sub={s.awaitingOtherSide ? `${loans(s.awaitingOtherSide)} waiting for the other side to join` : "loans"} />
+            <Tile label="Repaid, confirmed by both" value={String(s.repaid)} sub={s.awaitingOtherSide ? `${loans(s.awaitingOtherSide)} waiting for the other side to join` : loans(s.repaid)} />
           </KpiStrip>
           <div className="grid gap-6 xl:grid-cols-[1fr_1.9fr] [&>*]:min-w-0">
             <Card>

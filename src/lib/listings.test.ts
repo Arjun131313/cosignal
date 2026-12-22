@@ -37,7 +37,7 @@ describe("real listings", () => {
     expect(describeNotification("listing_published", "abc").href).toBe("/app/listings/abc");
     expect(describeNotification("deal_update", "abc").href).toBe("/app/deals/abc");
     expect(describeNotification("account_closed", "abc").href).toBe("/app/deals/abc");
-    for (const kind of ["loan_joined", "loan_step_confirm", "loan_step_dispute", "loan_step_delay", "loan_step_evidence", "loan_step_cancel", "loan_terms_changed"]) {
+    for (const kind of ["loan_joined", "loan_step_confirm", "loan_step_dispute", "loan_step_delay", "loan_step_evidence", "loan_step_cancel", "loan_name_changed", "loan_terms_changed"]) {
       expect(describeNotification(kind, "abc").href).toBe("/app/deals/abc");
     }
     expect(describeNotification("loan_message", "abc").href).toBe("/app/deals/abc/messages");

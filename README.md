@@ -37,10 +37,10 @@ It never touches a hosted project, and the people in it are made up.
 1. Apply the migrations in supabase/.
 2. Set the variables in .env.local (see .env.example).
 3. In Supabase Auth settings: add `<site>/auth/confirm` to the redirect URL allow list and keep TOTP MFA enabled.
-4. Optional: change the "Confirm signup" and "Reset password" email templates to
+4. Required: change the "Confirm signup" and "Reset password" email templates to
    `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email&next=/app/onboarding` (signup) and
    `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=recovery` (reset) so links work in any browser.
-   Without this, the default PKCE links work only in the browser that requested them.
+   Without this, a link opened on another device or in another browser fails, for example an email read on a phone after signing up on a laptop.
 
 See [docs/ROADMAP.md](docs/ROADMAP.md) for what comes next.
 

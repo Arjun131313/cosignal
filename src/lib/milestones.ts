@@ -1,4 +1,4 @@
-import type { DealParty, DealTermsRow, MilestoneEventKind, MilestoneEventRow, MilestoneStatus } from "./database.types";
+import type { DealParty, DealTermsRow, MilestoneEventKind, MilestoneEventRow, MilestoneStateRow, MilestoneStatus } from "./database.types";
 import { formatPounds } from "./format";
 
 /**
@@ -125,6 +125,27 @@ export function termsDifferences(rows: readonly Terms[]): string[] | null {
 export function describeTerms(t: Pick<Terms, "amount_pounds" | "rate_pct" | "term_months">): string {
   const months = t.term_months === 1 ? "1 month" : `${t.term_months} months`;
   return `${formatPounds(t.amount_pounds)} over ${months}, interest agreed at ${Number(t.rate_pct)}% a year`;
+}
+
+/** The steps of each loan, from one list covering all of them. */
+export function statesByDeal(deals: readonly { id: string }[], rows: readonly MilestoneStateRow[]): Map<string, MilestoneStateRow[]> {
+  const out = new Map<string, MilestoneStateRow[]>(deals.map((d) => [d.id, []]));
+  for (const r of rows) out.get(r.deal_id)?.push(r);
+  return out;
+}
+
+/**
+ * A caution for someone about to confirm a step while earlier ones are still
+ * open on their own side. It never blocks: loans do not always run in order.
+ */
+export function outOfOrderWarning(steps: readonly Pick<MilestoneStateRow, "pos" | "title" | "status" | "operator_position" | "investor_position">[], pos: number, me: DealParty): string | null {
+  const open = steps.filter((s) => s.pos < pos && s.status !== "cancelled" && (me === "operator" ? s.operator_position : s.investor_position) !== "confirm");
+  if (!open.length) return null;
+  const which =
+    open.length === 1
+      ? `step ${open[0].pos}, “${open[0].title}”`
+      : `steps ${open.slice(0, -1).map((s) => s.pos).join(", ")} and ${open[open.length - 1].pos}`;
+  return `You have not confirmed ${which}. Check this is the step you mean. You can still confirm it.`;
 }
 
 export type ProgressSummary = { complete: number; total: number; disputed: number; delayed: number };

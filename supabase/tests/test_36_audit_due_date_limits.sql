@@ -12,6 +12,7 @@ select public.log_event('profile.updated', 'user:x', 'ok');
 select set_config('t.code', (select invite_code from public.create_deal('Loan D', 'operator', 50000, 8, 6, (current_date - interval '8 months')::date)), true);
 set local request.jwt.claim.sub = '00000000-0000-0000-0000-0000000000a1';
 select set_config('t.deal', public.accept_deal_invite(current_setting('t.code'), 50000, 8, 6, (current_date - interval '8 months')::date)::text, true);
+select tests.confirm_funds(current_setting('t.deal')::uuid);
 set local request.jwt.claim.sub = '00000000-0000-0000-0000-0000000000c3';
 select tests.ok((select outcome = 'overdue' and basis = 'both' from public.my_track_record()), 'overdue to start with');
 -- The operator alone records a longer term: still overdue, and no longer confirmed by both.

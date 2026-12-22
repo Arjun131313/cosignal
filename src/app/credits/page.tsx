@@ -2,7 +2,10 @@ import type { Metadata } from "next";
 import { PublicHero, PublicPage } from "@/components/site-chrome";
 import { PHOTO_CREDITS } from "@/lib/marketplace/photo-credits";
 
-export const metadata: Metadata = { title: "Photo credits" };
+export const metadata: Metadata = {
+  title: "Photo credits",
+  description: "Who took the photographs used on this site.",
+};
 
 export default function CreditsPage() {
   return (

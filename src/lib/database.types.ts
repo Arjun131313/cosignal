@@ -348,6 +348,8 @@ export type BetaInviteRow = {
   from_loan: boolean;
 };
 /** A loan waiting for the lender who opened their account with its code (20261223000100). */
+/** A name one side used before, since the loan record was started. */
+export type NameChangeRow = { party: DealParty; old_name: string; new_name: string; changed_at: string };
 export type LoanInviteRow = { deal_id: string; title: string; from_name: string; expires_at: string };
 // ---- Private beta, part 3 (20261221000230): introductions and document rooms ----
 export type IntroductionStatus = "requested" | "accepted" | "declined" | "withdrawn" | "ended";
@@ -525,6 +527,8 @@ export type Database = {
       accept_my_loan_invite: { Args: { p_deal_id: string } & TermsArgs; Returns: string };
       decline_my_loan_invite: { Args: { p_deal_id: string }; Returns: undefined };
       accept_deal_invite: { Args: { p_code: string } & TermsArgs; Returns: string };
+      renew_deal_invite: { Args: { p_deal_id: string }; Returns: string };
+      deal_name_changes: { Args: { p_deal_id: string }; Returns: NameChangeRow[] };
       withdraw_deal_invite: { Args: { p_deal_id: string }; Returns: undefined };
       record_deal_terms: { Args: { p_deal_id: string } & TermsArgs; Returns: undefined };
       record_milestone_event: {
@@ -532,6 +536,7 @@ export type Database = {
         Returns: number;
       };
       deal_milestone_states: { Args: { p_deal_id: string }; Returns: MilestoneStateRow[] };
+      my_milestone_states: { Args: Record<string, never>; Returns: MilestoneStateRow[] };
       my_track_record: { Args: Record<string, never>; Returns: MyTrackRecordRow[] };
       track_record_for_share: { Args: { p_token: string }; Returns: SharedTrackRecordRow[] };
       create_track_record_share: { Args: { p_label: string }; Returns: { share_id: string; token: string }[] };

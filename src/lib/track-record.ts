@@ -81,8 +81,8 @@ export function recordGaps(rows: readonly GapInput[], termsDiffer?: number): str
   const disputed = rows.filter((r) => r.disputed).length;
   const delayed = rows.filter((r) => r.delay_reported).length;
   const of = (k: number) => `${k} of ${n} ${n === 1 ? "loan" : "loans"}`;
-  if (self) gaps.push(`${of(self)} ${self === 1 ? "was" : "were"} recorded by the operator only. No lender has confirmed ${self === 1 ? "it" : "them"}.`);
-  if (differ) gaps.push(`On ${of(differ)}, the operator and the lender recorded different terms. The operator's figures are shown and these loans count as recorded by the operator only.`);
+  if (self) gaps.push(`${of(self)} ${self === 1 ? "counts" : "count"} as self-reported: no investor has joined, the two sides recorded different terms or have not both confirmed the funds were transferred, or a staff review is not finished.`);
+  if (differ) gaps.push(`On ${of(differ)}, the operator and the investor recorded different terms. The operator's figures are shown and these loans count as self-reported.`);
   if (disputed) gaps.push(`${of(disputed)} ${disputed === 1 ? "has" : "have"} a step that one side currently disputes.`);
   if (delayed) gaps.push(`A delay was reported on ${of(delayed)}. Delays stay on the record for good.`);
   gaps.push("Loans the operator chose not to record cannot appear. A record shows what was recorded, not everything that happened.");

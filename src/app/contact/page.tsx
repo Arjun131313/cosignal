@@ -7,7 +7,10 @@ import { PublicHero, PublicPage } from "@/components/site-chrome";
 import { Card, Notice, buttonClass } from "@/components/ui";
 import { ContactForm } from "./form";
 
-export const metadata: Metadata = { title: "Contact" };
+export const metadata: Metadata = {
+  title: "Contact",
+  description: "How to get in touch with us, and what we can and cannot help with.",
+};
 
 const link = "font-semibold text-ink-900 underline underline-offset-2";
 

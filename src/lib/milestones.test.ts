@@ -8,8 +8,10 @@ import {
   isComplete,
   milestoneStatus,
   normaliseInviteCode,
+  outOfOrderWarning,
   partyPosition,
   progress,
+  statesByDeal,
   termsDifferences,
 } from "./milestones";
 
@@ -98,5 +100,23 @@ describe("progress and helpers", () => {
   it("normalises invite codes", () => {
     expect(normaliseInviteCode("1a2b 3c4d 5e6f 7a8b")).toBe("1A2B-3C4D-5E6F-7A8B");
     expect(normaliseInviteCode("abc")).toBe("ABC");
+  });
+});
+
+describe("steps across loans", () => {
+  const step = (pos: number, mine: string | null, status = "pending", deal_id = "a") => ({ id: `${deal_id}${pos}`, deal_id, pos, title: `Step ${pos}`, status, operator_position: mine, investor_position: null }) as never;
+
+  it("groups one list by loan and keeps a loan with no rows", () => {
+    const m = statesByDeal([{ id: "a" }, { id: "b" }], [step(1, null), step(2, null), step(1, null, "pending", "gone")]);
+    expect(m.get("a")).toHaveLength(2);
+    expect(m.get("b")).toEqual([]);
+    expect(m.has("gone")).toBe(false);
+  });
+
+  it("warns only about my own earlier steps that are still open", () => {
+    expect(outOfOrderWarning([step(1, "confirm"), step(2, null, "cancelled"), step(3, null)], 3, "operator")).toBeNull();
+    expect(outOfOrderWarning([step(1, "confirm"), step(2, null), step(3, null)], 3, "operator")).toContain("step 2, “Step 2”");
+    expect(outOfOrderWarning([step(1, null), step(2, "dispute"), step(3, null), step(4, null)], 4, "operator")).toContain("steps 1, 2 and 3.");
+    expect(outOfOrderWarning([step(1, "confirm"), step(2, null)], 2, "investor")).toContain("step 1,");
   });
 });

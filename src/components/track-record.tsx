@@ -66,8 +66,8 @@ export function RecordFigures({
     ["Repaid late", String(all.late), String(conf.late)],
     ...(all.overdue ? ([["Past due, repayment not confirmed", String(all.overdue), String(conf.overdue)]] as [string, string, string][]) : []),
     ["Defaults", String(all.defaulted), String(conf.defaulted)],
-    ["Lenders who lent again", String(all.repeatLenders), String(conf.repeatLenders)],
-    ["Average lender review", all.averageReview ? `${all.averageReview} out of 5 (${all.reviews})` : "None yet", conf.averageReview ? `${conf.averageReview} out of 5 (${conf.reviews})` : "None yet"],
+    ["Investors who lent again", String(all.repeatLenders), String(conf.repeatLenders)],
+    ["Average investor review", all.averageReview ? `${all.averageReview} out of 5 (${all.reviews})` : "None yet", conf.averageReview ? `${conf.averageReview} out of 5 (${conf.reviews})` : "None yet"],
   ];
   return (
     <div className="relative overflow-x-auto" role="region" aria-label="Track record figures" tabIndex={0}>
@@ -99,7 +99,7 @@ export function RecordFigures({
         </tbody>
       </table>
       <p className="mt-3 text-xs text-ink-500">
-        Past repayments do not mean future loans will be repaid. Reviews are lenders&rsquo; own opinions, not a recommendation.
+        Past repayments do not mean future loans will be repaid. Reviews are investors&rsquo; own opinions, not a recommendation.
       </p>
     </div>
   );
@@ -135,11 +135,11 @@ export function RepaidChartCard({ loans }: { loans: readonly ExampleLoan[] }) {
   const hideVerified = !loans.some((l) => l.basis === "verified");
   return (
     <Card>
-      <SectionTitle aside={<BasisLegend hideVerified={hideVerified} />}>Capital repaid each year</SectionTitle>
-      <RepaidByYearChart data={data} />
-      <div className="sr-only">
+      <SectionTitle aside={<BasisLegend hideVerified={hideVerified} />}>Capital repaid, by the year it was due</SectionTitle>
+      {data.length ? <RepaidByYearChart data={data} /> : <p className="py-8 text-center text-sm text-ink-600">Nothing repaid yet. A loan appears here once its repayment is confirmed.</p>}
+      {data.length > 0 && <div className="sr-only">
       <table>
-        <caption>Capital repaid each year, by source</caption>
+        <caption>Capital repaid, by the year it was due and by source</caption>
         <thead>
           <tr>
             <th scope="col">Year</th>
@@ -159,7 +159,7 @@ export function RepaidChartCard({ loans }: { loans: readonly ExampleLoan[] }) {
           ))}
         </tbody>
       </table>
-      </div>
+      </div>}
     </Card>
   );
 }

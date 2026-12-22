@@ -53,7 +53,7 @@ describe("reportSections", () => {
       deal_id: "a", title: "Loan A", my_side: "operator", step_pos: 3, step_title: "Funds transferred independently", party: "operator", kind: "confirm", note: null, recorded_at: "2026-12-02T10:00:00Z", ...o,
     });
     const [s] = reportSections([r({}), r({ party: "investor", kind: "delay", note: "Bank holiday" })]);
-    expect(s.lines.map((l) => l.text)).toEqual(["You confirmed: Funds transferred independently", "The lender reported a delay: Funds transferred independently"]);
+    expect(s.lines.map((l) => l.text)).toEqual(["You confirmed: Funds transferred independently", "The investor reported a delay: Funds transferred independently"]);
     expect(s.lines[1].note).toBe("Bank holiday");
     const [asLender] = reportSections([r({ my_side: "investor" })]);
     expect(asLender.lines[0].text).toBe("The operator confirmed: Funds transferred independently");
