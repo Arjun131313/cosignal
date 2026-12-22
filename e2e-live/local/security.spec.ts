@@ -38,7 +38,7 @@ test("both sides record the security, and see whether a charge from that date is
   await una.reload();
   const register = una.getByTestId("company-record");
   await expect(register).toContainText("A charge created on 12 June 2026 is on the register");
-  await expect(register).toContainText("A name matching the lender's is on it.");
+  await expect(register).toContainText("A name matching the investor's is on it.");
   await expect(register).toContainText("1 other outstanding charge");
   await expect(register).toContainText("fictional test data");
   await expect(una.getByText("Entirely Fictional Lending")).toHaveCount(0);

@@ -37,8 +37,8 @@ export function registerFinding(r: LoanCompanyRecord): { tone: "found" | "missin
   const changed = r.date_changed ? `One of you has since changed the date. This is for ${formatDate(r.charge_on)}, the last date you both recorded. ` : "";
   if (r.found_created_on) {
     const name = r.lender_named
-      ? "A name matching the lender's is on it."
-      : "We did not find the lender's name on it. It may be in the name of a company or trustee, or it may be someone else's charge.";
+      ? "A name matching the investor's is on it."
+      : "We did not find the investor's name on it. It may be in the name of a company or trustee, or it may be someone else's charge.";
     const state = r.found_status === "outstanding" ? "It is outstanding." : r.found_status === "part-satisfied" ? "It is partly satisfied." : "It is marked as satisfied, which means paid off or released.";
     return { tone: "found", text: `${changed}A charge created on ${formatDate(r.found_created_on)} is on the register${r.found_delivered_on ? `, delivered on ${formatDate(r.found_delivered_on)}` : ""}. ${state} ${name} We have not checked whether it is for this loan, what property it covers or where it ranks.` };
   }

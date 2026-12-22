@@ -30,8 +30,8 @@ describe("what the register shows", () => {
   });
   it("says whether the lender's name is on the charge it found", () => {
     const found = { ...base, found_created_on: "2026-06-12", found_status: "outstanding", lender_named: true };
-    expect(registerFinding(found).text).toContain("A name matching the lender's is on it");
-    expect(registerFinding({ ...found, lender_named: false }).text).toContain("did not find the lender's name");
+    expect(registerFinding(found).text).toContain("A name matching the investor's is on it");
+    expect(registerFinding({ ...found, lender_named: false }).text).toContain("did not find the investor's name");
     expect(registerFinding({ ...found, found_status: "fully-satisfied" }).text).toContain("paid off or released");
   });
 });
