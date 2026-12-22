@@ -59,3 +59,12 @@ export async function reportUpdateOrReviewAction(f: FormData): Promise<void> {
   const ok = isUuid(target) && (kind === "update" || kind === "review") && !(await supabase.rpc("report_update_or_review", { p_kind: kind, p_id: target, p_reason: text(f, "reason") })).error;
   redirect(`/app/deals/${id}?reported=${ok ? 1 : 0}`);
 }
+
+/** Copies one message from the other side for staff. The database refuses your own messages and anyone else's loans. */
+export async function reportLoanMessageAction(f: FormData): Promise<void> {
+  const [id, messageId] = [f.get("dealId"), text(f, "messageId")];
+  if (!isUuid(id)) redirect("/app/deals");
+  const { supabase } = await requireMember(`/app/deals/${id}/messages`);
+  const ok = /^\d{1,15}$/.test(messageId) && !(await supabase.rpc("report_loan_message", { p_message_id: Number(messageId), p_reason: text(f, "reason") })).error;
+  redirect(`/app/deals/${id}/messages?reported=${ok ? 1 : 0}`);
+}
