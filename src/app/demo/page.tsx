@@ -15,7 +15,7 @@ export default function DemoPage() {
           both of you confirm it, and how a dispute or delay stays in the history.
         </p>
       </PublicHero>
-      <section className="mx-auto max-w-6xl px-6 pb-16">
+      <section className="wrap pb-16">
         <DemoRecord />
         <div className="mt-10 flex flex-col gap-4 border-t border-line pt-8 sm:flex-row sm:items-center sm:justify-between">
           <p className="max-w-xl text-ink-700">

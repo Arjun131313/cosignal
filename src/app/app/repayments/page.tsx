@@ -7,19 +7,20 @@ import { summarise } from "@/lib/repayments";
 import { requireMember } from "@/lib/session";
 import { RECORD_ONLY_NOTE } from "@/components/deal-ui";
 import { RepaymentCalendar, RepaymentTable } from "@/components/repayment-ui";
+import { KpiStrip } from "@/components/market/dashboard";
 import { Card, Notice, PageHeader, PageSkeleton, SectionTitle, buttonClass } from "@/components/ui";
 
 export const metadata: Metadata = { title: "Repayments" };
 
 function Tile({ label, value, sub, tone }: { label: string; value: string; sub: string; tone?: "rust" | "amber" }) {
   return (
-    <Card>
-      <p className="text-xs text-ink-500">{label}</p>
-      <p className={tone === "rust" ? "num mt-1 text-2xl font-semibold text-rust-700" : tone === "amber" ? "num mt-1 text-2xl font-semibold text-amber-700" : "num mt-1 text-2xl font-semibold text-ink-900"}>
+    <div className="bg-white p-4 sm:p-5">
+      <p className="text-[0.8125rem] text-ink-600">{label}</p>
+      <p className={tone === "rust" ? "num mt-1.5 font-display text-[1.55rem] leading-tight sm:text-[1.75rem] text-rust-700" : tone === "amber" ? "num mt-1.5 font-display text-[1.55rem] leading-tight sm:text-[1.75rem] text-amber-700" : "num mt-1.5 font-display text-[1.55rem] leading-tight sm:text-[1.75rem] text-ink-900"}>
         {value}
       </p>
-      <p className="mt-0.5 text-xs text-ink-500">{sub}</p>
-    </Card>
+      <p className="mt-1 text-xs text-ink-600">{sub}</p>
+    </div>
   );
 }
 
@@ -70,13 +71,13 @@ async function Content() {
         </Card>
       ) : (
         <div className="grid gap-6">
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <KpiStrip label="Overview">
             <Tile label="Open loans" value={formatPounds(s.openPounds)} sub={loans(s.openLoans)} />
             <Tile label="Due in the next 90 days" value={formatPounds(s.dueWithin90DaysPounds)} sub={loans(s.dueWithin90Days)} tone={s.dueWithin90Days ? "amber" : undefined} />
             <Tile label="Past due, repayment not confirmed" value={formatPounds(s.overduePounds)} sub={loans(s.overdue)} tone={s.overdue ? "rust" : undefined} />
             <Tile label="Repaid, confirmed by both" value={String(s.repaid)} sub={s.awaitingOtherSide ? `${loans(s.awaitingOtherSide)} waiting for the other side to join` : "loans"} />
-          </div>
-          <div className="grid gap-6 lg:grid-cols-[1fr_1.4fr] [&>*]:min-w-0">
+          </KpiStrip>
+          <div className="grid gap-6 xl:grid-cols-[1fr_1.9fr] [&>*]:min-w-0">
             <Card>
               <SectionTitle>Maturity calendar</SectionTitle>
               <RepaymentCalendar rows={rows} today={today} />

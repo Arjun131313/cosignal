@@ -8,7 +8,7 @@ import { MOBILE_EXTRA_NAV, PUBLIC_NAV } from "@/lib/site-nav";
 import { cx } from "./ui";
 
 /** Menu button and full-width panel for small screens. Closes on Escape, on outside tap and after navigating. */
-export function MobileMenu({ tone = "light" }: { tone?: "light" | "dark" }) {
+export function MobileMenu() {
   const [open, setOpen] = useState(false);
   const [openedOn, setOpenedOn] = useState<string | null>(null);
   const pathname = usePathname();
@@ -38,7 +38,6 @@ export function MobileMenu({ tone = "light" }: { tone?: "light" | "dark" }) {
     };
   }, [isOpen]);
 
-  const dark = tone === "dark";
   const link = "block rounded-lg px-3 py-2.5 text-[0.95rem] text-ink-800 hover:bg-ink-100";
   return (
     <div className="lg:hidden">
@@ -51,7 +50,7 @@ export function MobileMenu({ tone = "light" }: { tone?: "light" | "dark" }) {
           setOpenedOn(pathname);
           setOpen((o) => !(o && openedOn === pathname));
         }}
-        className={cx("inline-flex h-9 w-9 items-center justify-center rounded-md", dark ? "text-white hover:bg-white/10" : "text-ink-900 hover:bg-ink-100")}
+        className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-ink-900 hover:bg-ink-100"
       >
         {isOpen ? <X size={20} aria-hidden="true" /> : <Menu size={20} aria-hidden="true" />}
         <span className="sr-only">{isOpen ? "Close menu" : "Open menu"}</span>
@@ -84,10 +83,10 @@ export function MobileMenu({ tone = "light" }: { tone?: "light" | "dark" }) {
             ))}
           </ul>
           <div className="mt-4 grid grid-cols-2 gap-2 px-1">
-            <Link href="/sign-in" className="inline-flex h-11 items-center justify-center rounded-md border border-line font-semibold">
+            <Link href="/sign-in" className="inline-flex h-11 items-center justify-center rounded-lg border border-line font-semibold">
               Sign in
             </Link>
-            <Link href="/sign-up" className="inline-flex h-11 items-center justify-center rounded-md bg-ink-900 font-semibold text-white">
+            <Link href="/sign-up" className="inline-flex h-11 items-center justify-center rounded-lg bg-ink-900 font-semibold text-white">
               Create account
             </Link>
           </div>

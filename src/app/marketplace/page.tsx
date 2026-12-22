@@ -16,7 +16,7 @@ export default function MarketplacePage(props: PageProps<"/marketplace">) {
   return (
     <PublicPage>
       <section className="border-b border-line bg-white">
-        <div className="mx-auto flex max-w-7xl flex-col gap-6 px-4 py-8 sm:px-6 lg:flex-row lg:items-end lg:justify-between">
+        <div className="wrap flex flex-col gap-6 py-8 lg:flex-row lg:items-end lg:justify-between">
           <div>
             <h1 className="font-display text-[2rem] leading-tight text-ink-900 sm:text-[2.5rem]">Browse developments and the operators behind them</h1>
             <p className="mt-2 max-w-2xl text-ink-700">
@@ -24,17 +24,17 @@ export default function MarketplacePage(props: PageProps<"/marketplace">) {
             </p>
             <EvidenceLegend className="mt-4" />
           </div>
-          <dl className="grid grid-cols-3 gap-6 text-sm">
+          <dl className="grid grid-cols-[auto_auto_auto] justify-start gap-8 text-sm">
             <div>
-              <dt className="text-ink-500">Operators</dt>
+              <dt className="whitespace-nowrap text-ink-500">Operators</dt>
               <dd className="num font-display text-2xl text-ink-900">{OPERATORS.length}</dd>
             </div>
             <div>
-              <dt className="text-ink-500">Developments</dt>
+              <dt className="whitespace-nowrap text-ink-500">Developments</dt>
               <dd className="num font-display text-2xl text-ink-900">{DEVELOPMENTS.length}</dd>
             </div>
             <div>
-              <dt className="text-ink-500">Seeking funding</dt>
+              <dt className="whitespace-nowrap text-ink-500">Seeking funding</dt>
               <dd className="num font-display text-2xl text-ink-900">{compactPounds(open.reduce((s, d) => s + d.fundingRequired, 0))}</dd>
             </div>
           </dl>

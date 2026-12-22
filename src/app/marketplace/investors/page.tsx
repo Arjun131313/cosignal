@@ -18,7 +18,7 @@ export default function InvestorProfilesPage() {
           passed. Never a name, documents, balances or how much they might lend.
         </p>
       </PublicHero>
-      <div className="mx-auto max-w-7xl px-6 pb-16">
+      <div className="wrap pb-16">
         <Suspense fallback={<PageSkeleton label="Loading profiles" />}>
           <InvestorDirectory />
         </Suspense>

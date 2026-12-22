@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
+import { ChevronRight } from "lucide-react";
 import { requireMember } from "@/lib/session";
 import { Card, Notice, PageHeader, PageSkeleton } from "@/components/ui";
 
@@ -13,19 +14,25 @@ async function Content() {
     <Card>
       <p className="text-ink-700">Signed in as staff ({ctx.staffRoles.join(", ")}) with two-step sign-in.</p>
       <div className="mt-4">
-        <Notice>Every staff action is written to the audit log. Your view of private messages is blocked by the database.</Notice>
-        <Link href="/admin/invites" className="mt-3 block text-sm text-ink-700 underline">
-          Invitations to the private beta
-        </Link>
-        <Link href="/admin/listings" className="mt-3 block text-sm text-ink-700 underline">
-          Listings waiting for checks before publishing
-        </Link>
-        <Link href="/admin/reports" className="mt-3 block text-sm text-ink-700 underline">
-          Reports from members
-        </Link>
-        <Link href="/admin/integrity" className="mt-3 inline-block text-sm text-ink-700 underline">
-          Track record reviews: possible connections between the two sides, or unusually fast repayments
-        </Link>
+        <Notice>Every staff action is written to the audit log. Private messages are blocked by the database, except one that a member has reported.</Notice>
+        <ul className="mt-5 divide-y divide-line border-y border-line">
+          {[
+            ["/admin/listings", "Listings waiting for checks", "Check wording and completeness before a listing is published."],
+            ["/admin/reports", "Reports from members", "Updates, reviews and messages that a member has reported."],
+            ["/admin/integrity", "Track record reviews", "Possible connections between the two sides, or unusually fast repayments."],
+            ["/admin/invites", "Invitations to the private beta", "Make an invitation code and see which have been used."],
+          ].map(([href, title, text]) => (
+            <li key={href}>
+              <Link href={href} className="group flex items-center justify-between gap-4 py-4">
+                <span>
+                  <span className="block font-semibold text-ink-900 group-hover:underline">{title}</span>
+                  <span className="block text-sm text-ink-600">{text}</span>
+                </span>
+                <ChevronRight size={18} className="shrink-0 text-ink-500" aria-hidden="true" />
+              </Link>
+            </li>
+          ))}
+        </ul>
       </div>
     </Card>
   );

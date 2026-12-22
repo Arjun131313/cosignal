@@ -13,7 +13,7 @@ export default function ListDevelopmentPage() {
           finished value could fall before private capital is not repaid. Nothing is published or sent.
         </p>
       </PublicHero>
-      <div className="mx-auto max-w-6xl px-6 pb-16">
+      <div className="wrap pb-16">
         <ListingForm />
       </div>
     </PublicPage>

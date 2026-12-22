@@ -13,7 +13,7 @@ export default function SampleProfilePage() {
   const op = EXAMPLE_OPERATOR;
   return (
     <PublicPage>
-      <div className="mx-auto max-w-6xl px-6 pb-16 pt-8">
+      <div className="wrap pb-16 pt-8">
         <Notice kind="info" title="Sample profile: fictional business, planned feature">
           This shows what an operator&rsquo;s shareable track record will look like. The business, projects, lenders and figures are made up. It is
           not an offer, and it does not show interest rates or invite anyone to lend.

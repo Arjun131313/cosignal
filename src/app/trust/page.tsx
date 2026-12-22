@@ -22,7 +22,7 @@ export default function TrustPage() {
       <PublicHero title="Trust Centre" eyebrow="How we keep the record honest">
         <p>What is live, what is a demonstration, and what every badge and figure does and does not mean.</p>
       </PublicHero>
-      <div className="mx-auto max-w-6xl px-6 pb-16">
+      <div className="wrap pb-16">
         <OnThisPage items={SECTIONS} />
         <InfoSection id="demonstration" title="Demonstration and regulation">
           <p>

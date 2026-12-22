@@ -86,7 +86,7 @@ test("'Supabase not configured' notice appears without environment variables", a
   }
 });
 
-test("the homepage hero shows one operator's record extract and labels the totals", async ({ page }) => {
+test("the homepage hero shows one operator's record extract and keeps the evidence tiers apart", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto("/");
   const card = page.getByTestId("hero-operator-card");
@@ -94,8 +94,8 @@ test("the homepage hero shows one operator's record extract and labels the total
   await expect(card).toContainText("13 of 14 due loans repaid on time");
   // The late loan stays visible in the extract.
   await expect(page.getByText("The late one stays on the record for good.")).toBeVisible();
-  await expect(page.getByText("Repaid, confirmed or verified")).toBeVisible();
-  await expect(page.getByText(/including loans still running and self-reported figures/)).toBeVisible();
+  await expect(page.getByText("Repaid, confirmed by both")).toBeVisible();
+  await expect(page.getByText("Repaid, independently verified")).toBeVisible();
 });
 
 test("the demo works without an account and follows the two-key rule", async ({ page }) => {

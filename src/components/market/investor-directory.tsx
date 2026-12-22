@@ -48,7 +48,7 @@ export function InvestorDirectory() {
 
   return (
     <div className="grid gap-6">
-      <div className={cx("rounded-xl border p-4 text-sm", operatorReady ? "border-signal-600/30 bg-signal-50" : "border-amber-600/30 bg-amber-50 text-amber-700")} data-testid="operator-gate">
+      <div className={cx("rounded-lg border p-4 text-sm", operatorReady ? "border-signal-600/30 bg-signal-50" : "border-amber-600/30 bg-amber-50 text-amber-700")} data-testid="operator-gate">
         {operatorReady ? (
           <p>You have completed the operator sign-up checks in this demonstration, so you can browse investor profiles.</p>
         ) : (
@@ -107,7 +107,7 @@ export function InvestorDirectory() {
       </div>
 
       {list.length === 0 ? (
-        <p className="rounded-xl border border-line bg-white p-6 text-sm text-ink-700">No profiles match these filters. Try a wider loan length or another region.</p>
+        <p className="rounded-lg border border-line bg-white p-6 text-sm text-ink-700">No profiles match these filters. Try a wider loan length or another region.</p>
       ) : (
         <ul className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3" data-testid="investor-list">
           {list.map((x) => (
