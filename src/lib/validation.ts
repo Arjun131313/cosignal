@@ -88,6 +88,13 @@ function poundsFrom(raw: string): number {
   return /^\d+$/.test(cleaned) ? Number(cleaned) : Number.NaN;
 }
 
+/** Catches slips such as 1026 or 2206, which would show a loan as centuries overdue. */
+function startDateIsPlausible(date: string): boolean {
+  const latest = new Date();
+  latest.setUTCFullYear(latest.getUTCFullYear() + 2);
+  return date >= "1990-01-01" && date <= latest.toISOString().slice(0, 10);
+}
+
 export const termsSchema = z.object({
   amount: z
     .string()
@@ -105,7 +112,7 @@ export const termsSchema = z.object({
     .pipe(z.string().regex(/^\d{1,3}$/, "Enter the term in whole months, for example 12."))
     .transform(Number)
     .pipe(z.number().min(1, "Enter at least 1 month.").max(600, "Enter 600 months or fewer.")),
-  startOn: z.iso.date({ error: "Enter the start date." }),
+  startOn: z.iso.date({ error: "Enter the start date." }).refine(startDateIsPlausible, "Check the year. The start date must be after 1990 and no more than two years from now."),
 });
 
 export const dealSchema = termsSchema.extend({

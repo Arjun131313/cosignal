@@ -14,7 +14,7 @@ export const ROLE_LABELS: Record<MemberRole, { label: string; description: strin
   },
   builder: {
     label: "Builder",
-    description: "You carry out works on projects and may be asked to confirm build milestones.",
+    description: "You carry out works on projects. There is nothing for builders to do here yet.",
   },
 };
 
@@ -42,6 +42,14 @@ export function diffRoles(current: readonly MemberRole[], chosen: readonly Membe
     add: MEMBER_ROLES.filter((r) => next.has(r) && !cur.has(r)),
     remove: MEMBER_ROLES.filter((r) => cur.has(r) && !next.has(r)),
   };
+}
+
+/**
+ * An operator with loan records keeps the operator role: dropping it would take
+ * their profile and track record, late loans and disputes included, out of sight.
+ */
+export function keepsOperatorRole(remove: readonly MemberRole[], operatorLoans: number): boolean {
+  return remove.includes("operator") && operatorLoans > 0;
 }
 
 /** The role the header is showing. Falls back to the first role the member holds. */

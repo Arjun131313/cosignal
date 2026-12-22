@@ -2,7 +2,7 @@
 
 import { cookies } from "next/headers";
 import { revalidatePath } from "next/cache";
-import { ACTIVE_ROLE_COOKIE, diffRoles, isMemberRole, normaliseRoles } from "@/lib/roles";
+import { ACTIVE_ROLE_COOKIE, diffRoles, isMemberRole, keepsOperatorRole, normaliseRoles } from "@/lib/roles";
 import { requireMember } from "@/lib/session";
 import { fieldErrorsFrom, profileSchema, rolesSchema, type FormState } from "@/lib/validation";
 
@@ -13,6 +13,12 @@ export async function saveRolesAction(_prev: FormState, formData: FormData): Pro
   const chosen = normaliseRoles(parsed.data.roles);
   const { add, remove } = diffRoles(ctx.roles, chosen);
 
+  if (remove.includes("operator")) {
+    const { count, error } = await supabase.from("my_deals").select("id", { count: "exact", head: true }).eq("my_side", "operator").eq("status", "active");
+    if (error) return { ok: false, message: "We could not save your roles. Please try again." };
+    if (keepsOperatorRole(remove, count ?? 0))
+      return { ok: false, message: "You have loan records as an operator, so that role stays on. Your track record, delays and disputes included, must stay visible." };
+  }
   if (add.length) {
     const { error } = await supabase.from("member_roles").insert(add.map((role) => ({ user_id: ctx.userId, role })));
     if (error) return { ok: false, message: "We could not save your roles. Please try again." };
