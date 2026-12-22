@@ -16,8 +16,11 @@ async function Content({ searchParams }: { searchParams: PageProps<"/admin/invit
   const sp = await searchParams;
   const { data, error } = await supabase
     .from("beta_invites")
-    .select("id, label, side, created_at, expires_at, used_at, used_by, revoked_at")
+    .select("id, label, side, created_at, expires_at, used_at, used_by, revoked_at, invited_by")
     .order("created_at", { ascending: false });
+  const inviters = [...new Set((data ?? []).flatMap((i) => i.invited_by ?? []))];
+  const { data: names } = inviters.length ? await supabase.from("profiles").select("id, full_name").in("id", inviters) : { data: [] };
+  const nameOf = new Map((names ?? []).map((n) => [n.id, n.full_name]));
   const now = new Date().toISOString();
   return (
     <div className="grid gap-5">
@@ -35,6 +38,7 @@ async function Content({ searchParams }: { searchParams: PageProps<"/admin/invit
                 <li key={i.id} className="flex flex-wrap items-center justify-between gap-2 py-3 first:pt-0 last:pb-0">
                   <span>
                     <span className="font-semibold">{i.label}</span>, {ROLE_LABELS[i.side].label.toLowerCase()}
+                    {i.invited_by && <span>, sent by {nameOf.get(i.invited_by) || "an operator"}</span>}
                     <span className="block text-ink-500">
                       {status === "waiting" && `Waiting. Expires ${formatDate(i.expires_at)}.`}
                       {status === "used" && `Joined ${formatDate(i.used_at)}.`}
@@ -66,7 +70,7 @@ async function Content({ searchParams }: { searchParams: PageProps<"/admin/invit
 export default function InvitesPage({ searchParams }: PageProps<"/admin/invites">) {
   return (
     <>
-      <PageHeader title="Invitations" sub="Accounts can only be created with a one-time code while we are in private beta." />
+      <PageHeader title="Invitations" sub="Accounts can only be created with a one-time code. An operator's loan invitation also opens an account for that one lender, and those are listed here too." />
       <Suspense fallback={<PageSkeleton />}>
         <Content searchParams={searchParams} />
       </Suspense>

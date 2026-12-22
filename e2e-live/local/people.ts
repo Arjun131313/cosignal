@@ -60,7 +60,8 @@ export async function person(browser: Browser, name: string, opts: { roles?: str
     await expect.poll(async () => !page.url().includes("step=enrol") || (await page.getByText("Two-step sign-in is on").count()) > 0).toBe(true);
     await page.goto(home);
   }
-  await expect(page).toHaveURL(new RegExp(`${home}$`));
+  // The path only: "/sign-in?next=/app" also ends in "/app".
+  await expect(page).toHaveURL((url) => url.pathname === home);
   return page;
 }
 

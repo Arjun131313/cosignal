@@ -85,7 +85,7 @@ async function Content({ params, searchParams }: PageProps<"/app/deals/[id]">) {
             <SectionTitle>Waiting for the other party</SectionTitle>
             <p className="text-sm text-ink-700">
               {deal.is_creator
-                ? `Send the code you were given to the ${PARTY_LABELS[them].toLowerCase()}. It expires on ${formatDate(deal.invite_expires_at)}. Milestones can be confirmed once they join.`
+                ? `Send the invitation you were given to the ${PARTY_LABELS[them].toLowerCase()}. It expires on ${formatDate(deal.invite_expires_at)}. Milestones can be confirmed once they join. If it went to the wrong person, or they signed up with a mistyped email address, withdraw this record and start a new one.`
                 : "The other party has not finished joining yet."}
             </p>
             {deal.is_creator && (
@@ -98,7 +98,7 @@ async function Content({ params, searchParams }: PageProps<"/app/deals/[id]">) {
             )}
           </Card>
         )}
-        {deal.status === "withdrawn" && <Notice kind="warn">This record was withdrawn before the other party joined.</Notice>}
+        {deal.status === "withdrawn" && <Notice kind="warn">This record was withdrawn before the other party joined, either by the person who started it or because the other person did not recognise the loan.</Notice>}
 
         <Card>
           <SectionTitle aside={diffs && (diffs.length ? <TonePill tone="rust">Terms differ</TonePill> : <TonePill tone="signal">Both recorded the same terms</TonePill>)}>Terms</SectionTitle>

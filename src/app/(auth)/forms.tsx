@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useActionState, useEffect, useRef, useSyncExternalStore } from "react";
+import { forgetInvite, useInviteCode } from "@/lib/invite-link";
 import { SIGN_UP_ACKNOWLEDGEMENT } from "@/lib/proposition";
 import type { FormState } from "@/lib/validation";
 import { Button, Field, FormMessage } from "@/components/ui";
@@ -45,12 +46,16 @@ function CheckYourEmail({ email }: { email?: string }) {
 
 export function SignUpForm() {
   const [state, action, pending] = useActionState(signUpAction, initial);
+  const invited = useInviteCode();
+  useEffect(() => {
+    if (state.ok) forgetInvite();
+  }, [state.ok]);
   if (state.ok) return <CheckYourEmail email={state.values?.email} />;
   const e = state.fieldErrors ?? {};
   return (
     <form action={action} noValidate className="grid gap-4" aria-label="Create an account">
       <FormMessage ok={state.ok} message={state.message} />
-      <Field label="Invitation code" name="inviteCode" autoComplete="off" defaultValue={state.values?.inviteCode} errors={e.inviteCode} hint="16 characters, from the person who invited you. It works once, and sets the role you join with." />
+      <Field key={invited} label="Invitation code" name="inviteCode" autoComplete="off" defaultValue={state.values?.inviteCode ?? invited} errors={e.inviteCode} hint="16 characters, from us or from the operator you lent to. It works once, and sets the role you join with." />
       <Field label="Full name" name="fullName" autoComplete="name" defaultValue={state.values?.fullName} errors={e.fullName} hint="As it appears on your ID. Used to match you to company records." />
       <Field label="Email" name="email" type="email" autoComplete="email" defaultValue={state.values?.email} errors={e.email} />
       <Field label="Password" name="password" type="password" autoComplete="new-password" errors={e.password} hint="At least 12 characters, with a letter and a number." />

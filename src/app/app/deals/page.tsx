@@ -5,6 +5,7 @@ import type { MilestoneStatus } from "@/lib/database.types";
 import { formatDate } from "@/lib/format";
 import { PARTY_LABELS, progress } from "@/lib/milestones";
 import { requireMember } from "@/lib/session";
+import { LoanInvites } from "@/components/loan-invites";
 import { RECORD_ONLY_NOTE, TonePill } from "@/components/deal-ui";
 import { Card, Notice, PageHeader, PageSkeleton, buttonClass } from "@/components/ui";
 
@@ -37,6 +38,7 @@ async function Content() {
           ) : undefined
         }
       />
+      <LoanInvites />
       <div className="grid gap-4">
         <Notice>{RECORD_ONLY_NOTE}</Notice>
         {!canRecord && <Notice kind="warn">Loan records are for investors and operators. Add one of those roles from <Link className="underline" href="/app/onboarding">your roles</Link>.</Notice>}
