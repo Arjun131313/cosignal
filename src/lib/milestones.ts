@@ -21,6 +21,9 @@ export const STANDARD_MILESTONES = [
   "Reviews exchanged",
 ] as const;
 
+/** What staff leave in place of a reported message. Same words as removed_message_text() in the database. */
+export const REMOVED_MESSAGE = "Our staff removed this message after a report.";
+
 type EventLike = Pick<MilestoneEventRow, "id" | "party" | "kind">;
 
 /** A party's current position: their latest confirm or dispute. */

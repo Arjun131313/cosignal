@@ -182,7 +182,7 @@ async function Content({ params, searchParams }: PageProps<"/app/deals/[id]">) {
 
         <Card>
           <SectionTitle>History</SectionTitle>
-          <p className="mb-3 text-xs text-ink-500">Neither of you, nor our staff, can edit or delete anything in this history. Our staff can see loan records and their history to help with disputes, but not your messages.</p>
+          <p className="mb-3 text-xs text-ink-500">Neither of you, nor our staff, can edit or delete anything in this history. Our staff can see loan records and their history to help with disputes. They see a message only if one of you reports it.</p>
           {events.length || terms.length ? (
             <ol className="grid gap-3 text-sm" aria-label="History">
               {[

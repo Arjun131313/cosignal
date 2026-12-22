@@ -312,7 +312,7 @@ export type ListingQueueRow = {
   sandbox: boolean;
 };
 
-export type ReportTarget = "listing" | "introduction" | "message" | "review" | "update";
+export type ReportTarget = "listing" | "introduction" | "message" | "review" | "update" | "loan_message";
 export type ContentReportRow = {
   id: string;
   reporter_id: string | null;
@@ -515,6 +515,7 @@ export type Database = {
       reply_to_review: { Args: { p_review_id: string; p_body: string }; Returns: undefined };
       operator_reviews: { Args: { p_operator_id: string }; Returns: OperatorReviewRow[] };
       report_update_or_review: { Args: { p_kind: "update" | "review"; p_id: string; p_reason: string }; Returns: undefined };
+      report_loan_message: { Args: { p_message_id: number; p_reason: string }; Returns: undefined };
       mark_notifications_read: { Args: Record<string, never>; Returns: undefined };
       export_my_data: { Args: Record<string, never>; Returns: { [section: string]: Json | undefined } };
       closing_summary: { Args: Record<string, never>; Returns: ClosingSummaryRow[] };

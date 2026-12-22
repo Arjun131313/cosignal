@@ -9,7 +9,7 @@ import { decideReportAction } from "./actions";
 
 export const metadata: Metadata = { title: "Reports from members" };
 
-const WHAT: Record<ReportTarget, string> = { listing: "Listing", introduction: "Introduction", message: "Private message", review: "Review", update: "Project update" };
+const WHAT: Record<ReportTarget, string> = { listing: "Listing", introduction: "Introduction", message: "Private message", loan_message: "Message about a loan", review: "Review", update: "Project update" };
 
 async function Content({ searchParams }: { searchParams: PageProps<"/admin/reports">["searchParams"] }) {
   const { supabase } = await requireMember("/admin/reports");
