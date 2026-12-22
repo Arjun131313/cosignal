@@ -17,10 +17,16 @@ export function codeFromHash(hash: string): string {
   return CODE.test(c) ? c.match(/.{4}/g)!.join("-") : "";
 }
 
-export const inviteLink = (origin: string, code: string) => `${origin}${INVITE_PATH}#${code}`;
+export type InviteFor = "loan" | "past-loans";
 
-export const inviteMessage = (origin: string, code: string) =>
-  `I have started a record of our loan on ${BRAND}, so we can both keep track of it. Open this link to add your side. It is free for you, and they do not ask for documents or bank details. The link works once and lasts 14 days.\n\n${inviteLink(origin, code)}`;
+export const inviteLink = (origin: string, code: string, what: InviteFor = "loan") => `${origin}${INVITE_PATH}${what === "past-loans" ? "/past-loans" : ""}#${code}`;
+
+export const inviteMessage = (origin: string, code: string, what: InviteFor = "loan") =>
+  `${
+    what === "loan"
+      ? `I have started a record of our loan on ${BRAND}, so we can both keep track of it. Open this link to add your side. It is free for you, and they do not ask for documents or bank details. The link works once and lasts 14 days.`
+      : `I am putting my past loans on ${BRAND}, including ours. Please open this link and say whether each one was repaid, and when. Say what really happened, good or bad. It is free for you, and they do not ask for documents or bank details. The link works once and lasts 30 days.`
+  }\n\n${inviteLink(origin, code, what)}`;
 
 const noSubscribe = () => () => {};
 

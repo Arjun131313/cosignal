@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { formatDate } from "@/lib/format";
 import { requireMember } from "@/lib/session";
 import { loansFromOwnRecord, recordGaps } from "@/lib/track-record";
+import { PastLoansCard } from "@/components/past-loans";
 import { BasisBar, GapsNotice, LoanHistoryTable, MaturityCalendar, RecordFigures, RepaidChartCard } from "@/components/track-record";
 import { Card, Notice, PageHeader, PageSkeleton, SectionTitle, buttonClass } from "@/components/ui";
 import { CreateShareForm, RevokeShareButton } from "./forms";
@@ -20,20 +21,22 @@ async function Content() {
       </>
     );
   }
-  const [{ data: rows }, { data: shares }, { data: views }] = await Promise.all([
+  const [{ data: rows }, { data: shares }, { data: views }, { data: pastRows }] = await Promise.all([
     supabase.rpc("my_track_record"),
     supabase.from("track_record_shares").select("id, operator_id, label, created_at, revoked_at").order("created_at", { ascending: false }),
     supabase.rpc("my_track_record_share_views"),
+    supabase.rpc("my_past_loans"),
   ]);
   const loans = loansFromOwnRecord(rows ?? []);
   const viewsById = new Map((views ?? []).map((v) => [v.share_id, v]));
+  const past = (pastRows ?? []).filter((l) => l.my_side === "operator");
   const today = new Date().toISOString().slice(0, 10);
 
   return (
     <>
       <PageHeader
         title="Your track record"
-        sub="Built only from your loan records. You cannot type figures in here: a loan counts as confirmed by both only when the investor has joined, recorded the same terms, and you have both confirmed the funds were transferred. Delays and disputes stay on it for good."
+        sub="The main figures come only from your loan records: a loan counts as confirmed by both only when the investor has joined, recorded the same terms, and you have both confirmed the funds were transferred. Delays and disputes stay on it for good. Past loans you typed in are shown separately below."
       />
       {loans.length === 0 ? (
         <Card className="border-dashed text-center">
@@ -70,6 +73,27 @@ async function Content() {
           </Card>
         </div>
       )}
+
+      <div className="mt-6">
+        {past.length > 0 ? (
+          <PastLoansCard
+            loans={past.map((l) => ({ amount: Number(l.amount_pounds), start: l.start_on, due: l.due_on, state: l.state, result: l.result }))}
+            aside={
+              <Link href="/app/past-loans" className="text-sm font-semibold underline">
+                Add or manage
+              </Link>
+            }
+          />
+        ) : (
+          <Card>
+            <SectionTitle>Loans that ended before you joined</SectionTitle>
+            <p className="max-w-2xl text-sm text-ink-700">Add them, good and bad, and ask each lender to say what happened. They show in their own section, apart from your loan records.</p>
+            <Link href="/app/past-loans/new" className={buttonClass("secondary", "md", "mt-4")}>
+              Add past loans
+            </Link>
+          </Card>
+        )}
+      </div>
 
       <section aria-labelledby="share-title" className="mt-10">
         <Card>

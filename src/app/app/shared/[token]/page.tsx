@@ -6,6 +6,7 @@ import { Building2, MapPin } from "lucide-react";
 import { formatDate } from "@/lib/format";
 import { requireMember } from "@/lib/session";
 import { isShareToken, loansFromShared, recordGaps, sharedTotals } from "@/lib/track-record";
+import { PastLoansCard } from "@/components/past-loans";
 import { BasisBar, GapsNotice, LoanHistoryTable, RecordFigures, RepaidChartCard } from "@/components/track-record";
 import { Card, Notice, PageSkeleton, ScopedBadge, SectionTitle } from "@/components/ui";
 
@@ -25,7 +26,8 @@ async function Content({ params }: { params: PageProps<"/app/shared/[token]">["p
   if (!isShareToken(token)) return <NotFound />;
   const { data: rows, error } = await supabase.rpc("track_record_for_share", { p_token: token });
   if (error || !rows) return <NotFound />;
-  const operatorId = rows[0]?.operator_id;
+  const { data: past } = await supabase.rpc("past_loans_for_share", { p_token: token });
+  const operatorId = rows[0]?.operator_id ?? past?.[0]?.operator_id;
   const [{ data: op }, { data: facts }] = operatorId
     ? await Promise.all([supabase.from("operator_public_profiles").select("*").eq("id", operatorId).maybeSingle(), supabase.rpc("operator_company_facts", { p_operator_id: operatorId })])
     : [{ data: null }, { data: null }];
@@ -36,7 +38,7 @@ async function Content({ params }: { params: PageProps<"/app/shared/[token]">["p
   return (
     <>
       <Notice title="Shared with you by the operator">
-        Built only from loan records on this site. We never hold or move money, and this is not an offer or a recommendation. A good track record does
+        The main figures come only from loan records on this site. Any past loans the operator listed afterwards are shown separately. We never hold or move money, and this is not an offer or a recommendation. A good track record does
         not mean future loans will be repaid: anyone lending can lose some or all of their money. Get independent advice.
       </Notice>
       <header className="mt-8 border-b border-line pb-6">
@@ -76,7 +78,7 @@ async function Content({ params }: { params: PageProps<"/app/shared/[token]">["p
         )}
       </header>
       {loans.length === 0 ? (
-        <p className="mt-8 text-ink-700">This operator has not recorded any loans yet.</p>
+        <p className="mt-8 text-ink-700">This operator has no loan records yet.</p>
       ) : (
         <div className="mt-8 grid gap-6">
           <Card>
@@ -98,6 +100,11 @@ async function Content({ params }: { params: PageProps<"/app/shared/[token]">["p
             <LoanHistoryTable loans={loans} monthOnly />
             <p className="mt-4 text-xs text-ink-500">Amounts are rounded to the nearest £5,000 (never below £5,000) and dates to the month. Investors and interest rates are never shown.</p>
           </Card>
+        </div>
+      )}
+      {past && past.length > 0 && (
+        <div className="mt-6">
+          <PastLoansCard monthOnly loans={past.map((l) => ({ amount: Number(l.amount_pounds), start: l.start_month, due: l.due_month, state: l.state, result: l.result }))} />
         </div>
       )}
     </>

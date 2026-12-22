@@ -5,6 +5,18 @@ import { redirect } from "next/navigation";
 import { parseReview } from "@/lib/integrity";
 import { requireMember } from "@/lib/session";
 
+/** The same decision for a group of past loans whose two sides look connected. */
+export async function decidePastLoansAction(formData: FormData): Promise<void> {
+  const { supabase } = await requireMember("/admin/integrity");
+  const parsed = parseReview({ flagId: formData.get("flagId"), outcome: formData.get("outcome"), reason: formData.get("reason") });
+  if (!parsed.ok) redirect("/admin/integrity?error=input");
+  const { flagId, outcome, reason } = parsed.value;
+  const { error } = await supabase.rpc("decide_past_loan_link", { p_flag_id: flagId, p_outcome: outcome, p_reason: reason });
+  if (error) redirect("/admin/integrity?error=failed");
+  revalidatePath("/admin/integrity");
+  redirect(`/admin/integrity?done=${outcome}`);
+}
+
 /**
  * Staff decision on one integrity flag. requireMember sends anyone who is not
  * staff with two-step sign-in away; review_integrity_flag() checks again,

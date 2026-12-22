@@ -4,6 +4,7 @@ import type { RetentionKind } from "./database.types";
 export const RETENTION_KINDS: Record<RetentionKind, { label: string; from: string }> = {
   loan_records: { label: "Loans repaid on time, with no delay, dispute or staff flag", from: "from the day both sides confirmed repayment" },
   loan_records_negative: { label: "Loans with a delay, dispute or staff flag, repaid late or not confirmed as repaid", from: "from the end of the loan" },
+  past_loans: { label: "Past loans brought in afterwards", from: "from the day they were added" },
   introductions: { label: "Introductions and their messages", from: "after they end" },
   checks: { label: "Results of checks", from: "after they run out" },
   reports: { label: "Reports from members", from: "after staff answer them" },

@@ -10,6 +10,7 @@ import { requireMember } from "@/lib/session";
 import { KeyState, RECORD_ONLY_NOTE, StatusPill, TonePill, TwoKeys } from "@/components/deal-ui";
 import { Button, Card, Notice, PageHeader, PageSkeleton, SectionTitle, buttonClass } from "@/components/ui";
 import { withdrawInviteAction } from "../actions";
+import { Repayment } from "./repayment";
 import { LoanReviews, ProgressUpdates } from "./updates";
 import { MilestoneActionForm, NewCodeForm, TermsCorrectionForm } from "../forms";
 
@@ -191,6 +192,7 @@ async function Content({ params, searchParams }: PageProps<"/app/deals/[id]">) {
         {reported === "0" && <Notice kind="warn">Your report was not sent. Say what is wrong in 5 to 1,000 characters.</Notice>}
         {isActive && (
           <>
+            <Repayment supabase={supabase} dealId={id} me={me} />
             <ProgressUpdates supabase={supabase} dealId={id} me={me} />
             <LoanReviews supabase={supabase} dealId={id} me={me} theirName={theirName} />
           </>

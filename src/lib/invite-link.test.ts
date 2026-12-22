@@ -13,6 +13,9 @@ describe("invitation links", () => {
     expect(link.pathname + link.search).toBe("/invitation");
     expect(codeFromHash(link.hash)).toBe("1A2B-3C4D-5E6F-7A8B");
   });
+  it("sends a past loans invitation to its own page", () => {
+    expect(inviteMessage("https://example.test", "1A2B-3C4D-5E6F-7A8B", "past-loans")).toMatch(/good or bad[\s\S]*example\.test\/invitation\/past-loans#1A2B/);
+  });
   it("sends a message with the link and no loan details", () => {
     const m = inviteMessage("https://example.test", "1A2B-3C4D-5E6F-7A8B");
     expect(m).toContain("https://example.test/invitation#1A2B-3C4D-5E6F-7A8B");

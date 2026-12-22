@@ -37,6 +37,8 @@ export async function AppHeader() {
             ...(operator || investor
               ? ([
                   { href: "/app/deals", label: "Loans", icon: "loans" },
+                  ...(investor ? ([{ href: "/app/lending", label: "My lending", icon: "lending" }] as const) : []),
+                  { href: "/app/past-loans", label: "Past loans", icon: "pastLoans" },
                   { href: "/app/repayments", label: "Repayments", icon: "repayments" },
                   { href: "/app/introductions", label: "Introductions", icon: "introductions" },
                 ] as const)
@@ -57,6 +59,7 @@ export async function AppHeader() {
                   ...(operator
                     ? ([
                         { href: "/app/listings", label: "Listings", icon: "listings" },
+                        { href: "/app/properties", label: "Properties", icon: "properties" },
                         { href: "/app/track-record", label: "Track record", icon: "trackRecord" },
                         { href: "/app/projects", label: "Past projects", icon: "projects" },
                         { href: "/app/company", label: "Business", icon: "company" },

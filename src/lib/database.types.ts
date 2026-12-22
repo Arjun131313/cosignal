@@ -38,7 +38,7 @@ export type ProfileRow = {
   updated_at: string;
 };
 
-export type RetentionKind = "loan_records" | "loan_records_negative" | "introductions" | "checks" | "reports" | "audit_log" | "notifications" | "invitations" | "pilot_list" | "contact_messages";
+export type RetentionKind = "loan_records" | "loan_records_negative" | "introductions" | "checks" | "reports" | "audit_log" | "notifications" | "invitations" | "pilot_list" | "contact_messages" | "past_loans";
 export type RetentionPreviewRow = { kind: RetentionKind; keep_for: string | null; enabled: boolean; due: number | null };
 export type ClosingSummaryRow = { loan_records: number; open_loans: number; unaccepted_records: number; introductions: number; listings: number; files: number };
 
@@ -323,7 +323,7 @@ export type ListingQueueRow = {
   companies_checked: string | null;
 };
 
-export type ReportTarget = "listing" | "introduction" | "message" | "review" | "update" | "past_project" | "loan_message";
+export type ReportTarget = "listing" | "introduction" | "message" | "review" | "update" | "past_project" | "loan_message" | "extension";
 export type ContentReportRow = {
   id: string;
   reporter_id: string | null;
@@ -353,6 +353,60 @@ export type BetaInviteRow = {
 /** A name one side used before, since the loan record was started. */
 export type NameChangeRow = { party: DealParty; old_name: string; new_name: string; changed_at: string };
 export type LoanInviteRow = { deal_id: string; title: string; from_name: string; expires_at: string };
+// ---- Properties (20261223000400): private to the operator ----
+export type PropertyRow = { id: string; operator_id: string; name: string; town: string; created_at: string };
+export type PropertyLoanRow = { deal_id: string; property_id: string; added_at: string };
+export type PropertyUpdateRow = { id: string; property_id: string; percent_done: number; delay_months: number; budget_pounds: number | null; spent_pounds: number | null; created_at: string };
+export type PropertyUpdateLoanRow = { deal_update_id: string; property_update_id: string };
+export type PropertyPhotoRow = { id: string; property_update_id: string; caption: string; storage_path: string | null; size_bytes: number; created_at: string; ready_at: string | null; removed_at: string | null };
+export type DealUpdateExtrasRow = { deal_update_id: string; budget_pounds: number | null; spent_pounds: number | null; photos: { id: string; caption: string; removed_at: string | null }[] };
+// ---- Repayment plan and more time (20261223000410): both sides read, written through functions only ----
+export type RepaymentRoute = "sale" | "refinance" | "own_funds";
+export type RepaymentStep = "agent_instructed" | "offer_accepted" | "solicitor_instructed" | "contracts_exchanged" | "completion_booked" | "application_sent" | "valuation_booked" | "valuation_done" | "offer_received" | "date_proposed";
+export type RepaymentPlanEventRow = { id: number; deal_id: string; kind: "route" | "done" | "undone"; value: string; created_at: string };
+export type LoanExtensionRow = { id: string; deal_id: string; was_due_on: string; new_due_on: string; reason: string; removed_at: string | null; asked_at: string; answer: "accepted" | "refused" | "withdrawn" | null; answered_at: string | null };
+// ---- An investor's own notes (20261223000420): only they can read them ----
+export type LenderLoanNameRow = { deal_id: string; lender_id: string; operator_name: string };
+export type LenderReceiptRow = { id: string; deal_id: string; lender_id: string; received_on: string; capital_pence: number; interest_pence: number; created_at: string };
+// ---- Past loans (20261223000110) ----
+export type PastLoanOutcome = "repaid" | "not_repaid" | "not_recognised";
+export type PastLoanState = "self_reported" | "both" | "differ" | "review" | "reviewed";
+export type PastLoanResult = "repaid_by_due" | "repaid_late" | "not_repaid";
+/** The other side's answer and the result are null for a lender who has not answered yet. */
+export type MyPastLoanRow = {
+  group_id: string;
+  my_side: DealParty;
+  label: string | null;
+  other_name: string | null;
+  joined: boolean;
+  answered_any: boolean;
+  code_expires_at: string | null;
+  added_at: string;
+  loan_id: string;
+  title: string;
+  amount_pounds: number;
+  start_on: string;
+  due_on: string;
+  my_outcome: PastLoanOutcome | null;
+  my_repaid_on: string | null;
+  their_outcome: PastLoanOutcome | null;
+  their_repaid_on: string | null;
+  state: PastLoanState;
+  result: PastLoanResult | null;
+  changes: number;
+};
+export type SharedPastLoanRow = { operator_id: string; amount_pounds: number; start_month: string; due_month: string; state: PastLoanState; result: PastLoanResult | null };
+export type PastLoanLinkRow = {
+  flag_id: number;
+  kind: "lender_is_officer" | "shared_surname";
+  operator_name: string;
+  investor_name: string;
+  loans: number;
+  flagged_at: string;
+  outcome: "cleared" | "upheld" | null;
+  reason: string | null;
+  decided_at: string | null;
+};
 // ---- Private beta, part 3 (20261221000230): introductions and document rooms ----
 export type IntroductionStatus = "requested" | "accepted" | "declined" | "withdrawn" | "ended";
 export type IntroductionAction = "accept" | "decline" | "withdraw" | "end";
@@ -557,6 +611,15 @@ export type Database = {
       past_projects: Table<PastProjectRow, never, never>;
       past_project_events: Table<PastProjectEventRow, never, never>;
       past_project_pictures: Table<PastProjectPictureRow, never, never>;
+      properties: Table<PropertyRow, never, never>;
+      property_loans: Table<PropertyLoanRow, never, never>;
+      property_updates: Table<PropertyUpdateRow, never, never>;
+      property_update_loans: Table<PropertyUpdateLoanRow, never, never>;
+      repayment_plan_events: Table<RepaymentPlanEventRow, never, never>;
+      lender_loan_names: Table<LenderLoanNameRow, never, never>;
+      lender_receipts: Table<LenderReceiptRow, never, never>;
+      loan_extensions: Table<LoanExtensionRow, never, never>;
+      property_photos: Table<PropertyPhotoRow, never, never>;
       investor_profiles: Table<InvestorProfileRow, never, never>;
       contact_messages: Table<ContactMessageRow, never, never>;
     };
@@ -582,6 +645,29 @@ export type Database = {
         Returns: { deal_id: string; invite_code: string }[];
       };
       opened_by_loan_invite: { Args: Record<string, never>; Returns: boolean };
+      add_past_loans: {
+        Args: { p_label: string; p_loans: { title: string; amount: number; start_on: string; due_on: string; outcome: "repaid" | "not_repaid"; repaid_on: string | null }[] };
+        Returns: { group_id: string; invite_code: string }[];
+      };
+      renew_past_loans_code: { Args: { p_group_id: string }; Returns: string };
+      remove_past_loans: { Args: { p_group_id: string }; Returns: undefined };
+      open_past_loans: { Args: { p_code: string }; Returns: string };
+      answer_past_loan: { Args: { p_loan_id: string; p_outcome: PastLoanOutcome; p_repaid_on: string | null }; Returns: undefined };
+      my_past_loans: { Args: Record<string, never>; Returns: MyPastLoanRow[] };
+      past_loans_for_share: { Args: { p_token: string }; Returns: SharedPastLoanRow[] };
+      save_property: { Args: { p_id: string | null; p_name: string; p_town: string }; Returns: string };
+      delete_property: { Args: { p_property_id: string }; Returns: undefined };
+      set_loan_property: { Args: { p_deal_id: string; p_property_id: string | null }; Returns: undefined };
+      post_property_update: { Args: { p_property_id: string; p_percent: number; p_delay_months: number; p_body: string; p_budget: number | null; p_spent: number | null }; Returns: string };
+      correct_property_update: { Args: { p_update_id: string; p_body: string }; Returns: undefined };
+      add_property_photo: { Args: { p_update_id: string; p_caption: string; p_size: number }; Returns: { picture_id: string; storage_path: string }[] };
+      remove_property_photo: { Args: { p_picture_id: string }; Returns: string };
+      property_photo_checked: { Args: { p_picture_id: string; p_size: number }; Returns: undefined };
+      open_property_photo: { Args: { p_picture_id: string }; Returns: string | null };
+      deal_update_extras: { Args: { p_deal_id: string }; Returns: DealUpdateExtrasRow[] };
+      reported_update_photos: { Args: Record<string, never>; Returns: { update_id: string; photo_id: string; caption: string }[] };
+      past_loan_links: { Args: Record<string, never>; Returns: PastLoanLinkRow[] };
+      decide_past_loan_link: { Args: { p_flag_id: number; p_outcome: "cleared" | "upheld"; p_reason: string }; Returns: undefined };
       my_loan_invites: { Args: Record<string, never>; Returns: LoanInviteRow[] };
       accept_my_loan_invite: { Args: { p_deal_id: string } & TermsArgs; Returns: string };
       decline_my_loan_invite: { Args: { p_deal_id: string }; Returns: undefined };
@@ -646,6 +732,15 @@ export type Database = {
       reply_to_review: { Args: { p_review_id: string; p_body: string }; Returns: undefined };
       operator_reviews: { Args: { p_operator_id: string }; Returns: OperatorReviewRow[] };
       report_update_or_review: { Args: { p_kind: "update" | "review"; p_id: string; p_reason: string }; Returns: undefined };
+      set_repayment_route: { Args: { p_deal_id: string; p_route: RepaymentRoute }; Returns: undefined };
+      tick_repayment_step: { Args: { p_deal_id: string; p_step: RepaymentStep; p_done: boolean }; Returns: undefined };
+      ask_for_extension: { Args: { p_deal_id: string; p_new_due_on: string; p_reason: string }; Returns: string };
+      withdraw_extension: { Args: { p_extension_id: string }; Returns: undefined };
+      answer_extension: { Args: { p_extension_id: string; p_accept: boolean }; Returns: undefined };
+      report_extension: { Args: { p_extension_id: string; p_reason: string }; Returns: undefined };
+      name_my_operator: { Args: { p_deal_id: string; p_name: string }; Returns: undefined };
+      add_lender_receipt: { Args: { p_deal_id: string; p_received_on: string; p_capital_pence: number; p_interest_pence: number }; Returns: string };
+      remove_lender_receipt: { Args: { p_receipt_id: string }; Returns: undefined };
       report_loan_message: { Args: { p_message_id: number; p_reason: string }; Returns: undefined };
       make_two_step_backup_codes: { Args: Record<string, never>; Returns: string[] };
       two_step_backup_codes_left: { Args: Record<string, never>; Returns: number };
