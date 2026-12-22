@@ -356,3 +356,14 @@ test("the homepage separates the operator checks we have built from the planned 
   }
   await expect(list("Operators, planned")).toContainText("We do not do these checks today");
 });
+
+test("the draft privacy notice and terms cannot be seen or found by visitors", async ({ page }) => {
+  for (const path of ["/privacy", "/terms"]) {
+    await page.goto(path);
+    await expect(page.getByRole("heading", { name: "Page not found" })).toBeVisible();
+  }
+  await page.goto("/");
+  await expect(page.locator('a[href="/privacy"], a[href="/terms"]')).toHaveCount(0);
+  await page.goto("/admin/legal/privacy");
+  await expect(page).toHaveURL(/\/sign-in/);
+});
