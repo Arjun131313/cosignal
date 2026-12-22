@@ -10,6 +10,7 @@ export const RETENTION_KINDS: Record<RetentionKind, { label: string; from: strin
   audit_log: { label: "Log of actions", from: "from each action" },
   notifications: { label: "Notifications", from: "from each one" },
   invitations: { label: "Invitations", from: "after they are used, withdrawn or run out" },
+  contact_messages: { label: "Messages from the contact form", from: "after staff answer them" },
   pilot_list: { label: "Pilot email list", from: "from joining the list" },
 };
 

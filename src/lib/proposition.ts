@@ -30,6 +30,7 @@ export const LIVE_TODAY = [
   "Message the other side about a loan",
   "Repayment calendar, reminders and monthly reports",
   "A track record you can share with signed-in members",
+  "Operators can add past projects, labelled as self-reported (investors see them once listings open)",
 ] as const;
 
 /** What runs in the demonstration with fictional data only. */

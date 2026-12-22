@@ -1,21 +1,26 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { businessStatement } from "@/lib/business";
 import { companiesHouseMode } from "@/lib/companies-house/client";
 import { requireMember } from "@/lib/session";
 import { CompanyResult } from "@/components/company-result";
-import { Card, Notice, PageHeader, PageSkeleton } from "@/components/ui";
+import { Card, Notice, PageHeader, PageSkeleton, ScopedBadge, SectionTitle } from "@/components/ui";
 import { NextSetupStep } from "@/components/setup-steps";
-import { CompanyCheckForm } from "./form";
+import { BusinessPanel } from "./form";
 
-export const metadata: Metadata = { title: "Company check" };
+export const metadata: Metadata = { title: "Your business" };
 
 async function Content() {
   const { supabase, ctx } = await requireMember("/app/company");
   if (!ctx.roles.includes("operator")) {
-    return <Notice>Company checks are for operators. Add the operator role from <a className="underline" href="/app/onboarding">your roles</a> to use them.</Notice>;
+    return <Notice>This page is for operators. Add the operator role from <a className="underline" href="/app/onboarding">your roles</a> to use it.</Notice>;
   }
   const fixtureMode = companiesHouseMode() === "fixture";
-  const { data: company } = await supabase.from("companies").select("*").eq("owner_id", ctx.userId).order("checked_at", { ascending: false }).limit(1).maybeSingle();
+  const [{ data: company }, { data: business }] = await Promise.all([
+    supabase.from("companies").select("*").eq("owner_id", ctx.userId).order("checked_at", { ascending: false }).limit(1).maybeSingle(),
+    supabase.from("operator_businesses").select("*").eq("user_id", ctx.userId).maybeSingle(),
+  ]);
+  const statement = business && businessStatement({ ...business, business_saved_at: business.updated_at });
   const { data: officers } = company ? await supabase.from("company_officers").select("*").eq("company_id", company.id) : { data: [] };
 
   return (
@@ -26,10 +31,16 @@ async function Content() {
         </Notice>
       )}
       <Card>
-        <CompanyCheckForm fixtureMode={fixtureMode} />
+        <BusinessPanel fixtureMode={fixtureMode} saved={business} />
       </Card>
       <NextSetupStep after="company" />
-      {company ? <CompanyResult company={company} officers={officers ?? []} /> : <p className="text-sm text-ink-500">No company checked yet.</p>}
+      {statement && (
+        <Card>
+          <SectionTitle>What your profile says</SectionTitle>
+          <ScopedBadge ok={false} {...statement} />
+        </Card>
+      )}
+      {company ? <CompanyResult company={company} officers={officers ?? []} /> : !statement && <p className="text-sm text-ink-500">No company checked yet.</p>}
     </div>
   );
 }
@@ -38,8 +49,8 @@ export default function CompanyPage() {
   return (
     <>
       <PageHeader
-        title="Company check"
-        sub="We read your company's public record: status, officers, insolvency history and charges. Members see a summary on your operator profile."
+        title="Your business"
+        sub="For a company, we read its public record: status, officers, insolvency history and charges. If you have no company, tell us who you trade as. Members see a summary on your operator profile."
       />
       <Suspense fallback={<PageSkeleton />}>
         <Content />

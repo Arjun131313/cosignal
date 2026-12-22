@@ -65,7 +65,8 @@ select tests.ok(not exists (
       'is_staff', 'has_role',             -- say only what the caller is
       'has_aal2', 'is_staff_aal2',        -- the checks themselves
       'log_event',                        -- records the caller's own sign-in steps
-      'join_discovery_waitlist')),        -- public form
+      'join_discovery_waitlist',          -- public form
+      'contact_form_open', 'send_contact_message')), -- for someone who lost their authenticator app
   'every member-callable function checks two-step sign-in: ' || coalesce((
     select string_agg(p.proname, ', ') from pg_proc p
     where p.pronamespace = 'public'::regnamespace and p.prosecdef and has_function_privilege('authenticated', p.oid, 'execute')

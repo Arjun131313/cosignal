@@ -10,15 +10,18 @@ export const loadSetup = cache(async () => {
   const { supabase, ctx } = session;
   const operator = ctx.roles.includes("operator");
   const investor = ctx.roles.includes("investor");
-  const [profile, company, deals, listings, preferences] = await Promise.all([
+  const [profile, company, business, projects, questions, deals, listings, preferences] = await Promise.all([
     supabase.from("profiles").select("country, location, bio").eq("id", ctx.userId).maybeSingle(),
     operator ? supabase.from("verification_checks").select("status").eq("user_id", ctx.userId).eq("kind", "company").limit(1) : null,
+    operator ? supabase.from("operator_businesses").select("business_type").eq("user_id", ctx.userId).maybeSingle() : null,
+    operator ? supabase.from("past_projects").select("id", { count: "exact", head: true }).eq("operator_id", ctx.userId).eq("status", "added") : null,
+    investor ? supabase.from("investor_profiles").select("risks_read_at").eq("user_id", ctx.userId).maybeSingle() : null,
     operator || investor ? supabase.from("my_deals").select("status") : null,
     operator ? supabase.from("listings").select("status").eq("operator_id", ctx.userId) : null,
     investor ? supabase.from("investor_preferences").select("ref").eq("user_id", ctx.userId).maybeSingle() : null,
   ]);
   // A failed read must not look like an unfinished step.
-  if (profile.error || company?.error || deals?.error || listings?.error || preferences?.error) return null;
+  if (profile.error || company?.error || business?.error || projects?.error || questions?.error || deals?.error || listings?.error || preferences?.error) return null;
   const steps = setupSteps({
     roles: ctx.roles,
     twoStepOn: ctx.currentLevel === "aal2",
@@ -26,6 +29,9 @@ export const loadSetup = cache(async () => {
     location: profile.data?.location ?? null,
     bio: profile.data?.bio ?? null,
     companyChecked: Boolean(company?.data?.length),
+    noCompanyToCheck: Boolean(business?.data && business.data.business_type !== "limited_company"),
+    projectsAdded: projects?.count ?? 0,
+    questionsAnswered: Boolean(questions?.data),
     dealStatuses: (deals?.data ?? []).map((d) => d.status),
     listingStatuses: (listings?.data ?? []).map((l) => l.status),
     preferencesSaved: Boolean(preferences?.data),
