@@ -19,7 +19,7 @@ async function Content() {
 export default function OnboardingPage() {
   return (
     <>
-      <PageHeader title="How will you use it?" sub="You can hold more than one role and switch between them from the header." />
+      <PageHeader title="How will you use it?" sub="You can hold more than one role and switch between them from the menu." />
       <Suspense fallback={<PageSkeleton />}>
         <Content />
       </Suspense>

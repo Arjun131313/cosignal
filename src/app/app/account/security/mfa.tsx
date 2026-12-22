@@ -98,8 +98,8 @@ export function MfaPanel({ required, next }: { required: boolean; next: string }
       {status.kind === "none" && (
         <>
           {required && (
-            <Notice kind="gated" title="Required for your account">
-              Operators and staff must use an authenticator app to sign in.
+            <Notice kind="gated" title="Do this first">
+              Your account needs an authenticator app before anything else opens. It takes one scan and one code, then we show you the rest of your steps.
             </Notice>
           )}
           <p className="text-ink-700">Use an authenticator app such as Google Authenticator, Microsoft Authenticator or 1Password. Each sign-in will ask for a 6-digit code.</p>

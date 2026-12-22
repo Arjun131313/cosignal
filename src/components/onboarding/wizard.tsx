@@ -32,6 +32,18 @@ const TODAY = "2026-12-18";
 const INVESTOR_STEPS = ["About you", "Preferences", "Risks", "Identity", "Proof of funds", "Your checks"] as const;
 const OPERATOR_STEPS = ["You and your company", "Track record", "Identity", "References", "Your checks"] as const;
 
+/** Steps the real sign-up does not have today. */
+const PLANNED: ReadonlySet<string> = new Set(["Risks", "Identity", "Proof of funds", "References"]);
+const TODAY_NOTE: Record<string, string> = {
+  Risks: "Planned. Signing up today does not include these questions.",
+  Identity: "Planned. We do not ask for photo ID today. If we add this check, a specialist provider will run it.",
+  "Proof of funds": "Planned. We do not ask for bank statements today. If we add this check, a specialist provider will run it.",
+  References: "Planned. We do not ask for references today.",
+  "About you": "Today we ask only for your name and email. We do not ask about lending experience or investor category.",
+  Preferences: "Today you can choose strategies, regions and loan lengths. We do not ask how much you might lend.",
+  "Track record": "Today your track record is built only from loans you record with the lender, not typed in.",
+};
+
 const input = "h-11 w-full rounded-lg border border-line bg-white px-3 text-[0.95rem]";
 const label = "grid gap-1.5 text-sm font-medium text-ink-900";
 
@@ -55,6 +67,7 @@ export function JoinWizard() {
               >
                 <span className={cx("grid h-5 w-5 place-items-center rounded-full text-xs font-semibold", i === step ? "bg-white text-ink-900" : "bg-ink-100")}>{i + 1}</span>
                 {t}
+                {PLANNED.has(t) && <span className={cx("text-xs", i === step ? "text-white/80" : "text-ink-600")}>Planned</span>}
               </button>
             </li>
           ))}
@@ -70,6 +83,11 @@ export function JoinWizard() {
         <h2 id="step-title" className="mt-1 font-display text-2xl text-ink-900">
           {steps[step]}
         </h2>
+        {TODAY_NOTE[steps[step]] && (
+          <p className="mt-3 rounded-lg bg-paper px-3 py-2 text-sm font-medium text-ink-800" data-testid="today-note">
+            {TODAY_NOTE[steps[step]]}
+          </p>
+        )}
         <div className="mt-5">{s.side === "investor" ? <InvestorStep step={step} s={s.investor} next={() => go(step + 1)} /> : <OperatorStep step={step} s={s.operator} next={() => go(step + 1)} />}</div>
       </section>
     </div>
@@ -82,8 +100,8 @@ function ChooseSide() {
     <div className="grid gap-4 md:grid-cols-2">
       {(
         [
-          ["investor", UserRound, "I have capital to lend", "Preferences, a short risk check, then simulated identity and proof of funds."],
-          ["operator", Building2, "I run property projects", "Companies House lookup, your track record, simulated identity and references."],
+          ["investor", UserRound, "I have capital to lend", "Your preferences, then the risk, identity and proof of funds checks we plan to add."],
+          ["operator", Building2, "I run property projects", "Companies House lookup and your track record, then the identity and reference checks we plan to add."],
         ] as const
       ).map(([side, Icon, title, text]) => (
         <button key={side} type="button" onClick={() => pick(side)} className="lift rounded-[var(--radius-card)] border border-line bg-white p-6 text-left">

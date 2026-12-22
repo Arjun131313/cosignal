@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useSyncExternalStore } from "react";
+import { useActionState, useEffect, useRef, useSyncExternalStore } from "react";
 import { SIGN_UP_ACKNOWLEDGEMENT } from "@/lib/proposition";
 import type { FormState } from "@/lib/validation";
 import { Button, Field, FormMessage } from "@/components/ui";
@@ -9,14 +9,48 @@ import { resetRequestAction, signInAction, signUpAction, updatePasswordAction } 
 
 const initial: FormState = {};
 
+/** Replaces the form once it is sent. Takes focus, so it is in view on a phone and read out by a screen reader. */
+function CheckYourEmail({ email }: { email?: string }) {
+  const heading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    heading.current?.focus({ preventScroll: true });
+    heading.current?.scrollIntoView({ block: "center" });
+  }, []);
+  return (
+    <div className="grid gap-4">
+      <h2 ref={heading} tabIndex={-1} className="text-xl font-semibold text-ink-900 outline-none">
+        Check your email
+      </h2>
+      <p className="text-ink-700">
+        If {email ? <strong className="break-words font-semibold text-ink-900">{email}</strong> : "your address"} is new to us, we have sent it a link. Open it to confirm the address is yours. It works once.
+      </p>
+      <div>
+        <p className="text-sm font-semibold text-ink-900">What happens then</p>
+        <ul className="mt-2 grid list-disc gap-1.5 pl-5 text-sm text-ink-700">
+          <li>The link opens a short list of what to do next.</li>
+          <li>Operators set up two-step sign-in first, so have your phone with you.</li>
+          <li>You do not need to send us any documents.</li>
+        </ul>
+      </div>
+      <p className="text-sm text-ink-600">
+        Nothing after a few minutes? Look in your spam folder. If the link does not work, try to{" "}
+        <Link className="underline" href="/sign-in">
+          sign in
+        </Link>{" "}
+        with the password you just chose.
+      </p>
+    </div>
+  );
+}
+
 export function SignUpForm() {
   const [state, action, pending] = useActionState(signUpAction, initial);
-  if (state.ok) return <FormMessage ok message={state.message} />;
+  if (state.ok) return <CheckYourEmail email={state.values?.email} />;
   const e = state.fieldErrors ?? {};
   return (
     <form action={action} noValidate className="grid gap-4" aria-label="Create an account">
       <FormMessage ok={state.ok} message={state.message} />
-      <Field label="Invitation code" name="inviteCode" autoComplete="off" defaultValue={state.values?.inviteCode} errors={e.inviteCode} hint="16 characters. It works once." />
+      <Field label="Invitation code" name="inviteCode" autoComplete="off" defaultValue={state.values?.inviteCode} errors={e.inviteCode} hint="16 characters, from the person who invited you. It works once, and sets the role you join with." />
       <Field label="Full name" name="fullName" autoComplete="name" defaultValue={state.values?.fullName} errors={e.fullName} hint="As it appears on your ID. Used to match you to company records." />
       <Field label="Email" name="email" type="email" autoComplete="email" defaultValue={state.values?.email} errors={e.email} />
       <Field label="Password" name="password" type="password" autoComplete="new-password" errors={e.password} hint="At least 12 characters, with a letter and a number." />

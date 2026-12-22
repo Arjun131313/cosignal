@@ -86,7 +86,7 @@ export default function ForOperatorsPage() {
             { href: "/demo/operator", title: "The operator dashboard", text: "Developments, enquiries, updates and repayments due." },
             { href: "/demo/list", title: "List a development", text: "Fill in the costs and see the listing investors would see." },
             { href: "/marketplace/investors", title: "Investor profiles", text: "Fictional investors who chose to be found, by what they look for." },
-            { href: "/demo/join", title: "The sign-up checks", text: "Try joining, with simulated company and director checks." },
+            { href: "/demo/join", title: "The sign-up checks", text: "Try joining, with simulated company checks and the identity and reference checks we plan to add." },
           ]}
         />
       </section>

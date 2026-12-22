@@ -23,11 +23,11 @@ export async function saveRolesAction(_prev: FormState, formData: FormData): Pro
   }
   await supabase.rpc("log_event", { action: "roles.updated", target: `user:${ctx.userId}`, reason: `roles=${chosen.join(",")}` });
   revalidatePath("/app", "layout");
-  // Navigate from the browser rather than redirect() here: a redirect renders /app
+  // Navigate from the browser rather than redirect() here: a redirect renders the next page
   // inside this same request, where the session read before the insert is still
   // cached, so a new member would be sent straight back to onboarding.
-  // Operators must set up two-step sign-in; /app sends them there when needed.
-  return { ok: true, message: "Roles saved.", redirectTo: "/app" };
+  // Operators must set up two-step sign-in; /app/start sends them there when needed.
+  return { ok: true, message: "Roles saved.", redirectTo: "/app/start" };
 }
 
 export async function setActiveRoleAction(formData: FormData) {

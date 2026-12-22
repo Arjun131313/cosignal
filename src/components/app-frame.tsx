@@ -15,8 +15,10 @@ import {
   LayoutDashboard,
   Landmark,
   LineChart,
+  ListChecks,
   Menu,
   Shield,
+  SlidersHorizontal,
   UserRound,
   X,
   type LucideIcon,
@@ -26,6 +28,8 @@ import { Logo, cx } from "./ui";
 
 const ICONS = {
   dashboard: LayoutDashboard,
+  start: ListChecks,
+  preferences: SlidersHorizontal,
   loans: Landmark,
   repayments: CalendarDays,
   introductions: Handshake,
@@ -82,12 +86,12 @@ export function AppSidebar({ groups, footer }: { groups: AppNavGroup[]; footer?:
 
   return (
     <>
-      <div className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-line bg-white/95 px-5 backdrop-blur lg:hidden">
+      <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-line bg-white/95 px-5 backdrop-blur lg:hidden">
         <Brand />
         <button ref={button} type="button" aria-expanded={open} aria-controls="app-menu" onClick={() => setOpen((v) => !v)} className="-mr-2 inline-flex h-10 items-center gap-2 rounded-lg px-2 text-sm font-medium text-ink-800 hover:bg-paper-2">
           <Menu size={20} aria-hidden="true" /> Menu
         </button>
-      </div>
+      </header>
       {open && <div className="fixed inset-0 z-40 bg-night/50 lg:hidden" onClick={() => setOpen(false)} aria-hidden="true" />}
       <aside
         ref={panel}

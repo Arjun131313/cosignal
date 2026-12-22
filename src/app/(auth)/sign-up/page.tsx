@@ -14,17 +14,33 @@ export default function SignUpPage() {
         <h1 className="font-display text-3xl">Create an account</h1>
         <p className="mt-2 text-ink-700">{PROPOSITION.short}</p>
         <p className="mt-2 text-ink-700">We are in private beta, so you need an invitation code to create an account.</p>
-        <p className="mt-2 text-sm text-ink-500">Free for capital investors. Operators choose a plan after their checks.{" "}
-          <Link href="/demo/join" className="font-medium text-ink-900 underline underline-offset-2">
-            See the checks in the demonstration
-          </Link>
-          .
-        </p>
       </div>
       {!isSupabaseConfigured() && <SetupNotice />}
       <div className="rounded-[var(--radius-card)] border border-line bg-white p-5">
         <SignUpForm />
       </div>
+      <section aria-labelledby="need-title" className="text-sm text-ink-700">
+        <h2 id="need-title" className="font-semibold text-ink-900">
+          What we ask for after you sign up
+        </h2>
+        <dl className="mt-2 grid gap-3">
+          <div>
+            <dt className="font-semibold text-ink-900">Investors</dt>
+            <dd>The terms of a loan you have already agreed, or the code an operator sent you. Nothing to upload.</dd>
+          </div>
+          <div>
+            <dt className="font-semibold text-ink-900">Operators</dt>
+            <dd>An authenticator app on your phone, your company number, a short introduction, and the terms of a loan you already have.</dd>
+          </div>
+        </dl>
+        <p className="mt-3">
+          We do not ask for passports, bank statements or card details. Identity and proof of funds checks are planned:{" "}
+          <Link href="/demo/join" className="font-medium text-ink-900 underline underline-offset-2">
+            see how they would work
+          </Link>
+          .
+        </p>
+      </section>
     </div>
   );
 }

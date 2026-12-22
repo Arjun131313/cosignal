@@ -29,7 +29,7 @@ test("staff make a code; it creates one account with the right role and never a 
   const nia = await signUp(code.toLowerCase(), `nia.${stamp}@example.test`);
   await expect(nia.getByText(/Check your email/)).toBeVisible();
   await nia.goto("/app"); // the local copy confirms addresses by itself
-  await expect(nia.getByRole("heading", { level: 1, name: /Welcome back, Nia/ })).toBeVisible();
+  await expect(nia.getByRole("heading", { level: 1, name: "Welcome, Nia" })).toBeVisible();
   const again = await signUp(code, `again.${stamp}@example.test`);
   await expect(again.getByText(/That code is not valid/)).toBeVisible();
 

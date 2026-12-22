@@ -28,6 +28,7 @@ export async function AppHeader() {
         {
           items: [
             { href: "/app", label: "Dashboard", icon: "dashboard" },
+            { href: "/app/start", label: "Getting started", icon: "start" },
             ...(operator || investor
               ? ([
                   { href: "/app/deals", label: "Loans", icon: "loans" },
@@ -43,7 +44,10 @@ export async function AppHeader() {
               {
                 title: "Property",
                 items: [
-                  ...(investor ? ([{ href: "/app/discover", label: "Developments", icon: "developments" }] as const) : []),
+                  ...(investor ? ([
+                        { href: "/app/discover", label: "Developments", icon: "developments" },
+                        { href: "/app/preferences", label: "What I look for", icon: "preferences" },
+                      ] as const) : []),
                   ...(operator
                     ? ([
                         { href: "/app/listings", label: "Listings", icon: "listings" },
