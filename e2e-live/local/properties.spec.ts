@@ -53,6 +53,7 @@ test("one update reaches every lender on a property, and no lender learns of ano
     await expect(lender.getByText("Roof on and windows in, for more than planned.")).toBeVisible();
     await expect(lender.getByTestId("budget")).toContainText("The first budget sent to this loan was £90,000.");
     const img = lender.getByRole("img", { name: "Photo: The new roof" });
+    await img.scrollIntoViewIfNeeded(); // photos load when they come into view
     await expect.poll(() => img.evaluate((el: HTMLImageElement) => el.naturalWidth)).toBeGreaterThan(100);
     await expect(lender.getByText("Six flats project")).toHaveCount(0);
   }
