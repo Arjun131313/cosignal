@@ -7,7 +7,7 @@ const first = onceOnly();
 export const onRequestError: Instrumentation.onRequestError = async (error, _request, context) => {
   if (process.env.NEXT_RUNTIME === "edge") return;
   const problem = problemFrom(error, context);
-  if (!first(problem.p_reference, context.renderSource)) return;
+  if (!first(problem.p_reference)) return;
   const { createAdminClient } = await import("./lib/supabase/admin");
   await recordProblem(createAdminClient(), problem);
 };

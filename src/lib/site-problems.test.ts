@@ -22,9 +22,6 @@ describe("what staff are told about a failure", () => {
 
   it("counts one failed visit once, and the next visit again", () => {
     const first = onceOnly();
-    expect(first("1", "react-server-components", 0)).toBe(true);
-    expect(first("1", "server-rendering", 50)).toBe(false);
-    expect(first("1", "react-server-components", 900)).toBe(true);
-    expect(first("2", "server-rendering", 950)).toBe(true);
+    expect([first("1", 0), first("1", 90), first("2", 95), first("1", 900)]).toEqual([true, false, true, true]);
   });
 });

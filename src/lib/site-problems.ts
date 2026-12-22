@@ -25,15 +25,12 @@ export async function recordProblem(admin: SupabaseClient<Database> | null, prob
   }
 }
 
-/**
- * One failed page is reported twice: once when it is worked out and again when
- * it is drawn, a moment later with the same reference. Only the first counts.
- */
-export function onceOnly(forMs = 2000) {
+/** Next.js reports one failed page twice, a moment apart, with the same reference. Only the first counts. */
+export function onceOnly(withinMs = 500) {
   const seen = new Map<string, number>();
-  return (reference: string, source: string | undefined, now = Date.now()): boolean => {
-    for (const [r, at] of seen) if (now - at > forMs) seen.delete(r);
-    if (source === "server-rendering" && seen.has(reference)) return false;
+  return (reference: string, now = Date.now()): boolean => {
+    for (const [r, at] of seen) if (now - at > withinMs) seen.delete(r);
+    if (seen.has(reference)) return false;
     seen.set(reference, now);
     return true;
   };
