@@ -403,6 +403,10 @@ export type DealReviewRow = {
   reply_removed_at: string | null;
 };
 export type OperatorReviewRow = { id: string; rating: number; body: string; written_at: string; wording_removed: boolean; reply: string | null; reply_removed: boolean };
+export type SiteProblemKind = "page" | "action" | "link" | "job";
+export type SiteProblemRow = { day: string; route: string; reference: string; kind: SiteProblemKind; times: number; first_at: string; last_at: string };
+export type JobRunRow = { job: string; last_worked_at: string | null; last_failed_at: string | null };
+
 export type HelpKind = "loan" | "account" | "complaint";
 /** One question or complaint to staff. Members read their own; answered_by is not readable. */
 export type HelpRequestRow = { id: string; user_id: string | null; kind: HelpKind; deal_id: string | null; body: string; created_at: string; answer: string | null; answered_at: string | null };
@@ -523,6 +527,8 @@ export type Database = {
       deal_updates: Table<DealUpdateRow, never, never>;
       deal_reviews: Table<DealReviewRow, never, never>;
       help_requests: Table<HelpRequestRow, never, never>;
+      site_problems: Table<SiteProblemRow, never, never>;
+      job_runs: Table<JobRunRow, never, never>;
       // Written through functions only.
       operator_businesses: Table<OperatorBusinessRow, never, never>;
       past_projects: Table<PastProjectRow, never, never>;
@@ -577,6 +583,8 @@ export type Database = {
       change_listing: { Args: { p_listing_id: string; p_action: ListingAction }; Returns: undefined };
       review_listing: { Args: { p_listing_id: string; p_outcome: "published" | "changes_requested"; p_reason: string }; Returns: undefined };
       listing_review_queue: { Args: Record<string, never>; Returns: ListingQueueRow[] };
+      record_site_problem: { Args: { p_route: string; p_reference: string; p_kind: SiteProblemKind }; Returns: undefined };
+      record_job_run: { Args: { p_job: string; p_worked: boolean }; Returns: undefined };
       can_sign_up: { Args: { p_code: string }; Returns: boolean };
       create_beta_invite: { Args: { p_label: string; p_side: MemberRole }; Returns: string };
       revoke_beta_invite: { Args: { p_invite_id: string }; Returns: undefined };
