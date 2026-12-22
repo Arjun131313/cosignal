@@ -641,7 +641,7 @@ begin
         'progress_updates', (select coalesce(jsonb_agg(jsonb_build_object('is_correction', u.corrects is not null, 'percent_done', u.percent_done, 'delay_months', u.delay_months,
               'text', u.body, 'posted_at', u.created_at, 'wording_removed_at', u.removed_at) order by u.created_at), '[]') from public.deal_updates u where u.deal_id = d.id),
         'reviews', (select coalesce(jsonb_agg(jsonb_build_object('written_by', r.written_by, 'rating', r.rating, 'text', r.body, 'written_at', r.created_at,
-              'wording_removed_at', r.removed_at, 'reply', r.reply, 'replied_at', r.replied_at) order by r.created_at), '[]') from public.deal_reviews r where r.deal_id = d.id)
+              'wording_removed_at', r.removed_at, 'reply', r.reply, 'replied_at', r.replied_at, 'reply_wording_removed_at', r.reply_removed_at) order by r.created_at), '[]') from public.deal_reviews r where r.deal_id = d.id)
         ) order by d.created_at), '[]')
       from public.deals d cross join lateral (select public.deal_side(d.id) as side) s
       where me in (d.operator_id, d.investor_id)),
@@ -651,26 +651,32 @@ begin
         'history', (select coalesce(jsonb_agg(jsonb_build_object('event', e.kind, 'reason', e.reason, 'figures_as_sent', e.as_sent - 'id', 'at', e.created_at) order by e.id), '[]') from public.listing_events e where e.listing_id = l.id),
         'files', (select coalesce(jsonb_agg(jsonb_build_object('name', f.file_name, 'kind', f.kind, 'size_bytes', f.size_bytes, 'added_at', f.created_at, 'deleted_at', f.removed_at) order by f.created_at), '[]') from public.listing_files f where f.listing_id = l.id)
         ) order by l.created_at), '[]') from public.listings l where l.operator_id = me),
+    'unlinked_companies', (select coalesce(jsonb_agg(jsonb_build_object('company_number', h.company_number, 'unlinked_at', h.unlinked_at) order by h.unlinked_at), '[]') from public.company_history h where h.owner_id = me),
     'investor_preferences', (select to_jsonb(i) - 'user_id' from public.investor_preferences i where i.user_id = me),
-    -- The investor's name stays hidden from the operator until both accepted.
+    -- The investor's name stays hidden from the operator until both accepted. While
+    -- introductions are switched off for this pair (introduction_side is null, as on
+    -- the pages), the copy has the member's own words and dates only.
     'introductions', (select coalesce(jsonb_agg(jsonb_build_object(
-        'development', l.title, 'your_side', s.side, 'started_by', i.started_by, 'status', i.status, 'investor_reference', i.investor_ref,
-        'other_side', case when s.side = 'investor' then coalesce((select p.full_name from public.profiles p where p.id = i.operator_id), 'Former member')
+        'development', case when s.shown or s.side = 'operator' then l.title end, 'your_side', s.side, 'started_by', i.started_by, 'status', i.status, 'investor_reference', i.investor_ref,
+        'other_side', case when not s.shown then null when s.side = 'investor' then coalesce((select p.full_name from public.profiles p where p.id = i.operator_id), 'Former member')
                            when i.accepted_at is not null then coalesce((select p.full_name from public.profiles p where p.id = i.investor_id), 'Former member') end,
         'asked_at', i.created_at, 'accepted_at', i.accepted_at, 'closed_at', i.closed_at,
         'messages', (select coalesce(jsonb_agg(jsonb_build_object('from', case when m.sender = s.side then 'you' else 'the other side' end, 'message', m.body, 'sent_at', m.created_at, 'removed_at', m.removed_at) order by m.id), '[]')
-              from public.introduction_messages m where m.introduction_id = i.id),
+              from public.introduction_messages m where m.introduction_id = i.id and (s.shown or m.sender = s.side)),
         'your_checklist', case when s.side = 'investor' then (select coalesce(jsonb_agg(jsonb_build_object('item', c.item, 'done_at', c.done_at) order by c.item), '[]')
               from public.introduction_checklist c where c.introduction_id = i.id) end,
-        'files_you_opened', case when s.side = 'investor' then (select coalesce(jsonb_agg(jsonb_build_object('name', f.file_name, 'opened_at', v.created_at) order by v.id), '[]')
+        'files_you_opened', case when s.side = 'investor' then (select coalesce(jsonb_agg(jsonb_build_object('name', case when s.shown and i.status = 'accepted' and f.removed_at is null then f.file_name end, 'opened_at', v.created_at) order by v.id), '[]')
               from public.listing_file_views v join public.listing_files f on f.id = v.file_id where v.introduction_id = i.id and v.viewer = 'investor') end
         ) order by i.created_at), '[]')
       from public.introductions i join public.listings l on l.id = i.listing_id
-      cross join lateral (select case when i.investor_id = me then 'investor' else 'operator' end as side) s
+      cross join lateral (select case when i.investor_id = me then 'investor' else 'operator' end as side, public.introduction_side(i.id) is not null as shown) s
       where me in (i.operator_id, i.investor_id)),
-    'reports_you_made', (select coalesce(jsonb_agg(jsonb_build_object('about', r.target_type, 'reason', r.reason, 'words_you_showed_staff', r.quoted, 'status', r.status, 'made_at', r.created_at, 'answered_at', r.decided_at) order by r.created_at), '[]')
+    -- Not the words reported: staff may have removed them since.
+    'reports_you_made', (select coalesce(jsonb_agg(jsonb_build_object('about', r.target_type, 'reason', r.reason, 'status', case when r.status = 'open' then 'open' else 'answered' end, 'made_at', r.created_at, 'answered_at', r.decided_at) order by r.created_at), '[]')
                   from public.content_reports r where r.reporter_id = me),
     'notifications', (select coalesce(jsonb_agg(jsonb_build_object('kind', n.kind, 'at', n.created_at, 'read_at', n.read_at) order by n.id), '[]') from public.notifications n where n.user_id = me),
+    'invitation', (select jsonb_build_object('label', b.label, 'used_at', b.used_at) from public.beta_invites b where b.used_by = me limit 1),
+    'test_login', exists (select 1 from public.sandbox_members t where t.user_id = me),
     'pilot_list', (select coalesce(jsonb_agg(jsonb_build_object('email', w.email, 'side', w.side, 'agreed_at', w.consented_at)), '[]')
                   from public.discovery_waitlist w join auth.users u on lower(u.email) = w.email where u.id = me),
     'activity_log', (select coalesce(jsonb_agg(jsonb_build_object('action', a.action, 'at', a.created_at) order by a.id), '[]') from public.audit_log a where a.actor_id = me)

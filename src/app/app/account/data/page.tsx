@@ -13,7 +13,7 @@ export const metadata: Metadata = { title: "Your data" };
 const count = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
 async function Content() {
-  const { supabase } = await requireMember(DATA_PATH);
+  const { supabase, ctx } = await requireMember(DATA_PATH);
   const { data } = await supabase.rpc("closing_summary");
   const s = data?.[0];
   return (
@@ -56,7 +56,7 @@ async function Content() {
                   "Your name, town, bio, email address, password and two-step sign-in.",
                   "Your company link, check results, preferences, notifications and track record links.",
                   ...(s.unaccepted_records ? [`${count(s.unaccepted_records, "loan record")} nobody else joined.`] : []),
-                  ...(s.listings ? [`Your ${count(s.listings, "listing")} and ${count(s.files, "file")}. If someone has an introduction about a listing, they keep its title and figures, without your name.`] : []),
+                  ...(s.listings ? [`Your ${count(s.listings, "listing")} and ${count(s.files, "file")}. If someone has an introduction about a listing, its title, town, property details, figures and history are kept for them, without your name.`] : []),
                 ]}
               />
             </div>
@@ -68,12 +68,14 @@ async function Content() {
                     ? `${count(s.loan_records, "loan record")} you share with someone else, with the terms, milestones, delays, disputes, updates, reviews and messages. It is their record too. It shows “Former member” in place of your name, though anything typed into a note or message stays as written.`
                     : "Loan records you share with someone else. You have none.",
                   ...(s.introductions ? [`Messages in your ${count(s.introductions, "introduction")}, for the other person. Open introductions end.`] : []),
-                  `The log of actions on your account, without your name, so ${BRAND} can answer questions about what happened.`,
+                  `The log of actions on your account, so ${BRAND} can answer questions about what happened. It does not show your name, but it keeps the number of any company you checked and any reason staff typed.`,
+                  "Reports you made or that were made about you, including words quoted in them, and our staff's notes on reports and loan checks. Your name is taken off the reports you made, but anything typed stays as written.",
                   "The security log of the service that runs our sign-in, which can include your name and email address.",
-                  ...(s.loan_records ? ["The number of any company you linked as an operator, so the same company cannot start again with a clean record."] : []),
+                  ...(s.loan_records && ctx.roles.includes("operator") ? ["The number of any company you linked, so another account cannot link it without a staff check."] : []),
                 ]}
               />
             </div>
+            <p>We have not yet set how long we keep these. Until we do, they have no end date.</p>
             <p>We tell the other side of each loan that the account was closed.</p>
             <CloseAccountForm />
           </div>

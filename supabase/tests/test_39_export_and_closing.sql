@@ -40,10 +40,25 @@ select tests.ok(current_setting('t.x') not like '%00000000-0000-0000-0000-000000
 select tests.ok(current_setting('t.x') not like '%storage_path%' and current_setting('t.x') not like '%alice@%' and current_setting('t.x') not like '%token%', 'no storage paths, other emails or codes');
 select pg_temp.act('b2', 'aal1');
 select tests.ok(jsonb_array_length(public.export_my_data() -> 'loan_records') = 0, 'nobody else''s loans');
+-- Introductions switched off for me: my own words stay in my copy, the other side's do not.
+select pg_temp.act('a1', 'aal1');
+select set_config('t.x', public.export_my_data()::text, true);
+select tests.ok(current_setting('t.x')::jsonb #>> '{introductions,0,other_side}' = 'Olivia Operator', 'investor sees the operator while it is on');
+select public.report_listing('00000000-0000-0000-0000-00000000aaaa', 'Wrong photo (fictional).');
 reset role;
-select tests.ok((select count(*) from public.audit_log where action = 'data.exported') = 2, 'each copy is logged');
+delete from public.sandbox_members where user_id = '00000000-0000-0000-0000-0000000000a1';
+update public.content_reports set status = 'removed', quoted = 'WORDS STAFF REMOVED', decided_at = now();
+set local role authenticated;
+select set_config('t.x', public.export_my_data()::text, true);
+select tests.ok(current_setting('t.x')::jsonb #> '{introductions,0,other_side}' = 'null' and current_setting('t.x')::jsonb #> '{introductions,0,development}' = 'null', 'switched off: no name or listing');
+select tests.ok(current_setting('t.x')::jsonb #>> '{introductions,0,messages,0,message}' = 'Please may I read the valuation?', 'my own note stays');
+select tests.ok(current_setting('t.x')::jsonb #>> '{reports_you_made,0,status}' = 'answered' and current_setting('t.x') not like '%WORDS STAFF REMOVED%', 'removed wording does not come back');
+reset role;
+insert into public.sandbox_members (user_id) values ('00000000-0000-0000-0000-0000000000a1');
+select tests.ok((select count(*) from public.audit_log where action = 'data.exported') = 4, 'each copy is logged');
 insert into public.audit_log (actor_id, action) select '00000000-0000-0000-0000-0000000000b2', 'data.exported' from generate_series(1, 19);
 set local role authenticated;
+select pg_temp.act('b2', 'aal1');
 select tests.throws('select public.export_my_data()', 'hourly limit', '54000');
 
 -- Closing: only server code does it, and not for staff.
