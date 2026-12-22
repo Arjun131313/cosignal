@@ -11,6 +11,7 @@ export type AalLevel = "aal1" | "aal2" | (string & {}) | null | undefined;
 
 export const SECURITY_PATH = "/app/account/security";
 export const DATA_PATH = "/app/account/data";
+export const SUSPENDED_PATH = "/account-suspended";
 export const ONBOARDING_PATH = "/app/onboarding";
 export const SIGN_IN_PATH = "/sign-in";
 
@@ -85,7 +86,7 @@ export function aalRedirect({ path, roles, currentLevel, nextLevel, staff }: Aal
   return null;
 }
 
-export type MemberAccessInput = AalInput & { staffRoles: readonly StaffRole[] };
+export type MemberAccessInput = AalInput & { staffRoles: readonly StaffRole[]; suspended?: boolean };
 
 /**
  * Full decision for a signed-in member: staff gate for /admin, onboarding
@@ -94,6 +95,8 @@ export type MemberAccessInput = AalInput & { staffRoles: readonly StaffRole[] };
 export function memberRedirect(input: MemberAccessInput): string | null {
   const { path, roles, staffRoles } = input;
   const isAdminPath = path === "/admin" || path.startsWith("/admin/");
+  // The database already refuses a suspended member everything; this says why.
+  if (input.suspended) return SUSPENDED_PATH;
   if (isAdminPath && staffRoles.length === 0) return "/app";
   const aal = aalRedirect({ ...input, staff: staffRoles.length > 0 });
   if (aal) return aal;

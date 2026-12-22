@@ -53,7 +53,8 @@ async function Content() {
               <p className="mb-1.5 font-semibold text-ink-900">Deleted</p>
               <Bullets
                 items={[
-                  "Your name, country, town, bio, email address, password and two-step sign-in.",
+                  "Your name, country, town, bio, email address, password, two-step sign-in and backup codes.",
+                  "Questions you sent our staff, and the answers.",
                   "Your company link, business details, check results, preferences, answers about yourself as an investor, notifications and track record links.",
                   "Your past projects and their photos.",
                   "Messages you sent us through the contact form, answered or not.",
@@ -72,6 +73,7 @@ async function Content() {
                   ...(s.introductions ? [`Messages in your ${count(s.introductions, "introduction")}, for the other person. Open introductions end.`] : []),
                   `The log of actions on your account, so ${BRAND} can answer questions about what happened. It does not show your name, but it keeps the number of any company you checked and any reason staff typed.`,
                   "Reports you made or that were made about you, including words quoted in them, and our staff's notes on reports and loan checks. Your name is taken off the reports you made, but anything typed stays as written.",
+                  "Any complaint you made and our answer, with your name taken off. Anything typed stays as written.",
                   "The security log of the service that runs our sign-in, which can include your name and email address.",
                   ...(s.loan_records && ctx.roles.includes("operator") ? ["The number of any company you linked, so another account cannot link it without a staff check."] : []),
                 ]}

@@ -20,6 +20,9 @@ export const EXPORT_SECTIONS: readonly [key: string, heading: string][] = [
   ["investor_preferences", "What you told us you look for"],
   ["introductions", "Introductions"],
   ["reports_you_made", "Reports you sent us"],
+  ["help_requests", "Questions and complaints you sent us"],
+  ["suspensions", "Times your account was suspended"],
+  ["backup_codes", "Backup codes for two-step sign-in (dates only)"],
   ["messages_to_us", "Messages you sent us through the contact form"],
   ["notifications", "Notifications"],
   ["invitation", "The invitation you used"],
@@ -31,7 +34,7 @@ export const EXPORT_SECTIONS: readonly [key: string, heading: string][] = [
 /** Said in both files and on the page, so nobody takes the copy for more than it is. */
 export const NOT_IN_COPY = [
   "The PDF files on your listings and the photos on your past projects. You can open those from each listing or project.",
-  "Reports other members sent us about you, and our staff's notes when they review a report or a loan, or answer a message.",
+  "Reports other members sent us about you, and our staff's notes when they review a report, a loan or an account, or answer a message.",
   "Messages sent through the contact form without signing in, because we cannot be sure who wrote them.",
   "The words of anything you reported. The copy shows your reason and whether staff have answered.",
   "The name of an investor, if the introduction between you was never accepted. While introductions are switched off for you, the copy has only your own side of them.",

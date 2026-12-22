@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState } from "react";
 import { createBrowserSupabase } from "@/lib/supabase/client";
 import { totpCodeSchema } from "@/lib/validation";
 import { Button, Field, FormMessage, Notice, ScopedBadge } from "@/components/ui";
+import { BackupCodes, LostPhone } from "./backup";
 
 type Status =
   | { kind: "loading" }
@@ -18,7 +19,7 @@ type Status =
  * Two-step sign-in with an authenticator app (TOTP), using Supabase MFA:
  * enrol -> challenge -> verify. A verified factor raises the session to AAL2.
  */
-export function MfaPanel({ required, next }: { required: boolean; next: string }) {
+export function MfaPanel({ required, next, codesLeft }: { required: boolean; next: string; codesLeft: number | null }) {
   const router = useRouter();
   const [supabase] = useState(() => createBrowserSupabase());
   const [status, setStatus] = useState<Status>({ kind: "loading" });
@@ -128,6 +129,7 @@ export function MfaPanel({ required, next }: { required: boolean; next: string }
       )}
 
       {status.kind === "verify" && (
+        <>
         <form action={(fd) => verify(fd, status.factorId, false)} noValidate className="grid gap-4" aria-label="Enter your sign-in code">
           <p className="text-ink-700">Enter the 6-digit code from your authenticator app to finish signing in.</p>
           <Field label="6-digit code" name="code" inputMode="numeric" autoComplete="one-time-code" errors={codeError} />
@@ -135,6 +137,8 @@ export function MfaPanel({ required, next }: { required: boolean; next: string }
             {busy ? "Checking…" : "Continue"}
           </Button>
         </form>
+        <LostPhone />
+        </>
       )}
 
       {status.kind === "on" && (
@@ -145,6 +149,7 @@ export function MfaPanel({ required, next }: { required: boolean; next: string }
             detail="This session was confirmed with a code from your authenticator app."
             limit="Protects your account from password-only sign-in. It says nothing about your identity or finances."
           />
+          <BackupCodes left={codesLeft} />
           {!required && (
             <div>
               <Button variant="danger" onClick={() => remove(status.factorId)} disabled={busy}>

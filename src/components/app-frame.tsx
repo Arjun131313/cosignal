@@ -7,6 +7,7 @@ import {
   Bell,
   Building2,
   CalendarDays,
+  CircleHelp,
   ClipboardList,
   Compass,
   Download,
@@ -46,6 +47,7 @@ const ICONS = {
   profile: UserRound,
   security: Shield,
   data: Download,
+  help: CircleHelp,
   messages: Mail,
   external: ExternalLink,
 } satisfies Record<string, LucideIcon>;

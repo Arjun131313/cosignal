@@ -7,7 +7,7 @@ import { requireMember } from "@/lib/session";
 import { Button, Card, Notice, PageHeader, PageSkeleton, buttonClass } from "@/components/ui";
 import { answerContactAction } from "./actions";
 
-export const metadata: Metadata = { title: "Messages to us" };
+export const metadata: Metadata = { title: "Contact form messages" };
 
 async function Content({ searchParams }: { searchParams: PageProps<"/admin/messages">["searchParams"] }) {
   const { supabase } = await requireMember("/admin/messages");
@@ -69,7 +69,7 @@ async function Content({ searchParams }: { searchParams: PageProps<"/admin/messa
 export default function MessagesPage({ searchParams }: PageProps<"/admin/messages">) {
   return (
     <>
-      <PageHeader title="Messages to us" sub="From the contact form." />
+      <PageHeader title="Contact form messages" sub="From the contact form." />
       <Suspense fallback={<PageSkeleton />}>
         <Content searchParams={searchParams} />
       </Suspense>

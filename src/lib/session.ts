@@ -17,6 +17,7 @@ export type SessionContext = {
   activeRole: MemberRole | null;
   currentLevel: AalLevel;
   nextLevel: AalLevel;
+  suspended: boolean;
 };
 
 /**
@@ -33,11 +34,12 @@ export const getSession = cache(async (): Promise<{ supabase: ServerSupabase; ct
   const user = userData?.user;
   if (error || !user) return null;
 
-  const [profileRes, rolesRes, staffRes, aalRes] = await Promise.all([
+  const [profileRes, rolesRes, staffRes, aalRes, suspendedRes] = await Promise.all([
     supabase.from("profiles").select("full_name").eq("id", user.id).maybeSingle(),
     supabase.from("member_roles").select("role").eq("user_id", user.id),
     supabase.from("staff_roles").select("role").eq("user_id", user.id),
     supabase.auth.mfa.getAuthenticatorAssuranceLevel(),
+    supabase.rpc("my_suspension"),
   ]);
 
   const roles = normaliseRoles((rolesRes.data ?? []).map((r) => r.role));
@@ -55,6 +57,7 @@ export const getSession = cache(async (): Promise<{ supabase: ServerSupabase; ct
       activeRole: resolveActiveRole(roles, cookieStore.get(ACTIVE_ROLE_COOKIE)?.value),
       currentLevel: aalRes.data?.currentLevel ?? null,
       nextLevel: aalRes.data?.nextLevel ?? null,
+      suspended: Boolean(suspendedRes.data),
     },
   };
 });

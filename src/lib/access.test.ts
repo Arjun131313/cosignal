@@ -28,6 +28,11 @@ describe("aalRedirect", () => {
 });
 
 describe("memberRedirect", () => {
+  it("sends a suspended member to one page from everywhere", () => {
+    for (const path of ["/app", "/app/account/security", "/app/account/data", "/admin", "/operators/x"]) {
+      expect(memberRedirect({ ...base, path, roles: ["operator"], currentLevel: "aal2", nextLevel: "aal2", suspended: true })).toBe("/account-suspended");
+    }
+  });
   it("keeps non-staff out of /admin", () => {
     expect(memberRedirect({ ...base, path: "/admin", roles: ["investor"], currentLevel: "aal2", nextLevel: "aal2" })).toBe("/app");
   });
