@@ -16,6 +16,6 @@ reset role;
 select tests.ok(
   (select array_agg(column_name::text order by ordinal_position) from information_schema.columns
     where table_schema = 'public' and table_name = 'operator_public_profiles')
-  = array['id','full_name','location','bio','company_name','company_number','company_status','has_insolvency_history','accounts_overdue','company_source','company_checked_at'],
+  = array['id','full_name','location','bio','company_name','company_number','company_status','has_insolvency_history','accounts_overdue','company_source','company_checked_at','business_type','trading_name','trading_since','business_saved_at'],
   'view exposes only the agreed columns');
 select tests.ok((select 'security_invoker=true' = any(reloptions) from pg_class where oid = 'public.operator_public_profiles'::regclass), 'view is security_invoker');

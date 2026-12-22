@@ -7,6 +7,10 @@ const API_BASE = "https://api.company-information.service.gov.uk";
 
 export class CompanyNotFoundError extends Error {}
 export class CompaniesHouseUnavailableError extends Error {}
+/** Our key is missing, wrong or switched off. Only we can fix it. */
+export class CompaniesHouseKeyError extends Error {}
+/** We have asked too often in the last 5 minutes. */
+export class CompaniesHouseBusyError extends Error {}
 
 export function companiesHouseMode(): CompaniesHouseMode {
   return resolveCompaniesHouseMode({
@@ -34,8 +38,14 @@ async function getJson<T>(path: string, key: string, allow404 = false): Promise<
     if (allow404) return null;
     throw new CompanyNotFoundError("No company with that number.");
   }
+  if (res.status === 401 || res.status === 403) throw new CompaniesHouseKeyError(`Companies House returned ${res.status}.`);
+  if (res.status === 429) throw new CompaniesHouseBusyError("Too many requests.");
   if (!res.ok) throw new CompaniesHouseUnavailableError(`Companies House returned ${res.status}.`);
-  return (await res.json()) as T;
+  try {
+    return (await res.json()) as T;
+  } catch {
+    throw new CompaniesHouseUnavailableError("Companies House sent something we could not read.");
+  }
 }
 
 /** Reads profile, officers, insolvency and charges. Uses fictional fixtures unless live mode is configured. */
