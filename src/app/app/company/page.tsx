@@ -3,6 +3,8 @@ import { Suspense } from "react";
 import { businessStatement } from "@/lib/business";
 import { companiesHouseMode } from "@/lib/companies-house/client";
 import { requireMember } from "@/lib/session";
+import { changeLine } from "@/lib/company-watch";
+import { formatDate } from "@/lib/format";
 import { CompanyResult } from "@/components/company-result";
 import { Card, Notice, PageHeader, PageSkeleton, ScopedBadge, SectionTitle } from "@/components/ui";
 import { NextSetupStep } from "@/components/setup-steps";
@@ -21,6 +23,7 @@ async function Content() {
     supabase.from("operator_businesses").select("*").eq("user_id", ctx.userId).maybeSingle(),
   ]);
   const statement = business && businessStatement({ ...business, business_saved_at: business.updated_at });
+  const { data: changes } = await supabase.from("company_changes").select("*").eq("operator_id", ctx.userId).order("id", { ascending: false }).limit(20);
   const { data: officers } = company ? await supabase.from("company_officers").select("*").eq("company_id", company.id) : { data: [] };
 
   return (
@@ -41,6 +44,19 @@ async function Content() {
         </Card>
       )}
       {company ? <CompanyResult company={company} officers={officers ?? []} /> : !statement && <p className="text-sm text-ink-500">No company checked yet.</p>}
+      {changes && changes.length > 0 && (
+        <Card>
+          <SectionTitle>What has changed on your company&rsquo;s record</SectionTitle>
+          <ul className="grid gap-1 text-sm">
+            {changes.map((c) => (
+              <li key={c.id}>
+                {changeLine(c)}. <span className="text-ink-500">Company {c.company_number}, noticed {formatDate(c.noticed_at)}{c.source === "fixture" ? ", test data" : ""}</span>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-3 text-sm text-ink-500">Investors with a loan record with you see these too. They are differences we noticed between two reads of its record. If Companies House has it wrong, correct it with them. If we show it wrongly, tell us.</p>
+        </Card>
+      )}
     </div>
   );
 }

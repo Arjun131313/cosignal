@@ -60,6 +60,9 @@ export type CompanyRow = {
   last_accounts_made_up_to: string | null;
   source: CompanySource;
   checked_at: string;
+  /** null until the charges have been read once. */
+  charges_read_at: string | null;
+  watch_tried_at: string | null;
 };
 
 export type CompanyOfficerRow = {
@@ -364,6 +367,31 @@ export type LoanExtensionRow = { id: string; deal_id: string; was_due_on: string
 // ---- An investor's own notes (20261223000420): only they can read them ----
 export type LenderLoanNameRow = { deal_id: string; lender_id: string; operator_name: string };
 export type LenderReceiptRow = { id: string; deal_id: string; lender_id: string; received_on: string; capital_pence: number; interest_pence: number; created_at: string };
+// ---- What secures a loan, and the operator's company record (20261223000430) ----
+export type SecurityKind = "first_charge" | "second_charge" | "debenture" | "personal_guarantee" | "other" | "none";
+export type LoanSecurityRow = { id: number; deal_id: string; party: DealParty; kinds: SecurityKind[]; charge_on: string | null; created_at: string };
+export type CompanyChargeRow = { id: string; company_id: string; charge_ref: string; status: string; created_on: string | null; delivered_on: string | null; satisfied_on: string | null; persons_entitled: string[] };
+export type CompanyChangeKind = "charge_added" | "charge_satisfied" | "insolvency" | "director_appointed" | "director_resigned" | "accounts_overdue" | "accounts_up_to_date" | "status_changed" | "linked" | "unlinked";
+export type CompanyChange = { kind: CompanyChangeKind; detail: string | null; happened_on: string | null };
+export type CompanyChangeRow = CompanyChange & { id: number; operator_id: string; company_number: string; source: CompanySource; noticed_at: string };
+export type LoanCompanyRecord = {
+  company_name: string;
+  company_number: string;
+  status: string;
+  source: CompanySource;
+  checked_at: string;
+  insolvency: boolean;
+  accounts_overdue: boolean;
+  charges_read: boolean;
+  watching: boolean;
+  charge_on: string | null;
+  date_changed: boolean;
+  found_created_on: string | null;
+  found_delivered_on: string | null;
+  found_status: string | null;
+  lender_named: boolean | null;
+  other_outstanding: number;
+};
 // ---- Past loans (20261223000110) ----
 export type PastLoanOutcome = "repaid" | "not_repaid" | "not_recognised";
 export type PastLoanState = "self_reported" | "both" | "differ" | "review" | "reviewed";
@@ -542,7 +570,7 @@ export type Database = {
       staff_roles: Table<StaffRoleRow, StaffRoleRow, Partial<StaffRoleRow>>;
       companies: Table<
         CompanyRow,
-        Omit<CompanyRow, "id"> & { id?: string },
+        Omit<CompanyRow, "id" | "charges_read_at" | "watch_tried_at"> & { id?: string; charges_read_at?: string | null },
         Partial<Omit<CompanyRow, "id">>
       >;
       company_officers: Table<
@@ -590,6 +618,9 @@ export type Database = {
       lender_loan_names: Table<LenderLoanNameRow, never, never>;
       lender_receipts: Table<LenderReceiptRow, never, never>;
       loan_extensions: Table<LoanExtensionRow, never, never>;
+      loan_security: Table<LoanSecurityRow, never, never>;
+      company_charges: Table<CompanyChargeRow, never, never>;
+      company_changes: Table<CompanyChangeRow, never, never>;
       property_photos: Table<PropertyPhotoRow, never, never>;
       investor_profiles: Table<InvestorProfileRow, never, never>;
       contact_messages: Table<ContactMessageRow, never, never>;
@@ -697,6 +728,11 @@ export type Database = {
       answer_extension: { Args: { p_extension_id: string; p_accept: boolean }; Returns: undefined };
       report_extension: { Args: { p_extension_id: string; p_reason: string }; Returns: undefined };
       name_my_operator: { Args: { p_deal_id: string; p_name: string }; Returns: undefined };
+      record_loan_security: { Args: { p_deal_id: string; p_kinds: SecurityKind[]; p_charge_on: string | null }; Returns: undefined };
+      loan_company_record: { Args: { p_deal_id: string }; Returns: LoanCompanyRecord[] };
+      loan_company_changes: { Args: { p_deal_id: string }; Returns: Omit<CompanyChangeRow, "id" | "operator_id">[] };
+      companies_to_watch: { Args: { p_limit: number }; Returns: { company_id: string; company_number: string }[] };
+      save_company_read: { Args: { p_company_id: string; p_company: Json; p_officers: Json; p_charges: Json; p_changes: Json }; Returns: undefined };
       add_lender_receipt: { Args: { p_deal_id: string; p_received_on: string; p_capital_pence: number; p_interest_pence: number }; Returns: string };
       remove_lender_receipt: { Args: { p_receipt_id: string }; Returns: undefined };
       report_loan_message: { Args: { p_message_id: number; p_reason: string }; Returns: undefined };

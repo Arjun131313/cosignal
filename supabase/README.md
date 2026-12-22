@@ -20,6 +20,7 @@ nothing here has been sent to any hosted service yet.
 | `migrations/20261222000260_member_details.sql` | Kind of business (company, partnership or sole trader), past projects with photos, the investor questionnaire, and the contact form with its staff inbox. |
 | `migrations/20261223000100_lender_invitations.sql` | An operator's loan code also opens the lender's account: one person, that one loan, as an investor only, at most 25 new people in 30 days for each operator. |
 | `migrations/20261223000110_past_loans.sql` | Loans that ended before the operator joined: self-reported until the lender answers for themselves, kept apart from loan records, with the same check for a connection between the two people. |
+| `migrations/20261223000430_security_and_company_watch.sql` | What each side says secures a loan, the charges on the operator's Companies House record, and what changed since the last read. Reading on a timer is off. |
 | `migrations/20261223000400_properties.sql` | One page per property: an operator writes one update, with budget and photos, and it becomes an ordinary update on every loan there. No lender is told about another. |
 | `tests/test_*.sql` | The tests, each checking one rule. They run as a two-step session unless a test says otherwise. |
 | `tests/run.sh` | Runs all the tests and prints PASS or FAIL for each. |

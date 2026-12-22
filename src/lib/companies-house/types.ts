@@ -58,7 +58,19 @@ export type ChChargeList = {
   total_count?: number;
   satisfied_count?: number;
   part_satisfied_count?: number;
-  items?: { status?: string; created_on?: string; satisfied_on?: string }[];
+  items?: ChCharge[];
+};
+
+/** Checked against the chargeList resource on 22 December 2026. */
+export type ChCharge = {
+  id?: string;
+  charge_code?: string;
+  charge_number?: number;
+  status?: string;
+  created_on?: string;
+  delivered_on?: string;
+  satisfied_on?: string;
+  persons_entitled?: { name?: string }[];
 };
 
 /** Everything one check reads, before mapping to our tables. */

@@ -11,6 +11,7 @@ import { KeyState, RECORD_ONLY_NOTE, StatusPill, TonePill, TwoKeys } from "@/com
 import { Button, Card, Notice, PageHeader, PageSkeleton, SectionTitle, buttonClass } from "@/components/ui";
 import { withdrawInviteAction } from "../actions";
 import { Repayment } from "./repayment";
+import { Security } from "./security";
 import { LoanReviews, ProgressUpdates } from "./updates";
 import { MilestoneActionForm, TermsCorrectionForm } from "../forms";
 
@@ -177,6 +178,7 @@ async function Content({ params, searchParams }: PageProps<"/app/deals/[id]">) {
         {isActive && (
           <>
             <Repayment supabase={supabase} dealId={id} me={me} />
+            <Security supabase={supabase} dealId={id} me={me} theirName={theirName} />
             <ProgressUpdates supabase={supabase} dealId={id} me={me} />
             <LoanReviews supabase={supabase} dealId={id} me={me} theirName={theirName} />
           </>

@@ -173,6 +173,12 @@ export function describeNotification(kind: string, targetId: string | null): { t
       return { text: "The lender accepted your request for more time on one of your loans.", href: deal };
     case "extension_refused":
       return { text: "The lender refused your request for more time on one of your loans.", href: deal };
+    case "security_recorded":
+      return { text: "The other side recorded what secures one of your loans. Check it matches yours.", href: deal };
+    case "company_changed":
+      return { text: "Something changed with a company linked to the operator on one of your loans. It may not be the borrower. See what changed.", href: deal };
+    case "my_company_changed":
+      return { text: "Your company's Companies House record changed. People who have lent to you can see this too.", href: "/app/company" };
     case "review_received":
       return { text: "Someone reviewed a loan you both confirmed as repaid. You can reply once.", href: deal };
     case "wording_removed":

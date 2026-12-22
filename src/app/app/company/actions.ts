@@ -5,6 +5,7 @@ import { checkStatusFor, expiryFrom, mapCompaniesHouse } from "@/lib/companies-h
 import { CompaniesHouseBusyError, CompaniesHouseKeyError, CompaniesHouseUnavailableError, CompanyNotFoundError, fetchCompanyBundle } from "@/lib/companies-house/client";
 import { requireMember } from "@/lib/session";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { saveCompanyRead } from "@/lib/company-watch";
 import { businessSchema } from "@/lib/business";
 import { dbErrorMessage } from "@/lib/db-errors";
 import { companyNumberSchema, fieldErrorsFrom, type FormState } from "@/lib/validation";
@@ -63,11 +64,7 @@ export async function checkCompanyAction(_prev: FormState, formData: FormData): 
   }
 
   let companyId = existing.data?.id;
-  if (companyId) {
-    const { error } = await admin.from("companies").update(mapped.company).eq("id", companyId);
-    if (error) return { ok: false, message: "We could not save the result. Please try again.", values: raw };
-    await admin.from("company_officers").delete().eq("company_id", companyId);
-  } else {
+  if (!companyId) {
     const { data, error } = await admin.from("companies").insert(mapped.company).select("id").single();
     // The database refuses a company that left another account with loan records on it.
     if (error?.code === "42501") {
@@ -77,10 +74,8 @@ export async function checkCompanyAction(_prev: FormState, formData: FormData): 
     if (error || !data) return { ok: false, message: "We could not save the result. Please try again.", values: raw };
     companyId = data.id;
   }
-  if (mapped.officers.length) {
-    const { error } = await admin.from("company_officers").insert(mapped.officers.map((o) => ({ ...o, company_id: companyId! })));
-    if (error) return { ok: false, message: "We saved the company but not its officers. Please run the check again.", values: raw };
-  }
+  // Officers, charges and anything that changed since the last read are saved together, or not at all.
+  if (await saveCompanyRead(admin, companyId, mapped)) return { ok: false, message: "We could not save the result. Please run the check again.", values: raw };
 
   const { error: checkError } = await admin.from("verification_checks").insert({
     user_id: ctx.userId,

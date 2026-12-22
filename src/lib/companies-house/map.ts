@@ -1,13 +1,15 @@
-import type { CompanyOfficerRow, CompanyRow, CompanySource, RegisteredAddress } from "../database.types";
+import type { CompanyChargeRow, CompanyOfficerRow, CompanyRow, CompanySource, RegisteredAddress } from "../database.types";
 import { isActiveDirector, namesMatch } from "./match";
 import type { ChAddress, ChBundle } from "./types";
 
-export type MappedCompany = Omit<CompanyRow, "id">;
+export type MappedCompany = Omit<CompanyRow, "id" | "charges_read_at" | "watch_tried_at">;
 export type MappedOfficer = Omit<CompanyOfficerRow, "id" | "company_id">;
+export type MappedCharge = Omit<CompanyChargeRow, "id" | "company_id">;
 
 export type MappedCheck = {
   company: MappedCompany;
   officers: MappedOfficer[];
+  charges: MappedCharge[];
   /** At least one active director's name matches the member's name. Staff still review it. */
   possibleDirectorMatch: boolean;
   activeDirectorCount: number;
@@ -76,9 +78,20 @@ export function mapCompaniesHouse(
     };
   });
 
+  // Older charges have no code, only a number that counts up within the company.
+  const charges: MappedCharge[] = (bundle.charges?.items ?? []).map((c, i) => ({
+    charge_ref: c.charge_code ?? (c.charge_number ? `number ${c.charge_number}` : (c.id ?? `created ${c.created_on ?? i}`)),
+    status: c.status ?? "unknown",
+    created_on: c.created_on ?? null,
+    delivered_on: c.delivered_on ?? null,
+    satisfied_on: c.satisfied_on ?? null,
+    persons_entitled: (c.persons_entitled ?? []).flatMap((x) => (x.name ? [x.name] : [])),
+  }));
+
   return {
     company,
     officers,
+    charges,
     possibleDirectorMatch: officers.some((o) => o.matches_owner),
     activeDirectorCount: officers.filter((o) => isActiveDirector(o)).length,
     outstandingCharges: outstanding,
