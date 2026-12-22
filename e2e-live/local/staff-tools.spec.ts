@@ -48,7 +48,7 @@ test("the investor disputes a step and asks staff for help; staff see the record
 
   await ivor.getByRole("link", { name: "Ask our staff for help with this loan" }).click();
   await expect(ivor.getByLabel("Which loan?")).toHaveValue(deal.split("/").pop()!);
-  await ivor.getByLabel("Your message").fill("We do not agree about the transfer (fictional).");
+  await ivor.getByRole("textbox", { name: "Your message" }).fill("We do not agree about the transfer (fictional).");
   await ivor.getByRole("button", { name: "Send" }).click();
   await expect(ivor.getByText("Waiting for an answer.")).toBeVisible();
   await noA11yProblems(ivor);
