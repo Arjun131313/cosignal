@@ -22,7 +22,7 @@ export function RolesForm({ current }: { current: MemberRole[] }) {
       <fieldset className="grid gap-3">
         <legend className="mb-2 text-sm font-medium">I use this as (choose one or more)</legend>
         {MEMBER_ROLES.map((r) => (
-          <label key={r} className="flex items-start gap-3 rounded-xl border border-line bg-white p-4 text-sm has-[:checked]:border-ink-900">
+          <label key={r} className="flex items-start gap-3 rounded-lg border border-line bg-white p-4 text-sm has-[:checked]:border-ink-900">
             <input type="checkbox" name="roles" value={r} defaultChecked={current.includes(r)} className="mt-1" />
             <span>
               <span className="font-semibold">{ROLE_LABELS[r].label}</span>

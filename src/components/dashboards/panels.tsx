@@ -31,8 +31,9 @@ import {
 import { INVESTOR_LOANS, OPERATOR_ENQUIRIES, developmentBySlug, developmentsFor, operatorBySlug, type DemoLoan } from "@/lib/marketplace";
 import { resetDash, setDash, today, useDash } from "./store";
 
-const FIELD = "mt-1 w-full max-w-[65ch] rounded-md border border-line p-3 text-sm";
-const LINK_BTN = "text-xs font-semibold underline underline-offset-2";
+const FIELD = "mt-1 w-full max-w-[65ch] rounded-lg border border-line p-3 text-sm";
+const LINK_BTN =
+  "inline-flex min-h-8 items-center rounded-lg bg-white px-2.5 py-1 text-xs font-semibold ring-1 ring-inset ring-line transition-colors hover:ring-ink-300";
 
 /* ------------------------------------------------------------------ */
 /* Shared                                                              */
@@ -83,70 +84,75 @@ export function AwaitingKpi() {
 export function InvestorPortfolio() {
   const s = useDash();
   return (
-    <div className="relative overflow-x-auto" role="region" aria-label="Portfolio table" tabIndex={0}>
-      <table className="w-full min-w-[40rem] text-sm">
-        <caption className="sr-only">Your loans</caption>
-        <thead className="text-left text-xs text-ink-500">
-          <tr className="border-b border-line">
-            <th className="py-2 pr-3 font-medium">Development</th>
-            <th className="py-2 pr-3 font-medium">Capital lent</th>
-            <th className="py-2 pr-3 font-medium">Due</th>
-            <th className="py-2 pr-3 font-medium">Milestones</th>
-            <th className="py-2 font-medium">Status</th>
-          </tr>
-        </thead>
-        <tbody>
-          {INVESTOR_LOANS.map((l) => {
-            const d = developmentBySlug(l.developmentSlug)!;
-            const o = operatorBySlug(l.operatorSlug)!;
-            const ms = milestonesFor(l, s);
-            const both = ms.filter((x) => x.op && x.inv).length;
-            const disputed = ms.filter((x) => x.disputed);
-            return (
-              <tr key={l.id} className="border-b border-line/70 align-top last:border-b-0" data-testid={`loan-${l.id}`}>
-                <td className="py-3 pr-3">
-                  <Link href={`/marketplace/developments/${d.slug}`} className="font-medium text-ink-900 hover:underline">
-                    {d.title}
-                  </Link>
-                  <span className="flex items-center gap-1.5 text-xs text-ink-500">
-                    <Avatar operator={o} size={16} /> {o.company}
+    <table className="w-full text-sm">
+      <caption className="sr-only">Your loans</caption>
+      <thead className="text-left text-xs text-ink-600 max-md:sr-only">
+        <tr className="border-b border-line">
+          <th className="py-2 pr-3 font-medium">Development</th>
+          <th className="py-2 pr-3 font-medium">Capital lent</th>
+          <th className="py-2 pr-3 font-medium">Due</th>
+          <th className="py-2 pr-3 font-medium">Milestones</th>
+          <th className="py-2 font-medium">Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {INVESTOR_LOANS.map((l) => {
+          const d = developmentBySlug(l.developmentSlug)!;
+          const o = operatorBySlug(l.operatorSlug)!;
+          const ms = milestonesFor(l, s);
+          const both = ms.filter((x) => x.op && x.inv).length;
+          const disputed = ms.filter((x) => x.disputed);
+          return (
+            <tr
+              key={l.id}
+              className="border-b border-line/70 align-top last:border-b-0 max-md:grid max-md:grid-cols-[1fr_auto] max-md:gap-x-4 max-md:gap-y-2 max-md:py-4 max-md:first:pt-0"
+              data-testid={`loan-${l.id}`}
+            >
+              <td className="md:py-3.5 md:pr-3">
+                <Link href={`/marketplace/developments/${d.slug}`} className="font-medium text-ink-900 hover:underline">
+                  {d.title}
+                </Link>
+                <span className="mt-0.5 flex items-center gap-1.5 text-xs text-ink-600">
+                  <Avatar operator={o} size={16} /> {o.company}
+                </span>
+              </td>
+              <td className="num font-semibold max-md:text-right md:py-3.5 md:pr-3">{formatPounds(l.capital)}</td>
+              <td className="whitespace-nowrap text-ink-700 max-md:order-2 md:py-3.5 md:pr-3">
+                <span className="md:hidden">Due </span>
+                {formatDate(l.due)}
+              </td>
+              <td className="max-md:order-4 max-md:col-span-2 md:py-3.5 md:pr-3">
+                <span className="flex items-center gap-1.5">
+                  {ms.map((x) =>
+                    x.disputed ? (
+                      <span key={x.label} className="inline-flex items-center gap-px overflow-hidden rounded-full" title="Disputed">
+                        <span className="h-2 w-3 bg-rust-600" aria-hidden="true" />
+                        <span className="h-2 w-3 bg-rust-600" aria-hidden="true" />
+                        <span className="sr-only">Disputed</span>
+                      </span>
+                    ) : (
+                      <KeysMini key={x.label} op={x.op} inv={x.inv} />
+                    ),
+                  )}
+                </span>
+                <span className="text-xs text-ink-500">
+                  {both} of {ms.length} confirmed by both
+                </span>
+                {disputed.map((x) => (
+                  <span key={x.label} className="mt-1 block text-xs font-semibold text-rust-700">
+                    You disputed &ldquo;{x.label}&rdquo;. This stays on the record.
                   </span>
-                </td>
-                <td className="num py-3 pr-3 font-semibold">{formatPounds(l.capital)}</td>
-                <td className="py-3 pr-3 text-ink-700">{formatDate(l.due)}</td>
-                <td className="py-3 pr-3">
-                  <span className="flex items-center gap-1.5">
-                    {ms.map((x) =>
-                      x.disputed ? (
-                        <span key={x.label} className="inline-flex items-center gap-1" title="Disputed">
-                          <span className="h-2.5 w-2.5 rounded-full bg-rust-600" aria-hidden="true" />
-                          <span className="h-2.5 w-2.5 rounded-full bg-rust-600" aria-hidden="true" />
-                          <span className="sr-only">Disputed</span>
-                        </span>
-                      ) : (
-                        <KeysMini key={x.label} op={x.op} inv={x.inv} />
-                      ),
-                    )}
-                  </span>
-                  <span className="text-xs text-ink-500">
-                    {both} of {ms.length} confirmed by both
-                  </span>
-                  {disputed.map((x) => (
-                    <span key={x.label} className="mt-1 block text-xs font-semibold text-rust-700">
-                      You disputed &ldquo;{x.label}&rdquo;. This stays on the record.
-                    </span>
-                  ))}
-                  <MilestoneAnswer loan={l} />
-                </td>
-                <td className="py-3">
-                  <Tag tone={l.status === "Repaid" ? "good" : l.status === "Due soon" ? "warn" : "plain"}>{l.status}</Tag>
-                </td>
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
-    </div>
+                ))}
+                <MilestoneAnswer loan={l} />
+              </td>
+              <td className="max-md:order-3 max-md:text-right md:py-3.5">
+                <Tag tone={l.status === "Repaid" ? "good" : l.status === "Due soon" ? "warn" : "plain"}>{l.status}</Tag>
+              </td>
+            </tr>
+          );
+        })}
+      </tbody>
+    </table>
   );
 }
 
@@ -158,12 +164,16 @@ function MilestoneAnswer({ loan }: { loan: DemoLoan }) {
   if (!pending) return null;
   const o = operatorBySlug(loan.operatorSlug)!;
   return (
-    <div className="mt-2 max-w-sm rounded-md border border-amber-600/30 bg-amber-50 p-2.5 text-xs text-ink-800">
+    <div className="mt-2 max-w-sm rounded-lg border border-amber-600/30 bg-amber-50 p-2.5 text-xs text-ink-800">
       <p>
         {o.company} says &ldquo;{pending.label}&rdquo; has happened. Does that match what you know?
       </p>
-      <div className="mt-2 flex flex-wrap gap-3">
-        <button type="button" className={cx(LINK_BTN, "text-ink-900")} onClick={() => setDash((st) => confirmMilestone(st, loan, pending.label, today()))}>
+      <div className="mt-2 flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          className={"inline-flex min-h-8 items-center rounded-lg bg-ink-900 px-2.5 py-1 text-xs font-semibold text-white transition-colors hover:bg-ink-800"}
+          onClick={() => setDash((st) => confirmMilestone(st, loan, pending.label, today()))}
+        >
           Confirm &ldquo;{pending.label}&rdquo;
         </button>
         <button type="button" className={cx(LINK_BTN, "text-rust-700")} onClick={() => setDisputing((v) => !v)} aria-expanded={disputing}>
@@ -174,7 +184,11 @@ function MilestoneAnswer({ loan }: { loan: DemoLoan }) {
         <div className="mt-3 space-y-2">
           <Note id={`dispute-${loan.id}`} label="What does not match?" value={reason} onChange={setReason} rows={2} />
           <p className="text-ink-600">A dispute is permanent and both sides see it. It is not an accusation: it records that you disagree.</p>
-          <ExplainButton variant="secondary" missing={disputeProblem(reason)} onClick={() => setDash((st) => disputeMilestone(st, loan, pending.label, reason, today()))}>
+          <ExplainButton
+            variant="secondary"
+            missing={disputeProblem(reason)}
+            onClick={() => setDash((st) => disputeMilestone(st, loan, pending.label, reason, today()))}
+          >
             Record the dispute
           </ExplainButton>
         </div>
@@ -210,7 +224,7 @@ function InvestorUpdate({ u }: { u: SiteUpdate }) {
   const [q, setQ] = useState("");
   const d = developmentBySlug(u.developmentSlug);
   return (
-    <li className="rounded-md border border-line p-3 text-sm" data-testid="investor-update">
+    <li className="rounded-lg border border-line p-3 text-sm" data-testid="investor-update">
       <p className="flex flex-wrap items-center justify-between gap-2">
         <span className="font-medium text-ink-900">
           {d?.title}: operator reports {u.percent}% complete (self-reported)
@@ -229,9 +243,11 @@ function InvestorUpdate({ u }: { u: SiteUpdate }) {
         </p>
       ))}
       {u.query ? (
-        <p className="mt-2 text-xs text-ink-600">You asked: &ldquo;{u.query.text}&rdquo;. In this demonstration, your question appears on the operator dashboard in this browser only.</p>
+        <p className="mt-2 text-xs text-ink-600">
+          You asked: &ldquo;{u.query.text}&rdquo;. In this demonstration, your question appears on the operator dashboard in this browser only.
+        </p>
       ) : (
-        <div className="mt-2 flex flex-wrap gap-3">
+        <div className="mt-2 flex flex-wrap items-center gap-2">
           {u.readByInvestor ? (
             <span className="inline-flex items-center gap-1 text-xs text-ink-600">
               <CheckCircle2 size={13} aria-hidden="true" /> Marked as read
@@ -283,13 +299,13 @@ export function InvestorReviews() {
             const o = operatorBySlug(r.operatorSlug);
             const reply = s.replies[r.id];
             return (
-              <li key={r.id} className="rounded-md border border-line p-3 text-sm" data-testid="written-review">
+              <li key={r.id} className="rounded-lg border border-line p-3 text-sm" data-testid="written-review">
                 <p className="flex items-center justify-between gap-2">
                   <span className="font-medium text-ink-900">{o?.company}</span>
                   <Stars value={r.rating} />
                 </p>
                 <p className="mt-1 text-ink-800">{r.text}</p>
-                <p className="mt-1 text-xs text-ink-500">Published {formatDate(r.date)}. Reviews cannot be edited or removed.</p>
+                <p className="mt-1 text-xs text-ink-500">Published {formatDate(r.date)}. Reviews cannot be edited or deleted.</p>
                 {reply && (
                   <p className="mt-2 border-l-2 border-ink-200 pl-2 text-xs text-ink-700">
                     Reply from {o?.company}: {reply.text}
@@ -303,13 +319,19 @@ export function InvestorReviews() {
       {chosen ? (
         <div className="space-y-3">
           <p className="text-sm text-ink-700">
-            {can.length === 1 ? "1 repaid loan is" : `${can.length} repaid loans are`} waiting for your review. Only loans repaid and confirmed by both of you can be reviewed.
+            {can.length === 1 ? "1 repaid loan is" : `${can.length} repaid loans are`} waiting for your review. Only loans repaid and confirmed by both of you
+            can be reviewed.
           </p>
           <div>
             <label htmlFor="review-loan" className="block text-sm font-medium text-ink-900">
               Loan
             </label>
-            <select id="review-loan" value={chosen.id} onChange={(e) => setLoanId(e.target.value)} className="mt-1 h-10 w-full max-w-md rounded-md border border-line bg-white px-3 text-sm">
+            <select
+              id="review-loan"
+              value={chosen.id}
+              onChange={(e) => setLoanId(e.target.value)}
+              className="mt-1 h-10 w-full max-w-md rounded-lg border border-line bg-white px-3 text-sm"
+            >
               {can.map((l) => (
                 <option key={l.id} value={l.id}>
                   {operatorBySlug(l.operatorSlug)?.company}: {developmentBySlug(l.developmentSlug)?.title}
@@ -321,7 +343,13 @@ export function InvestorReviews() {
             <legend className="text-sm font-medium text-ink-900">Rating</legend>
             <div className="mt-1 flex gap-1">
               {[1, 2, 3, 4, 5].map((n) => (
-                <label key={n} className={cx("grid h-9 w-9 cursor-pointer place-items-center rounded-md text-sm ring-1 ring-inset", rating === n ? "bg-ink-900 text-white ring-ink-900" : "ring-ink-200 hover:ring-ink-400")}>
+                <label
+                  key={n}
+                  className={cx(
+                    "grid h-9 w-9 cursor-pointer place-items-center rounded-lg text-sm ring-1 ring-inset",
+                    rating === n ? "bg-ink-900 text-white ring-ink-900" : "ring-ink-200 hover:ring-ink-400",
+                  )}
+                >
                   <input type="radio" name="review-rating" value={n} checked={rating === n} onChange={() => setRating(n)} className="sr-only" />
                   {n}
                   <span className="sr-only"> {n === 1 ? "star" : "stars"}</span>
@@ -330,7 +358,9 @@ export function InvestorReviews() {
             </div>
           </fieldset>
           <Note id="review-text" label="How did the loan go?" value={text} onChange={setText} />
-          <p className="max-w-[65ch] text-xs text-ink-600">Describe communication, milestones and repayment. Do not mention rates or what you earned. Once published, a review cannot be edited or removed.</p>
+          <p className="max-w-[65ch] text-xs text-ink-600">
+            Describe communication, milestones and repayment. Do not mention rates or what you earned. Once published, a review cannot be edited or deleted.
+          </p>
           <ExplainButton
             missing={reviewProblem(rating, text)}
             onClick={() => {
@@ -377,7 +407,7 @@ function Enquiry({ id }: { id: string }) {
   const [replying, setReplying] = useState(false);
   const [text, setText] = useState("");
   return (
-    <li className="rounded-md border border-line p-3 text-sm" data-testid={`enquiry-${id}`}>
+    <li className="rounded-lg border border-line p-3 text-sm" data-testid={`enquiry-${id}`}>
       <p className="flex items-center justify-between gap-2">
         <span className="font-medium text-ink-900">Investor {e.investorRef}</span>
         <span className="text-xs text-ink-500">{formatDate(e.date)}</span>
@@ -386,10 +416,16 @@ function Enquiry({ id }: { id: string }) {
       <p className="mt-1 text-ink-700">{e.note}</p>
       {done ? (
         <p className="mt-2 text-xs text-ink-700" role="status">
-          {done.status === "replied" ? <>You replied on {formatDate(done.at)}: &ldquo;{done.reply}&rdquo;</> : <>Declined on {formatDate(done.at)}. In the demonstration nothing is sent. A real investor would see &ldquo;declined&rdquo;, with no reason.</>}
+          {done.status === "replied" ? (
+            <>
+              You replied on {formatDate(done.at)}: &ldquo;{done.reply}&rdquo;
+            </>
+          ) : (
+            <>Declined on {formatDate(done.at)}. In the demonstration nothing is sent. A real investor would see &ldquo;declined&rdquo;, with no reason.</>
+          )}
         </p>
       ) : (
-        <div className="mt-2 flex flex-wrap gap-3">
+        <div className="mt-2 flex flex-wrap items-center gap-2">
           <button type="button" className={cx(LINK_BTN, "text-ink-900")} onClick={() => setReplying((v) => !v)} aria-expanded={replying}>
             Reply
           </button>
@@ -408,7 +444,9 @@ function Enquiry({ id }: { id: string }) {
       {replying && !done && (
         <div className="mt-3 space-y-2">
           <Note id={`reply-${id}`} label="Your reply" value={text} onChange={setText} rows={2} />
-          <p className="text-xs text-ink-600">Answer the question. Do not mention rates or returns. Terms are never set or agreed on this site, and introductions are not open to real users.</p>
+          <p className="text-xs text-ink-600">
+            Answer the question. Do not mention rates or returns. Terms are never set or agreed on this site, and introductions are not open to real users.
+          </p>
           <ExplainButton
             variant="secondary"
             missing={text.trim().length < 10 ? "Write a reply of at least 10 characters." : null}
@@ -446,7 +484,12 @@ export function OperatorUpdates({ operatorSlug }: { operatorSlug: string }) {
           <label htmlFor="upd-dev" className="block text-sm font-medium text-ink-900">
             Development
           </label>
-          <select id="upd-dev" value={slug} onChange={(e) => setSlug(e.target.value)} className="mt-1 h-10 w-full rounded-md border border-line bg-white px-3 text-sm">
+          <select
+            id="upd-dev"
+            value={slug}
+            onChange={(e) => setSlug(e.target.value)}
+            className="mt-1 h-10 w-full rounded-lg border border-line bg-white px-3 text-sm"
+          >
             {devs.map((d) => (
               <option key={d.slug} value={d.slug}>
                 {d.title}
@@ -460,18 +503,39 @@ export function OperatorUpdates({ operatorSlug }: { operatorSlug: string }) {
             <label htmlFor="upd-pct" className="block text-sm font-medium text-ink-900">
               Complete now (%)
             </label>
-            <input id="upd-pct" type="number" inputMode="numeric" min={0} max={100} value={percent} onChange={(e) => setPercent(e.target.value)} className="mt-1 h-10 w-full rounded-md border border-line px-3 text-sm" />
+            <input
+              id="upd-pct"
+              type="number"
+              inputMode="numeric"
+              min={0}
+              max={100}
+              value={percent}
+              onChange={(e) => setPercent(e.target.value)}
+              className="mt-1 h-10 w-full rounded-lg border border-line px-3 text-sm"
+            />
           </div>
           <div>
             <label htmlFor="upd-delay" className="block text-sm font-medium text-ink-900">
               Delay (months)
             </label>
-            <input id="upd-delay" type="number" inputMode="numeric" min={0} max={36} value={delay} onChange={(e) => setDelay(e.target.value)} className="mt-1 h-10 w-full rounded-md border border-line px-3 text-sm" />
+            <input
+              id="upd-delay"
+              type="number"
+              inputMode="numeric"
+              min={0}
+              max={36}
+              value={delay}
+              onChange={(e) => setDelay(e.target.value)}
+              className="mt-1 h-10 w-full rounded-lg border border-line px-3 text-sm"
+            />
           </div>
         </div>
       </div>
       <Note id="upd-text" label="What happened this month" value={text} onChange={setText} />
-      <p className="max-w-[65ch] text-xs text-ink-600">Investors on the loan see this straight away and can ask a question about it. Once published an update can be corrected, never deleted or edited. Photos would be added here; the demonstration does not take uploads.</p>
+      <p className="max-w-[65ch] text-xs text-ink-600">
+        Investors on the loan see this straight away and can ask a question about it. Once published an update can be corrected, never deleted or edited. Photos
+        would be added here; the demonstration does not take uploads.
+      </p>
       <ExplainButton
         missing={missing}
         onClick={() => {
@@ -505,7 +569,7 @@ function PublishedUpdate({ u }: { u: SiteUpdate }) {
   const [correcting, setCorrecting] = useState(false);
   const [text, setText] = useState("");
   return (
-    <li className="rounded-md border border-line p-3 text-sm" data-testid="published-update">
+    <li className="rounded-lg border border-line p-3 text-sm" data-testid="published-update">
       <p className="flex flex-wrap items-center justify-between gap-2">
         <span className="font-medium text-ink-900">
           {developmentBySlug(u.developmentSlug)?.title}: {u.percent}% complete
@@ -559,10 +623,24 @@ function PublishedUpdate({ u }: { u: SiteUpdate }) {
 export function OperatorReviews({ operatorSlug }: { operatorSlug: string }) {
   const s = useDash();
   const o = operatorBySlug(operatorSlug)!;
-  const seeded = o.reviews.map((r) => ({ id: r.id, author: r.author, rating: r.rating, date: r.date, text: r.text, reply: r.reply ? { text: r.reply, date: "" } : s.replies[r.id] }));
+  const seeded = o.reviews.map((r) => ({
+    id: r.id,
+    author: r.author,
+    rating: r.rating,
+    date: r.date,
+    text: r.text,
+    reply: r.reply ? { text: r.reply, date: "" } : s.replies[r.id],
+  }));
   const fresh = s.reviews
     .filter((r) => r.operatorSlug === operatorSlug)
-    .map((r) => ({ id: r.id, author: `Investor on the ${developmentBySlug(r.developmentSlug)?.title ?? "loan"}`, rating: r.rating, date: r.date, text: r.text, reply: s.replies[r.id] }));
+    .map((r) => ({
+      id: r.id,
+      author: `Investor on the ${developmentBySlug(r.developmentSlug)?.title ?? "loan"}`,
+      rating: r.rating,
+      date: r.date,
+      text: r.text,
+      reply: s.replies[r.id],
+    }));
   const all = [...fresh, ...seeded];
   const avg = all.reduce((t, r) => t + r.rating, 0) / all.length;
   return (
@@ -582,10 +660,10 @@ function OperatorReview({ r }: { r: { id: string; author: string; rating: number
   const [open, setOpen] = useState(false);
   const [text, setText] = useState("");
   return (
-    <li className="rounded-md border border-line p-3 text-sm" data-testid="operator-review">
+    <li className="rounded-lg border border-line p-3 text-sm" data-testid="operator-review">
       <p className="flex items-center justify-between gap-2">
         <span className="text-xs text-ink-600">
-          {r.author.replace(/ · /g, ", ")}, {formatDate(r.date)}
+          {r.author}, {formatDate(r.date)}
         </span>
         <Stars value={r.rating} />
       </p>
@@ -627,18 +705,18 @@ export function OperatorMilestoneNotice() {
     const reason = s.investorKeys[`${loan.id}:${m.label}`]?.reason;
     return (
       <li className="flex gap-2 text-rust-700" data-testid="milestone-notice">
-        <CircleAlert size={15} className="mt-0.5 shrink-0" aria-hidden="true" /> An investor disputed &ldquo;Works started&rdquo; on the Sneinton HMO: &ldquo;{reason}&rdquo;. It now shows as
-        disputed on both records and cannot be removed. Reply in messages.
+        <CircleAlert size={15} className="mt-0.5 shrink-0" aria-hidden="true" /> An investor disputed &ldquo;Works started&rdquo; on the Sneinton HMO: &ldquo;
+        {reason}&rdquo;. It now shows as disputed on both records and cannot be removed. Reply in messages.
       </li>
     );
   }
   if (m.inv) {
     return (
       <li className="flex gap-2 text-signal-700" data-testid="milestone-notice">
-        <CheckCircle2 size={15} className="mt-0.5 shrink-0" aria-hidden="true" /> &ldquo;Works started&rdquo; on the Sneinton HMO is now confirmed by both sides.
+        <CheckCircle2 size={15} className="mt-0.5 shrink-0" aria-hidden="true" /> &ldquo;Works started&rdquo; on the Sneinton HMO is now confirmed by both
+        sides.
       </li>
     );
   }
   return <li data-testid="milestone-notice">You confirmed &ldquo;Works started&rdquo; on the Sneinton HMO. Waiting for one investor to confirm.</li>;
 }
-

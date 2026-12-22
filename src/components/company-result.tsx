@@ -63,9 +63,9 @@ export function CompanyResult({ company, officers }: { company: CompanyRow; offi
         <SectionTitle>Officers ({current.length} current, {past.length} resigned)</SectionTitle>
         <ul className="grid gap-2 text-sm">
           {[...current, ...past].map((o) => (
-            <li key={o.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-paper px-3 py-2">
+            <li key={o.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-paper px-3 py-2">
               <span>
-                <span className="font-medium">{o.name}</span> <span className="text-ink-500">· {o.officer_role.replace(/-/g, " ")}</span>
+                <span className="font-medium">{o.name}</span> <span className="text-ink-500">({o.officer_role.replace(/-/g, " ")})</span>
               </span>
               <span className="text-xs text-ink-500">
                 Appointed {formatDate(o.appointed_on)}

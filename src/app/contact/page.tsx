@@ -20,7 +20,7 @@ export default function ContactPage() {
           .
         </p>
       </PublicHero>
-      <div className="mx-auto max-w-6xl px-6 pb-16">
+      <div className="wrap pb-16">
         <div role="group" aria-label="Contact form (demonstration)" className="grid max-w-xl gap-4 rounded-[var(--radius-card)] border border-line bg-white p-5">
           <label className="grid gap-1 text-sm font-medium text-ink-900">
             Topic

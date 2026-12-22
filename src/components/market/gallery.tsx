@@ -26,7 +26,7 @@ export function Gallery({ photos, title }: { photos: string[]; title: string }) 
           </>
         )}
       </div>
-      <ul className="no-scrollbar flex gap-2 overflow-x-auto md:flex-col md:overflow-visible">
+      <ul className="no-scrollbar -m-0.5 flex gap-2 overflow-x-auto p-0.5 md:flex-col md:overflow-visible">
         {photos.map((p, n) => (
           <li key={p} className="shrink-0">
             <button

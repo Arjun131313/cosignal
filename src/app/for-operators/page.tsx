@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { CalendarClock, FileText, Link2, Search, ShieldCheck } from "lucide-react";
-import { PublicHero, PublicPage } from "@/components/site-chrome";
+import { PublicPage } from "@/components/site-chrome";
+import { AudienceHero, DemoLinks, MilestoneProof, PageH2, PointList } from "@/components/audience";
 import { DashboardPreview } from "@/components/dashboard-preview";
 import { JourneySteps, LiveVersusDemo } from "@/components/proposition";
-import { buttonClass } from "@/components/ui";
 import { PROPOSITION } from "@/lib/proposition";
 
 export const metadata: Metadata = { title: "For property operators" };
@@ -32,76 +32,67 @@ const BENEFITS = [
   },
   {
     icon: FileText,
-    t: "Updates investors can confirm",
-    d: "Post construction updates on each project. Investors on the loan confirm or query them, and they stay on the record.",
+    t: "Updates investors can follow",
+    d: "Post construction updates on each project for the investors on the loan. You can correct an update, but nobody can delete it.",
   },
 ];
 
 export default function ForOperatorsPage() {
   return (
     <PublicPage>
-      <PublicHero
+      <AudienceHero
         title="Show private investors a track record they can check."
-        aside={
-          <div className="flex flex-wrap gap-3 lg:justify-end">
-            <Link href="/demo/join" className={buttonClass("secondary")}>
-              Try the sign-up checks
-            </Link>
-            <Link href="/sign-up" className={buttonClass("primary")}>
-              Join as a founding operator
-            </Link>
-          </div>
+        primary={{ href: "/sign-up", label: "Join as an operator" }}
+        secondary={{ href: "/marketplace/operators/fernhollow", label: "See an example profile" }}
+        photo="reno-scaffold"
+        proof={
+          <MilestoneProof
+            title="Works started"
+            loan="Loan L-1042, Fernhollow Homes Ltd (fictional)"
+            op="Confirmed, 16 December 2026"
+            inv={null}
+            status="It turns green, and counts, only when your investor confirms it too."
+          />
         }
       >
         <p>{PROPOSITION.short}</p>
-        <p className="mt-3 flex flex-wrap gap-x-5 gap-y-1">
-          <Link href="/marketplace/operators/fernhollow" className="font-semibold text-ink-900 underline underline-offset-2">
-            See an example operator profile
-          </Link>
-          <Link href="/demo/operator" className="font-semibold text-ink-900 underline underline-offset-2">
-            See the operator dashboard
-          </Link>
-          <Link href="/demo/list" className="font-semibold text-ink-900 underline underline-offset-2">
-            List a development
-          </Link>
-          <Link href="/marketplace/investors" className="font-semibold text-ink-900 underline underline-offset-2">
-            Browse investor profiles
-          </Link>
-        </p>
-      </PublicHero>
+      </AudienceHero>
 
-      <section aria-labelledby="h-how" className="mx-auto max-w-6xl px-6 pb-14">
-        <h2 id="h-how" className="mb-5 font-display text-[1.6rem] leading-tight">
-          How it works
-        </h2>
-        <JourneySteps />
+      <section aria-labelledby="h-how" className="border-y border-line bg-paper py-16 lg:py-24">
+        <div className="wrap">
+          <PageH2 id="h-how">How it works</PageH2>
+          <JourneySteps />
+        </div>
       </section>
 
-      <section className="mx-auto max-w-6xl px-6">
+      <section aria-labelledby="h-dash" className="wrap pt-16 lg:pt-24">
+        <PageH2 id="h-dash" sub="What you have repaid, what is due next and how each figure was confirmed.">
+          Your repayments in one place
+        </PageH2>
         <DashboardPreview />
       </section>
 
-      <section aria-labelledby="benefits" className="mx-auto max-w-6xl px-6 py-16">
-        <h2 id="benefits" className="font-display text-[1.95rem] leading-tight">
-          What you get
-        </h2>
-        <ul className="mt-8 grid gap-x-10 gap-y-8 md:grid-cols-2">
-          {BENEFITS.map((b) => (
-            <li key={b.t} className="flex gap-4">
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md border border-line bg-white text-ink-900">
-                <b.icon size={20} aria-hidden="true" />
-              </span>
-              <div>
-                <h3 className="font-semibold text-ink-900">{b.t}</h3>
-                <p className="mt-1 text-ink-700">{b.d}</p>
-              </div>
-            </li>
-          ))}
-        </ul>
+      <section aria-labelledby="benefits" className="wrap py-16 lg:py-24">
+        <PageH2 id="benefits">What you get</PageH2>
+        <PointList items={BENEFITS} />
+      </section>
+
+      <section aria-labelledby="h-demo" className="wrap pb-16 lg:pb-24">
+        <PageH2 id="h-demo" sub="Every person, company and figure in it is made up.">
+          Look around the demonstration
+        </PageH2>
+        <DemoLinks
+          items={[
+            { href: "/demo/operator", title: "The operator dashboard", text: "Developments, enquiries, updates and repayments due." },
+            { href: "/demo/list", title: "List a development", text: "Fill in the costs and see the listing investors would see." },
+            { href: "/marketplace/investors", title: "Investor profiles", text: "Fictional investors who chose to be found, by what they look for." },
+            { href: "/demo/join", title: "The sign-up checks", text: "Try joining, with simulated company and director checks." },
+          ]}
+        />
       </section>
 
       <section className="border-y border-line bg-white">
-        <div className="mx-auto grid max-w-6xl gap-8 px-6 py-14 md:grid-cols-[1fr_1fr]">
+        <div className="wrap grid gap-8 py-14 md:grid-cols-[1fr_1fr]">
           <div>
             <h2 className="font-display text-[1.6rem] leading-tight">Honest by design</h2>
             <p className="mt-3 text-ink-700">
@@ -122,7 +113,7 @@ export default function ForOperatorsPage() {
         </div>
       </section>
 
-      <section aria-labelledby="h-live" className="mx-auto max-w-6xl px-6 py-14">
+      <section aria-labelledby="h-live" className="wrap py-14">
         <h2 id="h-live" className="mb-5 font-display text-[1.6rem] leading-tight">
           What works today
         </h2>

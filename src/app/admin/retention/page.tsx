@@ -19,7 +19,7 @@ async function Content() {
             {anyOn ? "Kinds marked On are deleted each night once they are past their period." : "Nothing is being deleted. Every period below is a draft and switched off until it is confirmed."} This page only shows the settings. They cannot be changed here.
           </Notice>
           <Card className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
+            <table className="stack w-full text-left text-sm">
               <caption className="sr-only">How long each kind of data is kept</caption>
               <thead className="text-ink-500">
                 <tr>
@@ -36,12 +36,12 @@ async function Content() {
                     <th scope="row" className="py-3 pr-4 font-semibold text-ink-900">
                       {RETENTION_KINDS[r.kind].label}
                     </th>
-                    <td className="py-3 pr-4">
+                    <td data-label="Kept for" className="py-3 pr-4">
                       {describePeriod(r.keep_for)}
                       {r.keep_for && `, ${RETENTION_KINDS[r.kind].from}`}
                     </td>
-                    <td className="py-3 pr-4">{r.enabled ? "On" : "Off"}</td>
-                    <td className="py-3 pr-4 tabular-nums">{r.due ?? "Not counted"}</td>
+                    <td data-label="Status" className="py-3 pr-4">{r.enabled ? "On" : "Off"}</td>
+                    <td data-label="Past the period today" className="py-3 pr-4 tabular-nums">{r.due ?? "Not counted"}</td>
                   </tr>
                 ))}
               </tbody>

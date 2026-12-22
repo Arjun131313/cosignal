@@ -23,6 +23,7 @@ import {
   operatorBySlug,
   operatorShare,
   percent,
+  placeLabel,
   totalCost,
   type Development,
   type Evidence,
@@ -65,7 +66,7 @@ async function Content({ params }: { params: PageProps<"/marketplace/development
   const photos = Array.from(new Set(d.photos));
 
   return (
-    <div className="mx-auto max-w-7xl px-4 pb-20 pt-6 sm:px-6">
+    <div className="wrap pb-20 pt-6">
       <Link href="/marketplace" className="inline-flex items-center gap-1 text-sm text-ink-600 hover:text-ink-900">
         <ChevronLeft size={16} aria-hidden="true" /> All developments
       </Link>
@@ -80,7 +81,7 @@ async function Content({ params }: { params: PageProps<"/marketplace/development
           </p>
           <h1 className="mt-3 font-display text-[2rem] leading-tight text-ink-900 sm:text-[2.6rem]">{d.title}</h1>
           <p className="mt-1 flex items-center gap-1 text-ink-600">
-            <MapPin size={15} aria-hidden="true" /> {d.place.area}, {d.place.town}, {d.place.region}
+            <MapPin size={15} aria-hidden="true" /> {placeLabel(d.place, true)}
           </p>
         </div>
         <SaveButton kind="developments" slug={d.slug} name={d.title} variant="full" />
@@ -109,7 +110,7 @@ async function Content({ params }: { params: PageProps<"/marketplace/development
             </H2>
             <ul className="grid gap-3 sm:grid-cols-2">
               {d.risks.map((r) => (
-                <li key={r.title} className="rounded-xl border border-line bg-white p-4">
+                <li key={r.title} className="rounded-lg border border-line bg-white p-4">
                   <p className="flex items-center gap-2 font-medium text-ink-900">
                     <TriangleAlert size={15} className="text-amber-600" aria-hidden="true" />
                     {r.title}
@@ -217,44 +218,53 @@ function Figures({ d }: { d: Development }) {
               <tr key={k} className="border-b border-line">
                 <th scope="row" className="px-4 py-3 text-left font-normal text-ink-700">
                   {k}
+                  <span className="mt-1 block sm:hidden">
+                    <EvidenceBadge evidence={e} compact />
+                  </span>
                 </th>
-                <td className="px-4 py-3">
+                <td className="hidden px-4 py-3 sm:table-cell">
                   <EvidenceBadge evidence={e} compact />
                 </td>
-                <td className="num px-4 py-3 text-right font-semibold text-ink-900">{formatPounds(v)}</td>
+                <td className="num whitespace-nowrap px-4 py-3 text-right font-semibold text-ink-900">{formatPounds(v)}</td>
               </tr>
             ))}
             <tr className="border-b border-line bg-paper">
               <th scope="row" className="px-4 py-3 text-left font-semibold">
                 Total cost
               </th>
-              <td />
-              <td className="num px-4 py-3 text-right font-semibold">{formatPounds(totalCost(d))}</td>
+              <td className="hidden sm:table-cell" />
+              <td className="num whitespace-nowrap px-4 py-3 text-right font-semibold">{formatPounds(totalCost(d))}</td>
             </tr>
             <tr className="border-b border-line">
               <th scope="row" className="px-4 py-3 text-left font-normal text-ink-700">
                 Operator&rsquo;s own money
+                <span className="mt-1 block sm:hidden">
+                  <EvidenceBadge evidence="self" compact />
+                </span>
               </th>
-              <td className="px-4 py-3">
+              <td className="hidden px-4 py-3 sm:table-cell">
                 <EvidenceBadge evidence="self" compact />
               </td>
-              <td className="num px-4 py-3 text-right font-semibold">−{formatPounds(d.operatorContribution)}</td>
+              <td className="num whitespace-nowrap px-4 py-3 text-right font-semibold">−{formatPounds(d.operatorContribution)}</td>
             </tr>
             <tr className="border-b border-line">
               <th scope="row" className="px-4 py-3 text-left font-normal text-ink-700">
                 Existing borrowing
+                <span className="mt-1 block sm:hidden">
+                  <EvidenceBadge evidence="verified" compact />
+                </span>
               </th>
-              <td className="px-4 py-3">
+              <td className="hidden px-4 py-3 sm:table-cell">
                 <EvidenceBadge evidence="verified" compact />
               </td>
-              <td className="num px-4 py-3 text-right font-semibold">{d.existingBorrowing ? `−${formatPounds(d.existingBorrowing)}` : "None"}</td>
+              <td className="num whitespace-nowrap px-4 py-3 text-right font-semibold">{d.existingBorrowing ? `−${formatPounds(d.existingBorrowing)}` : "None"}</td>
             </tr>
             <tr className="bg-night text-white">
               <th scope="row" className="px-4 py-3 text-left font-semibold">
                 Funding need
               </th>
-              <td />
-              <td className="num px-4 py-3 text-right text-lg font-semibold">{formatPounds(d.fundingRequired)}</td>
+              <td className="hidden sm:table-cell" />
+              <td className="num whitespace-nowrap px-4 py-3 text-right text-lg font-semibold">{formatPounds(d.fundingRequired)}</td>
             </tr>
           </tbody>
         </table>
@@ -295,7 +305,7 @@ function UseOfFunds({ d }: { d: Development }) {
                 <span className="h-2.5 w-2.5 rounded-full" style={{ background: m.color }} aria-hidden="true" />
                 {m.label}
               </span>
-              <span className="num font-semibold text-ink-900">
+              <span className="num whitespace-nowrap font-semibold text-ink-900">
                 {formatPounds(m.amount)} <span className="font-normal text-ink-500">({percent(m.amount / d.fundingRequired)})</span>
               </span>
             </li>
@@ -323,7 +333,7 @@ function Scenarios({ d }: { d: Development }) {
       </H2>
       {/* Scrolls sideways on small screens, so it must be reachable by keyboard. */}
       <div role="region" aria-label="Downside table" tabIndex={0} className="relative overflow-x-auto rounded-[var(--radius-card)] border border-line bg-white">
-        <table className="w-full min-w-[34rem] text-sm" data-testid="downside-table">
+        <table className="stack w-full px-4 text-sm sm:px-0" data-testid="downside-table">
           <thead>
             <tr className="border-b border-line bg-paper text-left text-xs text-ink-500">
               <th scope="col" className="px-4 py-2.5 font-medium">Finished value</th>
@@ -339,9 +349,9 @@ function Scenarios({ d }: { d: Development }) {
                   <span className="num font-semibold text-ink-900">{formatPounds(r.finishedValue)}</span>
                   <span className="block text-xs text-ink-500">{r.fall === 0 ? "As valued" : `Values fall ${percent(r.fall)}`}</span>
                 </th>
-                <td className="num px-4 py-3 text-right">{formatPounds(r.exitProceeds)}</td>
-                <td className="num px-4 py-3 text-right">{formatPounds(r.principal + r.existingBorrowing)}</td>
-                <td className={cx("num px-4 py-3 text-right font-semibold", r.surplus < 0 ? "text-rust-700" : "text-ink-900")}>
+                <td data-label={refinance ? `Refinance at ${percent(exitRate(d))}` : "Sale less costs"} className="num px-4 py-3 text-right">{formatPounds(r.exitProceeds)}</td>
+                <td data-label={d.existingBorrowing ? "Borrowing to repay" : "Private capital to repay"} className="num px-4 py-3 text-right">{formatPounds(r.principal + r.existingBorrowing)}</td>
+                <td data-label="Left over or short" className={cx("num whitespace-nowrap px-4 py-3 text-right font-semibold", r.surplus < 0 ? "text-rust-700" : "text-ink-900")}>
                   {r.surplus >= 0 ? `+${formatPounds(r.surplus)}` : `−${formatPounds(-r.surplus)} short`}
                 </td>
               </tr>
@@ -448,7 +458,7 @@ function Committed({ d }: { d: Development }) {
 function FundingCard({ d, o }: { d: Development; o: Operator }) {
   const rate = onTimeRate(o);
   return (
-    <aside className="space-y-4 lg:sticky lg:top-6 lg:self-start" aria-label="Funding summary">
+    <aside className="space-y-4 lg:sticky lg:top-24 lg:self-start" aria-label="Funding summary">
       <div className="rounded-[var(--radius-card)] border border-line bg-white p-5 shadow-[var(--shadow-card)]">
         <p className="text-sm text-ink-600">Funding need</p>
         <p className="num font-display text-[2.2rem] leading-tight text-ink-900">{formatPounds(d.fundingRequired)}</p>

@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { BadgeCheck, EyeOff, KeyRound, ScrollText } from "lucide-react";
-import { PublicHero, PublicPage } from "@/components/site-chrome";
+import { PublicPage } from "@/components/site-chrome";
+import { AudienceHero, DemoLinks, MilestoneProof, PageH2, PointList } from "@/components/audience";
 import { JourneySteps, LiveVersusDemo } from "@/components/proposition";
-import { buttonClass } from "@/components/ui";
 import { PROPOSITION } from "@/lib/proposition";
 
 export const metadata: Metadata = { title: "For capital investors" };
@@ -27,73 +26,65 @@ const POINTS = [
   {
     icon: EyeOff,
     t: "Your details stay yours",
-    d: "Operators see that your checks passed, never your documents, balances or account details.",
+    d: "Operators see only that a check passed, never your documents, balances or account details.",
   },
 ];
 
 export default function ForInvestorsPage() {
   return (
     <PublicPage>
-      <PublicHero
+      <AudienceHero
         title="Find property operators and check their records."
-        aside={
-          <div className="flex flex-wrap gap-3 lg:justify-end">
-            <Link href="/demo/join" className={buttonClass("secondary")}>
-              Try the sign-up checks
-            </Link>
-            <Link href="/sign-up" className={buttonClass("primary")}>
-              Create a free investor account
-            </Link>
-          </div>
+        primary={{ href: "/sign-up", label: "Create a free account" }}
+        secondary={{ href: "/marketplace", label: "Explore the marketplace" }}
+        photo="living-window"
+        proof={
+          <MilestoneProof
+            title="Capital repaid"
+            loan="Loan L-0987, Fernhollow Homes Ltd (fictional)"
+            op="Confirmed, 26 June 2026"
+            inv="Confirmed, 26 June 2026"
+            status="Both sides confirmed it, so it counts towards the operator's record."
+          />
         }
       >
         <p>{PROPOSITION.short} Free for capital investors.</p>
-        <p className="mt-3 flex flex-wrap gap-x-5 gap-y-1">
-          <Link href="/marketplace" className="font-semibold text-ink-900 underline underline-offset-2">
-            Explore the marketplace
-          </Link>
-          <Link href="/demo/investor" className="font-semibold text-ink-900 underline underline-offset-2">
-            See the investor dashboard
-          </Link>
-        </p>
-      </PublicHero>
+      </AudienceHero>
 
-      <section aria-labelledby="h-how" className="mx-auto max-w-6xl px-6 pb-14">
-        <h2 id="h-how" className="mb-5 font-display text-[1.6rem] leading-tight">
-          How it works
-        </h2>
-        <JourneySteps />
+      <section aria-labelledby="h-how" className="border-y border-line bg-paper py-16 lg:py-24">
+        <div className="wrap">
+          <PageH2 id="h-how">How it works</PageH2>
+          <JourneySteps />
+        </div>
       </section>
 
-      <section aria-labelledby="points" className="mx-auto max-w-6xl px-6 pb-14">
-        <h2 id="points" className="sr-only">
-          What you get
-        </h2>
-        <ul className="grid gap-x-10 gap-y-8 border-t border-line pt-10 md:grid-cols-2">
-          {POINTS.map((b) => (
-            <li key={b.t} className="flex gap-4">
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md border border-line bg-white text-ink-900">
-                <b.icon size={20} aria-hidden="true" />
-              </span>
-              <div>
-                <h3 className="font-semibold text-ink-900">{b.t}</h3>
-                <p className="mt-1 text-ink-700">{b.d}</p>
-              </div>
-            </li>
-          ))}
-        </ul>
+      <section aria-labelledby="points" className="wrap py-16 lg:py-24">
+        <PageH2 id="points">What you get</PageH2>
+        <PointList items={POINTS} />
       </section>
 
-      <section aria-labelledby="h-live" className="mx-auto max-w-6xl px-6 pb-14">
-        <h2 id="h-live" className="mb-5 font-display text-[1.6rem] leading-tight">
-          What works today
-        </h2>
+      <section aria-labelledby="h-demo" className="wrap pb-16 lg:pb-24">
+        <PageH2 id="h-demo" sub="Every person, company and figure in it is made up.">
+          Look around the demonstration
+        </PageH2>
+        <DemoLinks
+          items={[
+            { href: "/demo/investor", title: "The investor dashboard", text: "Loans, repayment dates, messages and documents in one place." },
+            { href: "/marketplace/operators/fernhollow", title: "An operator's profile", text: "Repayments, a late one, reviews and what each check covered." },
+            { href: "/marketplace", title: "The marketplace", text: "Filter by strategy, location, track record and checks." },
+            { href: "/demo/join", title: "The sign-up checks", text: "Try joining, with simulated identity and proof of funds." },
+          ]}
+        />
+      </section>
+
+      <section aria-labelledby="h-live" className="wrap pb-16 lg:pb-24">
+        <PageH2 id="h-live">What works today</PageH2>
         <LiveVersusDemo />
       </section>
 
-      <section className="border-y border-line bg-white">
-        <div className="mx-auto max-w-6xl px-6 py-14">
-          <h2 className="font-display text-[1.6rem] leading-tight">What we never do</h2>
+      <section className="border-t border-line bg-paper">
+        <div className="wrap py-16 lg:py-24">
+          <h2 className="font-display text-[1.9rem] leading-[1.08] sm:text-[2.4rem]">What we never do</h2>
           <ul className="mt-5 grid gap-3 text-ink-700 md:grid-cols-2">
             <li>We never hold or move money, and we do not collect repayments.</li>
             <li>We do not set interest rates, check credit or say whether a loan is suitable for you.</li>

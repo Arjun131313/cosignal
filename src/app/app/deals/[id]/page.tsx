@@ -127,7 +127,7 @@ async function Content({ params, searchParams }: PageProps<"/app/deals/[id]">) {
           )}
         </Card>
 
-        <Card className="p-0 sm:p-0">
+        <Card flush className="overflow-hidden">
           <div className="px-5 pt-5 sm:px-6 sm:pt-6">
             <SectionTitle aside={<span className="text-sm text-ink-500">{`${p.complete} of ${p.total} confirmed by both`}</span>}>Milestones</SectionTitle>
             <div className="mb-2 h-1.5 overflow-hidden rounded-full bg-ink-100" role="presentation">
@@ -142,24 +142,26 @@ async function Content({ params, searchParams }: PageProps<"/app/deals/[id]">) {
               const rule = status === "both" || status === "evidence" ? "before:bg-signal-600" : status === "disputed" ? "before:bg-rust-600" : status === "delayed" || status === "one_party" ? "before:bg-amber-600" : "before:bg-transparent";
               return (
                 <li key={m.id} className={`relative px-5 py-4 before:absolute before:inset-y-0 before:left-0 before:w-[3px] sm:px-6 ${rule}`} data-testid={`milestone-${m.pos}`}>
-                  <div className="grid grid-cols-[1.75rem_1fr] gap-x-2 sm:grid-cols-[1.75rem_1fr_auto_auto] sm:items-center sm:gap-x-5">
-                    <span className="text-sm font-semibold text-ink-500 tabular-nums">{m.pos}</span>
+                  <div className="grid grid-cols-[1.25rem_1fr_auto] items-center gap-x-4 sm:grid-cols-[1.25rem_1fr_auto_auto] sm:gap-x-5">
+                    <span className="text-sm font-semibold text-ink-500 num">{m.pos}</span>
                     <p className="font-semibold text-ink-900">{m.title}</p>
-                    <span className="col-start-2 mt-2 sm:col-start-auto sm:mt-0">
+                    <span className="max-sm:hidden">
                       <TwoKeys operator={m.operator_position} investor={m.investor_position} />
                     </span>
-                    <span className="col-start-2 mt-2 sm:col-start-auto sm:mt-0 sm:text-right">
+                    <span className="text-right sm:min-w-28">
                       <StatusPill status={status} />
                     </span>
                   </div>
+                  {status !== "pending" && (
                   <div className="ml-[2.25rem] mt-2 flex flex-wrap gap-x-5 gap-y-1">
                     <KeyState who="You" position={me === "operator" ? m.operator_position : m.investor_position} />
                     <KeyState who={theirName} position={me === "operator" ? m.investor_position : m.operator_position} />
                   </div>
+                  )}
                   {status !== "pending" && <p className="ml-[2.25rem] mt-1.5 text-[0.8125rem] text-ink-500">{STATUS_LABELS[status].help}</p>}
                   {actions.length > 0 && (
-                    <details className="group ml-[2.25rem] mt-2 text-sm">
-                      <summary className="cursor-pointer select-none font-semibold text-sky-700 hover:underline">Update this milestone</summary>
+                    <details className="group ml-[2.25rem] mt-2.5 text-sm">
+                      <summary className="inline-flex h-8 cursor-pointer select-none list-none items-center rounded-lg bg-white px-3 font-semibold text-ink-900 ring-1 ring-inset ring-ink-200 transition-colors hover:bg-paper hover:ring-ink-300 [&::-webkit-details-marker]:hidden">Update this milestone</summary>
                       <MilestoneActionForm dealId={id} milestoneId={m.id} title={m.title} actions={actions} />
                     </details>
                   )}

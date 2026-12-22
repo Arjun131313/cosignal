@@ -19,7 +19,7 @@ export default function SupportPage() {
       <PublicHero title="Support" eyebrow="Help for members">
         <p>Quick answers to common questions. A monitored support address opens before the private beta.</p>
       </PublicHero>
-      <div className="mx-auto max-w-6xl px-6 pb-16">
+      <div className="wrap pb-16">
         {QUESTIONS.map((x) => (
           <InfoSection key={x.id} id={x.id} title={x.q}>
             <p>{x.a}</p>

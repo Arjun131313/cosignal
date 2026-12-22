@@ -92,6 +92,7 @@ test("reviews open after both confirm repayment; the low rating stays and shows 
   const [d] = await (await fetch(`${url}/rest/v1/deals?select=operator_id&id=eq.${deal.split("/").pop()}`, { headers: { apikey: key, authorization: `Bearer ${key}` } })).json();
   await ines.goto(`/operators/${d.operator_id}`);
   await expect(ines.getByRole("list", { name: "Reviews" }).getByText("2 out of 5")).toBeVisible();
-  await expect(ines.getByText("Ines Investor")).toHaveCount(0);
+  // Her own name is in her menu; the page itself must not show it.
+  await expect(ines.locator("main").getByText("Ines Investor")).toHaveCount(0);
   await noA11yProblems(ines);
 });

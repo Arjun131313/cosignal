@@ -83,7 +83,7 @@ async function Content() {
           <CreateShareForm />
           {shares && shares.length > 0 && (
             <div className="relative mt-6 overflow-x-auto" role="region" aria-label="Your links" tabIndex={0}>
-              <table className="w-full min-w-[32rem] text-sm">
+              <table className="w-full stack text-sm">
                 <thead>
                   <tr className="border-b border-line text-left text-xs text-ink-500">
                     <th scope="col" className="py-2 pr-4 font-medium">Link for</th>
@@ -99,12 +99,12 @@ async function Content() {
                     const v = viewsById.get(s.id);
                     return (
                       <tr key={s.id} className="border-b border-line/70 last:border-b-0">
-                        <th scope="row" className="py-2.5 pr-4 text-left font-medium text-ink-900">{s.label}</th>
-                        <td className="py-2.5 pr-4 text-ink-700">{formatDate(s.created_at)}</td>
-                        <td className="py-2.5 pr-4 text-ink-700">
+                        <th scope="row" className="py-2.5 pr-4 text-left font-semibold text-ink-900">{s.label}</th>
+                        <td data-label="Made" className="py-2.5 pr-4 text-ink-700">{formatDate(s.created_at)}</td>
+                        <td data-label="Opened" className="py-2.5 pr-4 text-ink-700">
                           {v && Number(v.views) > 0 ? `${v.views} ${Number(v.views) === 1 ? "time" : "times"}` : "Not yet"}
                         </td>
-                        <td className="py-2.5 text-right">
+                        <td data-label="Action" className="py-2.5 text-right">
                           {s.revoked_at ? <span className="text-xs text-ink-500">Turned off {formatDate(s.revoked_at)}</span> : <RevokeShareButton shareId={s.id} label={s.label} />}
                         </td>
                       </tr>

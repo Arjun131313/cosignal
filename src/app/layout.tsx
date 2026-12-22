@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Public_Sans, Source_Serif_4 } from "next/font/google";
+import { Mona_Sans } from "next/font/google";
 import { BRAND, TAGLINE } from "@/lib/brand";
 import "./globals.css";
 
@@ -9,17 +9,16 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-export const viewport: Viewport = { themeColor: "#13203a" };
+export const viewport: Viewport = { themeColor: "#ffffff" };
 
 // Self-hosted at build time by next/font, so no request goes to Google from visitors' browsers.
-const publicSans = Public_Sans({ subsets: ["latin"], variable: "--font-public", display: "swap" });
-const sourceSerif = Source_Serif_4({ subsets: ["latin"], weight: ["600", "700"], variable: "--font-source-serif", display: "swap" });
+const mona = Mona_Sans({ subsets: ["latin"], variable: "--font-mona", axes: ["wdth"], display: "swap" });
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en-GB" className={`${publicSans.variable} ${sourceSerif.variable} h-full antialiased`}>
+    <html lang="en-GB" className={`${mona.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col bg-paper text-ink-900">
-        <a href="#main" className="absolute left-2 top-2 z-50 -translate-y-24 rounded bg-white px-3 py-2 font-semibold text-ink-900 focus:translate-y-0">
+        <a href="#main" className="absolute left-2 top-2 z-[60] -translate-y-24 rounded bg-white px-3 py-2 font-semibold text-ink-900 focus:translate-y-0">
           Skip to content
         </a>
         {children}
