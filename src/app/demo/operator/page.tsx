@@ -12,7 +12,10 @@ import { cx } from "@/components/ui";
 import { formatDate, formatPounds } from "@/lib/format";
 import { OPERATOR_PROFILE_VIEWS, OPERATOR_REPAYMENTS, compactPounds, developmentsFor, disclosureScore, operatorBySlug } from "@/lib/marketplace";
 
-export const metadata: Metadata = { title: "Operator dashboard (demonstration)" };
+export const metadata: Metadata = {
+  title: "Operator dashboard (demonstration)",
+  description: "A made-up operator dashboard: loans, repayments due and steps waiting to be confirmed. Fictional data only.",
+};
 
 export default function OperatorDashboard() {
   const o = operatorBySlug("fernhollow")!;

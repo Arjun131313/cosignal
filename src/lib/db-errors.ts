@@ -7,11 +7,11 @@
 const OUR_CODES = new Set(["42501", "22023", "P0002", "54000"]);
 
 const REWRITES: [RegExp, string][] = [
-  [/^this code is not valid or has expired$/i, "That code is not valid or has expired. Ask the other party to check it, or to start a new record."],
+  [/^this code is not valid or has expired$/i, "That code is not valid or has expired. Ask the other party to check it, or to make a new one."],
   [/^you need the (operator|investor) role/i, "You need the $1 role for this. Add it from your roles page first."],
   [/^permission denied/i, "You do not have permission to do that."],
   [/is append-only/i, "This history cannot be changed."],
-  [/^no open invite of yours/i, "This record can no longer be withdrawn."],
+  [/^no open invite of yours/i, "This record is no longer waiting for someone to join."],
   [/^deal identity cannot be changed/i, "The parties to a loan record cannot be changed."],
   [/^rate must be between/i, "Enter a yearly interest rate between 0 and 100."],
 ];

@@ -7,6 +7,7 @@ import { formatDate, formatDateTime } from "./format";
 /** Every section of the copy, in reading order, with its heading. */
 export const EXPORT_SECTIONS: readonly [key: string, heading: string][] = [
   ["account", "Your account"],
+  ["earlier_names", "Earlier names on your account"],
   ["roles", "Your roles"],
   ["business", "Your business"],
   ["companies", "Your companies"],

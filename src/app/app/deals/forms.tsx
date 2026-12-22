@@ -9,7 +9,7 @@ import type { FormState } from "@/lib/validation";
 import { forgetInvite, inviteMessage, useInviteCode } from "@/lib/invite-link";
 import { Button, Field, FormMessage, buttonClass } from "@/components/ui";
 import { keepTyped } from "@/components/keep-typed";
-import { createDealAction, joinDealAction, joinInvitedAction, recordMilestoneAction, recordTermsAction, sendMessageAction } from "./actions";
+import { createDealAction, joinDealAction, joinInvitedAction, recordMilestoneAction, recordTermsAction, renewInviteAction, sendMessageAction } from "./actions";
 
 const initial: FormState = {};
 
@@ -54,7 +54,24 @@ export function NewDealForm({ sides }: { sides: DealParty[] }) {
   );
 }
 
-function InviteCodePanel({ code, fromOperator, href }: { code: string; fromOperator: boolean; href: string }) {
+/** For someone who lost the code before the other side joined. */
+export function NewCodeForm({ dealId, fromOperator }: { dealId: string; fromOperator: boolean }) {
+  const [state, action, pending] = useActionState(renewInviteAction, initial);
+  if (state.ok && state.inviteCode) return <InviteCodePanel code={state.inviteCode} fromOperator={fromOperator} renewed />;
+  return (
+    <form action={action} className="grid justify-items-start gap-2" aria-label="Make a new code">
+      <input type="hidden" name="dealId" value={dealId} />
+      <FormMessage ok={state.ok} message={state.message} />
+      <Button type="submit" variant="secondary" size="sm" disabled={pending}>
+        {pending ? "Making a new code…" : "Make a new code"}
+      </Button>
+      <p className="text-[0.8125rem] text-ink-500">Use this if the code is lost or has expired. The old code stops working, and the new one lasts 14 days.</p>
+    </form>
+  );
+}
+
+function InviteCodePanel({ code, fromOperator, href, renewed = false }: { code: string; fromOperator: boolean; href?: string; renewed?: boolean }) {
+  const started = renewed ? "New code made. The old one no longer works." : "Loan record started.";
   const [copied, setCopied] = useState<"link" | "code" | null>(null);
   const copy = async (what: "link" | "code") => {
     await navigator.clipboard?.writeText(what === "code" ? code : inviteMessage(window.location.origin, code));
@@ -64,14 +81,14 @@ function InviteCodePanel({ code, fromOperator, href }: { code: string; fromOpera
     <div className="grid gap-4" data-testid="invite-code-panel">
       <p role="status" className="rounded-lg bg-signal-50 px-3 py-2 text-sm text-signal-700">
         {fromOperator
-          ? "Loan record started. Send your lender the invitation privately, for example by text or email. It opens a free account for them if they need one, and takes them to this loan."
-          : "Loan record started. Send this code to the operator privately, for example by text or email. If they are not a member yet, they also need an invitation from us."}
+          ? `${started} Send your investor the invitation privately, for example by text or email. It opens a free account for them if they need one, and takes them to this loan.`
+          : `${started} Send this code to the operator privately, for example by text or email. If they are not a member yet, they also need an invitation from us.`}
       </p>
       <p className="rounded-lg border border-dashed border-ink-300 bg-paper px-4 py-6 text-center font-mono text-2xl tracking-[0.18em] text-ink-900 sm:text-3xl" data-testid="invite-code">
         {code}
       </p>
       <p className="text-sm text-ink-700">
-        This is the only time we show the code: we keep only a scrambled copy. It works for one person and expires in 14 days. Check you are sending it to the right one. If it is lost, withdraw the record and start again.
+        This is the only time we show the code: we keep only a scrambled copy. It works for one person and expires in 14 days. Check you are sending it to the right one. If it is lost, you can make a new one from the loan record.
       </p>
       <div className="flex flex-wrap gap-2">
         {fromOperator && (
@@ -82,9 +99,11 @@ function InviteCodePanel({ code, fromOperator, href }: { code: string; fromOpera
         <Button type="button" variant="secondary" onClick={() => copy("code")}>
           {copied === "code" ? "Copied" : "Copy only the code"}
         </Button>
-        <Link href={href} className={buttonClass(fromOperator ? "ghost" : "primary")}>
-          Go to the record
-        </Link>
+        {href && (
+          <Link href={href} className={buttonClass(fromOperator ? "ghost" : "primary")}>
+            Go to the record
+          </Link>
+        )}
       </div>
     </div>
   );
@@ -118,7 +137,7 @@ export function JoinDealForm() {
 export function JoinInvitedForm({ dealId }: { dealId: string }) {
   const [state, action, pending] = useActionState(joinInvitedAction, initial);
   return (
-    <form action={action} noValidate className="grid gap-5" aria-label="Add your side of the loan">
+    <form action={action} onSubmit={keepTyped(action)} noValidate className="grid gap-5" aria-label="Add your side of the loan">
       <input type="hidden" name="dealId" value={dealId} />
       <FormMessage ok={state.ok} message={state.message} />
       <TermsFields v={state.values ?? {}} e={state.fieldErrors ?? {}} />
@@ -145,7 +164,7 @@ export function TermsCorrectionForm({ dealId, defaults }: { dealId: string; defa
   );
 }
 
-export function MilestoneActionForm({ dealId, milestoneId, title, actions }: { dealId: string; milestoneId: string; title: string; actions: ActionChoice[] }) {
+export function MilestoneActionForm({ dealId, milestoneId, title, actions, warning }: { dealId: string; milestoneId: string; title: string; actions: ActionChoice[]; warning?: string | null }) {
   const [state, action, pending] = useActionState(recordMilestoneAction, initial);
   const [kind, setKind] = useState<string>(actions[0]?.kind ?? "confirm");
   // After recording, the choice just made may no longer be offered.
@@ -170,6 +189,7 @@ export function MilestoneActionForm({ dealId, milestoneId, title, actions }: { d
           </label>
         ))}
       </fieldset>
+      {warning && chosen?.kind === "confirm" && <p className="rounded-lg bg-amber-100 px-3 py-2 text-sm text-amber-700">{warning}</p>}
       <div className="grid gap-1 text-sm">
         <label htmlFor={noteId} className="font-medium">
           {chosen?.needsNote ? "Note (required)" : "Note (optional)"}

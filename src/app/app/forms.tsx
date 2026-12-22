@@ -45,7 +45,7 @@ export function ProfileForm({ defaults }: { defaults: { fullName: string; countr
   return (
     <form action={action} noValidate className="grid gap-4" aria-label="Edit profile">
       <FormMessage ok={state.ok} message={state.message} />
-      <Field label="Full name" name="fullName" autoComplete="name" defaultValue={v.fullName} errors={e.fullName} />
+      <Field label="Full name" name="fullName" autoComplete="name" defaultValue={v.fullName} errors={e.fullName} hint="If you change this, the other side of each of your loans is told and can see the earlier name." />
       <Field label="Country" name="country" autoComplete="country-name" defaultValue={v.country} errors={e.country} hint="For example, United Kingdom." />
       <Field label="Town or city" name="location" autoComplete="address-level2" defaultValue={v.location} errors={e.location} />
       <Field label="About you" name="bio" as="textarea" rows={5} defaultValue={v.bio} errors={e.bio} hint="Shown to signed-in members if you are an operator. Do not include return claims or contact details." />

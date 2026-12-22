@@ -82,7 +82,7 @@ export type ReportLoan = { dealId: string; title: string; lines: ReportLine[] };
 export function reportSections(rows: readonly MonthlyReportRow[]): ReportLoan[] {
   const byDeal = new Map<string, ReportLoan>();
   for (const r of rows) {
-    const who = r.party === r.my_side ? "You" : r.party === "operator" ? "The operator" : "The lender";
+    const who = r.party === r.my_side ? "You" : r.party === "operator" ? "The operator" : "The investor";
     const loan = byDeal.get(r.deal_id) ?? { dealId: r.deal_id, title: r.title, lines: [] };
     loan.lines.push({ when: r.recorded_at, text: `${who} ${EVENT_LABELS[r.kind]}: ${r.step_title}`, note: r.note, kind: r.kind });
     byDeal.set(r.deal_id, loan);

@@ -53,7 +53,7 @@ async function Content() {
               <p className="mb-1.5 font-semibold text-ink-900">Deleted</p>
               <Bullets
                 items={[
-                  "Your name, country, town, bio, email address, password, two-step sign-in and backup codes.",
+                  "Your name, any earlier names we kept for your loans, country, town, bio, email address, password, two-step sign-in and backup codes.",
                   "Questions you sent our staff, and the answers.",
                   "Your company link, business details, check results, preferences, answers about yourself as an investor, notifications, track record links and any loan invitation still waiting for you.",
                   "Your past projects and their photos.",

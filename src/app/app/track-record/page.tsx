@@ -33,12 +33,12 @@ async function Content() {
     <>
       <PageHeader
         title="Your track record"
-        sub="Built only from your loan records. You cannot type figures in here: a loan counts as confirmed by both only when the lender has joined the record and recorded the same terms. Delays and disputes stay on it for good."
+        sub="Built only from your loan records. You cannot type figures in here: a loan counts as confirmed by both only when the investor has joined, recorded the same terms, and you have both confirmed the funds were transferred. Delays and disputes stay on it for good."
       />
       {loans.length === 0 ? (
         <Card className="border-dashed text-center">
           <p className="font-semibold text-ink-900">No loans recorded yet</p>
-          <p className="mt-1 text-sm text-ink-700">Record a loan and invite the lender. Your track record builds as you both confirm each step.</p>
+          <p className="mt-1 text-sm text-ink-700">Record a loan and invite the investor. Your track record builds as you both confirm each step.</p>
           <Link href="/app/deals/new" className={buttonClass("primary", "md", "mt-4")}>
             Record a loan
           </Link>
@@ -64,7 +64,7 @@ async function Content() {
             <SectionTitle>Every recorded loan</SectionTitle>
             <LoanHistoryTable loans={loans} />
             <p className="mt-4 text-xs text-ink-500">
-              People you share this with see amounts rounded to the nearest £5,000, months instead of exact dates, and no loan names, lenders or
+              People you share this with see amounts rounded to the nearest £5,000, months instead of exact dates, and no loan names, investors or
               interest rates.
             </p>
           </Card>

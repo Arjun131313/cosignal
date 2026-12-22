@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import type { MilestoneStatus } from "@/lib/database.types";
 import { formatDate } from "@/lib/format";
-import { PARTY_LABELS, progress } from "@/lib/milestones";
+import { PARTY_LABELS, progress, statesByDeal } from "@/lib/milestones";
 import { requireMember } from "@/lib/session";
 import { LoanInvites } from "@/components/loan-invites";
 import { RECORD_ONLY_NOTE, TonePill } from "@/components/deal-ui";
@@ -17,8 +17,8 @@ async function Content() {
   const { data: deals } = await supabase.from("my_deals").select("*").order("created_at", { ascending: false });
   const active = (deals ?? []).filter((d) => d.status === "active");
   // Milestone statuses for each active record, worked out by the database.
-  const states = await Promise.all(active.map((d) => supabase.rpc("deal_milestone_states", { p_deal_id: d.id })));
-  const progressById = new Map(active.map((d, i) => [d.id, progress((states[i].data ?? []).map((m) => m.status as MilestoneStatus))]));
+  const { data: stateRows } = active.length ? await supabase.rpc("my_milestone_states") : { data: [] };
+  const progressById = new Map([...statesByDeal(active, stateRows ?? [])].map(([id, rows]) => [id, progress(rows.map((m) => m.status as MilestoneStatus))]));
 
   return (
     <>

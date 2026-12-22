@@ -3,7 +3,10 @@ import { PublicHero, PublicPage } from "@/components/site-chrome";
 import { Bullets, InfoSection, OnThisPage } from "@/components/info-page";
 import { LiveVersusDemo } from "@/components/proposition";
 
-export const metadata: Metadata = { title: "Trust Centre" };
+export const metadata: Metadata = {
+  title: "Trust Centre",
+  description: "What we check, what we do not, how figures are labelled and how your information is kept private.",
+};
 
 const SECTIONS = [
   { id: "demonstration", label: "Demonstration" },
@@ -43,8 +46,8 @@ export default function TrustPage() {
         <InfoSection id="evidence" title="Three kinds of evidence, never blended">
           <Bullets
             items={[
-              "Self-reported: entered by the operator only, or under staff review.",
-              "Confirmed by both: the investor joined the record and recorded the same terms.",
+              "Self-reported: entered by the operator only, or the two sides recorded different terms or have not both confirmed the funds were transferred, or under staff review.",
+              "Confirmed by both: the investor joined the record, recorded the same terms, and both sides confirmed the funds were transferred.",
               "Independently verified: confirmed by both, and staff checked a supporting document. This is not an audit. It appears only in the demonstration: we do not check loan documents yet.",
             ]}
           />

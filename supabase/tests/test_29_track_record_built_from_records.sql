@@ -10,6 +10,8 @@ set local request.jwt.claim.sub = '00000000-0000-0000-0000-0000000000a1';
 select set_config('t.d1', public.accept_deal_invite(current_setting('t.c1'), 60000, 9.5, 12, '2024-01-15')::text, true);
 set local request.jwt.claim.sub = '00000000-0000-0000-0000-0000000000b2';
 select set_config('t.d2', public.accept_deal_invite(current_setting('t.c2'), 40000, 8, 24, '2026-06-01')::text, true);
+select tests.confirm_funds(current_setting('t.d1')::uuid);
+select tests.confirm_funds(current_setting('t.d2')::uuid);
 -- Loan 1 repaid: both confirm "Capital and interest repaid" (pos 9), after a reported delay.
 set local request.jwt.claim.sub = '00000000-0000-0000-0000-0000000000a1';
 select set_config('t.m9', (select id::text from public.deal_milestones where deal_id = current_setting('t.d1')::uuid and pos = 9), true);

@@ -4,7 +4,10 @@ import { PublicHero, PublicPage } from "@/components/site-chrome";
 import { PageSkeleton } from "@/components/ui";
 import { IntroductionsApp } from "@/components/introductions/introductions-app";
 
-export const metadata: Metadata = { title: "Introductions (demonstration)" };
+export const metadata: Metadata = {
+  title: "Introductions (demonstration)",
+  description: "See how an introduction between a fictional investor and operator would work, from first request to shared documents.",
+};
 
 export default function IntroductionsPage() {
   return (

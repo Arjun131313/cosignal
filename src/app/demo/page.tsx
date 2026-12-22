@@ -5,14 +5,17 @@ import { PublicHero, PublicPage } from "@/components/site-chrome";
 import { DemoRecord } from "@/components/demo-record";
 import { buttonClass } from "@/components/ui";
 
-export const metadata: Metadata = { title: "Try the demo" };
+export const metadata: Metadata = {
+  title: "Try the demo",
+  description: "Try a fictional loan record as both sides and see how a step counts only when the operator and the investor each confirm it.",
+};
 
 export default function DemoPage() {
   return (
     <PublicPage>
       <PublicHero title="Try a loan record, no account needed">
         <p>
-          This is a fictional loan between an operator and a lender. Switch sides and press the buttons to see how a step only turns green once
+          This is a fictional loan between an operator and an investor. Switch sides and press the buttons to see how a step only turns green once
           both of you confirm it, and how a dispute or delay stays in the history.
         </p>
       </PublicHero>

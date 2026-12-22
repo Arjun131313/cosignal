@@ -103,8 +103,8 @@ test("the demo works without an account and follows the two-key rule", async ({ 
   await expect(page.getByRole("heading", { level: 1, name: "Try a loan record, no account needed" })).toBeVisible();
   const step3 = page.getByTestId("demo-milestone-3");
   await expect(step3.locator("[data-status]")).toHaveAttribute("data-status", "one_party");
-  // Acting as the lender, confirm step 3: now both keys are turned.
-  await step3.getByRole("button", { name: /^Confirm: Funds transferred independently, as the lender$/ }).click();
+  // Acting as the investor, confirm step 3: now both keys are turned.
+  await step3.getByRole("button", { name: /^Confirm: Funds transferred independently, as the investor$/ }).click();
   await expect(step3.locator("[data-status]")).toHaveAttribute("data-status", "both");
   await expect(page.getByText("3 of 6 confirmed by both")).toBeVisible();
   // Switch sides and dispute it: a dispute overrides.
@@ -190,7 +190,7 @@ test("a shared link carries a preview picture", async ({ page, request }) => {
 
 test("the sample profile separates confirmed from self-reported and shows its gaps", async ({ page }) => {
   await page.goto("/sample-profile");
-  await expect(page.getByText("Sample profile: fictional business, planned feature")).toBeVisible();
+  await expect(page.getByText("Sample profile: fictional business")).toBeVisible();
   await expect(page.getByRole("columnheader", { name: "Confirmed by both" }).first()).toBeVisible();
   await expect(page.getByRole("heading", { name: "What this record does not show" })).toBeVisible();
   await expect(page.getByText("3 of 22 loans were entered by the operator only")).toBeVisible();
