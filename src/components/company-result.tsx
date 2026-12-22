@@ -40,7 +40,7 @@ export function CompanyResult({ company, officers }: { company: CompanyRow; offi
         title={match ? "Possible match, to be reviewed by staff" : "No active director matched your name"}
         detail={
           match ? (
-            <>Your profile name looks like active {match.officer_role.replace(/-/g, " ")} &ldquo;{match.name}&rdquo;. Staff look at this when you send a listing for checks. There is nothing for you to do now.</>
+            <>Your profile name looks like active {match.officer_role.replace(/-/g, " ")} &ldquo;{match.name}&rdquo;. Staff look at this when you send a listing for checks. To show you run the company, use the letter above.</>
           ) : (
             <>We compared your profile name with the active directors listed. If your profile name is wrong, correct it and run the check again.</>
           )

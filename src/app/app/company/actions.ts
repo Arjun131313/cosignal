@@ -7,6 +7,7 @@ import { requireMember } from "@/lib/session";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { businessSchema } from "@/lib/business";
 import { dbErrorMessage } from "@/lib/db-errors";
+import { isUuid } from "@/lib/ids";
 import { companyNumberSchema, fieldErrorsFrom, type FormState } from "@/lib/validation";
 
 /**
@@ -115,4 +116,32 @@ export async function saveBusinessAction(_prev: FormState, formData: FormData): 
   if (error) return { ok: false, message: dbErrorMessage(error) };
   revalidatePath("/app/company");
   return { ok: true, message: "Saved." };
+}
+
+/** Asks staff to post a code to the registered office. ask_company_letter() checks the company is this member's, active and has an address. */
+export async function askLetterAction(_prev: FormState, formData: FormData): Promise<FormState> {
+  const { supabase } = await requireMember("/app/company");
+  const id = formData.get("company");
+  if (!isUuid(id)) return { ok: false, message: "We could not find that company. Reload the page and try again." };
+  const { error } = await supabase.rpc("ask_company_letter", { p_company_id: id });
+  return error ? { ok: false, message: dbErrorMessage(error) } : { ok: true, message: "Asked. We will tell you when we post it." };
+}
+
+const CODE_ANSWERS = {
+  wrong: "That code is not right. Check the letter and try again.",
+  too_many: "That is too many wrong tries, so this code no longer works. Write to us and we can post a new one.",
+  expired: "That code has run out. Write to us and we can post a new one.",
+} as const;
+
+export async function enterLetterCodeAction(_prev: FormState, formData: FormData): Promise<FormState> {
+  const { supabase } = await requireMember("/app/company");
+  const id = formData.get("letter");
+  const code = String(formData.get("code") ?? "").trim();
+  if (!isUuid(id)) return { ok: false, message: "We could not find that letter. Reload the page and try again." };
+  if (!code) return { ok: false, message: "Enter the code from the letter." };
+  const { data, error } = await supabase.rpc("use_company_code", { p_letter_id: id, p_code: code });
+  if (error) return { ok: false, message: dbErrorMessage(error) };
+  if (data !== "ok") return { ok: false, message: CODE_ANSWERS[data] };
+  revalidatePath("/app/company");
+  return { ok: true, message: "Thank you. Your profile now shows this." };
 }

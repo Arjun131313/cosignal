@@ -22,6 +22,7 @@ async function Content() {
             ["/admin/help", "Questions and complaints", "What members have asked us, oldest first."],
             ["/admin/loans", "Disputed loans", "Loans where the two sides disagree about a step."],
             ["/admin/members", "Members", "Find a member, suspend an account or help with a lost phone."],
+            ["/admin/companies", "Company letters", "Print and post a code to a company's registered office, so an operator can show they run it."],
             ["/admin/listings", "Listings waiting for checks", "Check wording and completeness before a listing is published."],
             ["/admin/reports", "Reports from members", "Updates, reviews, past projects and messages that a member has reported."],
             ["/admin/messages", `Contact form messages${waiting ? ` (${waiting} to answer)` : ""}`, "Sent through the contact form. Reply by email, then mark them as answered."],

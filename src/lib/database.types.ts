@@ -60,6 +60,8 @@ export type CompanyRow = {
   last_accounts_made_up_to: string | null;
   source: CompanySource;
   checked_at: string;
+  /** Set by the database when a code posted to the registered office is entered. Server code never writes it. */
+  proven_at: string | null;
 };
 
 export type CompanyOfficerRow = {
@@ -406,6 +408,24 @@ export type OperatorReviewRow = { id: string; rating: number; body: string; writ
 export type SiteProblemKind = "page" | "action" | "link" | "job";
 export type SiteProblemRow = { day: string; route: string; reference: string; kind: SiteProblemKind; times: number; first_at: string; last_at: string };
 export type JobRunRow = { job: string; last_worked_at: string | null; last_failed_at: string | null };
+export type LetterStatus = "asked" | "posted" | "proven" | "refused";
+export type MyCompanyLetterRow = { id: string; company_id: string; status: LetterStatus; address: RegisteredAddress; asked_at: string; posted_at: string | null; proven_at: string | null; reason: string | null; expired: boolean; tries_left: number };
+export type CompanyLetterQueueRow = {
+  id: string;
+  status: "asked" | "posted";
+  member_id: string;
+  member_name: string | null;
+  company_name: string;
+  company_number: string;
+  company_source: CompanySource;
+  address: RegisteredAddress;
+  director_match: boolean;
+  asked_at: string;
+  posted_at: string | null;
+  expired: boolean;
+  out_of_tries: boolean;
+};
+export type OperatorCompanyFactRow = { company_number: string; company_name: string | null; linked: boolean; proven_at: string | null; director_match: boolean; had_insolvency: boolean; unlinked_at: string | null };
 
 export type HelpKind = "loan" | "account" | "complaint";
 /** One question or complaint to staff. Members read their own; answered_by is not readable. */
@@ -422,7 +442,8 @@ export type StaffMember = {
   closed: boolean;
   two_step: boolean;
   roles: MemberRole[];
-  companies: { name: string; number: string; status: string | null }[];
+  companies: { name: string; number: string; status: string | null; proven_at: string | null }[];
+  old_companies: { name: string | null; number: string; unlinked_at: string }[];
   suspensions: { reason: string; suspended_at: string; lifted_at: string | null; lift_reason: string | null }[];
   loans: { id: string; title: string; side: DealParty }[];
 };
@@ -492,8 +513,8 @@ export type Database = {
       staff_roles: Table<StaffRoleRow, StaffRoleRow, Partial<StaffRoleRow>>;
       companies: Table<
         CompanyRow,
-        Omit<CompanyRow, "id"> & { id?: string },
-        Partial<Omit<CompanyRow, "id">>
+        Omit<CompanyRow, "id" | "proven_at"> & { id?: string },
+        Partial<Omit<CompanyRow, "id" | "proven_at">>
       >;
       company_officers: Table<
         CompanyOfficerRow,
@@ -585,6 +606,14 @@ export type Database = {
       listing_review_queue: { Args: Record<string, never>; Returns: ListingQueueRow[] };
       record_site_problem: { Args: { p_route: string; p_reference: string; p_kind: SiteProblemKind }; Returns: undefined };
       record_job_run: { Args: { p_job: string; p_worked: boolean }; Returns: undefined };
+      ask_company_letter: { Args: { p_company_id: string }; Returns: undefined };
+      my_company_letters: { Args: Record<string, never>; Returns: MyCompanyLetterRow[] };
+      use_company_code: { Args: { p_letter_id: string; p_code: string }; Returns: "ok" | "wrong" | "too_many" | "expired" };
+      company_letter_queue: { Args: Record<string, never>; Returns: CompanyLetterQueueRow[] };
+      write_company_letter: { Args: { p_letter_id: string }; Returns: string };
+      refuse_company_letter: { Args: { p_letter_id: string; p_reason: string }; Returns: undefined };
+      operator_company_facts: { Args: { p_operator_id: string }; Returns: OperatorCompanyFactRow[] };
+      staff_unlink_company: { Args: { p_user: string; p_number: string; p_reason: string }; Returns: undefined };
       can_sign_up: { Args: { p_code: string }; Returns: boolean };
       create_beta_invite: { Args: { p_label: string; p_side: MemberRole }; Returns: string };
       revoke_beta_invite: { Args: { p_invite_id: string }; Returns: undefined };

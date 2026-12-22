@@ -95,6 +95,22 @@ export const FIXTURE_COMPANIES: Record<string, ChBundle> = {
     insolvency: null,
     charges: null,
   },
+  ZZ000005: {
+    profile: {
+      company_name: "FICTIONAL ORCHARD LETTINGS LTD",
+      company_number: "ZZ000005",
+      company_status: "active",
+      date_of_creation: "2018-05-14",
+      registered_office_address: { address_line_1: "5 Invented Row", locality: "Pretendham", postal_code: "ZZ5 5ZZ", country: "England" },
+      sic_codes: ["68209"],
+      has_insolvency_history: false,
+      has_charges: false,
+      accounts: { overdue: false, last_accounts: { made_up_to: "2026-05-31" }, next_accounts: { overdue: false, due_on: "2028-02-29" } },
+    },
+    officers: { active_count: 1, items: [{ name: "PROOF, Pat", officer_role: "director", appointed_on: "2018-05-14" }] },
+    insolvency: null,
+    charges: null,
+  },
 };
 
 export function getFixtureBundle(companyNumber: string): ChBundle | null {
