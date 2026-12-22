@@ -48,9 +48,9 @@ test("the operator writes a repayment plan and asks for more time; the lender an
   await eve.getByRole("button", { name: "Accept the new date" }).click();
   await expect(eve.getByText("Accepted by the lender")).toBeVisible();
   await expect(eve.getByTestId("due-dates")).toContainText("Original due date");
-  await expect(eve.getByTestId("due-dates")).toContainText("New date, agreed by both");
+  await expect(eve.getByTestId("due-dates")).toContainText("Later date, accepted here by the lender");
   await eve.goto("/app/repayments");
-  await expect(eve.getByText("Extended to", { exact: false })).toBeVisible();
+  await expect(eve.getByText("Later date accepted:", { exact: false })).toBeVisible();
   await rob.goto("/app/notifications");
   await expect(rob.getByText("The lender accepted your request for more time on one of your loans.")).toBeVisible();
 });

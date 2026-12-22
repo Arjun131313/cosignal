@@ -59,6 +59,9 @@ select set_config('t.z', public.ask_for_extension(current_setting('t.d1')::uuid,
 select public.withdraw_extension(current_setting('t.z')::uuid);
 select tests.throws(format('select public.withdraw_extension(%L)', current_setting('t.y')), 'an accepted one cannot be withdrawn', 'P0002');
 
+select tests.throws(format('select public.record_deal_terms(%L, 50000, 9, 24, (current_date - 320)::date)', current_setting('t.d1')), 'after asking, the date cannot be moved by correcting terms', '22023');
+select public.record_deal_terms(current_setting('t.d2')::uuid, 30000, 8, 14, (current_date - 30)::date);
+
 -- Even the owner of the database cannot edit it, except to take off reported wording.
 reset role;
 select tests.throws('update public.loan_extensions set new_due_on = new_due_on + 1', 'dates never change', '42501');

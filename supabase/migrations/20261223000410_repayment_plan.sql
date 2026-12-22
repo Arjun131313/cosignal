@@ -81,6 +81,26 @@ as $$
                   public.agreed_due_on(p_deal_id));
 $$;
 
+-- Terms can be corrected, but not to move the date once it has passed or more
+-- time has been asked for. A later date is a request the lender answers, so the
+-- original date stays and a late repayment cannot be turned into one on time.
+create or replace function public.deal_terms_keep_due_date()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare due date := public.agreed_due_on(new.deal_id);
+begin
+  if (new.start_on + make_interval(months => new.term_months))::date > due
+     and (due < current_date or exists (select 1 from public.loan_extensions x where x.deal_id = new.deal_id)) then
+    raise exception 'the due date cannot be moved later by correcting the terms now. The operator can ask for more time instead' using errcode = '22023';
+  end if;
+  return new;
+end;
+$$;
+create trigger deal_terms_keep_due_date before insert on public.deal_terms for each row execute function public.deal_terms_keep_due_date();
+
 -- One unread alert per loan and kind, however many steps are ticked.
 create or replace function public.notify_once(p_user uuid, p_kind text, p_target uuid)
 returns void
@@ -122,7 +142,7 @@ as $$
   select case p_route
     when 'sale'      then array['agent_instructed', 'offer_accepted', 'solicitor_instructed', 'contracts_exchanged', 'completion_booked']
     when 'refinance' then array['application_sent', 'valuation_booked', 'valuation_done', 'offer_received', 'solicitor_instructed', 'completion_booked']
-    when 'own_funds' then array['date_agreed']
+    when 'own_funds' then array['date_proposed']
   end;
 $$;
 
@@ -140,7 +160,7 @@ begin
   d := public.my_open_loan(p_deal_id);
   if public.repayment_steps(p_route) is null then raise exception 'choose how the loan will be repaid' using errcode = '22023'; end if;
   due := public.current_due_on(d.id);
-  if due is null then raise exception 'the two of you have not recorded the same due date yet. Put that right first' using errcode = '22023'; end if;
+  if due is null then raise exception 'the two of you have not recorded the same terms yet. Put that right first' using errcode = '22023'; end if;
   if due - current_date > 90 then raise exception 'the repayment plan opens 90 days before the due date' using errcode = '22023'; end if;
   if p_route is not distinct from (select e.value from public.repayment_plan_events e where e.deal_id = d.id and e.kind = 'route' order by e.id desc limit 1) then
     raise exception 'that is already your plan' using errcode = '22023';
@@ -198,7 +218,7 @@ begin
   d := public.my_open_loan(p_deal_id);
   if public.is_closed(d.investor_id) then raise exception 'the lender closed their account, so they cannot answer here' using errcode = '22023'; end if;
   due := public.current_due_on(d.id);
-  if due is null then raise exception 'the two of you have not recorded the same due date yet. Put that right first' using errcode = '22023'; end if;
+  if due is null then raise exception 'the two of you have not recorded the same terms yet. Put that right first' using errcode = '22023'; end if;
   if p_new_due_on is null or p_new_due_on <= due or p_new_due_on <= current_date or p_new_due_on > greatest(due, current_date) + interval '24 months' then
     raise exception 'choose a date after the current due date, still to come, and within 24 months' using errcode = '22023';
   end if;
@@ -344,7 +364,7 @@ grant select on public.repayment_plan_events, public.loan_extensions to authenti
 do $$
 declare f text;
 begin
-  foreach f in array array['repayment_history_guard()', 'current_due_on(uuid)', 'notify_once(uuid, text, uuid)', 'my_open_loan(uuid)', 'repayment_steps(text)', 'extension_wording_removed()'] loop
+  foreach f in array array['repayment_history_guard()', 'deal_terms_keep_due_date()', 'current_due_on(uuid)', 'notify_once(uuid, text, uuid)', 'my_open_loan(uuid)', 'repayment_steps(text)', 'extension_wording_removed()'] loop
     execute format('revoke all on function public.%s from public, anon, authenticated, service_role', f);
   end loop;
   foreach f in array array['set_repayment_route(uuid, text)', 'tick_repayment_step(uuid, text, boolean)', 'ask_for_extension(uuid, date, text)', 'withdraw_extension(uuid)', 'answer_extension(uuid, boolean)', 'report_extension(uuid, text)'] loop

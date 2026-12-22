@@ -358,7 +358,7 @@ export type PropertyPhotoRow = { id: string; property_update_id: string; caption
 export type DealUpdateExtrasRow = { deal_update_id: string; budget_pounds: number | null; spent_pounds: number | null; photos: { id: string; caption: string; removed_at: string | null }[] };
 // ---- Repayment plan and more time (20261223000410): both sides read, written through functions only ----
 export type RepaymentRoute = "sale" | "refinance" | "own_funds";
-export type RepaymentStep = "agent_instructed" | "offer_accepted" | "solicitor_instructed" | "contracts_exchanged" | "completion_booked" | "application_sent" | "valuation_booked" | "valuation_done" | "offer_received" | "date_agreed";
+export type RepaymentStep = "agent_instructed" | "offer_accepted" | "solicitor_instructed" | "contracts_exchanged" | "completion_booked" | "application_sent" | "valuation_booked" | "valuation_done" | "offer_received" | "date_proposed";
 export type RepaymentPlanEventRow = { id: number; deal_id: string; kind: "route" | "done" | "undone"; value: string; created_at: string };
 export type LoanExtensionRow = { id: string; deal_id: string; was_due_on: string; new_due_on: string; reason: string; removed_at: string | null; asked_at: string; answer: "accepted" | "refused" | "withdrawn" | null; answered_at: string | null };
 // ---- Past loans (20261223000110) ----

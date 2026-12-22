@@ -164,7 +164,7 @@ export function describeNotification(kind: string, targetId: string | null): { t
     case "deal_update":
       return { text: "There is a progress update on one of your loans.", href: deal };
     case "repayment_plan":
-      return { text: "The operator updated how they will repay one of your loans.", href: deal };
+      return { text: "The operator updated their plan for repaying one of your loans.", href: deal };
     case "extension_asked":
       return { text: "The operator has asked for more time to repay one of your loans. You can accept or refuse.", href: deal };
     case "extension_withdrawn":

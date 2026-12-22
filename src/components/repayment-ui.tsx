@@ -94,7 +94,7 @@ export function RepaymentTable({ rows, extensions = [] }: { rows: readonly Repay
               </th>
               <td data-label="Amount" className="num py-2.5 pr-4 text-right">{formatPounds(r.amount_pounds)}</td>
               <td data-label="Due" className="py-2.5 pr-4 whitespace-nowrap text-ink-700">{formatDate(r.due_on)}
-                {dates.get(r.deal_id)!.extended && <span className="block text-xs text-ink-500">Extended to {formatDate(dates.get(r.deal_id)!.now)}</span>}
+                {dates.get(r.deal_id)!.extended && <span className="block text-xs text-ink-500">Later date accepted: {formatDate(dates.get(r.deal_id)!.now)}</span>}
                 {dates.get(r.deal_id)!.waiting && <span className="block text-xs text-amber-700">More time asked for</span>}
               </td>
               <td data-label="Repayment" className="py-2.5 pr-4">

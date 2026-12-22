@@ -13,7 +13,7 @@ export const PLAN_OPENS_DAYS = 90;
 export const ROUTES: Record<RepaymentRoute, { label: string; steps: readonly RepaymentStep[] }> = {
   sale: { label: "Selling the property", steps: ["agent_instructed", "offer_accepted", "solicitor_instructed", "contracts_exchanged", "completion_booked"] },
   refinance: { label: "Refinancing", steps: ["application_sent", "valuation_booked", "valuation_done", "offer_received", "solicitor_instructed", "completion_booked"] },
-  own_funds: { label: "Own funds", steps: ["date_agreed"] },
+  own_funds: { label: "Own funds", steps: ["date_proposed"] },
 };
 
 export const STEP_LABELS: Record<RepaymentStep, string> = {
@@ -26,7 +26,7 @@ export const STEP_LABELS: Record<RepaymentStep, string> = {
   valuation_booked: "Valuation booked",
   valuation_done: "Valuation done",
   offer_received: "Written offer received",
-  date_agreed: "Repayment date agreed with the lender",
+  date_proposed: "Repayment date proposed to the lender",
 };
 
 export const isRoute = (v: unknown): v is RepaymentRoute => typeof v === "string" && Object.hasOwn(ROUTES, v);

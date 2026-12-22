@@ -43,25 +43,25 @@ export async function Repayment({ supabase, dealId, me }: { supabase: ServerSupa
           <dl className="flex flex-wrap gap-x-10 gap-y-3" data-testid="due-dates">
             <div>
               <dt className="text-ink-500">{due.extended ? "Original due date" : "Due date"}</dt>
-              <dd className="mt-0.5 font-semibold text-ink-900">{due.original ? formatDate(due.original) : "The two of you recorded different dates"}</dd>
+              <dd className="mt-0.5 font-semibold text-ink-900">{due.original ? formatDate(due.original) : "You have not both recorded the same terms"}</dd>
             </div>
             {due.extended && (
               <div>
-                <dt className="text-ink-500">New date, agreed by both</dt>
+                <dt className="text-ink-500">Later date, accepted here by the lender</dt>
                 <dd className="mt-0.5 font-semibold text-ink-900">{formatDate(due.now)}</dd>
               </div>
             )}
           </dl>
-          {due.extended && <p className="text-ink-700">The original date stays on this record, and the operator&rsquo;s track record still counts from it.</p>}
+          {due.extended && <p className="text-ink-700">The original date stays on this record, and the operator&rsquo;s track record still counts from it. {NOT_THE_AGREEMENT}</p>}
 
           <section aria-labelledby="plan-heading">
             <h3 id="plan-heading" className="font-semibold text-ink-900">
-              How it will be repaid
+              How the operator plans to repay
             </h3>
             {plan ? (
               <>
                 <p className="mt-1 text-ink-700">
-                  <span className="font-semibold text-ink-900">{ROUTES[plan.route].label}</span>. {plan.done} of {plan.steps.length} {plan.steps.length === 1 ? "step" : "steps"} ticked. Self-reported by the operator, not checked by us.
+                  <span className="font-semibold text-ink-900">{ROUTES[plan.route].label}</span>. {plan.done} of {plan.steps.length} {plan.steps.length === 1 ? "step" : "steps"} ticked. Self-reported by the operator, not checked by us. A plan is not a promise of repayment.
                 </p>
                 <ul className="mt-3 grid gap-2" aria-label="Repayment steps">
                   {plan.steps.map((s) => (

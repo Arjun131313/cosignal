@@ -70,8 +70,8 @@ export function attentionItems(
       items.push({ kind: "plan", dealId: r.deal_id, title: r.title, detail: "Tell the lender how you will repay this loan.", rank: RANK.plan });
     }
     if (r.outcome === "overdue") {
-      const agreed = due.extended && daysUntil(due.now!, today) >= 0 ? `. You both agreed a new date, ${formatDate(due.now)}` : "";
-      items.push({ kind: "overdue", dealId: r.deal_id, title: r.title, detail: `Repayment was due ${-daysUntil(r.due_on, today)} days ago and is not confirmed by both${agreed}`, rank: RANK.overdue });
+      const agreed = due.extended && daysUntil(due.now!, today) >= 0 ? `. The lender accepted a later date here, ${formatDate(due.now)}. The original date still counts` : "";
+      items.push({ kind: "overdue", dealId: r.deal_id, title: r.title, detail: `Repayment was due ${-daysUntil(r.due_on, today)} ${daysUntil(r.due_on, today) === -1 ? "day" : "days"} ago and is not confirmed by both${agreed}`, rank: RANK.overdue });
     } else if (r.outcome === "outstanding") {
       const days = daysUntil(r.due_on, today);
       if (days >= 0 && days <= 30) {
