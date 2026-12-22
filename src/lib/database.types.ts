@@ -361,6 +361,9 @@ export type RepaymentRoute = "sale" | "refinance" | "own_funds";
 export type RepaymentStep = "agent_instructed" | "offer_accepted" | "solicitor_instructed" | "contracts_exchanged" | "completion_booked" | "application_sent" | "valuation_booked" | "valuation_done" | "offer_received" | "date_proposed";
 export type RepaymentPlanEventRow = { id: number; deal_id: string; kind: "route" | "done" | "undone"; value: string; created_at: string };
 export type LoanExtensionRow = { id: string; deal_id: string; was_due_on: string; new_due_on: string; reason: string; removed_at: string | null; asked_at: string; answer: "accepted" | "refused" | "withdrawn" | null; answered_at: string | null };
+// ---- An investor's own notes (20261223000420): only they can read them ----
+export type LenderLoanNameRow = { deal_id: string; lender_id: string; operator_name: string };
+export type LenderReceiptRow = { id: string; deal_id: string; lender_id: string; received_on: string; capital_pence: number; interest_pence: number; created_at: string };
 // ---- Past loans (20261223000110) ----
 export type PastLoanOutcome = "repaid" | "not_repaid" | "not_recognised";
 export type PastLoanState = "self_reported" | "both" | "differ" | "review" | "reviewed";
@@ -584,6 +587,8 @@ export type Database = {
       property_updates: Table<PropertyUpdateRow, never, never>;
       property_update_loans: Table<PropertyUpdateLoanRow, never, never>;
       repayment_plan_events: Table<RepaymentPlanEventRow, never, never>;
+      lender_loan_names: Table<LenderLoanNameRow, never, never>;
+      lender_receipts: Table<LenderReceiptRow, never, never>;
       loan_extensions: Table<LoanExtensionRow, never, never>;
       property_photos: Table<PropertyPhotoRow, never, never>;
       investor_profiles: Table<InvestorProfileRow, never, never>;
@@ -691,6 +696,9 @@ export type Database = {
       withdraw_extension: { Args: { p_extension_id: string }; Returns: undefined };
       answer_extension: { Args: { p_extension_id: string; p_accept: boolean }; Returns: undefined };
       report_extension: { Args: { p_extension_id: string; p_reason: string }; Returns: undefined };
+      name_my_operator: { Args: { p_deal_id: string; p_name: string }; Returns: undefined };
+      add_lender_receipt: { Args: { p_deal_id: string; p_received_on: string; p_capital_pence: number; p_interest_pence: number }; Returns: string };
+      remove_lender_receipt: { Args: { p_receipt_id: string }; Returns: undefined };
       report_loan_message: { Args: { p_message_id: number; p_reason: string }; Returns: undefined };
       make_two_step_backup_codes: { Args: Record<string, never>; Returns: string[] };
       two_step_backup_codes_left: { Args: Record<string, never>; Returns: number };

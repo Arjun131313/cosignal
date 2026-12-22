@@ -56,6 +56,7 @@ async function Content() {
                   "Your name, country, town, bio, email address, password, two-step sign-in and backup codes.",
                   "Questions you sent our staff, and the answers.",
                   "Your company link, business details, check results, preferences, answers about yourself as an investor, notifications, track record links and any loan invitation still waiting for you.",
+                  "Your private list of payments received and your notes of who you lent to.",
                   "Your past projects and their photos.",
                   "The names and towns of your properties, and the lists of loans on them.",
                   "Past loans you added for a lender who has not answered any of them, and your private notes of who each lender is.",

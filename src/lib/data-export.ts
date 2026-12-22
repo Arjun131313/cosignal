@@ -18,6 +18,8 @@ export const EXPORT_SECTIONS: readonly [key: string, heading: string][] = [
   ["budget_figures_and_photos", "Budget figures and photos sent with loan updates"],
   ["repayment_plans", "Repayment plans on your loans"],
   ["requests_for_more_time", "Requests for more time on your loans"],
+  ["payments_received", "Payments you noted as received"],
+  ["who_you_lent_to", "Your notes of who you lent to"],
   ["loan_invitations_waiting", "Loans waiting for you to join"],
   ["accounts_opened_by_your_invitations", "When people opened accounts with your loan invitations"],
   ["track_record_links", "Track record links you made"],
