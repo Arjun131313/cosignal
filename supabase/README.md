@@ -30,6 +30,9 @@ nothing here has been sent to any hosted service yet.
   whether their phone number has been verified.
 - **member_roles** – what someone does on Cosignal: *investor*, *operator* or
   *builder*. A person can hold more than one and can add or remove their own.
+- **name_changes** – names a member used while they had a loan record. Only the
+  other side of that loan can see them. Deleted when the account closes. Before
+  switching on a deletion period for loan records, decide when these go too.
 - **staff_roles** – Cosignal staff: *admin* or *reviewer*. Only our own server
   code can grant these. A staff login can never also be a member, and a member
   can never also be staff.

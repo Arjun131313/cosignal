@@ -1,3 +1,4 @@
+import { BETA_NOTE } from "@/lib/proposition";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PublicHero, PublicPage } from "@/components/site-chrome";
@@ -22,14 +23,14 @@ export default function DemoPage() {
         <DemoRecord />
         <div className="mt-10 flex flex-col gap-4 border-t border-line pt-8 sm:flex-row sm:items-center sm:justify-between">
           <p className="max-w-xl text-ink-700">
-            Real records work the same way, except each side signs in separately, and every entry is kept for good. We never hold or move money.
+            Real records work the same way, except each side signs in separately, and neither side can delete an entry. We never hold or move money. {BETA_NOTE}
           </p>
           <div className="flex flex-wrap gap-3">
             <Link href="/sample-profile" className={buttonClass("secondary")}>
               See a sample track record
             </Link>
             <Link href="/sign-up" className={buttonClass("primary")}>
-              Create an account
+              Join with an invitation
             </Link>
           </div>
         </div>

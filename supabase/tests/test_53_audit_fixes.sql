@@ -75,4 +75,4 @@ select tests.ok((select outcome from public.my_track_record() where deal_id = cu
 reset role;
 select tests.throws('delete from public.name_changes', 'the history cannot be deleted', '42501');
 select public.close_account(current_setting('t.op')::uuid);
-select tests.ok((select count(*) from public.name_changes) = 0, 'closing removes it, and "Former member" is not recorded');
+select tests.ok((select count(*) from public.name_changes where user_id = current_setting('t.op')::uuid) = 0, 'closing removes it, and "Former member" is not recorded');

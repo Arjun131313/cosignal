@@ -405,6 +405,37 @@ export type DealReviewRow = {
   reply_removed_at: string | null;
 };
 export type OperatorReviewRow = { id: string; rating: number; body: string; written_at: string; wording_removed: boolean; reply: string | null; reply_removed: boolean };
+export type HelpKind = "loan" | "account" | "complaint";
+/** One question or complaint to staff. Members read their own; answered_by is not readable. */
+export type HelpRequestRow = { id: string; user_id: string | null; kind: HelpKind; deal_id: string | null; body: string; created_at: string; answer: string | null; answered_at: string | null };
+export type HelpQueueRow = Pick<HelpRequestRow, "id" | "kind" | "body" | "created_at" | "deal_id" | "answer" | "answered_at"> & { member_id: string | null; member_name: string | null; deal_title: string | null };
+export type FoundMemberRow = { id: string; full_name: string | null; email: string; roles: MemberRole[]; suspended: boolean; closed: boolean };
+export type StaffMember = {
+  id: string;
+  name: string | null;
+  email: string;
+  country: string | null;
+  town: string | null;
+  joined_at: string;
+  closed: boolean;
+  two_step: boolean;
+  roles: MemberRole[];
+  companies: { name: string; number: string; status: string | null }[];
+  suspensions: { reason: string; suspended_at: string; lifted_at: string | null; lift_reason: string | null }[];
+  loans: { id: string; title: string; side: DealParty }[];
+};
+export type DisputedLoanRow = { deal_id: string; title: string; operator_name: string | null; investor_name: string | null; steps: number; last_disputed_at: string; help_open: boolean };
+export type StaffLoan = {
+  title: string;
+  accepted_at: string;
+  under_review: boolean;
+  operator: { id: string; name: string | null };
+  investor: { id: string; name: string | null };
+  terms: Pick<DealTermsRow, "party" | "amount_pounds" | "rate_pct" | "term_months" | "start_on" | "created_at">[];
+  milestones: { id: string; pos: number; title: string; status: MilestoneStatus }[];
+  events: Pick<MilestoneEventRow, "id" | "milestone_id" | "party" | "kind" | "note" | "created_at">[];
+  updates: Pick<DealUpdateRow, "percent_done" | "delay_months" | "body" | "created_at">[];
+};
 export type NotificationRow = { id: number; user_id: string; kind: string; target_id: string | null; created_at: string; read_at: string | null };
 export type FeatureAccessRow = { listings: boolean; introductions: boolean; sandbox: boolean };
 
@@ -493,6 +524,7 @@ export type Database = {
       listing_files: Table<ListingFileRow, never, never>;
       deal_updates: Table<DealUpdateRow, never, never>;
       deal_reviews: Table<DealReviewRow, never, never>;
+      help_requests: Table<HelpRequestRow, never, never>;
       // Written through functions only.
       operator_businesses: Table<OperatorBusinessRow, never, never>;
       past_projects: Table<PastProjectRow, never, never>;
@@ -578,6 +610,20 @@ export type Database = {
       operator_reviews: { Args: { p_operator_id: string }; Returns: OperatorReviewRow[] };
       report_update_or_review: { Args: { p_kind: "update" | "review"; p_id: string; p_reason: string }; Returns: undefined };
       report_loan_message: { Args: { p_message_id: number; p_reason: string }; Returns: undefined };
+      make_two_step_backup_codes: { Args: Record<string, never>; Returns: string[] };
+      two_step_backup_codes_left: { Args: Record<string, never>; Returns: number };
+      use_two_step_backup_code: { Args: { p_code: string }; Returns: "ok" | "wrong" | "too_many" };
+      my_suspension: { Args: Record<string, never>; Returns: string | null };
+      ask_for_help: { Args: { p_kind: HelpKind; p_body: string; p_deal_id?: string | null }; Returns: string };
+      answer_help_request: { Args: { p_id: string; p_answer: string }; Returns: undefined };
+      help_queue: { Args: Record<string, never>; Returns: HelpQueueRow[] };
+      staff_find_members: { Args: { p_query: string }; Returns: FoundMemberRow[] };
+      staff_member: { Args: { p_user: string }; Returns: StaffMember };
+      suspend_member: { Args: { p_user: string; p_reason: string }; Returns: undefined };
+      lift_suspension: { Args: { p_user: string; p_reason: string }; Returns: undefined };
+      allow_two_step_reset: { Args: { p_user: string; p_reason: string }; Returns: undefined };
+      staff_disputed_loans: { Args: Record<string, never>; Returns: DisputedLoanRow[] };
+      staff_loan: { Args: { p_deal_id: string }; Returns: StaffLoan };
       mark_notifications_read: { Args: Record<string, never>; Returns: undefined };
       export_my_data: { Args: Record<string, never>; Returns: { [section: string]: Json | undefined } };
       closing_summary: { Args: Record<string, never>; Returns: ClosingSummaryRow[] };

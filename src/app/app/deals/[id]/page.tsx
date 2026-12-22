@@ -199,6 +199,13 @@ async function Content({ params, searchParams }: PageProps<"/app/deals/[id]">) {
         <Card>
           <SectionTitle>History</SectionTitle>
           <p className="mb-3 text-xs text-ink-500">Neither of you, nor our staff, can edit or delete anything in this history. Earlier names go only when that person closes their account. Our staff can see loan records and their history to help with disputes. They see a message only if one of you reports it.</p>
+          {isActive && (
+            <p className="mb-3 text-sm">
+              <Link href={`/app/help?loan=${id}`} className="underline underline-offset-4">
+                Ask our staff for help with this loan
+              </Link>
+            </p>
+          )}
           {events.length || terms.length || names.length ? (
             <ol className="grid gap-3 text-sm" aria-label="History">
               {[

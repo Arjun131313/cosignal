@@ -24,7 +24,7 @@ const POINTS = [
   {
     icon: ScrollText,
     t: "A permanent history",
-    d: "Every confirmation, delay and dispute is kept, with who said it and when. Nobody can edit or delete it, including us.",
+    d: "Every confirmation, delay and dispute is kept, with who said it and when. Neither side can edit or delete an entry.",
   },
   {
     icon: EyeOff,
@@ -38,7 +38,7 @@ export default function ForInvestorsPage() {
     <PublicPage>
       <AudienceHero
         title="Find property operators and check their records."
-        primary={{ href: "/sign-up", label: "Create a free account" }}
+        primary={{ href: "/sign-up", label: "Join with an invitation" }}
         secondary={{ href: "/marketplace", label: "Explore the marketplace" }}
         photo="living-window"
         proof={

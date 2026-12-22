@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Check, FlaskConical } from "lucide-react";
+import { Check, FlaskConical, Plus } from "lucide-react";
 import { FOUNDING_PLACES, PLANS } from "@/lib/pricing";
+import { BETA_NOTE } from "@/lib/proposition";
 import { PublicHero, PublicPage } from "@/components/site-chrome";
 import { cx } from "@/components/ui";
 
@@ -37,6 +38,9 @@ const FAQ = [
   },
 ];
 
+const NOW = PLANS.filter((p) => p.available === "now");
+const LATER = PLANS.filter((p) => p.available === "later");
+
 export default function PricingPage() {
   return (
     <PublicPage>
@@ -48,14 +52,14 @@ export default function PricingPage() {
         <h2 id="plans" className="sr-only">
           Plans
         </h2>
-        <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-5">
-          {PLANS.map((p) => {
+        <div className="grid gap-5 md:max-w-4xl md:grid-cols-2">
+          {NOW.map((p) => {
             const founding = p.id === "founding";
             return (
               <article key={p.id} className={cx("relative flex flex-col rounded-[var(--radius-card)] border bg-white p-6", founding ? "border-ink-900 shadow-[var(--shadow-lift)] ring-1 ring-ink-900" : "border-line")}>
                 {founding && <p className="absolute -top-3 left-6 rounded-md bg-brick-600 px-2.5 py-1 text-xs font-semibold text-white">First {FOUNDING_PLACES} only</p>}
                 <h3 className="text-lg font-semibold text-ink-900">{p.name}</h3>
-                <p className="mt-1 text-sm xl:min-h-[5rem] text-ink-700">{p.who}</p>
+                <p className="mt-1 text-sm text-ink-700">{p.who}</p>
                 <p className="mt-4 font-display text-[2.4rem] leading-none text-ink-900" data-testid={`price-${p.id}`}>
                   {p.monthlyPounds === 0 ? "Free" : `£${p.monthlyPounds}`}
                   {p.monthlyPounds > 0 && <span className="ml-1 text-base font-normal text-ink-500">a month</span>}
@@ -78,17 +82,46 @@ export default function PricingPage() {
                 </ul>
                 <div className="mt-auto pt-8">
                   <Link
-                    href={p.available === "now" ? "/sign-up" : "/marketplace"}
+                    href="/sign-up"
                     className={cx("inline-flex h-10 w-full items-center justify-center whitespace-nowrap rounded-md text-sm font-semibold", founding ? "bg-ink-900 text-white hover:bg-ink-800" : "ring-1 ring-inset ring-ink-200 hover:ring-ink-400")}
                   >
-                    {p.id === "investor" ? "Create a free account" : founding ? "Join as an operator" : "Try the demonstration"}
+                    Join with an invitation
                   </Link>
                 </div>
               </article>
             );
           })}
         </div>
-        <p className="mt-4 text-sm text-ink-600">Standard, Professional and Business open once the {FOUNDING_PLACES} founding places are taken. Founding members keep £40.</p>
+        <p className="mt-4 text-sm text-ink-600">{BETA_NOTE} Lending to property projects puts your capital at risk.</p>
+
+        <div className="mt-10 border-t border-line pt-6 md:max-w-4xl">
+          <h3 className="font-semibold text-ink-900">Prices after the {FOUNDING_PLACES} founding places are taken</h3>
+          <p className="mt-1 text-sm text-ink-600">Not open yet. Founding members keep £40.</p>
+          <div className="mt-4 divide-y divide-line border-y border-line">
+            {LATER.map((p) => (
+              <details key={p.id} className="group">
+                <summary className="flex cursor-pointer list-none items-center gap-4 py-4 [&::-webkit-details-marker]:hidden">
+                  <span className="min-w-0 flex-1">
+                    <span className="font-semibold text-ink-900">{p.name}</span>
+                    <span className="block text-sm text-ink-600">{p.who}</span>
+                  </span>
+                  <span className="num whitespace-nowrap font-semibold text-ink-900" data-testid={`price-${p.id}`}>
+                    £{p.monthlyPounds} <span className="text-sm font-normal text-ink-600">a month</span>
+                  </span>
+                  <Plus size={18} aria-hidden="true" className="shrink-0 text-ink-500 transition-transform duration-200 group-open:rotate-45" />
+                </summary>
+                <ul className="space-y-2 pb-5 text-sm text-ink-700">
+                  {p.features.map((f) => (
+                    <li key={f} className="flex gap-2">
+                      <span aria-hidden="true" className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-ink-400" />
+                      {f}
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            ))}
+          </div>
+        </div>
       </section>
 
       <section aria-labelledby="faq" className="wrap py-16">

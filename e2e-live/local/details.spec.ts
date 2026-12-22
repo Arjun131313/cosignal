@@ -151,7 +151,7 @@ test("a member writes to us and staff answer; a visitor is asked to sign in", as
   await expect(outsider.getByText(/^Sent\./)).toBeVisible();
 
   await staff.goto("/admin");
-  await expect(staff.getByRole("link", { name: /Messages to us \(\d+ to answer\)/ })).toBeVisible();
+  await expect(staff.getByRole("link", { name: /Contact form messages \(\d+ to answer\)/ })).toBeVisible();
   await staff.goto("/admin/messages");
   await noA11yProblems(staff);
   const card = staff.getByText("I have a new phone (fictional).").locator("xpath=..");

@@ -149,11 +149,48 @@ test("pricing shows free capital investors, £40 founding operators and no commi
   await expect(page.getByTestId("price-professional")).toContainText("£99");
   await expect(page.getByTestId("price-business")).toContainText("£149");
   await expect(page.getByText("Do you take a cut of the money raised?")).toBeVisible();
+  // Only the two plans that can be joined today have a button.
+  await expect(page.getByRole("main").getByRole("link", { name: "Join with an invitation" })).toHaveCount(2);
+});
+
+test("every way in says an invitation is needed before sign-up", async ({ page }) => {
+  for (const path of ["/for-operators", "/for-lenders", "/pricing", "/sign-up"]) {
+    await page.goto(path);
+    await expect(page.getByText("you need an invitation code").first()).toBeVisible();
+  }
+});
+
+test("the homepage points operators with lenders already to what works today", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("link", { name: "See what works for your own loans today" }).click();
+  await expect(page).toHaveURL(/\/for-operators#today$/);
+  await expect(page.getByRole("heading", { name: "What works today" })).toBeInViewport();
+});
+
+test("phones see six results first and can show the rest", async ({ page }) => {
+  await page.goto("/marketplace");
+  const cards = page.getByRole("region", { name: "Results" }).locator("li:visible").filter({ has: page.locator('a[href^="/marketplace/developments/"]') });
+  const small = (page.viewportSize()?.width ?? 1280) < 640;
+  await expect(cards).toHaveCount(small ? 6 : 17);
+  if (!small) return;
+  await expect(async () => {
+    await page.getByRole("button", { name: "Show all 17 developments" }).click();
+    await expect(cards).toHaveCount(17, { timeout: 1000 });
+  }).toPass();
+});
+
+test("a shared link carries a preview picture", async ({ page, request }) => {
+  await page.goto("/");
+  const image = await page.locator('meta[property="og:image"]').first().getAttribute("content");
+  expect(image).toContain("opengraph-image");
+  const res = await request.get(new URL(image!).pathname);
+  expect(res.ok()).toBe(true);
+  expect(res.headers()["content-type"]).toContain("image/png");
 });
 
 test("the sample profile separates confirmed from self-reported and shows its gaps", async ({ page }) => {
   await page.goto("/sample-profile");
-  await expect(page.getByText("Sample profile: fictional business, planned feature")).toBeVisible();
+  await expect(page.getByText("Sample profile: fictional business")).toBeVisible();
   await expect(page.getByRole("columnheader", { name: "Confirmed by both" }).first()).toBeVisible();
   await expect(page.getByRole("heading", { name: "What this record does not show" })).toBeVisible();
   await expect(page.getByText("3 of 22 loans were entered by the operator only")).toBeVisible();
@@ -305,4 +342,17 @@ test("development cards show security, smallest share and exit", async ({ page }
   await page.goto("/marketplace");
   const card = page.locator("article").first();
   for (const t of ["Security offered", "Smallest loan", "Exit", "Capital at risk"]) await expect(card).toContainText(t);
+});
+
+test("the homepage separates the operator checks we have built from the planned ones", async ({ page }) => {
+  await page.goto("/");
+  const list = (title: string) => page.locator("#checks div", { has: page.getByRole("heading", { name: title, exact: true }) }).last();
+  const built = list("Operators, from Companies House");
+  await expect(built).toContainText("Insolvency history");
+  await expect(built).toContainText("Tested with made-up companies so far");
+  for (const planned of ["Identity", "References", "Project evidence", "Repayment evidence", "Charges compared with recorded loans"]) {
+    await expect(built.getByText(planned, { exact: true })).toHaveCount(0);
+    await expect(list("Operators, planned").getByText(planned, { exact: true })).toBeVisible();
+  }
+  await expect(list("Operators, planned")).toContainText("We do not do these checks today");
 });

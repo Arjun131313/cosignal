@@ -34,6 +34,9 @@ import { cx } from "../ui";
 export type Tab = "developments" | "operators";
 export type View = "grid" | "list" | "map";
 
+/** How many results a phone shows before "Show all". */
+const PHONE_FIRST = 6;
+
 const NAMES = Object.fromEntries(OPERATORS.map((o) => [o.slug, o.company]));
 
 function toQuery(tab: Tab, view: View, sort: string, f: Filters): string {
@@ -58,6 +61,8 @@ export function MarketplaceExplorer({ initialTab, initialView, initialSort, init
   const [opSort, setOpSort] = useState<OperatorSort>(initialTab === "operators" && initialSort && initialSort in OPERATOR_SORTS ? (initialSort as OperatorSort) : "track-record");
   const [f, setF] = useState<Filters>(initialFilters);
   const [panel, setPanel] = useState(false);
+  // Phones start with the first few results. Larger screens always show them all.
+  const [allOnPhone, setAllOnPhone] = useState(false);
 
   // Links to this same page (the Operators menu item, the footer Map link, Back and
   // Forward) change only the address, not the page. When the address changes to
@@ -85,6 +90,7 @@ export function MarketplaceExplorer({ initialTab, initialView, initialSort, init
   const mapDevs = useMemo(() => (tab === "developments" ? devs : DEVELOPMENTS.filter((d) => ops.some((o) => o.slug === d.operatorSlug))), [tab, devs, ops]);
   const n = activeFilterCount(f);
   const count = tab === "developments" ? devs.length : ops.length;
+  const phoneHidden = (i: number) => (i >= PHONE_FIRST && !allOnPhone ? "max-sm:hidden" : undefined);
 
   useEffect(() => {
     const qs = toQuery(tab, view, tab === "developments" ? devSort : opSort, f);
@@ -324,19 +330,29 @@ export function MarketplaceExplorer({ initialTab, initialView, initialSort, init
           ) : tab === "developments" ? (
             <ul className={cx("grid gap-5", view === "grid" ? "grid-cols-1 sm:grid-cols-2 xl:grid-cols-3" : "grid-cols-1")}>
               {devs.map((d, i) => (
-                <li key={d.slug}>
+                <li key={d.slug} className={phoneHidden(i)}>
                   <DevelopmentCard d={d} layout={view === "list" ? "list" : "grid"} priority={i < 3} />
                 </li>
               ))}
             </ul>
           ) : (
             <ul className={cx("grid gap-5", view === "grid" ? "grid-cols-1 sm:grid-cols-2 xl:grid-cols-3" : "grid-cols-1")}>
-              {ops.map((o) => (
-                <li key={o.slug}>
+              {ops.map((o, i) => (
+                <li key={o.slug} className={phoneHidden(i)}>
                   <OperatorCard o={o} layout={view === "list" ? "list" : "grid"} />
                 </li>
               ))}
             </ul>
+          )}
+          {view !== "map" && count > PHONE_FIRST && (
+            <button
+              type="button"
+              aria-expanded={allOnPhone}
+              onClick={() => setAllOnPhone((x) => !x)}
+              className="mt-6 h-11 w-full rounded-lg bg-white text-sm font-semibold text-ink-900 ring-1 ring-inset ring-line hover:ring-ink-300 sm:hidden"
+            >
+              {allOnPhone ? `Show the first ${PHONE_FIRST} only` : `Show all ${count} ${tab}`}
+            </button>
           )}
         </section>
       </div>

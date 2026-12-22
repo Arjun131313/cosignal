@@ -152,6 +152,8 @@ export type FormState = {
   inviteCode?: string;
   /** Shown once after making a beta invitation; only its hash is stored. */
   betaCode?: string;
+  /** Shown once after making backup codes; only their hashes are stored. */
+  backupCodes?: string[];
   /** Shown once after creating a track record link; only its hash is stored. */
   shareToken?: string;
 };
