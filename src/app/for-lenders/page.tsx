@@ -72,7 +72,7 @@ export default function ForInvestorsPage() {
             { href: "/demo/investor", title: "The investor dashboard", text: "Loans, repayment dates, messages and documents in one place." },
             { href: "/marketplace/operators/fernhollow", title: "An operator's profile", text: "Repayments, a late one, reviews and what each check covered." },
             { href: "/marketplace", title: "The marketplace", text: "Filter by strategy, location, track record and checks." },
-            { href: "/demo/join", title: "The sign-up checks", text: "Try joining, with simulated identity and proof of funds." },
+            { href: "/demo/join", title: "The checks we plan to add", text: "Try joining, with simulated identity and proof of funds. We do not ask for either today." },
           ]}
         />
       </section>

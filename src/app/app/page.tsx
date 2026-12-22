@@ -1,14 +1,17 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { AlertTriangle, ArrowRight, CalendarClock, CheckCircle2, Circle, Clock, KeyRound, MailOpen, MessageSquare, Search, ShieldAlert } from "lucide-react";
+import { AlertTriangle, ArrowRight, CalendarClock, Clock, KeyRound, MailOpen, MessageSquare, Search, ShieldAlert } from "lucide-react";
 import type { MilestoneStateRow, RepaymentRow } from "@/lib/database.types";
 import { formatDate, formatPounds } from "@/lib/format";
 import { attentionItems, confirmedShare, previewText, upcomingRepayments, type AttentionKind } from "@/lib/member-dashboard";
 import { daysUntil, summarise } from "@/lib/repayments";
 import { requireMember } from "@/lib/session";
+import { START_PATH } from "@/lib/setup";
+import { loadSetup } from "@/lib/setup-facts";
 import { Kpi, KpiStrip, Panel } from "@/components/market/dashboard";
 import { RECORD_ONLY_NOTE } from "@/components/deal-ui";
+import { SetupSteps } from "@/components/setup-steps";
 import { PageSkeleton, buttonClass, cx } from "@/components/ui";
 
 export const metadata: Metadata = { title: "Dashboard" };
@@ -28,10 +31,8 @@ async function Dashboard() {
   const keeps = isOperator || ctx.roles.includes("investor");
   const today = new Date().toISOString().slice(0, 10);
 
-  const [{ data: companyCheck }, { data: dealRows }, { data: repaymentRows }] = await Promise.all([
-    isOperator
-      ? supabase.from("verification_checks").select("status, checked_at").eq("user_id", ctx.userId).eq("kind", "company").order("checked_at", { ascending: false }).limit(1).maybeSingle()
-      : Promise.resolve({ data: null }),
+  const [setup, { data: dealRows }, { data: repaymentRows }] = await Promise.all([
+    loadSetup(),
     keeps ? supabase.from("my_deals").select("*").order("created_at", { ascending: false }) : Promise.resolve({ data: [] }),
     keeps ? supabase.rpc("my_repayments") : Promise.resolve({ data: [] as RepaymentRow[] }),
   ]);
@@ -62,25 +63,21 @@ async function Dashboard() {
   const upcoming = upcomingRepayments(repayments);
   const keysNeeded = attention.filter((a) => a.kind === "confirm").length;
 
-  const steps = [
-    { done: ctx.roles.length > 0, label: "Choose your roles", href: "/app/onboarding" },
-    { done: Boolean(ctx.fullName), label: "Complete your profile", href: "/app/profile" },
-    { done: ctx.currentLevel === "aal2", label: isOperator ? "Set up two-step sign-in (required for operators)" : "Set up two-step sign-in (recommended)", href: "/app/account/security" },
-    ...(isOperator ? [{ done: Boolean(companyCheck), label: "Check your company on Companies House", href: "/app/company" }] : []),
-  ];
-  const setupLeft = steps.filter((s) => !s.done).length;
+  const left = setup?.progress.left ?? 0;
+  // Before the first loan there is nothing to report, so the steps stand alone instead of a page of empty panels.
+  const started = keeps && deals.length > 0;
   const first = ctx.fullName ? ctx.fullName.split(" ")[0] : null;
 
   return (
     <div className="space-y-6">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="font-display text-[1.75rem] leading-tight text-ink-900">{first ? `Welcome back, ${first}` : "Welcome"}</h1>
+          <h1 className="font-display text-[1.75rem] leading-tight text-ink-900">{`Welcome${deals.length ? " back" : ""}${first ? `, ${first}` : ""}`}</h1>
           <p className="mt-1 text-sm text-ink-600">
-            {attention.length ? `${attention.length} ${attention.length === 1 ? "thing needs" : "things need"} your attention.` : keeps ? "Nothing needs your attention right now." : "Finish setting up to start keeping loan records."}
+            {attention.length ? `${attention.length} ${attention.length === 1 ? "thing needs" : "things need"} your attention.` : left ? "Finish getting set up below." : keeps ? "Nothing needs your attention right now." : "There is nothing for you to do here yet."}
           </p>
         </div>
-        {keeps && (
+        {keeps && (started || !left) && (
           <div className="flex flex-wrap gap-2">
             <Link href="/app/deals/join" className={buttonClass("secondary")}>
               Join with a code
@@ -92,7 +89,22 @@ async function Dashboard() {
         )}
       </header>
 
-      {keeps && (
+      {setup && left > 0 && (
+        <Panel
+          id="setup"
+          title="Getting started"
+          sub={`${setup.progress.done} of ${setup.progress.needed} done.`}
+          action={
+            <Link href={START_PATH} className="text-sm text-ink-700 underline">
+              What we ask for, and what we do not
+            </Link>
+          }
+        >
+          <SetupSteps steps={setup.steps.filter((x) => !x.optional)} nextKey={setup.progress.next?.key} label="Your steps" />
+        </Panel>
+      )}
+
+      {started && (
         <KpiStrip label="Overview">
           <Kpi label="Open loans" value={String(summary.openLoans)} note={summary.openLoans ? formatPounds(summary.openPounds) : "None yet"} />
           <Kpi label="Due in the next 90 days" value={String(summary.dueWithin90Days)} note={summary.dueWithin90Days ? formatPounds(summary.dueWithin90DaysPounds) : "Nothing due"} />
@@ -106,9 +118,8 @@ async function Dashboard() {
         </KpiStrip>
       )}
 
-      <div className="grid gap-6 xl:grid-cols-[1.5fr_1fr]">
-        <div className="space-y-6">
-          {keeps && (
+      <div className={cx("grid gap-6", started && "xl:grid-cols-[1.5fr_1fr]")}>
+        {started && <div className="space-y-6">
             <Panel id="attention" title="Needs your attention" sub="Ordered by urgency. Every status comes from what both sides recorded." action={<Link href="/app/deals" className="text-sm text-ink-700 underline">All loan records</Link>}>
               {attention.length ? (
                 <ul className="divide-y divide-line">
@@ -139,9 +150,7 @@ async function Dashboard() {
                 </p>
               )}
             </Panel>
-          )}
 
-          {keeps && (
             <Panel
               id="repayments"
               title="Upcoming repayments"
@@ -181,30 +190,10 @@ async function Dashboard() {
                 <p className="rounded-lg bg-paper px-4 py-6 text-center text-sm text-ink-600">No open repayments.</p>
               )}
             </Panel>
-          )}
-        </div>
+        </div>}
 
         <div className="space-y-6">
-          {setupLeft > 0 && (
-            <Panel id="setup" title="Getting set up" sub={`${steps.length - setupLeft} of ${steps.length} done`}>
-              <ul className="grid gap-2">
-                {steps.map((s) => (
-                  <li key={s.label} className="flex items-center justify-between gap-3 rounded-lg bg-paper px-3 py-2.5 text-sm">
-                    <span className="flex items-center gap-2">
-                      {s.done ? <CheckCircle2 size={16} className="text-signal-600" aria-hidden="true" /> : <Circle size={16} className="text-ink-400" aria-hidden="true" />}
-                      {s.label}
-                      <span className="sr-only">{s.done ? "(done)" : "(to do)"}</span>
-                    </span>
-                    <Link href={s.href} className="text-ink-700 underline">
-                      {s.done ? "Review" : "Start"}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </Panel>
-          )}
-
-          {keeps && (
+          {started && (
             <Panel id="messages" title="Latest messages" sub="From the other side of your loans. Staff see a message only if one of you reports it.">
               {messageRows?.length ? (
                 <ul className="grid gap-2">

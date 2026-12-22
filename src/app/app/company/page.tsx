@@ -4,6 +4,7 @@ import { companiesHouseMode } from "@/lib/companies-house/client";
 import { requireMember } from "@/lib/session";
 import { CompanyResult } from "@/components/company-result";
 import { Card, Notice, PageHeader, PageSkeleton } from "@/components/ui";
+import { NextSetupStep } from "@/components/setup-steps";
 import { CompanyCheckForm } from "./form";
 
 export const metadata: Metadata = { title: "Company check" };
@@ -27,6 +28,7 @@ async function Content() {
       <Card>
         <CompanyCheckForm fixtureMode={fixtureMode} />
       </Card>
+      <NextSetupStep after="company" />
       {company ? <CompanyResult company={company} officers={officers ?? []} /> : <p className="text-sm text-ink-500">No company checked yet.</p>}
     </div>
   );

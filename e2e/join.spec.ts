@@ -49,7 +49,8 @@ test("a capital investor completes every sign-up check in the demonstration", as
   await noAxeIssues(page);
   await cont(page).click();
 
-  // Identity (simulated)
+  // Identity (simulated), marked as planned so nobody looks for an upload today.
+  await expect(page.getByTestId("today-note")).toContainText("We do not ask for photo ID today");
   await expect(page.getByRole("heading", { name: "Identity" })).toBeVisible();
   await page.getByRole("button", { name: "Run identity check (simulated)" }).click();
   await expect(page.getByTestId("identity-result")).toHaveText("Identity matched (simulated).");
@@ -57,6 +58,7 @@ test("a capital investor completes every sign-up check in the demonstration", as
 
   // Proof of funds (simulated): evidence below the declared range needs attention.
   await expect(page.getByRole("heading", { name: "Proof of funds" })).toBeVisible();
+  await expect(page.getByTestId("today-note")).toContainText("We do not ask for bank statements today");
   await page.getByLabel("Funds the provider would see evidence for").selectOption("10-50");
   await page.getByRole("button", { name: "Send to provider (simulated)" }).click();
   await cont(page).click();
@@ -140,7 +142,8 @@ test("an operator completes the checks, and a troubled company goes to staff rev
 
 test("the sign-up checks demo is linked from the sign-up page and the footer", async ({ page }) => {
   await page.goto("/sign-up");
-  await expect(page.getByRole("link", { name: "See the checks in the demonstration" })).toHaveAttribute("href", "/demo/join");
+  await expect(page.getByText("We do not ask for passports, bank statements or card details.")).toBeVisible();
+  await expect(page.getByRole("link", { name: "see how they would work" })).toHaveAttribute("href", "/demo/join");
   await page.goto("/");
   await expect(page.getByRole("contentinfo").getByRole("link", { name: "Sign-up checks" })).toHaveAttribute("href", "/demo/join");
 });

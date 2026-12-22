@@ -54,7 +54,7 @@ export async function signUpAction(_prev: FormState, formData: FormData): Promis
     password: parsed.data.password,
     options: {
       data: { full_name: parsed.data.fullName, invite_code: parsed.data.inviteCode },
-      emailRedirectTo: `${await origin()}/auth/confirm?next=${encodeURIComponent("/app/onboarding")}`,
+      emailRedirectTo: `${await origin()}/auth/confirm?next=${encodeURIComponent("/app/start")}`,
     },
   });
   if (error) {
@@ -62,7 +62,7 @@ export async function signUpAction(_prev: FormState, formData: FormData): Promis
     if (error.code === "weak_password") return { ok: false, message: "Choose a stronger password.", fieldErrors: { password: [error.message] }, values };
     return { ok: false, message: "We could not create your account just now. Please try again in a few minutes.", values };
   }
-  return { ok: true, message: "Check your email. We have sent a link to confirm your address. The link works once." };
+  return { ok: true, message: "Check your email", values: { email: parsed.data.email } };
 }
 
 export async function signInAction(_prev: FormState, formData: FormData): Promise<FormState> {

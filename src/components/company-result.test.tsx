@@ -15,7 +15,7 @@ describe("CompanyResult", () => {
     render(<CompanyResult company={company} officers={officers} />);
     expect(screen.getByText(/fictional test data \(not Companies House\) on 3 March 2027 at 10:00/)).toBeInTheDocument();
     expect(screen.getByText(/Not an audit of the business/)).toBeInTheDocument();
-    expect(screen.getByText("Possible match, awaiting staff review")).toBeInTheDocument();
+    expect(screen.getByText("Possible match, to be reviewed by staff")).toBeInTheDocument();
   });
   it("shows insolvency and overdue accounts plainly", () => {
     const { company, officers } = rows("ZZ000003", "Someone Else");

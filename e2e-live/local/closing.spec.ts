@@ -18,7 +18,7 @@ let fileLink = "";
 
 const emailOf = async (page: Page) => {
   await page.goto("/app/profile");
-  return (await page.getByText(/^Phone number:/).innerText()).match(/Email: (\S+@example\.test)/)![1];
+  return (await page.getByText(/^Email: /).innerText()).match(/Email: (\S+@example\.test)/)![1];
 };
 /** Whether the sign-in service still holds this email address. */
 const loginExists = async (email: string) => ((await api("/auth/v1/admin/users?per_page=1000", undefined, "GET")).users as { email: string }[]).some((u) => u.email === email);

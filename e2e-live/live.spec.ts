@@ -77,7 +77,7 @@ test("investor: sign in, choose role, edit profile, blocked from admin", async (
   await page.getByRole("checkbox").first().waitFor();
   await page.locator("input[name=roles][value=investor]").check();
   await page.getByRole("button", { name: "Save and continue" }).click();
-  await expect(page).toHaveURL(/\/app(\?.*)?$/);
+  await expect(page).toHaveURL(/\/app\/start$/);
   await page.goto("/app/profile");
   await page.getByLabel("Town or city").fill("Leeds");
   await page.getByRole("button", { name: "Save profile" }).click();

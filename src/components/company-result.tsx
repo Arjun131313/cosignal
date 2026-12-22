@@ -37,12 +37,12 @@ export function CompanyResult({ company, officers }: { company: CompanyRow; offi
       />
       <ScopedBadge
         ok={match ? "warn" : false}
-        title={match ? "Possible match, awaiting staff review" : "No active director matched your name"}
+        title={match ? "Possible match, to be reviewed by staff" : "No active director matched your name"}
         detail={
           match ? (
-            <>Your profile name looks like active {match.officer_role.replace(/-/g, " ")} &ldquo;{match.name}&rdquo;. Staff review of matches starts in the next stage.</>
+            <>Your profile name looks like active {match.officer_role.replace(/-/g, " ")} &ldquo;{match.name}&rdquo;. Staff look at this when you send a listing for checks. There is nothing for you to do now.</>
           ) : (
-            <>We compared your profile name with the active directors listed. Check your profile name matches your ID, or contact us if you act through another company.</>
+            <>We compared your profile name with the active directors listed. If your profile name is wrong, correct it and run the check again.</>
           )
         }
         limit="Name matching is approximate and does not prove identity or authority to act for the company."

@@ -1,0 +1,133 @@
+import type { ListingStatus, DealStatus, MemberRole } from "./database.types";
+
+/**
+ * What a new member does after signing up, and what they need for it. One list
+ * for the "Getting started" page and the dashboard, so the two always agree.
+ * Pure: the facts are read in setup-facts.ts.
+ */
+
+export type SetupFacts = {
+  roles: readonly MemberRole[];
+  twoStepOn: boolean;
+  country: string | null;
+  location: string | null;
+  bio: string | null;
+  companyChecked: boolean;
+  dealStatuses: readonly DealStatus[];
+  listingStatuses: readonly ListingStatus[];
+  preferencesSaved: boolean;
+};
+
+export type SetupStep = {
+  key: "two-step" | "company" | "profile" | "loan" | "listing" | "preferences";
+  title: string;
+  why: string;
+  /** What to have to hand before starting. */
+  need: string;
+  href: string;
+  action: string;
+  done: boolean;
+  optional: boolean;
+};
+
+export const START_PATH = "/app/start";
+
+/** The honest answer to "what do I upload?", for each side. */
+export const UPLOADS = {
+  investor: "Nothing. You do not upload any documents.",
+  operator: "Nothing to get started. If you write a listing, you can add PDFs about the property, such as a valuation or planning papers.",
+  builder: "Nothing. You do not upload any documents.",
+} satisfies Record<MemberRole, string>;
+
+export const NOT_ASKED = ["Passport or driving licence", "Bank statements or proof of funds", "Bank account or card details"] as const;
+
+export const NOT_ASKED_NOTE =
+  "Identity and proof of funds checks are planned. If we add them, a specialist provider will run them and we will tell you first. Please do not send us these documents.";
+
+const filled = (v: string | null) => Boolean(v?.trim());
+
+export function setupSteps(f: SetupFacts): SetupStep[] {
+  const operator = f.roles.includes("operator");
+  const investor = f.roles.includes("investor");
+  const steps: SetupStep[] = [];
+
+  steps.push({
+    key: "two-step",
+    title: "Set up two-step sign-in",
+    why: operator ? "Operators need it before anything else opens, because other people rely on your record." : "A second lock on your account, as well as your password.",
+    need: "Your phone, with an authenticator app such as Google Authenticator or Microsoft Authenticator.",
+    href: `/app/account/security?next=${encodeURIComponent(START_PATH)}`,
+    action: "Set up",
+    done: f.twoStepOn,
+    optional: !operator,
+  });
+  if (operator) {
+    steps.push({
+      key: "company",
+      title: "Check your company",
+      why: "We read its public record at Companies House. Members see a summary on your operator profile.",
+      need: "Your 8-character company number.",
+      href: "/app/company",
+      action: "Check company",
+      done: f.companyChecked,
+      optional: false,
+    });
+    steps.push({
+      key: "profile",
+      title: "Introduce yourself",
+      why: "Signed-in members see your name, town and introduction on your operator profile.",
+      need: "Your country, your town or city, and a few sentences about the projects you run.",
+      href: "/app/profile",
+      action: "Fill in profile",
+      done: filled(f.country) && filled(f.location) && filled(f.bio),
+      optional: false,
+    });
+  }
+  if (operator || investor) {
+    steps.push({
+      key: "loan",
+      title: operator && !investor ? "Record a loan you already have" : "Record or join your first loan",
+      why:
+        operator && !investor
+          ? "Your track record is built from loans, not typed in. You get a code to send to the lender, and the loan counts as confirmed by both once they join and enter the same terms."
+          : "If the other side sent you a code, join their record. If not, start one and send them the code. You each enter the terms yourselves, and each see the other's name.",
+      need: "The amount, interest rate, length and start date you agreed. We do not need the agreement itself.",
+      href: "/app/deals/new",
+      action: "Record a loan",
+      done: f.dealStatuses.some((s) => s !== "withdrawn"),
+      optional: false,
+    });
+  }
+  if (operator) {
+    steps.push({
+      key: "listing",
+      title: "Write a listing for a development",
+      why: "Our staff check it before it is published. Investors cannot see listings yet, so there is no rush.",
+      need: "Your costs, expected finished value and how lenders would be repaid. You can add PDFs about the property.",
+      href: "/app/listings",
+      action: "Write a listing",
+      done: f.listingStatuses.some((s) => s === "in_review" || s === "published" || s === "closed"),
+      optional: true,
+    });
+  }
+  if (investor) {
+    steps.push({
+      key: "preferences",
+      title: "Say what you look for",
+      why: "The kinds of project, regions and loan lengths that suit you. Introductions are not open yet, so nobody will contact you.",
+      need: "Nothing. You also choose here whether operators can find you, and it is off unless you turn it on.",
+      href: "/app/preferences",
+      action: "Choose",
+      done: f.preferencesSaved,
+      optional: true,
+    });
+  }
+  // Steps to do come first; optional ones follow, each in the order above.
+  return [...steps.filter((s) => !s.optional), ...steps.filter((s) => s.optional)];
+}
+
+export function setupProgress(steps: readonly SetupStep[]) {
+  const needed = steps.filter((s) => !s.optional);
+  const done = needed.filter((s) => s.done).length;
+  return { needed: needed.length, done, left: needed.length - done, next: needed.find((s) => !s.done) ?? null };
+}

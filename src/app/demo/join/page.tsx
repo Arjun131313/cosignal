@@ -9,8 +9,8 @@ export default function JoinDemoPage() {
     <PublicPage>
       <PublicHero title="Join the demonstration" eyebrow="Sign-up checks (simulated)">
         <p>
-          Walk through the checks a capital investor or an operator completes before they can use the marketplace. Everything here is fictional and
-          stays in this browser: nothing is sent, stored on our servers or paid for.
+          Walk through joining as it would work once the marketplace opens. Steps marked Planned are not part of signing up today, and the others
+          ask for more than we do now. Nobody is asked for identity papers or bank statements. Everything here is fictional and stays in this browser.
         </p>
       </PublicHero>
       <div className="mx-auto max-w-4xl px-6 pb-16">

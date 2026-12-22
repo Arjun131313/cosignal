@@ -21,7 +21,7 @@ export async function api(path: string, body: unknown, method = "POST") {
 }
 export const insert = (table: string, row: unknown) => api(`/rest/v1/${table}`, row);
 
-function totp(secret: string): string {
+export function totp(secret: string): string {
   const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
   const bits = [...secret.toUpperCase()].map((c) => alphabet.indexOf(c).toString(2).padStart(5, "0")).join("");
   const key = Buffer.from((bits.match(/.{8}/g) ?? []).map((b) => parseInt(b, 2)));
