@@ -48,7 +48,7 @@ export async function createDealAction(_prev: FormState, formData: FormData): Pr
   const row = data?.[0];
   if (error || !row) return error ? failed(error, raw) : { ok: false, message: "We could not start the record. Please try again.", values: raw };
   revalidatePath("/app/deals");
-  return { ok: true, message: "Loan record started.", inviteCode: row.invite_code, redirectTo: `/app/deals/${row.deal_id}` };
+  return { ok: true, message: "Loan record started.", inviteCode: row.invite_code, values: { side: d.side }, redirectTo: `/app/deals/${row.deal_id}` };
 }
 
 /** Join a loan record with the code the other party sent, recording your own view of the terms. */
@@ -68,6 +68,38 @@ export async function joinDealAction(_prev: FormState, formData: FormData): Prom
   if (error || !data) return error ? failed(error, raw) : { ok: false, message: "We could not join the record. Please try again.", values: raw };
   revalidatePath("/app/deals");
   return { ok: true, message: "You have joined the loan record.", redirectTo: `/app/deals/${data}` };
+}
+
+/** Join the loan this lender was invited to when they opened their account. No code to type. */
+export async function joinInvitedAction(_prev: FormState, formData: FormData): Promise<FormState> {
+  const dealId = dealIdFrom(formData);
+  const { supabase } = await requireMember("/app/deals");
+  if (!dealId) return { ok: false, message: "Loan record not found." };
+  const raw = termsFrom(formData);
+  const parsed = termsSchema.safeParse(raw);
+  if (!parsed.success) return { ok: false, message: "Please fix the highlighted fields.", fieldErrors: fieldErrorsFrom(parsed.error), values: raw };
+  const d = parsed.data;
+  const { error } = await supabase.rpc("accept_my_loan_invite", {
+    p_deal_id: dealId,
+    p_amount_pounds: d.amount,
+    p_rate_pct: d.rate,
+    p_term_months: d.termMonths,
+    p_start_on: d.startOn,
+  });
+  if (error) return failed(error, raw);
+  revalidatePath("/app", "layout");
+  redirect(`/app/deals/${dealId}`); // from here, because this page stops existing once the invitation is used
+}
+
+/** "I do not recognise this loan": the record is withdrawn. */
+export async function declineLoanInviteAction(formData: FormData) {
+  const dealId = dealIdFrom(formData);
+  const { supabase } = await requireMember("/app/deals");
+  if (!dealId) redirect("/app/deals");
+  const { error } = await supabase.rpc("decline_my_loan_invite", { p_deal_id: dealId });
+  if (error) redirect(`/app/deals/invited/${dealId}?problem=1`);
+  revalidatePath("/app", "layout");
+  redirect("/app/deals");
 }
 
 export async function withdrawInviteAction(formData: FormData) {

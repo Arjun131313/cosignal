@@ -11,6 +11,7 @@ import { START_PATH } from "@/lib/setup";
 import { loadSetup } from "@/lib/setup-facts";
 import { Kpi, KpiStrip, Panel } from "@/components/market/dashboard";
 import { RECORD_ONLY_NOTE } from "@/components/deal-ui";
+import { LoanInvites } from "@/components/loan-invites";
 import { SetupSteps } from "@/components/setup-steps";
 import { PageSkeleton, buttonClass, cx } from "@/components/ui";
 
@@ -88,6 +89,8 @@ async function Dashboard() {
           </div>
         )}
       </header>
+
+      <LoanInvites />
 
       {setup && left > 0 && (
         <Panel

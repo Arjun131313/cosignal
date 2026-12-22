@@ -54,7 +54,7 @@ async function Content() {
               <Bullets
                 items={[
                   "Your name, town, bio, email address, password and two-step sign-in.",
-                  "Your company link, check results, preferences, notifications and track record links.",
+                  "Your company link, check results, preferences, notifications, track record links and any loan invitation still waiting for you.",
                   ...(s.unaccepted_records ? [`${count(s.unaccepted_records, "loan record")} nobody else joined.`] : []),
                   ...(s.listings ? [`Your ${count(s.listings, "listing")} and ${count(s.files, "file")}. If someone has an introduction about a listing, its title, town, property details, figures and history are kept for them, without your name.`] : []),
                 ]}

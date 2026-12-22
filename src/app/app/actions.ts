@@ -15,6 +15,8 @@ export async function saveRolesAction(_prev: FormState, formData: FormData): Pro
 
   if (add.length) {
     const { error } = await supabase.from("member_roles").insert(add.map((role) => ({ user_id: ctx.userId, role })));
+    if (error?.code === "42501" && add.includes("operator"))
+      return { ok: false, message: "Your account was opened by a lender invitation, so it cannot also be an operator account. Operators need an invitation from us." };
     if (error) return { ok: false, message: "We could not save your roles. Please try again." };
   }
   if (remove.length) {

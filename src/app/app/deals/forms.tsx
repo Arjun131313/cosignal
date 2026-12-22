@@ -6,8 +6,9 @@ import { useRouter } from "next/navigation";
 import type { DealParty } from "@/lib/database.types";
 import type { ActionChoice } from "@/lib/milestones";
 import type { FormState } from "@/lib/validation";
+import { forgetInvite, inviteMessage, useInviteCode } from "@/lib/invite-link";
 import { Button, Field, FormMessage, buttonClass } from "@/components/ui";
-import { createDealAction, joinDealAction, recordMilestoneAction, recordTermsAction, sendMessageAction } from "./actions";
+import { createDealAction, joinDealAction, joinInvitedAction, recordMilestoneAction, recordTermsAction, sendMessageAction } from "./actions";
 
 const initial: FormState = {};
 
@@ -29,7 +30,7 @@ export function NewDealForm({ sides }: { sides: DealParty[] }) {
   const [state, action, pending] = useActionState(createDealAction, initial);
   const v = state.values ?? {};
   const e = state.fieldErrors ?? {};
-  if (state.ok && state.inviteCode) return <InviteCodePanel code={state.inviteCode} href={state.redirectTo ?? "/app/deals"} />;
+  if (state.ok && state.inviteCode) return <InviteCodePanel code={state.inviteCode} fromOperator={v.side === "operator"} href={state.redirectTo ?? "/app/deals"} />;
   return (
     <form action={action} noValidate className="grid gap-5" aria-label="Start a loan record">
       <FormMessage ok={state.ok} message={state.message} />
@@ -52,31 +53,35 @@ export function NewDealForm({ sides }: { sides: DealParty[] }) {
   );
 }
 
-function InviteCodePanel({ code, href }: { code: string; href: string }) {
-  const [copied, setCopied] = useState(false);
+function InviteCodePanel({ code, fromOperator, href }: { code: string; fromOperator: boolean; href: string }) {
+  const [copied, setCopied] = useState<"link" | "code" | null>(null);
+  const copy = async (what: "link" | "code") => {
+    await navigator.clipboard?.writeText(what === "code" ? code : inviteMessage(window.location.origin, code));
+    setCopied(what);
+  };
   return (
     <div className="grid gap-4" data-testid="invite-code-panel">
       <p role="status" className="rounded-lg bg-signal-50 px-3 py-2 text-sm text-signal-700">
-        Loan record started. Send this code to the other party privately, for example by text or email.
+        {fromOperator
+          ? "Loan record started. Send your lender the invitation privately, for example by text or email. It opens a free account for them if they need one, and takes them to this loan."
+          : "Loan record started. Send this code to the operator privately, for example by text or email. If they are not a member yet, they also need an invitation from us."}
       </p>
       <p className="rounded-lg border border-dashed border-ink-300 bg-paper px-4 py-6 text-center font-mono text-2xl tracking-[0.18em] text-ink-900 sm:text-3xl" data-testid="invite-code">
         {code}
       </p>
       <p className="text-sm text-ink-700">
-        This is the only time we show the code: we keep only a scrambled copy. It works once and expires in 14 days. If it is lost, withdraw the record and start again.
+        This is the only time we show the code: we keep only a scrambled copy. It works for one person and expires in 14 days. Check you are sending it to the right one. If it is lost, withdraw the record and start again.
       </p>
       <div className="flex flex-wrap gap-2">
-        <Button
-          type="button"
-          variant="secondary"
-          onClick={async () => {
-            await navigator.clipboard?.writeText(code);
-            setCopied(true);
-          }}
-        >
-          {copied ? "Copied" : "Copy code"}
+        {fromOperator && (
+          <Button type="button" onClick={() => copy("link")}>
+            {copied === "link" ? "Copied" : "Copy the invitation"}
+          </Button>
+        )}
+        <Button type="button" variant="secondary" onClick={() => copy("code")}>
+          {copied === "code" ? "Copied" : "Copy only the code"}
         </Button>
-        <Link href={href} className={buttonClass("primary")}>
+        <Link href={href} className={buttonClass(fromOperator ? "ghost" : "primary")}>
           Go to the record
         </Link>
       </div>
@@ -88,18 +93,36 @@ export function JoinDealForm() {
   const [state, action, pending] = useActionState(joinDealAction, initial);
   const router = useRouter();
   useEffect(() => {
-    if (state.ok && state.redirectTo) router.replace(state.redirectTo);
+    if (!state.ok || !state.redirectTo) return;
+    forgetInvite();
+    router.replace(state.redirectTo);
   }, [state, router]);
   const v = state.values ?? {};
   const e = state.fieldErrors ?? {};
+  const invited = useInviteCode();
   return (
     <form action={action} noValidate className="grid gap-5" aria-label="Join a loan record">
       <FormMessage ok={state.ok} message={state.message} />
-      <Field label="Code from the other party" name="code" autoComplete="off" defaultValue={v.code} errors={e.code} hint="16 characters, for example 1A2B-3C4D-5E6F-7A8B." />
+      <Field key={invited} label="Code from the other party" name="code" autoComplete="off" defaultValue={v.code ?? invited} errors={e.code} hint="16 characters, for example 1A2B-3C4D-5E6F-7A8B." />
       <p className="text-sm text-ink-700">Type the terms as you understand them, without copying the other party&apos;s. If they differ, the record will say so until one of you corrects theirs.</p>
       <TermsFields v={v} e={e} />
       <Button type="submit" disabled={pending}>
         {pending ? "Joining…" : "Join the loan record"}
+      </Button>
+    </form>
+  );
+}
+
+/** The same, for a lender whose account was opened by the operator's invitation. */
+export function JoinInvitedForm({ dealId }: { dealId: string }) {
+  const [state, action, pending] = useActionState(joinInvitedAction, initial);
+  return (
+    <form action={action} noValidate className="grid gap-5" aria-label="Add your side of the loan">
+      <input type="hidden" name="dealId" value={dealId} />
+      <FormMessage ok={state.ok} message={state.message} />
+      <TermsFields v={state.values ?? {}} e={state.fieldErrors ?? {}} />
+      <Button type="submit" disabled={pending}>
+        {pending ? "Recording…" : "Record my side"}
       </Button>
     </form>
   );

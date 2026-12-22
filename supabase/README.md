@@ -17,6 +17,7 @@ nothing here has been sent to any hosted service yet.
 | `migrations/20261218000001_stage2_deals.sql` (+ `...02_stage2_tighten`, `...03_stage2_hardening`) | Stage 2: loan records, two-key milestones, append-only history and private messages. |
 | `migrations/20261221000100_security_hardening.sql` | Two-step sign-in enforced by the database, a restricted audit log, agreed due dates on shared records and a message limit. See `docs/assessments/security-review.md`. |
 | `migrations/20261221000250_export_closing_retention.sql` | A member's copy of their data, closing an account, and deleting old data (every period off until confirmed). |
+| `migrations/20261223000100_lender_invitations.sql` | An operator's loan code also opens the lender's account: one person, that one loan, as an investor only, at most 25 new people in 30 days for each operator. |
 | `tests/test_*.sql` | The tests, each checking one rule. They run as a two-step session unless a test says otherwise. |
 | `tests/run.sh` | Runs all the tests and prints PASS or FAIL for each. |
 
