@@ -1,11 +1,12 @@
 import { Building2, MapPin } from "lucide-react";
 import { businessStatement } from "@/lib/business";
-import type { OperatorPublicProfileRow, SharedPastLoanRow, SharedTrackRecordRow } from "@/lib/database.types";
+import { companyFact } from "@/lib/company-proof";
+import type { OperatorCompanyFactRow, OperatorPublicProfileRow, SharedPastLoanRow, SharedTrackRecordRow } from "@/lib/database.types";
 import { formatDate } from "@/lib/format";
 import { loansFromShared, recordGaps, sharedTotals } from "@/lib/track-record";
 import { PastLoansCard } from "@/components/past-loans";
 import { BasisBar, GapsNotice, LoanHistoryTable, RecordFigures, RepaidChartCard } from "@/components/track-record";
-import { Card, SectionTitle } from "@/components/ui";
+import { Card, ScopedBadge, SectionTitle } from "@/components/ui";
 
 export type RecordOperator = Pick<
   OperatorPublicProfileRow,
@@ -13,10 +14,10 @@ export type RecordOperator = Pick<
 >;
 
 export const SHARED_RECORD_NOTE =
-  "The main figures come from loan records typed in by the operator. “Confirmed by both” means the lender joined the record and recorded the same terms. “Self-reported” means it does not count as confirmed by the lender. We have not checked bank records or loan documents, and this is not a credit check or an audit. Any past loans the operator listed afterwards are shown separately. We never hold or move money, and this is not an offer or a recommendation. A good track record does not mean future loans will be repaid: anyone lending can lose some or all of their money. Get independent advice.";
+  "The main figures come from loan records typed in by the operator. “Confirmed by both” means the investor joined the record, recorded the same terms, and both sides confirmed the funds were transferred. “Self-reported” means it does not count as confirmed by the investor. We have not checked bank records or loan documents, and this is not a credit check or an audit. Any past loans the operator listed afterwards are shown separately. We never hold or move money, and this is not an offer or a recommendation. A good track record does not mean future loans will be repaid: anyone lending can lose some or all of their money. Get independent advice.";
 
-/** An operator's record as other people see it: rounded amounts, months, no lenders, loan names or interest rates. */
-export function SharedRecord({ op, rows, past }: { op: RecordOperator | null; rows: SharedTrackRecordRow[]; past: Omit<SharedPastLoanRow, "operator_id">[] }) {
+/** An operator's record as other people see it: rounded amounts, months, no investors, loan names or interest rates. */
+export function SharedRecord({ op, facts, rows, past }: { op: RecordOperator | null; facts: OperatorCompanyFactRow[]; rows: SharedTrackRecordRow[]; past: Omit<SharedPastLoanRow, "operator_id">[] }) {
   const statement = op && businessStatement(op);
   const loans = loansFromShared(rows);
   const totals = sharedTotals(rows);
@@ -47,8 +48,15 @@ export function SharedRecord({ op, rows, past }: { op: RecordOperator | null; ro
         {op?.company_number && (
           <p className="mt-1 text-sm text-ink-500">
             {statement ? "Also linked: company number" : "Company number"} {op.company_number}
-            {op.company_checked_at ? `, details read from ${op.company_source === "companies_house" ? "Companies House" : "fictional test data"} on ${formatDate(op.company_checked_at)}. This does not show that this person runs or owns the company, or how it is doing financially. It is not a credit check` : ""}.
+            {op.company_checked_at ? `, details read from ${op.company_source === "companies_house" ? "Companies House" : "fictional test data"} on ${formatDate(op.company_checked_at)}. This does not show how the company is doing financially. It is not a credit check` : ""}.
           </p>
+        )}
+        {facts.length > 0 && (
+          <div className="mt-4 grid gap-3">
+            {facts.map((f) => (
+              <ScopedBadge key={`${f.company_number}-${f.linked}`} {...companyFact(f)} />
+            ))}
+          </div>
         )}
       </header>
       {loans.length === 0 ? (
@@ -72,7 +80,7 @@ export function SharedRecord({ op, rows, past }: { op: RecordOperator | null; ro
           <Card>
             <SectionTitle>Every recorded loan</SectionTitle>
             <LoanHistoryTable loans={loans} monthOnly />
-            <p className="mt-4 text-xs text-ink-500">Amounts are rounded to the nearest £5,000 (never below £5,000) and dates to the month. Lenders and interest rates are never shown.</p>
+            <p className="mt-4 text-xs text-ink-500">Amounts are rounded to the nearest £5,000 (never below £5,000) and dates to the month. Investors and interest rates are never shown.</p>
           </Card>
         </div>
       )}

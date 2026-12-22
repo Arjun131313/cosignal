@@ -7,15 +7,18 @@ import { PublicPage } from "@/components/site-chrome";
 import { BasisBar, GapsNotice, LoanHistoryTable, MaturityCalendar, RecordFigures, RepaidChartCard } from "@/components/track-record";
 import { Card, Notice, SectionTitle, buttonClass } from "@/components/ui";
 
-export const metadata: Metadata = { title: "Sample operator track record" };
+export const metadata: Metadata = {
+  title: "Sample operator track record",
+  description: "A made-up example of the track record an operator can share, showing which figures are self-reported and which both sides confirmed.",
+};
 
 export default function SampleProfilePage() {
   const op = EXAMPLE_OPERATOR;
   return (
     <PublicPage>
       <div className="wrap pb-16 pt-8">
-        <Notice kind="info" title="Sample profile: fictional business, planned feature">
-          This shows what an operator&rsquo;s shareable track record will look like. The business, projects, lenders and figures are made up. It is
+        <Notice kind="info" title="Sample profile: fictional business">
+          This shows what an operator&rsquo;s shareable track record looks like. The business, projects, investors and figures are made up. It is
           not an offer, and it does not show interest rates or invite anyone to lend.
         </Notice>
 
@@ -47,8 +50,7 @@ export default function SampleProfilePage() {
           <Card>
             <SectionTitle>Repayment record</SectionTitle>
             <p className="mb-4 text-sm text-ink-700">
-              The right-hand column leaves out anything only the operator entered. When the two columns differ, the difference rests on the
-              operator&rsquo;s word alone.
+              The right-hand column counts only loans confirmed by both. Treat the rest as the operator&rsquo;s claim.
             </p>
             <RecordFigures loans={EXAMPLE_LOANS} />
           </Card>
@@ -65,11 +67,11 @@ export default function SampleProfilePage() {
             <dl className="grid gap-3 text-sm">
               <div>
                 <dt className="font-semibold text-ink-900">Self-reported</dt>
-                <dd className="text-ink-700">The operator entered it. The lender has not confirmed it, so treat it as a claim.</dd>
+                <dd className="text-ink-700">The operator entered it, and the loan does not meet every condition for confirmed by both. Treat it as a claim.</dd>
               </div>
               <div>
                 <dt className="font-semibold text-ink-900">Confirmed by both</dt>
-                <dd className="text-ink-700">The operator and the lender each confirmed it here. Two people agreeing is strong, but not proof.</dd>
+                <dd className="text-ink-700">Both recorded the same terms and confirmed the funds were transferred. That is what two people say, not proof.</dd>
               </div>
               <div>
                 <dt className="font-semibold text-ink-900">Confirmed and document checked</dt>
@@ -86,13 +88,13 @@ export default function SampleProfilePage() {
           <SectionTitle>Every recorded loan</SectionTitle>
           <LoanHistoryTable loans={EXAMPLE_LOANS} />
           <p className="mt-4 text-xs text-ink-500">
-            Lenders are never named or labelled on a shared profile, and locations are shown by region only. Delays, defaults and disputes stay on the record for good: an operator cannot hide or delete
+            Investors are never named or labelled on a shared profile, and locations are shown by region only. Delays, defaults and disputes stay on the record for good: an operator cannot hide or delete
             them.
           </p>
         </Card>
 
         <div className="mt-10 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <p className="max-w-xl text-ink-700">Operators will be able to share a link like this with people they choose. A good track record does not mean future loans will be repaid: anyone lending can lose some or all of their money.</p>
+          <p className="max-w-xl text-ink-700">Operators can share a link like this with signed-in members they choose. A good track record does not mean future loans will be repaid: anyone lending can lose some or all of their money.</p>
           <div className="flex flex-wrap gap-3">
             <Link href="/demo" className={buttonClass("secondary")}>
               Try the demo

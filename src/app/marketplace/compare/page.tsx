@@ -4,7 +4,10 @@ import { ChevronLeft } from "lucide-react";
 import { PublicPage } from "@/components/site-chrome";
 import { CompareView } from "@/components/market/saved-views";
 
-export const metadata: Metadata = { title: "Compare operators (demonstration)" };
+export const metadata: Metadata = {
+  title: "Compare operators (demonstration)",
+  description: "Compare fictional property operators side by side, with every figure marked as self-reported, confirmed by both sides or independently verified.",
+};
 
 export default function ComparePage() {
   return (

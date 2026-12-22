@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { businessStatement } from "@/lib/business";
+import { companyFact } from "@/lib/company-proof";
 import { formatDate, formatMonth, humaniseStatus } from "@/lib/format";
 import { requireMember } from "@/lib/session";
 import { PastProjects } from "@/components/past-projects";
@@ -20,7 +21,12 @@ async function Content({ params, searchParams }: PageProps<"/operators/[id]">) {
   const { supabase, ctx } = await requireMember(`/operators/${encodeURIComponent(id)}`);
   if (!UUID.test(id)) notFound();
   // One row per operator company (company columns are null when none is checked yet).
-  const [{ data: rows }, { data: reviews }, { data: projects }] = await Promise.all([supabase.from("operator_public_profiles").select("*").eq("id", id), supabase.rpc("operator_reviews", { p_operator_id: id }), supabase.rpc("operator_past_projects", { p_operator_id: id })]);
+  const [{ data: rows }, { data: facts }, { data: reviews }, { data: projects }] = await Promise.all([
+    supabase.from("operator_public_profiles").select("*").eq("id", id),
+    supabase.rpc("operator_company_facts", { p_operator_id: id }),
+    supabase.rpc("operator_reviews", { p_operator_id: id }),
+    supabase.rpc("operator_past_projects", { p_operator_id: id }),
+  ]);
   const op = rows?.[0];
   if (!op) notFound();
   const statement = businessStatement(op);
@@ -38,7 +44,7 @@ async function Content({ params, searchParams }: PageProps<"/operators/[id]">) {
         )}
         <Card>
           <SectionTitle>Business</SectionTitle>
-          {companies.length || statement ? (
+          {companies.length || statement || facts?.length ? (
             <div className="grid gap-3">
               {statement && <ScopedBadge ok={false} {...statement} />}
               {companies.map((c) => (
@@ -52,9 +58,10 @@ async function Content({ params, searchParams }: PageProps<"/operators/[id]">) {
                       {c.accounts_overdue ? "overdue" : "not overdue"}. Read from {c.company_source === "companies_house" ? "Companies House" : "fictional test data"}{c.company_checked_at ? ` on ${formatDate(c.company_checked_at)}` : ""}.
                     </>
                   }
-                  limit="Does not show that this person runs or owns the company. Not an audit of the business, a credit check or a recommendation. Public records can be out of date."
+                  limit="Not an audit of the business, a credit check or a recommendation. Public records can be out of date."
                 />
               ))}
+              {facts?.map((f) => <ScopedBadge key={`${f.company_number}-${f.linked}`} {...companyFact(f)} />)}
             </div>
           ) : (
             <p className="text-sm text-ink-500">No company has been checked yet.</p>

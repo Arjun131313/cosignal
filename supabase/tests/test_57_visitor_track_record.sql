@@ -18,10 +18,13 @@ select tests.ok((select bool_or(for_visitors) from public.track_record_shares), 
 select tests.throws('select public.visitor_track_record(''x'')', 'members use the ordinary link', '42501');
 select set_config('t.rows', (select jsonb_agg(to_jsonb(r) - 'operator_id')::text from public.track_record_for_share(current_setting('t.bank')) r), true);
 
+select set_config('t.facts', (select jsonb_agg(to_jsonb(f))::text from public.operator_company_facts('00000000-0000-0000-0000-0000000000c3') f), true);
+
 set local role anon;
 select pg_temp.visitor();
 select tests.ok(public.visitor_track_record(current_setting('t.member')) is null and public.visitor_track_record('nonsense') is null, 'other links do not open');
 select tests.ok(public.visitor_track_record(current_setting('t.bank')) -> 'loans' = current_setting('t.rows')::jsonb, 'the same loans a member sees');
+select tests.ok(public.visitor_track_record(current_setting('t.bank')) -> 'facts' = current_setting('t.facts')::jsonb, 'and the same company facts');
 select tests.ok(public.visitor_track_record(current_setting('t.bank')) -> 'operator' ->> 'company_number' = 'OP123456', 'with the company');
 select tests.ok(public.visitor_track_record(current_setting('t.bank'))::text !~* 'secret street|52000|2025-02-14|rate|email|operator_id|Alice', 'and nothing else');
 reset role;

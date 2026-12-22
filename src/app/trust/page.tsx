@@ -3,7 +3,10 @@ import { PublicHero, PublicPage } from "@/components/site-chrome";
 import { Bullets, InfoSection, OnThisPage } from "@/components/info-page";
 import { LiveVersusDemo } from "@/components/proposition";
 
-export const metadata: Metadata = { title: "Trust Centre" };
+export const metadata: Metadata = {
+  title: "Trust Centre",
+  description: "What we check, what we do not, how figures are labelled and how your information is kept private.",
+};
 
 const SECTIONS = [
   { id: "demonstration", label: "Demonstration" },
@@ -43,16 +46,16 @@ export default function TrustPage() {
         <InfoSection id="evidence" title="Three kinds of evidence, never blended">
           <Bullets
             items={[
-              "Self-reported: entered by the operator only, or under staff review.",
-              "Confirmed by both: the investor joined the record and recorded the same terms.",
+              "Self-reported: entered by the operator only, or the two sides recorded different terms or have not both confirmed the funds were transferred, or under staff review.",
+              "Confirmed by both: the investor joined the record, recorded the same terms, and both sides confirmed the funds were transferred.",
               "Independently verified: confirmed by both, and staff checked a supporting document. This is not an audit. It appears only in the demonstration: we do not check loan documents yet.",
             ]}
           />
         </InfoSection>
         <InfoSection id="checks" title="What our checks mean">
           <p>
-            Each check shows what was checked, when, from where, and its limits. The only check built so far reads an operator&rsquo;s Companies House
-            record, and it has been tested with made-up companies. Companies House data is registry data, and small company accounts are not audited.
+            Each check shows what was checked, when, from where, and its limits. The check built so far reads an operator&rsquo;s Companies House
+            record, and it has been tested with made-up companies. Companies House data is registry data, and small company accounts are not audited. To show they run the company, an operator can enter a code that we post to its registered office. That shows they received our letter, not who they are or what they own.
             Identity, project, repayment and reference checks are planned, and simulated in the demonstration. None of our checks is a credit check or a guarantee.
           </p>
           <p>

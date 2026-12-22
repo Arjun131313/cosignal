@@ -31,7 +31,7 @@ async function Content() {
       <>
         <PageHeader title="Repayments" />
         <Notice kind="warn">
-          Repayments are for lenders and operators. Add one of those roles from <Link className="underline" href="/app/onboarding">your roles</Link>.
+          Repayments are for investors and operators. Add one of those roles from <Link className="underline" href="/app/onboarding">your roles</Link>.
         </Notice>
       </>
     );

@@ -7,7 +7,10 @@ import { DashboardPreview } from "@/components/dashboard-preview";
 import { JourneySteps, LiveVersusDemo } from "@/components/proposition";
 import { PROPOSITION } from "@/lib/proposition";
 
-export const metadata: Metadata = { title: "For property operators" };
+export const metadata: Metadata = {
+  title: "For property operators",
+  description: "Record the loans you have agreed privately and build a track record where every figure says how it is known. We never hold or move money.",
+};
 
 const BENEFITS = [
   {
@@ -49,7 +52,7 @@ export default function ForOperatorsPage() {
           <MilestoneProof
             title="Works started"
             loan="Loan L-1042, Fernhollow Homes Ltd (fictional)"
-            op="Confirmed, 16 December 2026"
+            op="Confirmed, 28 November 2026"
             inv={null}
             status="It turns green, and counts, only when your investor confirms it too."
           />

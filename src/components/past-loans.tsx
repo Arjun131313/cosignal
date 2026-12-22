@@ -40,7 +40,7 @@ export function PastLoansCard({ loans, monthOnly, aside }: { loans: PastLoanLine
                 <td data-label="Started" className="py-2.5 pr-4 text-ink-700">{day(l.start)}</td>
                 <td data-label="Due back" className="py-2.5 pr-4 text-ink-700">{day(l.due)}</td>
                 <td data-label="What happened" className="py-2.5 pr-4 text-ink-700">
-                  {l.result ? PAST_RESULT[l.result] : l.state === "self_reported" ? "The operator has answered. We show it once the lender has too" : "Not recorded"}
+                  {l.result ? PAST_RESULT[l.result] : l.state === "self_reported" ? "The operator has answered. We show it once the investor has too" : "Not recorded"}
                   {l.state === "differ" && ", says the operator. The lender gave a different answer or date, or does not recognise the loan"}
                 </td>
                 <td data-label="How we know" className="py-2.5">

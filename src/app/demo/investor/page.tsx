@@ -20,7 +20,10 @@ import {
   operatorBySlug,
 } from "@/lib/marketplace";
 
-export const metadata: Metadata = { title: "Investor dashboard (demonstration)" };
+export const metadata: Metadata = {
+  title: "Investor dashboard (demonstration)",
+  description: "A made-up investor dashboard: loans, repayments due and steps waiting to be confirmed. Fictional data only.",
+};
 
 /** The demonstration has its own date, so the page reads the same for everyone. */
 const AS_AT = "2026-12-17";

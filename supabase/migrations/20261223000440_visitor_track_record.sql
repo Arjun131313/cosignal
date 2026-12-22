@@ -89,6 +89,15 @@ as $$
     'operator', (select jsonb_build_object('full_name', p.full_name, 'location', p.location, 'company_name', c.name, 'company_number', c.company_number, 'company_source', c.source, 'company_checked_at', c.checked_at,
         'business_type', b.business_type, 'trading_name', b.trading_name, 'trading_since', b.trading_since, 'business_saved_at', b.updated_at)
       from public.profiles p left join company c on true left join public.operator_businesses b on b.user_id = p.id where p.id = s.operator_id),
+    -- As operator_company_facts() gives members: an earlier insolvency is not left out.
+    'facts', (select coalesce(jsonb_agg(to_jsonb(f)), '[]') from (
+      select c.company_number, c.name as company_name, true as linked, c.proven_at,
+             exists (select 1 from public.company_officers o where o.company_id = c.id and o.matches_owner and o.resigned_on is null) as director_match,
+             c.has_insolvency_history as had_insolvency, null::timestamptz as unlinked_at
+        from public.companies c where c.owner_id = s.operator_id
+      union all
+      select h.company_number, h.name, false, null, false, true, h.unlinked_at from public.company_history h
+       where h.owner_id = s.operator_id and h.had_insolvency and not exists (select 1 from public.companies c where c.company_number = h.company_number and c.owner_id = h.owner_id)) f),
     'loans', (select coalesce(jsonb_agg(jsonb_build_object('basis', l.basis, 'amount_pounds', greatest(5000, (round(l.amount_pounds / 5000.0) * 5000))::integer,
         'start_month', date_trunc('month', l.start_on)::date, 'due_month', date_trunc('month', l.due_on)::date, 'outcome', l.outcome, 'delay_reported', l.delay_reported, 'disputed', l.disputed,
         'repeat_lenders', (select count(*) from lenders where n > 1), 'repeat_lenders_confirmed', (select count(*) from lenders where n_both > 1),

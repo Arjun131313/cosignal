@@ -37,12 +37,12 @@ describe("what changed on a company's record", () => {
 
 describe("the nightly run", () => {
   function admin(due: number) {
-    const rpc = vi.fn(async (name: string) => ({ data: name === "companies_to_watch" ? Array.from({ length: due }, (_, i) => ({ company_id: `c${i}`, company_number: "ZZ000005" })) : null, error: null }));
+    const rpc = vi.fn(async (name: string) => ({ data: name === "companies_to_watch" ? Array.from({ length: due }, (_, i) => ({ company_id: `c${i}`, company_number: "ZZ000006" })) : null, error: null }));
     const row = { owner_id: "u", full_name: "Someone Made-Up", status: "active", source: "companies_house", has_insolvency_history: false, accounts_overdue: false, charges_read_at: "2026-12-01" };
     const eq = () => Object.assign(Promise.resolve({ data: [], error: null }), { single: async () => ({ data: row, error: null }) });
     return { rpc, client: { rpc, from: () => ({ select: () => ({ eq }) }) } as unknown as Parameters<typeof watchCompanies>[0] };
   }
-  const bundle = getFixtureBundle("ZZ000005")!;
+  const bundle = getFixtureBundle("ZZ000006")!;
   it("reads nothing when the database gives it nothing to read", async () => {
     const reader = vi.fn();
     expect(await watchCompanies(admin(0).client, reader)).toEqual({ read: 0, problems: [] });

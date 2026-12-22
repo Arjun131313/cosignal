@@ -195,6 +195,8 @@ export function describeNotification(kind: string, targetId: string | null): { t
       return { text: "The other side described evidence for a step on one of your loans.", href: deal };
     case "loan_step_cancel":
       return { text: "The other side asked to cancel a step on one of your loans.", href: deal };
+    case "loan_name_changed":
+      return { text: "The other side of one of your loans changed the name on their account.", href: deal };
     case "loan_terms_changed":
       return { text: "The other side corrected their record of the terms on one of your loans.", href: deal };
     case "loan_message":
@@ -205,6 +207,12 @@ export function describeNotification(kind: string, targetId: string | null): { t
       return { text: "Staff removed the wording and photos on one of your past projects after a report. The facts and figures stay.", href: targetId ? `/app/projects/${targetId}` : null };
     case "account_closed":
       return { text: "The other side of one of your loans closed their account. The loan record stays.", href: deal };
+    case "company_letter_posted":
+      return { text: "We are posting a letter with a code to your company's registered office. Enter the code when it arrives.", href: "/app/company" };
+    case "company_letter_refused":
+      return { text: "We could not finish the letter to your company's registered office. The reason is on your business page.", href: "/app/company" };
+    case "company_unlinked":
+      return { text: "Our staff removed a company from your account. If you think this is wrong, write to us.", href: "/app/help" };
     case "help_answered":
       return { text: "Our staff answered a question or complaint you sent.", href: "/app/help" };
     case "two_step_reset":

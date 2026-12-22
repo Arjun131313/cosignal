@@ -1,3 +1,5 @@
+import { LEGAL_PUBLISHED } from "./legal/published";
+
 /**
  * Whether a navigation link points at the page being shown. The marketplace's
  * two tabs share one path, so the tab in the address decides which is lit.
@@ -67,6 +69,7 @@ export const FOOTER_NAV = [
       { href: "/support", label: "Support" },
       { href: "/contact", label: "Contact" },
       { href: "/credits", label: "Photo credits" },
+      ...(LEGAL_PUBLISHED ? [{ href: "/privacy", label: "Privacy notice" }, { href: "/terms", label: "Member terms" }] : []),
     ],
   },
 ] as const;

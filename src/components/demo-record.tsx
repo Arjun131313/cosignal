@@ -76,7 +76,7 @@ export function DemoRecord() {
                     )}
                   >
                     <input type="radio" name={`${groupId}-side`} value={party} checked={me === party} onChange={() => setMe(party)} className="sr-only" />
-                    {party === "operator" ? "The operator" : "The lender"}
+                    {party === "operator" ? "The operator" : "The investor"}
                   </label>
                 ))}
               </div>
@@ -129,7 +129,7 @@ export function DemoRecord() {
                   <div className="mt-2 flex flex-wrap items-center justify-between gap-3 pl-8">
                     <span className="flex flex-wrap gap-x-4 gap-y-1">
                       <KeyState who="Operator" position={op} />
-                      <KeyState who="Lender" position={inv} />
+                      <KeyState who="Investor" position={inv} />
                     </span>
                     {actions.length > 0 && (
                       <span className="flex flex-wrap gap-1.5">
@@ -139,7 +139,7 @@ export function DemoRecord() {
                             size="sm"
                             variant={a.kind === "confirm" ? "secondary" : "ghost"}
                             onClick={() => act(i, a.kind)}
-                            aria-label={`${a.label}: ${title}, as the ${me === "investor" ? "lender" : "operator"}`}
+                            aria-label={`${a.label}: ${title}, as the ${me === "investor" ? "investor" : "operator"}`}
                           >
                             {a.label}
                           </Button>
@@ -183,7 +183,7 @@ export function DemoRecord() {
                       )}
                     />
                     <p className="text-sm text-ink-800">
-                      <span className="font-semibold">{e.party === "investor" ? "Lender" : PARTY_LABELS[e.party]}</span> {EVENT_LABELS[e.kind]}{" "}
+                      <span className="font-semibold">{PARTY_LABELS[e.party]}</span> {EVENT_LABELS[e.kind]}{" "}
                       &ldquo;{MILESTONES[e.milestone]}&rdquo;
                     </p>
                     {e.note && <p className="mt-0.5 text-xs text-ink-500">{e.note}</p>}

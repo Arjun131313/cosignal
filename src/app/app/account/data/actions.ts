@@ -6,6 +6,7 @@ import { DATA_PATH } from "@/lib/access";
 import { cleanUp } from "@/lib/clean-up";
 import { dbErrorMessage } from "@/lib/db-errors";
 import { getPublicSupabaseConfig } from "@/lib/env";
+import { humanToken } from "@/lib/human-check";
 import { requireMember } from "@/lib/session";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { closeAccountSchema, fieldErrorsFrom, type FormState } from "@/lib/validation";
@@ -26,9 +27,11 @@ export async function closeAccountAction(_prev: FormState, formData: FormData): 
   const config = getPublicSupabaseConfig();
   if (!admin || !config || !ctx.email) return { ok: false, message: "Accounts cannot be closed on this site yet. Your account is still open." };
 
+  const human = humanToken(formData);
+  if (human.waiting) return { ok: false, message: `Your account is still open. ${human.waiting.message}` };
   // A separate client, so checking the password does not touch this session.
   const check = createPlainClient(config.url, config.key, { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } });
-  const { data: signedIn, error: passwordError } = await check.auth.signInWithPassword({ email: ctx.email, password: parsed.data.password });
+  const { data: signedIn, error: passwordError } = await check.auth.signInWithPassword({ email: ctx.email, password: parsed.data.password, options: { captchaToken: human.token } });
   if (passwordError || signedIn.user?.id !== ctx.userId) {
     const wrong = passwordError?.code === "invalid_credentials";
     return {

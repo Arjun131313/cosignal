@@ -63,6 +63,8 @@ export type CompanyRow = {
   /** null until the charges have been read once. */
   charges_read_at: string | null;
   watch_tried_at: string | null;
+  /** Set by the database when a code posted to the registered office is entered. Server code never writes it. */
+  proven_at: string | null;
 };
 
 export type CompanyOfficerRow = {
@@ -352,6 +354,8 @@ export type BetaInviteRow = {
   from_loan: boolean;
 };
 /** A loan waiting for the lender who opened their account with its code (20261223000100). */
+/** A name one side used before, since the loan record was started. */
+export type NameChangeRow = { party: DealParty; old_name: string; new_name: string; changed_at: string };
 export type LoanInviteRow = { deal_id: string; title: string; from_name: string; expires_at: string };
 // ---- Properties (20261223000400): private to the operator ----
 export type PropertyRow = { id: string; operator_id: string; name: string; town: string; created_at: string };
@@ -486,6 +490,28 @@ export type DealReviewRow = {
   reply_removed_at: string | null;
 };
 export type OperatorReviewRow = { id: string; rating: number; body: string; written_at: string; wording_removed: boolean; reply: string | null; reply_removed: boolean };
+export type SiteProblemKind = "page" | "action" | "link" | "job";
+export type SiteProblemRow = { day: string; route: string; reference: string; kind: SiteProblemKind; times: number; first_at: string; last_at: string };
+export type JobRunRow = { job: string; last_worked_at: string | null; last_failed_at: string | null };
+export type LetterStatus = "asked" | "posted" | "proven" | "refused";
+export type MyCompanyLetterRow = { id: string; company_id: string; status: LetterStatus; address: RegisteredAddress; asked_at: string; posted_at: string | null; proven_at: string | null; reason: string | null; expired: boolean; tries_left: number };
+export type CompanyLetterQueueRow = {
+  id: string;
+  status: "asked" | "posted";
+  member_id: string;
+  member_name: string | null;
+  company_name: string;
+  company_number: string;
+  company_source: CompanySource;
+  address: RegisteredAddress;
+  director_match: boolean;
+  asked_at: string;
+  posted_at: string | null;
+  expired: boolean;
+  out_of_tries: boolean;
+};
+export type OperatorCompanyFactRow = { company_number: string; company_name: string | null; linked: boolean; proven_at: string | null; director_match: boolean; had_insolvency: boolean; unlinked_at: string | null };
+
 export type HelpKind = "loan" | "account" | "complaint";
 /** One question or complaint to staff. Members read their own; answered_by is not readable. */
 export type HelpRequestRow = { id: string; user_id: string | null; kind: HelpKind; deal_id: string | null; body: string; created_at: string; answer: string | null; answered_at: string | null };
@@ -501,7 +527,8 @@ export type StaffMember = {
   closed: boolean;
   two_step: boolean;
   roles: MemberRole[];
-  companies: { name: string; number: string; status: string | null }[];
+  companies: { name: string; number: string; status: string | null; proven_at: string | null }[];
+  old_companies: { name: string | null; number: string; unlinked_at: string }[];
   suspensions: { reason: string; suspended_at: string; lifted_at: string | null; lift_reason: string | null }[];
   loans: { id: string; title: string; side: DealParty }[];
 };
@@ -571,8 +598,8 @@ export type Database = {
       staff_roles: Table<StaffRoleRow, StaffRoleRow, Partial<StaffRoleRow>>;
       companies: Table<
         CompanyRow,
-        Omit<CompanyRow, "id" | "charges_read_at" | "watch_tried_at"> & { id?: string; charges_read_at?: string | null },
-        Partial<Omit<CompanyRow, "id">>
+        Omit<CompanyRow, "id" | "charges_read_at" | "watch_tried_at" | "proven_at"> & { id?: string },
+        Partial<Omit<CompanyRow, "id" | "proven_at">>
       >;
       company_officers: Table<
         CompanyOfficerRow,
@@ -606,6 +633,8 @@ export type Database = {
       deal_updates: Table<DealUpdateRow, never, never>;
       deal_reviews: Table<DealReviewRow, never, never>;
       help_requests: Table<HelpRequestRow, never, never>;
+      site_problems: Table<SiteProblemRow, never, never>;
+      job_runs: Table<JobRunRow, never, never>;
       // Written through functions only.
       operator_businesses: Table<OperatorBusinessRow, never, never>;
       past_projects: Table<PastProjectRow, never, never>;
@@ -675,6 +704,8 @@ export type Database = {
       accept_my_loan_invite: { Args: { p_deal_id: string } & TermsArgs; Returns: string };
       decline_my_loan_invite: { Args: { p_deal_id: string }; Returns: undefined };
       accept_deal_invite: { Args: { p_code: string } & TermsArgs; Returns: string };
+      renew_deal_invite: { Args: { p_deal_id: string }; Returns: string };
+      deal_name_changes: { Args: { p_deal_id: string }; Returns: NameChangeRow[] };
       withdraw_deal_invite: { Args: { p_deal_id: string }; Returns: undefined };
       record_deal_terms: { Args: { p_deal_id: string } & TermsArgs; Returns: undefined };
       record_milestone_event: {
@@ -682,6 +713,7 @@ export type Database = {
         Returns: number;
       };
       deal_milestone_states: { Args: { p_deal_id: string }; Returns: MilestoneStateRow[] };
+      my_milestone_states: { Args: Record<string, never>; Returns: MilestoneStateRow[] };
       my_track_record: { Args: Record<string, never>; Returns: MyTrackRecordRow[] };
       track_record_for_share: { Args: { p_token: string }; Returns: SharedTrackRecordRow[] };
       visitor_links_open: { Args: Record<string, never>; Returns: boolean };
@@ -698,6 +730,16 @@ export type Database = {
       change_listing: { Args: { p_listing_id: string; p_action: ListingAction }; Returns: undefined };
       review_listing: { Args: { p_listing_id: string; p_outcome: "published" | "changes_requested"; p_reason: string }; Returns: undefined };
       listing_review_queue: { Args: Record<string, never>; Returns: ListingQueueRow[] };
+      record_site_problem: { Args: { p_route: string; p_reference: string; p_kind: SiteProblemKind }; Returns: undefined };
+      record_job_run: { Args: { p_job: string; p_worked: boolean }; Returns: undefined };
+      ask_company_letter: { Args: { p_company_id: string }; Returns: undefined };
+      my_company_letters: { Args: Record<string, never>; Returns: MyCompanyLetterRow[] };
+      use_company_code: { Args: { p_letter_id: string; p_code: string }; Returns: "ok" | "wrong" | "too_many" | "expired" };
+      company_letter_queue: { Args: Record<string, never>; Returns: CompanyLetterQueueRow[] };
+      write_company_letter: { Args: { p_letter_id: string }; Returns: string };
+      refuse_company_letter: { Args: { p_letter_id: string; p_reason: string }; Returns: undefined };
+      operator_company_facts: { Args: { p_operator_id: string }; Returns: OperatorCompanyFactRow[] };
+      staff_unlink_company: { Args: { p_user: string; p_number: string; p_reason: string }; Returns: undefined };
       can_sign_up: { Args: { p_code: string }; Returns: boolean };
       create_beta_invite: { Args: { p_label: string; p_side: MemberRole }; Returns: string };
       revoke_beta_invite: { Args: { p_invite_id: string }; Returns: undefined };

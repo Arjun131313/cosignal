@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
-import type { SharedPastLoanRow, SharedTrackRecordRow } from "@/lib/database.types";
+import type { OperatorCompanyFactRow, SharedPastLoanRow, SharedTrackRecordRow } from "@/lib/database.types";
 import { createClient } from "@/lib/supabase/server";
 import { isShareToken } from "@/lib/track-record";
 import { SHARED_RECORD_NOTE, SharedRecord, type RecordOperator } from "@/components/shared-record";
@@ -11,7 +11,7 @@ import { Notice, PageSkeleton } from "@/components/ui";
 
 export const metadata: Metadata = { title: "Shared track record", robots: { index: false, follow: false }, referrer: "no-referrer" };
 
-type VisitorRecord = { operator: RecordOperator; loans: SharedTrackRecordRow[]; past: Omit<SharedPastLoanRow, "operator_id">[] };
+type VisitorRecord = { operator: RecordOperator; facts: OperatorCompanyFactRow[]; loans: SharedTrackRecordRow[]; past: Omit<SharedPastLoanRow, "operator_id">[] };
 
 /** For someone with no account, such as a bank. The database answers only while this is switched on and the operator chose it for this link. */
 async function Content({ params }: PageProps<"/shared/[token]">) {
@@ -36,7 +36,7 @@ async function Content({ params }: PageProps<"/shared/[token]">) {
   return (
     <>
       <Notice title="Shared with you by the operator">{SHARED_RECORD_NOTE} The operator can turn this link off at any time. This record is not part of the demonstration marketplace described at the top of the page.</Notice>
-      <SharedRecord op={record.operator} rows={record.loans} past={record.past} />
+      <SharedRecord op={record.operator} facts={record.facts} rows={record.loans} past={record.past} />
     </>
   );
 }

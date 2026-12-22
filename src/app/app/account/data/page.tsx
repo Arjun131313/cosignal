@@ -53,7 +53,7 @@ async function Content() {
               <p className="mb-1.5 font-semibold text-ink-900">Deleted</p>
               <Bullets
                 items={[
-                  "Your name, country, town, bio, email address, password, two-step sign-in and backup codes.",
+                  "Your name, any earlier names we kept for your loans, country, town, bio, email address, password, two-step sign-in and backup codes.",
                   "Questions you sent our staff, and the answers.",
                   "Your company link, business details, check results, preferences, answers about yourself as an investor, notifications, track record links and any loan invitation still waiting for you.",
                   "Your private list of payments received and your notes of who you lent to.",
@@ -80,7 +80,7 @@ async function Content() {
                   "Reports you made or that were made about you, including words quoted in them, and our staff's notes on reports and loan checks. Your name is taken off the reports you made, but anything typed stays as written.",
                   "Any complaint you made and our answer, with your name taken off. Anything typed stays as written.",
                   "The security log of the service that runs our sign-in, which can include your name and email address.",
-                  ...(s.loan_records && ctx.roles.includes("operator") ? ["The number of any company you linked, so another account cannot link it without a staff check.", "Changes we noticed on your company's Companies House record, for the people who lent to you. They hold the company number but no names."] : []),
+                  ...(s.loan_records && ctx.roles.includes("operator") ? ["The name and number of any company you linked, and whether it had insolvency history, so another account cannot link it without a staff check.", "Changes we noticed on your company's Companies House record, for the people who lent to you. They hold the company number but no names."] : []),
                 ]}
               />
             </div>

@@ -19,6 +19,7 @@ nothing here has been sent to any hosted service yet.
 | `migrations/20261221000250_export_closing_retention.sql` | A member's copy of their data, closing an account, and deleting old data (every period off until confirmed). |
 | `migrations/20261222000260_member_details.sql` | Kind of business (company, partnership or sole trader), past projects with photos, the investor questionnaire, and the contact form with its staff inbox. |
 | `migrations/20261223000100_lender_invitations.sql` | An operator's loan code also opens the lender's account: one person, that one loan, as an investor only, at most 25 new people in 30 days for each operator. |
+| `migrations/20261223000300_audit_fixes.sql` | Fixes from the site audit: name changes are kept and shown to the other side of a loan, both sides see one outcome during a staff review, "confirmed by both" also needs both sides to confirm the funds step, start dates and the operator role are checked by the database, and a lost loan code can be replaced. |
 | `migrations/20261223000110_past_loans.sql` | Loans that ended before the operator joined: self-reported until the lender answers for themselves, kept apart from loan records, with the same check for a connection between the two people. |
 | `migrations/20261223000440_visitor_track_record.sql` | A track record link a bank can open without an account, chosen link by link. Switched off. |
 | `migrations/20261223000430_security_and_company_watch.sql` | What each side says secures a loan, the charges on the operator's Companies House record, and what changed since the last read. Reading on a timer is off. |
@@ -33,6 +34,9 @@ nothing here has been sent to any hosted service yet.
   whether their phone number has been verified.
 - **member_roles** – what someone does on Cosignal: *investor*, *operator* or
   *builder*. A person can hold more than one and can add or remove their own.
+- **name_changes** – names a member used while they had a loan record. Only the
+  other side of that loan can see them. Deleted when the account closes. Before
+  switching on a deletion period for loan records, decide when these go too.
 - **staff_roles** – Cosignal staff: *admin* or *reviewer*. Only our own server
   code can grant these. A staff login can never also be a member, and a member
   can never also be staff.

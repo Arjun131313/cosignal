@@ -9,6 +9,7 @@ import { CompanyResult } from "@/components/company-result";
 import { Card, Notice, PageHeader, PageSkeleton, ScopedBadge, SectionTitle } from "@/components/ui";
 import { NextSetupStep } from "@/components/setup-steps";
 import { BusinessPanel } from "./form";
+import { CompanyLetter } from "./letter";
 
 export const metadata: Metadata = { title: "Your business" };
 
@@ -24,7 +25,9 @@ async function Content() {
   ]);
   const statement = business && businessStatement({ ...business, business_saved_at: business.updated_at });
   const { data: changes } = await supabase.from("company_changes").select("*").eq("operator_id", ctx.userId).order("id", { ascending: false }).limit(20);
-  const { data: officers } = company ? await supabase.from("company_officers").select("*").eq("company_id", company.id) : { data: [] };
+  const [{ data: officers }, { data: letters }] = company
+    ? await Promise.all([supabase.from("company_officers").select("*").eq("company_id", company.id), supabase.rpc("my_company_letters")])
+    : [{ data: [] }, { data: [] }];
 
   return (
     <div className="grid gap-6">
@@ -37,6 +40,7 @@ async function Content() {
         <BusinessPanel fixtureMode={fixtureMode} saved={business} />
       </Card>
       <NextSetupStep after="company" />
+      {company && <CompanyLetter company={company} letter={letters?.find((l) => l.company_id === company.id) ?? null} />}
       {statement && (
         <Card>
           <SectionTitle>What your profile says</SectionTitle>

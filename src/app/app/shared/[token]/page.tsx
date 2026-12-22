@@ -23,14 +23,17 @@ async function Content({ params }: { params: PageProps<"/app/shared/[token]">["p
   if (error || !rows) return <NotFound />;
   const { data: past } = await supabase.rpc("past_loans_for_share", { p_token: token });
   const operatorId = rows[0]?.operator_id ?? past?.[0]?.operator_id;
-  const { data: op } = operatorId
-    ? await supabase.from("operator_public_profiles").select("*").eq("id", operatorId).order("company_checked_at", { ascending: false }).limit(1).maybeSingle()
-    : { data: null };
+  const [{ data: op }, { data: facts }] = operatorId
+    ? await Promise.all([
+        supabase.from("operator_public_profiles").select("*").eq("id", operatorId).order("company_checked_at", { ascending: false }).limit(1).maybeSingle(),
+        supabase.rpc("operator_company_facts", { p_operator_id: operatorId }),
+      ])
+    : [{ data: null }, { data: null }];
 
   return (
     <>
       <Notice title="Shared with you by the operator">{SHARED_RECORD_NOTE}</Notice>
-      <SharedRecord op={op} rows={rows} past={past ?? []} />
+      <SharedRecord op={op} facts={facts ?? []} rows={rows} past={past ?? []} />
     </>
   );
 }

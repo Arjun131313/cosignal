@@ -6,7 +6,10 @@ import { BETA_NOTE } from "@/lib/proposition";
 import { PublicHero, PublicPage } from "@/components/site-chrome";
 import { cx } from "@/components/ui";
 
-export const metadata: Metadata = { title: "Pricing" };
+export const metadata: Metadata = {
+  title: "Pricing",
+  description: "What membership costs for operators and investors. No commission and no completion fees.",
+};
 
 const FAQ = [
   {

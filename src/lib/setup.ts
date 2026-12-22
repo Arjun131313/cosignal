@@ -105,7 +105,7 @@ export function setupSteps(f: SetupFacts): SetupStep[] {
       title: operator && !investor ? "Record a loan you already have" : "Record or join your first loan",
       why:
         operator && !investor
-          ? "Your track record is built only from loans. You get a code to send to the lender, and the loan counts as confirmed by both once they join and enter the same terms."
+          ? "Your track record is built only from loans. You get a code to send to the investor. The loan counts as confirmed by both once they join, enter the same terms, and you both confirm the funds were transferred."
           : "If the other side sent you a code, join their record. If not, start one and send them the code. You each enter the terms yourselves, and each see the other's name.",
       need: "The amount, interest rate, length and start date you agreed. We do not need the agreement itself.",
       href: "/app/deals/new",
@@ -128,8 +128,8 @@ export function setupSteps(f: SetupFacts): SetupStep[] {
     steps.push({
       key: "listing",
       title: "Write a listing for a development",
-      why: "Our staff check it before it is published. Investors cannot see listings yet, so there is no rush.",
-      need: "Your costs, expected finished value and how lenders would be repaid. You can add PDFs about the property.",
+      why: "Our staff check the wording and figures before it is published, not whether the project is a good one. Investors cannot see listings yet, so there is no rush.",
+      need: "Your costs, expected finished value and how investors would be repaid. You can add PDFs about the property.",
       href: "/app/listings",
       action: "Write a listing",
       done: f.listingStatuses.some((s) => s === "in_review" || s === "published" || s === "closed"),
