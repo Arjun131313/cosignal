@@ -149,6 +149,43 @@ test("pricing shows free capital investors, £40 founding operators and no commi
   await expect(page.getByTestId("price-professional")).toContainText("£99");
   await expect(page.getByTestId("price-business")).toContainText("£149");
   await expect(page.getByText("Do you take a cut of the money raised?")).toBeVisible();
+  // Only the two plans that can be joined today have a button.
+  await expect(page.getByRole("main").getByRole("link", { name: "Join with an invitation" })).toHaveCount(2);
+});
+
+test("every way in says an invitation is needed before sign-up", async ({ page }) => {
+  for (const path of ["/for-operators", "/for-lenders", "/pricing", "/sign-up"]) {
+    await page.goto(path);
+    await expect(page.getByText("you need an invitation code").first()).toBeVisible();
+  }
+});
+
+test("the homepage points operators with lenders already to what works today", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("link", { name: "See what works for your own loans today" }).click();
+  await expect(page).toHaveURL(/\/for-operators#today$/);
+  await expect(page.getByRole("heading", { name: "What works today" })).toBeInViewport();
+});
+
+test("phones see six results first and can show the rest", async ({ page }) => {
+  await page.goto("/marketplace");
+  const cards = page.getByRole("region", { name: "Results" }).locator("li:visible").filter({ has: page.locator('a[href^="/marketplace/developments/"]') });
+  const small = (page.viewportSize()?.width ?? 1280) < 640;
+  await expect(cards).toHaveCount(small ? 6 : 17);
+  if (!small) return;
+  await expect(async () => {
+    await page.getByRole("button", { name: "Show all 17 developments" }).click();
+    await expect(cards).toHaveCount(17, { timeout: 1000 });
+  }).toPass();
+});
+
+test("a shared link carries a preview picture", async ({ page, request }) => {
+  await page.goto("/");
+  const image = await page.locator('meta[property="og:image"]').first().getAttribute("content");
+  expect(image).toContain("opengraph-image");
+  const res = await request.get(new URL(image!).pathname);
+  expect(res.ok()).toBe(true);
+  expect(res.headers()["content-type"]).toContain("image/png");
 });
 
 test("the sample profile separates confirmed from self-reported and shows its gaps", async ({ page }) => {
