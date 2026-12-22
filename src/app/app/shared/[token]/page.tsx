@@ -26,7 +26,7 @@ async function Content({ params }: { params: PageProps<"/app/shared/[token]">["p
   const { data: rows, error } = await supabase.rpc("track_record_for_share", { p_token: token });
   if (error || !rows) return <NotFound />;
   const { data: past } = await supabase.rpc("past_loans_for_share", { p_token: token });
-  const operatorId = rows[0]?.operator_id;
+  const operatorId = rows[0]?.operator_id ?? past?.[0]?.operator_id;
   const { data: op } = operatorId
     ? await supabase.from("operator_public_profiles").select("*").eq("id", operatorId).maybeSingle()
     : { data: null };
@@ -70,7 +70,7 @@ async function Content({ params }: { params: PageProps<"/app/shared/[token]">["p
         )}
       </header>
       {loans.length === 0 ? (
-        <p className="mt-8 text-ink-700">This operator has not recorded any loans yet.</p>
+        <p className="mt-8 text-ink-700">This operator has no loan records yet.</p>
       ) : (
         <div className="mt-8 grid gap-6">
           <Card>

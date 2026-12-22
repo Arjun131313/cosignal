@@ -475,13 +475,13 @@ $$;
 -- Through the same private link as the rest of the track record: rounded
 -- amounts, months, no names and no loan titles.
 create or replace function public.past_loans_for_share(p_token text)
-returns table (amount_pounds integer, start_month date, due_month date, state text, result text)
+returns table (operator_id uuid, amount_pounds integer, start_month date, due_month date, state text, result text)
 language sql
 stable
 security definer
 set search_path = ''
 as $$
-  select greatest(5000, (round(r.amount_pounds / 5000.0) * 5000))::integer, date_trunc('month', r.start_on)::date, date_trunc('month', r.due_on)::date, r.state,
+  select g.operator_id, greatest(5000, (round(r.amount_pounds / 5000.0) * 5000))::integer, date_trunc('month', r.start_on)::date, date_trunc('month', r.due_on)::date, r.state,
          case when g.investor_id is distinct from (select public.member_uid()) or r.inv_outcome is not null then r.result end -- the lender is asked before being told
     from public.track_record_shares s
     join public.past_loan_groups g on g.operator_id = s.operator_id

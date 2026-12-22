@@ -80,6 +80,7 @@ test("an operator brings in past loans, and the lender's own answers decide what
   const reader = await person(browser, "Rae Reader", { roles: ["investor"] });
   await reader.goto(new URL(link.trim()).pathname);
   const past = reader.getByRole("region", { name: "Past loans" });
+  await expect(reader.getByRole("heading", { level: 1, name: "Pat Rowan" })).toBeVisible();
   await expect(past.getByText("£20,000")).toBeVisible();
   await expect(past.getByText("January 2024")).toBeVisible();
   await expect(reader.getByText("Gil Marsh")).toHaveCount(0);

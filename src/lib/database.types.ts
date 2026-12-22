@@ -376,7 +376,7 @@ export type MyPastLoanRow = {
   result: PastLoanResult | null;
   changes: number;
 };
-export type SharedPastLoanRow = { amount_pounds: number; start_month: string; due_month: string; state: PastLoanState; result: PastLoanResult | null };
+export type SharedPastLoanRow = { operator_id: string; amount_pounds: number; start_month: string; due_month: string; state: PastLoanState; result: PastLoanResult | null };
 export type PastLoanLinkRow = {
   flag_id: number;
   kind: "lender_is_officer" | "shared_surname";
