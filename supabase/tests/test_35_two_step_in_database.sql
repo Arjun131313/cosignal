@@ -67,7 +67,8 @@ select tests.ok(not exists (
       'log_event',                        -- records the caller's own sign-in steps
       'use_two_step_backup_code',         -- for someone whose phone is lost; only says whether the code was right
       'my_suspension',                    -- a suspended member has no strong session
-      'join_discovery_waitlist')),        -- public form
+      'join_discovery_waitlist',          -- public form
+      'contact_form_open', 'send_contact_message')), -- for someone who lost their authenticator app
   'every member-callable function checks two-step sign-in: ' || coalesce((
     select string_agg(p.proname, ', ') from pg_proc p
     where p.pronamespace = 'public'::regnamespace and p.prosecdef and has_function_privilege('authenticated', p.oid, 'execute')

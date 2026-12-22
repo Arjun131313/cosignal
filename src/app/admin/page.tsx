@@ -9,7 +9,8 @@ export const metadata: Metadata = { title: "Staff" };
 
 async function Content() {
   // Staff only, and only after two-step sign-in (see memberRedirect).
-  const { ctx } = await requireMember("/admin");
+  const { ctx, supabase } = await requireMember("/admin");
+  const { count: waiting } = await supabase.from("contact_messages").select("id", { count: "exact", head: true }).eq("status", "open");
   return (
     <Card>
       <p className="text-ink-700">Signed in as staff ({ctx.staffRoles.join(", ")}) with two-step sign-in.</p>
@@ -21,7 +22,8 @@ async function Content() {
             ["/admin/loans", "Disputed loans", "Loans where the two sides disagree about a step."],
             ["/admin/members", "Members", "Find a member, suspend an account or help with a lost phone."],
             ["/admin/listings", "Listings waiting for checks", "Check wording and completeness before a listing is published."],
-            ["/admin/reports", "Reports from members", "Updates, reviews and messages that a member has reported."],
+            ["/admin/reports", "Reports from members", "Updates, reviews, past projects and messages that a member has reported."],
+            ["/admin/messages", `Contact form messages${waiting ? ` (${waiting} to answer)` : ""}`, "Sent through the contact form. Reply by email, then mark them as answered."],
             ["/admin/integrity", "Track record reviews", "Possible connections between the two sides, or unusually fast repayments."],
             ["/admin/invites", "Invitations to the private beta", "Make an invitation code and see which have been used."],
             ["/admin/retention", "Deleting old data", "How long each kind of data is kept, and what is past its period."],

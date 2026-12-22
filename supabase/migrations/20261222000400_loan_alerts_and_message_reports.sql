@@ -65,7 +65,7 @@ create trigger deal_messages_alerts after insert on public.deal_messages
 -- -----------------------------------------------------------------------------
 alter table public.content_reports drop constraint content_reports_target_type_check;
 alter table public.content_reports add constraint content_reports_target_type_check
-  check (target_type in ('listing', 'introduction', 'message', 'review', 'update', 'loan_message'));
+  check (target_type in ('listing', 'introduction', 'message', 'review', 'update', 'past_project', 'loan_message'));
 
 -- The only words a loan message can ever be changed to.
 create or replace function public.removed_message_text()

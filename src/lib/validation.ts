@@ -70,7 +70,7 @@ export const companyNumberSchema = z.object({
   companyNumber: z
     .string()
     .transform(normaliseCompanyNumber)
-    .pipe(z.string().regex(/^[A-Z0-9]{8}$/, "Enter an 8-character company number, for example ZZ000001.")),
+    .pipe(z.string().regex(/^[A-Z0-9]{8}$/, "Enter the 8-character company number, for example ZZ000001. Shorter all-number ones are fine too.")),
 });
 
 export const totpCodeSchema = z.object({

@@ -16,6 +16,8 @@ const ROUTES = [
 // A tiny stand-in for Supabase Storage: just the calls this app makes, kept in
 // memory. It checks tokens, file type and size as the real private store is
 // set up to do, but it is NOT the real thing.
+const STORES = { "listing-files": ["application/pdf", 10485760], "project-photos": ["image/jpeg", 5242880] };
+const rules = (path) => STORES[path.split("/")[0]] ?? ["nothing", 0];
 const files = new Map();
 const tokens = new Map();
 const token = (path, use, seconds) => {
@@ -46,7 +48,7 @@ async function storage(req, res) {
     if (req.method === "POST") return isServer(req) ? reply(200, { url: `/object/upload/sign/${m[1]}?token=${token(m[1], "put", 7200)}` }) : reply(400, { message: "refused" });
     if (!allowed(url.searchParams.get("token"), m[1], "put") || files.has(m[1])) return reply(400, { message: "refused" });
     const file = [...(await new Response(body, { headers: { "content-type": req.headers["content-type"] } }).formData()).values()].find((v) => typeof v !== "string");
-    if (!file || file.type !== "application/pdf" || file.size > 10485760) return reply(400, { message: "type or size refused" });
+    if (!file || file.type !== rules(m[1])[0] || file.size > rules(m[1])[1]) return reply(400, { message: "type or size refused" });
     files.set(m[1], Buffer.from(await file.arrayBuffer()));
     return reply(200, { Key: m[1] });
   }
@@ -60,7 +62,7 @@ async function storage(req, res) {
     const gone = JSON.parse(body).prefixes.filter((x) => files.delete(`${m[1]}/${x}`));
     return reply(200, gone.map((name) => ({ name })));
   }
-  if (req.method === "GET" && (m = p.match(/^object\/(.+)$/)) && files.has(m[1])) return res.writeHead(200, { "content-type": "application/pdf" }).end(files.get(m[1]));
+  if (req.method === "GET" && (m = p.match(/^object\/(.+)$/)) && files.has(m[1])) return res.writeHead(200, { "content-type": rules(m[1])[0] }).end(files.get(m[1]));
   return reply(400, { message: "not found" });
 }
 http

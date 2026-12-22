@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState } from "react";
 import type { FormState } from "@/lib/validation";
 import { Button, Field, FormMessage, Notice } from "@/components/ui";
@@ -60,7 +61,7 @@ export function LostPhone() {
             {pending ? "Checking…" : "Use this code"}
           </Button>
         </div>
-        <p className="text-ink-500">No codes left? Contact us. We will need to check who you are before we can reset it.</p>
+        <p className="text-ink-500">No codes left? <Link href="/contact" className="underline">Write to us</Link>. We will need to check who you are before we can reset it.</p>
       </form>
     </details>
   );

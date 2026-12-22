@@ -9,7 +9,7 @@ import { decideReportAction } from "./actions";
 
 export const metadata: Metadata = { title: "Reports from members" };
 
-const WHAT: Record<ReportTarget, string> = { listing: "Listing", introduction: "Introduction", message: "Private message", loan_message: "Message about a loan", review: "Review", update: "Project update" };
+const WHAT: Record<ReportTarget, string> = { listing: "Listing", introduction: "Introduction", message: "Private message", loan_message: "Message about a loan", review: "Review", update: "Project update", past_project: "Past project" };
 
 async function Content({ searchParams }: { searchParams: PageProps<"/admin/reports">["searchParams"] }) {
   const { supabase } = await requireMember("/admin/reports");
@@ -19,10 +19,12 @@ async function Content({ searchParams }: { searchParams: PageProps<"/admin/repor
   const done = data?.filter((r) => r.status !== "open") ?? [];
   const listingIds = open.filter((r) => r.target_type === "listing").map((r) => r.target_id);
   const { data: listings } = listingIds.length ? await supabase.from("listings").select("id, title, summary").in("id", listingIds) : { data: [] };
+  const projectIds = open.filter((r) => r.target_type === "past_project").map((r) => r.target_id);
+  const { data: photos } = projectIds.length ? await supabase.from("past_project_pictures").select("id, project_id, caption").in("project_id", projectIds).not("ready_at", "is", null) : { data: [] };
   const listingById = new Map((listings ?? []).map((l) => [l.id, l]));
   return (
     <div className="grid gap-5">
-      <Notice>Look at what was reported, decide, and say why. Removing takes effect straight away. Never tell the person reported who reported them.</Notice>
+      <Notice>Look at what was reported, decide, and say why. Removing takes effect straight away. On a past project it takes off the wording and photos; the facts, figures and problems stay. Never tell the person reported who reported them.</Notice>
       {sp.done && <Notice>Saved. The person who reported it has been told you looked at it.</Notice>}
       {sp.error && <Notice kind="warn">Not saved. Give a reason of 5 to 1,000 characters, and check nobody has answered it already.</Notice>}
       {error && <Notice kind="warn">Reports could not be loaded.</Notice>}
@@ -36,6 +38,22 @@ async function Content({ searchParams }: { searchParams: PageProps<"/admin/repor
           <p className="text-sm text-ink-500">Reported {formatDateTime(r.created_at)}</p>
           {listingById.get(r.target_id)?.summary && <blockquote className="mt-3 break-words rounded-md bg-paper p-3 text-sm">{listingById.get(r.target_id)!.summary}</blockquote>}
           {r.quoted && <blockquote className="mt-3 whitespace-pre-line break-words rounded-md bg-paper p-3 text-sm">{r.quoted}</blockquote>}
+          {photos?.some((x) => x.project_id === r.target_id) && (
+            <div className="mt-3 text-sm">
+              <p className="font-semibold">Photos (each opening is logged)</p>
+              <ul className="list-disc pl-5">
+                {photos
+                  .filter((x) => x.project_id === r.target_id)
+                  .map((x) => (
+                    <li key={x.id} className="break-words">
+                      <a href={`/admin/photos/${x.id}`} target="_blank" rel="noreferrer" className="underline">
+                        {x.caption}
+                      </a>
+                    </li>
+                  ))}
+              </ul>
+            </div>
+          )}
           <p className="mt-3 break-words text-sm">{r.reason}</p>
           <form action={decideReportAction} className="mt-4 grid gap-2">
             <input type="hidden" name="reportId" value={r.id} />

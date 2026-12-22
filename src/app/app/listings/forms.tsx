@@ -5,37 +5,8 @@ import { useRouter } from "next/navigation";
 import type { ListingDraft } from "@/lib/marketplace/listing-draft";
 import { PROPERTY_TYPES, REGIONS, SECURITY, STAGES, STRATEGIES } from "@/lib/marketplace/types";
 import type { FormState } from "@/lib/validation";
-import { Button, Field, FormMessage, cx } from "@/components/ui";
+import { Button, Field, FormMessage, Select } from "@/components/ui";
 import { saveListingAction } from "./actions";
-
-function Select({ label, name, value, options, placeholder, errors }: { label: string; name: string; value: string; options: readonly string[]; placeholder?: string; errors?: string[] }) {
-  const id = `f-${name}`;
-  return (
-    <div className="grid content-start gap-1.5 text-sm font-semibold">
-      <label htmlFor={id}>{label}</label>
-      <select
-        id={id}
-        name={name}
-        defaultValue={value}
-        aria-invalid={errors?.length ? true : undefined}
-        aria-describedby={errors?.length ? `${id}-error` : undefined}
-        className={cx("h-10 rounded-md border bg-white px-3 font-normal", errors?.length ? "border-rust-600" : "border-ink-200")}
-      >
-        {placeholder && <option value="">{placeholder}</option>}
-        {options.map((o) => (
-          <option key={o} value={o}>
-            {o}
-          </option>
-        ))}
-      </select>
-      {errors?.[0] && (
-        <p id={`${id}-error`} className="font-normal text-rust-700">
-          {errors[0]}
-        </p>
-      )}
-    </div>
-  );
-}
 
 const initial: FormState = {};
 

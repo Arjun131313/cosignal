@@ -23,6 +23,7 @@ export async function AppHeader() {
             { href: "/admin/members", label: "Members", icon: "profile" },
             { href: "/admin/loans", label: "Disputed loans", icon: "loans" },
             { href: "/admin/help", label: "Questions and complaints", icon: "help" },
+            { href: "/admin/messages", label: "Contact form messages", icon: "messages" },
             { href: "/app/account/security", label: "Security", icon: "security" },
           ],
         },
@@ -49,13 +50,15 @@ export async function AppHeader() {
                 items: [
                   ...(investor ? ([
                         { href: "/app/discover", label: "Developments", icon: "developments" },
+                        { href: "/app/questions", label: "About me", icon: "questions" },
                         { href: "/app/preferences", label: "What I look for", icon: "preferences" },
                       ] as const) : []),
                   ...(operator
                     ? ([
                         { href: "/app/listings", label: "Listings", icon: "listings" },
                         { href: "/app/track-record", label: "Track record", icon: "trackRecord" },
-                        { href: "/app/company", label: "Company", icon: "company" },
+                        { href: "/app/projects", label: "Past projects", icon: "projects" },
+                        { href: "/app/company", label: "Business", icon: "company" },
                       ] as const)
                     : []),
                 ],
