@@ -10,9 +10,9 @@ import { expect, type Browser, type Page } from "@playwright/test";
 const URL_ = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
 const KEY = process.env.SUPABASE_SERVICE_ROLE_KEY ?? "";
 export const isLocal = /^http:\/\/(localhost|127\.0\.0\.1):/.test(URL_) && Boolean(KEY);
-const PASSWORD = "Fictional-people-only-1";
+export const PASSWORD = "Fictional-people-only-1";
 
-async function api(path: string, body: unknown, method = "POST") {
+export async function api(path: string, body: unknown, method = "POST") {
   if (!isLocal) throw new Error("Local copy only");
   const res = await fetch(`${URL_}${path}`, { method, headers: { apikey: KEY, authorization: `Bearer ${KEY}`, "content-type": "application/json", prefer: "return=minimal" }, body: JSON.stringify(body) });
   if (!res.ok) throw new Error(`${path}: ${res.status} ${await res.text()}`);

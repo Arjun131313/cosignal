@@ -1,0 +1,94 @@
+import { BRAND } from "./brand";
+import type { Json } from "./database.types";
+import { formatDate, formatDateTime } from "./format";
+
+/** Turns the member's own data, as export_my_data() returns it, into a page they can read. Pure, so it can be tested. */
+
+/** Every section of the copy, in reading order, with its heading. */
+export const EXPORT_SECTIONS: readonly [key: string, heading: string][] = [
+  ["account", "Your account"],
+  ["roles", "Your roles"],
+  ["companies", "Your companies"],
+  ["unlinked_companies", "Companies you unlinked that we still hold on file"],
+  ["checks", "Results of checks"],
+  ["loan_records", "Loan records"],
+  ["track_record_links", "Track record links you made"],
+  ["listings", "Your listings"],
+  ["investor_preferences", "What you told us you look for"],
+  ["introductions", "Introductions"],
+  ["reports_you_made", "Reports you sent us"],
+  ["notifications", "Notifications"],
+  ["invitation", "The invitation you used"],
+  ["test_login", "Whether this is a test login"],
+  ["pilot_list", "Pilot email list"],
+  ["activity_log", "Log of your actions"],
+];
+
+/** Said in both files and on the page, so nobody takes the copy for more than it is. */
+export const NOT_IN_COPY = [
+  "The PDF files on your listings. You can download those from each listing.",
+  "Reports other members sent us about you, and our staff's notes when they review a report or a loan.",
+  "The words of anything you reported. The copy shows your reason and whether staff have answered.",
+  "The name of an investor, if the introduction between you was never accepted. While introductions are switched off for you, the copy has only your own side of them.",
+  "Your two-step sign-in device, and the security log of the service that runs our sign-in, which can include your name and email address.",
+  "The details beside each entry in the log of your actions. The copy shows the action and the time.",
+] as const;
+
+const escape = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+
+const label = (key: string) => {
+  const s = key.replace(/_/g, " ");
+  return s.charAt(0).toUpperCase() + s.slice(1);
+};
+
+function value(v: string | number | boolean): string {
+  if (typeof v === "boolean") return v ? "Yes" : "No";
+  if (typeof v === "number") return String(v);
+  if (/^\d{4}-\d{2}-\d{2}$/.test(v)) return formatDate(v);
+  if (/^\d{4}-\d{2}-\d{2}T[\d:.]+(Z|[+-]\d{2}:\d{2})$/.test(v)) return formatDateTime(v);
+  return escape(v);
+}
+
+/** The database returns fields in no useful order: names first, then plain facts, then lists. */
+const place = (key: string, v: Json | undefined) => (["name", "title", "development"].includes(key) ? 0 : v !== null && typeof v === "object" ? 2 : 1);
+
+function render(v: Json | undefined): string {
+  if (v === null || v === undefined || v === "") return "Nothing recorded";
+  if (Array.isArray(v)) return v.length ? `<ol>${v.map((x) => `<li>${render(x)}</li>`).join("")}</ol>` : "Nothing recorded";
+  if (typeof v === "object") return `<dl>${Object.entries(v).sort(([a, x], [b, y]) => place(a, x) - place(b, y)).map(([k, x]) => `<dt>${escape(label(k))}</dt><dd>${render(x)}</dd>`).join("")}</dl>`;
+  return value(v);
+}
+
+export function exportAsPage(data: Record<string, Json | undefined>, madeAt: Date): string {
+  const known = new Set(EXPORT_SECTIONS.map(([k]) => k));
+  const sections = [...EXPORT_SECTIONS, ...Object.keys(data).filter((k) => !known.has(k)).map((k) => [k, label(k)] as const)];
+  return `<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your ${BRAND} data</title>
+<style>
+body{font:16px/1.5 system-ui,sans-serif;color:#121926;max-width:48rem;margin:2rem auto;padding:0 1rem}
+h2{border-top:1px solid #cdd5df;padding-top:1.5rem;margin-top:2rem}
+dl{display:grid;grid-template-columns:minmax(7rem,13rem) 1fr;gap:.25rem 1rem;margin:0}
+dt{color:#4b5565}dd{margin:0;white-space:pre-line;overflow-wrap:anywhere;min-width:0}
+ol{padding-left:1.25rem;margin:0}li{margin-bottom:.75rem}
+@media(max-width:36rem){dl{grid-template-columns:1fr}dd{margin-bottom:.5rem}}
+</style>
+</head>
+<body><main>
+<h1>Your ${BRAND} data</h1>
+<p>Copied on ${formatDateTime(madeAt)}, UK time. This file has private details about you and the people you deal with, so keep it somewhere private.</p>
+<p>Loan records show what each side entered. We do not check them against bank records.</p>
+<h2>What is not in this copy</h2>
+<ul>${NOT_IN_COPY.map((t) => `<li>${escape(t)}</li>`).join("")}</ul>
+${sections.map(([k, h]) => `<h2>${escape(h)}</h2>\n<div>${render(data[k])}</div>`).join("\n")}
+</main></body>
+</html>
+`;
+}
+
+export function exportAsJson(data: Record<string, Json | undefined>, madeAt: Date): string {
+  return JSON.stringify({ made_at: madeAt.toISOString(), not_in_this_copy: NOT_IN_COPY, ...data }, null, 2);
+}

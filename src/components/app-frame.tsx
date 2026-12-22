@@ -8,6 +8,7 @@ import {
   Building2,
   CalendarDays,
   Compass,
+  Download,
   ExternalLink,
   FileText,
   Handshake,
@@ -35,6 +36,7 @@ const ICONS = {
   company: Building2,
   profile: UserRound,
   security: Shield,
+  data: Download,
   external: ExternalLink,
 } satisfies Record<string, LucideIcon>;
 

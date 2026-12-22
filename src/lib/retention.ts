@@ -1,0 +1,20 @@
+import type { RetentionKind } from "./database.types";
+
+/** Words for the staff page. The periods themselves live in the database (retention_periods). */
+export const RETENTION_KINDS: Record<RetentionKind, { label: string; from: string }> = {
+  loan_records: { label: "Loans repaid on time, with no delay, dispute or staff flag", from: "from the day both sides confirmed repayment" },
+  loan_records_negative: { label: "Loans with a delay, dispute or staff flag, repaid late or not confirmed as repaid", from: "from the end of the loan" },
+  introductions: { label: "Introductions and their messages", from: "after they end" },
+  checks: { label: "Results of checks", from: "after they run out" },
+  reports: { label: "Reports from members", from: "after staff answer them" },
+  audit_log: { label: "Log of actions", from: "from each action" },
+  notifications: { label: "Notifications", from: "from each one" },
+  invitations: { label: "Invitations", from: "after they are used, withdrawn or run out" },
+  pilot_list: { label: "Pilot email list", from: "from joining the list" },
+};
+
+/** "6 years", "1 year" (stored as 12 months). No period means nobody has decided yet, so nothing is deleted. */
+export function describePeriod(keepFor: string | null): string {
+  if (!keepFor) return "Not decided";
+  return keepFor.replace(/\bmons?\b/, (m) => (m === "mon" ? "month" : "months"));
+}

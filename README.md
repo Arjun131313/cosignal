@@ -44,6 +44,14 @@ It never touches a hosted project, and the people in it are made up.
 
 See [docs/ROADMAP.md](docs/ROADMAP.md) for what comes next.
 
+## Closing accounts and deleting old data
+
+- Closing an account is immediate and permanent. `close_account()` in the database keeps accepted loan records (the other person's record too) and shows "Former member". Files and the login are then deleted by `src/lib/clean-up.ts`.
+- `netlify/functions/nightly-clean-up.mts` runs at about 3:20 each night on the published site only. It retries anything left over, then deletes old data of the kinds switched on in `retention_periods`.
+- Every period is a draft and switched OFF. To change or switch one on, as server code (service role) or in the Supabase SQL editor, for example: `update retention_periods set keep_for = '12 months', enabled = true where kind = 'notifications';`. Check `/admin/retention` first to see how much it would delete. Deleting cannot be undone.
+- `loan_records_negative` (delays, disputes, late or unconfirmed repayment) has no period on purpose: the founder has not decided whether negative history may ever be deleted.
+- A company unlinked from an operator with loan records cannot be linked by anyone else until staff have looked into it and the row is removed: `delete from company_history where company_number = '...';`.
+
 ## Routes
 
 | Route | Who | What |
@@ -62,6 +70,8 @@ See [docs/ROADMAP.md](docs/ROADMAP.md) for what comes next.
 | `/app/profile` | members | Edit profile |
 | `/app/company` | operators (AAL2) | Companies House check |
 | `/app/account/security` | members | Two-step sign-in (TOTP) |
+| `/app/account/data` | members | Download a copy of your data (to read, or as JSON), or close your account |
+| `/account-closed` | everyone | Where closing an account ends |
 | `/app/listings`, `/app/listings/new`, `/app/listings/[id]` | operators (AAL2) | Draft a development, send it for staff checks, take it down or close it |
 | `/app/discover`, `/app/discover/[id]` | investors | Published listings, only while the `listings` switch is on (or for test logins) |
 | `/app/introductions`, `/app/introductions/[id]` | investors, operators | Ask, accept or decline, private messages, document room, the investor's own checklist. Only while the `introductions` switch is on (or for test logins) |
@@ -71,6 +81,7 @@ See [docs/ROADMAP.md](docs/ROADMAP.md) for what comes next.
 | `/app/files/[id]`, `/admin/files/[id]` | both sides, staff | Logs the view, then gives a one-minute download link |
 | `/app/notifications` | members | What needs you, without names or amounts |
 | `/admin/invites` | staff (AAL2) | Make and withdraw one-time codes for the private beta |
+| `/admin/retention` | staff (AAL2) | How long each kind of data is kept and what is past its period (read only) |
 | `/admin/listings`, `/admin/reports` | staff (AAL2) | Check listings before publishing; answer reports from members |
 | `/app/deals` | investors, operators | Your loan records and their progress |
 | `/app/deals/new` | investors, operators | Start a loan record and get a one-time code for the other party |

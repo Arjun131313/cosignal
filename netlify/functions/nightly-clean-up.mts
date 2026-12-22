@@ -1,0 +1,29 @@
+import { createClient } from "@supabase/supabase-js";
+import { cleanUp } from "../../src/lib/clean-up";
+import type { Database } from "../../src/lib/database.types";
+
+/**
+ * Runs once a night on the published site (Netlify ignores the schedule on
+ * previews). First deletes old data of the kinds switched on in
+ * retention_periods (all off until the periods are confirmed), then finishes
+ * closed accounts. Logs counts only, never names, ids or file paths.
+ *
+ * This file and src/lib/supabase/admin.ts are the only places that read the
+ * server key to reach the database.
+ */
+export default async function nightlyCleanUp() {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
+  if (!url || !key) {
+    console.log("nightly clean-up: not set up, nothing done");
+    return;
+  }
+  const admin = createClient<Database>(url, key, { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } });
+  const { data: deleted, error } = await admin.rpc("run_retention");
+  const { files, logins, problems } = await cleanUp(admin);
+  console.log("nightly clean-up:", JSON.stringify({ deleted, files, logins }));
+  // Shown as a failed run in Netlify. Everything left over is tried again tomorrow.
+  if (error || problems.length) throw new Error(`nightly clean-up had problems: ${[error?.message, ...problems].filter(Boolean).join("; ")}`);
+}
+
+export const config = { schedule: "20 3 * * *" };

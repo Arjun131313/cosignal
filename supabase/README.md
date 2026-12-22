@@ -16,6 +16,7 @@ nothing here has been sent to any hosted service yet.
 | `tests/seed.sql` | Made-up test people: Alice and Bob (investors), Olivia (operator with a company), Sam and Rita (staff), Nina (no roles yet). |
 | `migrations/20261218000001_stage2_deals.sql` (+ `...02_stage2_tighten`, `...03_stage2_hardening`) | Stage 2: loan records, two-key milestones, append-only history and private messages. |
 | `migrations/20261221000100_security_hardening.sql` | Two-step sign-in enforced by the database, a restricted audit log, agreed due dates on shared records and a message limit. See `docs/assessments/security-review.md`. |
+| `migrations/20261221000250_export_closing_retention.sql` | A member's copy of their data, closing an account, and deleting old data (every period off until confirmed). |
 | `tests/test_*.sql` | The tests, each checking one rule. They run as a two-step session unless a test says otherwise. |
 | `tests/run.sh` | Runs all the tests and prints PASS or FAIL for each. |
 
@@ -47,7 +48,8 @@ nothing here has been sent to any hosted service yet.
 - **deals** – a loan two members agreed privately: its name, the operator, the
   investor, and whether it is waiting for the other party, active or withdrawn.
   Started by one party, who gets a one-time code (stored only scrambled) to
-  pass to the other. Once both have joined it can never be deleted.
+  pass to the other. Once both have joined, no member can delete it, and it outlives a closed
+  account.
 - **deal_terms** – the amount, agreed yearly interest rate, term and start date
   *as each party recorded them*. A correction adds a new row; the old one stays.
 - **deal_milestones** – the ten standard steps for each loan, from
@@ -55,7 +57,8 @@ nothing here has been sent to any hosted service yet.
 - **milestone_events** – the permanent history behind each step: confirm,
   dispute, delay, evidence (a description only, never the document) and cancel.
   A step is complete only when both parties confirm; a dispute from either side
-  shows as Disputed. Nobody can edit or delete these, not even us.
+  shows as Disputed. Nobody can edit these, and they can be deleted only with
+  the whole loan record, once a confirmed retention period has passed.
 - **deal_messages** – private messages between the two parties. Only those two
   can read them; staff and server code cannot. They cannot be edited or deleted.
 - **my_deals** (a view) – your loan records with the other party's name only.

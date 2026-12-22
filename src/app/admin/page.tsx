@@ -21,6 +21,7 @@ async function Content() {
             ["/admin/reports", "Reports from members", "Updates, reviews and messages that a member has reported."],
             ["/admin/integrity", "Track record reviews", "Possible connections between the two sides, or unusually fast repayments."],
             ["/admin/invites", "Invitations to the private beta", "Make an invitation code and see which have been used."],
+            ["/admin/retention", "Deleting old data", "How long each kind of data is kept, and what is past its period."],
           ].map(([href, title, text]) => (
             <li key={href}>
               <Link href={href} className="group flex items-center justify-between gap-4 py-4">

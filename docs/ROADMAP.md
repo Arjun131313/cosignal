@@ -50,6 +50,6 @@ The prices live in `src/lib/pricing.ts` and are tested.
 ## Rules that do not change
 
 - We never hold or move money, set rates, sign agreements or decide who may lend.
-- A fact counts only when both parties confirm it; negative history is permanent.
+- A fact counts only when both parties confirm it; negative history is permanent, and closing an account does not remove it.
 - Discovery, rates and any feature that could be a financial promotion stay gated until the written legal assessment.
 - Before launch, check the founder's employer's outside-interests policy.

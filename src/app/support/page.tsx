@@ -9,7 +9,7 @@ const QUESTIONS = [
   { id: "two-step", q: "Why do operators need two-step sign-in?", a: "Operator accounts carry a public track record, so we protect them with a code from an authenticator app as well as a password." },
   { id: "record", q: "How do I record a loan?", a: "From your dashboard, create a loan record, enter the terms you agreed privately and send the invite code to the other side. It counts as confirmed by both once they join and record the same terms." },
   { id: "dispute", q: "The other side confirmed a step I disagree with", a: "Press Dispute on that milestone. It shows as disputed to both of you and stays on the record, so use messages to sort it out." },
-  { id: "delete", q: "Can I delete my account?", a: "We keep shared loan history because the other side relies on it. How deletion works for members with loan records is being settled in our privacy assessment, and we will explain what we keep and why." },
+  { id: "delete", q: "Can I delete my account?", a: "Yes, from Your data in your account, where you can also download a copy of what we hold. Your profile and sign-in details are deleted. Some records are kept. Loan records you share with someone else stay, because they are their records too, and show \"Former member\" in place of your name. Your data lists everything we keep before you decide." },
   { id: "demo", q: "Can I contact an operator in the marketplace?", a: "Not yet. Everyone in the marketplace is fictional and introductions are switched off until we have specialist regulatory advice." },
 ] as const;
 

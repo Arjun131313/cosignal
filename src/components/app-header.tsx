@@ -60,6 +60,7 @@ export async function AppHeader() {
           items: [
             { href: "/app/profile", label: "Profile", icon: "profile" },
             { href: "/app/account/security", label: "Security", icon: "security" },
+            { href: "/app/account/data", label: "Your data", icon: "data" },
             { href: "/marketplace", label: "Marketplace demonstration", icon: "external" },
           ],
         },

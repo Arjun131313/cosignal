@@ -38,6 +38,10 @@ export type ProfileRow = {
   updated_at: string;
 };
 
+export type RetentionKind = "loan_records" | "loan_records_negative" | "introductions" | "checks" | "reports" | "audit_log" | "notifications" | "invitations" | "pilot_list";
+export type RetentionPreviewRow = { kind: RetentionKind; keep_for: string | null; enabled: boolean; due: number | null };
+export type ClosingSummaryRow = { loan_records: number; open_loans: number; unaccepted_records: number; introductions: number; listings: number; files: number };
+
 export type MemberRoleRow = { user_id: string; role: MemberRole; created_at?: string | null };
 export type StaffRoleRow = { user_id: string; role: StaffRole };
 
@@ -512,6 +516,16 @@ export type Database = {
       operator_reviews: { Args: { p_operator_id: string }; Returns: OperatorReviewRow[] };
       report_update_or_review: { Args: { p_kind: "update" | "review"; p_id: string; p_reason: string }; Returns: undefined };
       mark_notifications_read: { Args: Record<string, never>; Returns: undefined };
+      export_my_data: { Args: Record<string, never>; Returns: { [section: string]: Json | undefined } };
+      closing_summary: { Args: Record<string, never>; Returns: ClosingSummaryRow[] };
+      other_side_closed_at: { Args: { p_deal_id: string }; Returns: string | null };
+      retention_preview: { Args: Record<string, never>; Returns: RetentionPreviewRow[] };
+      // Server code only (service role).
+      close_account: { Args: { p_user: string }; Returns: undefined };
+      clean_up_queue: { Args: Record<string, never>; Returns: { files: string[]; logins: { user_id: string; keep_profile: boolean }[] } };
+      files_deleted: { Args: { p_paths: string[] }; Returns: undefined };
+      login_removed: { Args: { p_user: string }; Returns: undefined };
+      run_retention: { Args: Record<string, never>; Returns: Partial<Record<RetentionKind, number>> };
       my_track_record_share_views: { Args: Record<string, never>; Returns: { share_id: string; views: number }[] };
     };
     Enums: {
