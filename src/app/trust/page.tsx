@@ -63,9 +63,9 @@ export default function TrustPage() {
         <InfoSection id="privacy" title="Privacy">
           <Bullets
             items={[
-              "Operators never see investor documents, balances or account details: only that a check passed.",
+              "Operators never see investor documents, balances or account details. Identity checks do not run yet. When they do, operators will see only that a check passed.",
               "Investors appear on profiles under labels such as Investor A, never by name.",
-              "The app gives our staff no screen for reading your messages.",
+              "The app gives our staff no screen for reading members' private messages. They see one only if somebody in the conversation reports it, and they read what you send to us.",
             ]}
           />
         </InfoSection>
@@ -74,7 +74,7 @@ export default function TrustPage() {
             items={[
               "Two-step sign-in is required for operators and staff, and optional for investors.",
               "Significant actions are written to an audit log that cannot be edited.",
-              "Each member can only read records they are party to.",
+              "Another member can read a loan record or private messages only if they are on them. Members can also read operator profiles, and a track record an operator has shared with them by link.",
             ]}
           />
         </InfoSection>
