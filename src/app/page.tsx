@@ -12,6 +12,7 @@ import { MarketplaceTeaser } from "@/components/market/home-teaser";
 import { RecordWindow } from "@/components/market/record-window";
 import { TwoKeys } from "@/components/two-keys";
 import { buttonClass, cx } from "@/components/ui";
+import { RequestInvitationLink } from "@/components/request-invitation-link";
 import { DiscoveryWaitlistForm } from "./discover/forms";
 
 /** Clean records and difficult ones, side by side. Phones show the three in PHONE_OPERATORS, still a mix of both. */
@@ -200,7 +201,7 @@ export default function Home() {
               Loan records and two-key milestones work today. {FOUNDING_PLACES} founding operator places at £40 a month.
             </p>
             <div className="mt-3 border-t border-line pt-3">
-              <DiscoveryWaitlistForm />
+              <RequestInvitationLink closed={<DiscoveryWaitlistForm />} />
             </div>
           </div>
         </div>

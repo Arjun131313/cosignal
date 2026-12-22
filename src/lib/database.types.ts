@@ -38,7 +38,7 @@ export type ProfileRow = {
   updated_at: string;
 };
 
-export type RetentionKind = "loan_records" | "loan_records_negative" | "introductions" | "checks" | "reports" | "audit_log" | "notifications" | "invitations" | "pilot_list" | "contact_messages" | "past_loans";
+export type RetentionKind = "loan_records" | "loan_records_negative" | "introductions" | "checks" | "reports" | "audit_log" | "notifications" | "invitations" | "pilot_list" | "contact_messages" | "past_loans" | "invitation_requests";
 export type RetentionPreviewRow = { kind: RetentionKind; keep_for: string | null; enabled: boolean; due: number | null };
 export type ClosingSummaryRow = { loan_records: number; open_loans: number; unaccepted_records: number; introductions: number; listings: number; files: number };
 
@@ -577,6 +577,7 @@ export type InvestorExperience = "none" | "some" | "regular";
 export type InvestorCategory = "hnw" | "sophisticated" | "restricted" | "unsure";
 export type InvestorCapitalBand = "10-50" | "50-100" | "100-250" | "250+";
 export type InvestorProfileRow = { user_id: string; experience: InvestorExperience; category: InvestorCategory; capital_band: InvestorCapitalBand; risks_read_at: string; created_at: string; updated_at: string };
+export type InvitationRequestRow = { id: string; email: string; side: "investor" | "operator"; about: string; created_at: string; invited_at: string | null };
 export type ContactMessageRow = { id: string; member_id: string | null; email: string; topic: string; body: string; status: "open" | "answered"; staff_note: string | null; created_at: string; answered_at: string | null };
 
 type Table<Row, Insert, Update> = {
@@ -654,6 +655,7 @@ export type Database = {
       property_photos: Table<PropertyPhotoRow, never, never>;
       investor_profiles: Table<InvestorProfileRow, never, never>;
       contact_messages: Table<ContactMessageRow, never, never>;
+      invitation_requests: Table<InvitationRequestRow, never, never>;
     };
     Views: {
       operator_public_profiles: {
@@ -816,6 +818,9 @@ export type Database = {
       operator_past_projects: { Args: { p_operator_id: string }; Returns: OperatorPastProjectRow[] };
       report_past_project: { Args: { p_project_id: string; p_reason: string }; Returns: undefined };
       save_investor_profile: { Args: { p_experience: InvestorExperience; p_category: InvestorCategory; p_capital_band: InvestorCapitalBand; p_risks_read: boolean }; Returns: undefined };
+      invitation_requests_open: { Args: Record<string, never>; Returns: boolean };
+      request_invitation: { Args: { p_email: string; p_side: string; p_about: string }; Returns: undefined };
+      answer_invitation_request: { Args: { p_request_id: string; p_invite: boolean }; Returns: string | null };
       contact_form_open: { Args: Record<string, never>; Returns: boolean };
       send_contact_message: { Args: { p_email: string; p_topic: string; p_body: string }; Returns: undefined };
       answer_contact_message: { Args: { p_message_id: string; p_note: string }; Returns: undefined };
