@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 import type { FormState } from "@/lib/validation";
 import { Button, Field, FormMessage } from "@/components/ui";
+import { HumanCheck } from "@/components/human-check";
 import { closeAccountAction } from "./actions";
 
 const initial: FormState = {};
@@ -25,6 +26,7 @@ export function CloseAccountForm() {
           </p>
         )}
       </div>
+      <HumanCheck attempt={state} />
       <div>
         <Button type="submit" variant="danger" disabled={pending}>
           {pending ? "Closing…" : "Close my account"}

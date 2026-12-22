@@ -4,6 +4,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { nextFromReferer, safeNextPath, updatePasswordVerifyPath } from "@/lib/access";
 import { isSupabaseConfigured, siteUrl } from "@/lib/env";
+import { HUMAN_CHECK_FAILED, humanToken } from "@/lib/human-check";
 import { createClient } from "@/lib/supabase/server";
 import {
   fieldErrorsFrom,
@@ -37,6 +38,8 @@ export async function signUpAction(_prev: FormState, formData: FormData): Promis
   const parsed = signUpSchema.safeParse(raw);
   if (!parsed.success) return { ok: false, message: "Please fix the highlighted fields.", fieldErrors: fieldErrorsFrom(parsed.error), values };
   if (!isSupabaseConfigured()) return { ...NOT_CONFIGURED, values };
+  const human = humanToken(formData);
+  if (human.waiting) return { ...human.waiting, values };
 
   const supabase = (await createClient())!;
   // A clear answer for a mistyped code. The database checks the code again when it creates the login.
@@ -53,11 +56,13 @@ export async function signUpAction(_prev: FormState, formData: FormData): Promis
     email: parsed.data.email,
     password: parsed.data.password,
     options: {
+      captchaToken: human.token,
       data: { full_name: parsed.data.fullName, invite_code: parsed.data.inviteCode },
       emailRedirectTo: `${await origin()}/auth/confirm?next=${encodeURIComponent("/app/start")}`,
     },
   });
   if (error) {
+    if (error.code === "captcha_failed") return { ok: false, message: HUMAN_CHECK_FAILED, values };
     // Do not reveal whether an account already exists.
     if (error.code === "weak_password") return { ok: false, message: "Choose a stronger password.", fieldErrors: { password: [error.message] }, values };
     return { ok: false, message: "We could not create your account just now. Please try again in a few minutes.", values };
@@ -74,12 +79,15 @@ export async function signInAction(_prev: FormState, formData: FormData): Promis
   const parsed = signInSchema.safeParse(raw);
   if (!parsed.success) return { ok: false, message: "Please fix the highlighted fields.", fieldErrors: fieldErrorsFrom(parsed.error), values };
   if (!isSupabaseConfigured()) return { ...NOT_CONFIGURED, values };
+  const human = humanToken(formData);
+  if (human.waiting) return { ...human.waiting, values };
 
   const supabase = (await createClient())!;
-  const { error } = await supabase.auth.signInWithPassword(parsed.data);
+  const { error } = await supabase.auth.signInWithPassword({ ...parsed.data, options: { captchaToken: human.token } });
   if (error) {
     if (error.code === "email_not_confirmed") return { ok: false, message: "Please confirm your email address first. Check your inbox for our link.", values };
     if (error.code === "invalid_credentials") return { ok: false, message: "That email and password do not match an account.", values };
+    if (error.code === "captcha_failed") return { ok: false, message: HUMAN_CHECK_FAILED, values };
     // Anything else (network failure, rate limit, outage) is not the member's fault: say so rather than blame their password.
     return { ok: false, message: "We could not sign you in just now. Please try again in a few minutes.", values };
   }
@@ -91,11 +99,16 @@ export async function resetRequestAction(_prev: FormState, formData: FormData): 
   const parsed = resetRequestSchema.safeParse(raw);
   if (!parsed.success) return { ok: false, message: "Please fix the highlighted fields.", fieldErrors: fieldErrorsFrom(parsed.error), values: raw };
   if (!isSupabaseConfigured()) return { ...NOT_CONFIGURED, values: raw };
+  const human = humanToken(formData);
+  if (human.waiting) return { ...human.waiting, values: raw };
 
   const supabase = (await createClient())!;
-  await supabase.auth.resetPasswordForEmail(parsed.data.email, {
+  const { error } = await supabase.auth.resetPasswordForEmail(parsed.data.email, {
+    captchaToken: human.token,
     redirectTo: `${await origin()}/auth/confirm?next=${encodeURIComponent("/update-password")}`,
   });
+  // Decided before Supabase looks the address up, so it says nothing about the account.
+  if (error?.code === "captcha_failed") return { ok: false, message: HUMAN_CHECK_FAILED, values: raw };
   // Same answer whether or not the account exists.
   return { ok: true, message: "If an account uses that address, we have emailed a link to choose a new password. Nothing after a few minutes? Look in your spam folder, then try again." };
 }
