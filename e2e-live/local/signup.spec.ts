@@ -32,13 +32,41 @@ for (const [device, context] of [["desktop", {}], ["phone", phone]] as const) {
     const page = await signUp(browser, "investor", `Ivy ${device}`, context);
     await expect(page.getByRole("heading", { level: 1, name: "Ivy, here is what happens next" })).toBeVisible();
     await expect(page.getByText("Nothing. You do not upload any documents.")).toBeVisible();
-    await expect(steps(page)).toHaveCount(1);
+    await expect(steps(page)).toHaveCount(2);
     await noA11yProblems(page);
-    // The dashboard shows the same step first, not four empty figures.
+    // The dashboard shows the same steps first, not four empty figures.
     await page.goto("/app");
-    await expect(steps(page)).toHaveCount(1);
+    await expect(steps(page)).toHaveCount(2);
     await expect(page.getByText("Open loans")).toHaveCount(0);
     await noA11yProblems(page);
+
+    // The questions: nothing is saved until the risks are understood.
+    await steps(page).filter({ hasText: "Answer a few questions" }).getByRole("link").click();
+    await expect(page.getByText("Operators never see these answers")).toBeVisible();
+    await noA11yProblems(page);
+    await page.getByLabel("Country you live in").fill("United Kingdom");
+    await page.getByLabel("Have you lent to a property operator before?").selectOption("none");
+    await page.getByLabel("What kind of investor are you?").selectOption("unsure");
+    await page.getByLabel("How much might you lend in total?").selectOption("10-50");
+    const risk = (q: string, a: string) => page.getByRole("group", { name: new RegExp(q) }).getByLabel(a, { exact: true });
+    await risk("lose some or all", "No, the property protects me fully").check();
+    await risk("Financial Services Compensation Scheme", "No").check();
+    await risk("get your money back early", "No, usually not until the loan is repaid").check();
+    await risk("Who sets the interest", "You and the operator agree terms privately, and money moves directly between you").check();
+    await risk("money you might need soon", "No").check();
+    await page.getByRole("button", { name: "Save my answers" }).click();
+    await expect(page.getByText("Choose an answer.")).toBeVisible();
+    await risk("interest you agree with an operator guaranteed", "No, the operator may pay late or not at all").check();
+    await page.getByRole("button", { name: "Save my answers" }).click();
+    await expect(page.getByText(/^Not quite\. Security can fall in value/)).toBeVisible();
+    await expect(page.getByText("Choose an answer.")).toHaveCount(0);
+    await noA11yProblems(page);
+    await expect(page.getByLabel("How much might you lend in total?")).toHaveValue("10-50");
+    await risk("lose some or all", "Yes").check();
+    await page.getByRole("button", { name: "Save my answers" }).click();
+    await expect(page.getByText("Saved. You can change your answers at any time.")).toBeVisible();
+    await page.getByRole("link", { name: "Back to getting started" }).click();
+    await expect(page.getByText("1 of 2 done")).toBeVisible();
     await page.getByRole("link", { name: "Record a loan" }).click();
     await page.getByLabel("Name for this loan").fill("Fictional loan, Leeds");
     await page.getByLabel("Amount lent (£)").fill("25,000");
@@ -54,7 +82,7 @@ for (const [device, context] of [["desktop", {}], ["phone", phone]] as const) {
     await expect(page.getByRole("list", { name: "Your steps" })).toHaveCount(0);
   });
 
-  test(`operator on a ${device}: two-step first, then company, profile and a loan in order`, async ({ browser }) => {
+  test(`operator on a ${device}: two-step first, then business, profile and a loan in order`, async ({ browser }) => {
     test.setTimeout(90_000);
     const page = await signUp(browser, "operator", `Olive ${device}`, context);
     await expect(page).toHaveURL(/step=enrol/);
@@ -74,11 +102,20 @@ for (const [device, context] of [["desktop", {}], ["phone", phone]] as const) {
     await page.getByLabel("Town or city").fill("Leeds");
     await page.getByLabel("About you").fill("Fictional: two HMO conversions a year.");
     await page.getByRole("button", { name: "Save profile" }).click();
-    await expect(page.getByText("Next: check your company.")).toBeVisible();
+    await expect(page.getByText("Next: tell us about your business.")).toBeVisible();
     await noA11yProblems(page);
     await page.getByRole("link", { name: "Continue" }).click();
     await expect(page).toHaveURL(/\/app\/company$/);
+    await noA11yProblems(page);
+    await page.getByLabel(/^Sole trader/).check();
+    await expect(page.getByLabel(/company number/i)).toHaveCount(0);
+    await page.getByLabel("Trading name").fill(`Olive Builds ${device} (fictional)`);
+    await page.getByLabel("Business address").fill("1 Made Up Street, Leeds, ZZ1 1ZZ");
+    await page.getByLabel("Trading since (year)").fill("2016");
+    await page.getByRole("button", { name: "Save business details" }).click();
+    await expect(page.getByTestId("scoped-badge")).toContainText("no Companies House record to check");
+    await noA11yProblems(page);
     await page.goto("/app/start");
-    await expect(page.getByText("2 of 4 done")).toBeVisible();
+    await expect(page.getByText("3 of 4 done")).toBeVisible();
   });
 }

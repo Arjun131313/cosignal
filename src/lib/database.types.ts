@@ -38,7 +38,7 @@ export type ProfileRow = {
   updated_at: string;
 };
 
-export type RetentionKind = "loan_records" | "loan_records_negative" | "introductions" | "checks" | "reports" | "audit_log" | "notifications" | "invitations" | "pilot_list";
+export type RetentionKind = "loan_records" | "loan_records_negative" | "introductions" | "checks" | "reports" | "audit_log" | "notifications" | "invitations" | "pilot_list" | "contact_messages";
 export type RetentionPreviewRow = { kind: RetentionKind; keep_for: string | null; enabled: boolean; due: number | null };
 export type ClosingSummaryRow = { loan_records: number; open_loans: number; unaccepted_records: number; introductions: number; listings: number; files: number };
 
@@ -96,6 +96,10 @@ export type OperatorPublicProfileRow = {
   accounts_overdue: boolean | null;
   company_source: "companies_house" | "fixture" | null;
   company_checked_at: string | null;
+  business_type: BusinessType | null;
+  trading_name: string | null;
+  trading_since: number | null;
+  business_saved_at: string | null;
 };
 
 // ---- Stage 2 (supabase/migrations/20261218000001_stage2_deals.sql) ----
@@ -310,9 +314,14 @@ export type ListingQueueRow = {
   accounts_overdue: boolean | null;
   director_match: boolean;
   sandbox: boolean;
+  business_type: BusinessType | null;
+  trading_name: string | null;
+  business_address: string | null;
+  trading_since: number | null;
+  companies_checked: string | null;
 };
 
-export type ReportTarget = "listing" | "introduction" | "message" | "review" | "update" | "loan_message";
+export type ReportTarget = "listing" | "introduction" | "message" | "review" | "update" | "past_project" | "loan_message";
 export type ContentReportRow = {
   id: string;
   reporter_id: string | null;
@@ -392,6 +401,38 @@ export type OperatorReviewRow = { id: string; rating: number; body: string; writ
 export type NotificationRow = { id: number; user_id: string; kind: string; target_id: string | null; created_at: string; read_at: string | null };
 export type FeatureAccessRow = { listings: boolean; introductions: boolean; sandbox: boolean };
 
+// ---- Fuller sign-up details and the contact form (20261222000260) ----
+export type BusinessType = "limited_company" | "partnership" | "sole_trader";
+export type OperatorBusinessRow = { user_id: string; business_type: BusinessType; trading_name: string; address: string; trading_since: number | null; created_at: string; updated_at: string };
+export type PastProjectEnding = "sold" | "refinanced" | "kept" | "none";
+export type PastProjectProblem = "late" | "over_budget" | "loss" | "lenders_late" | "lenders_short" | "stopped";
+export type PastProjectFields = {
+  title: string;
+  strategy: string;
+  property_type: string;
+  town: string;
+  region: string;
+  started_on: string;
+  ended_on: string;
+  purchase_price: number;
+  works_cost: number;
+  other_costs: number;
+  ending: PastProjectEnding;
+  end_value: number | null;
+  problems: PastProjectProblem[];
+  story: string;
+};
+export type PastProjectRow = PastProjectFields & { id: string; operator_id: string; status: "draft" | "added"; created_at: string; added_at: string | null; wording_removed_at: string | null };
+export type PastProjectEventRow = { id: number; project_id: string; kind: "added" | "corrected" | "removed_by_staff"; as_was: Json | null; created_at: string };
+export type PastProjectPictureRow = { id: string; project_id: string; caption: string; storage_path: string; size_bytes: number; created_at: string; ready_at: string | null };
+/** What a reader of the operator profile gets. Only projects the operator has added. */
+export type OperatorPastProjectRow = PastProjectFields & { id: string; wording_removed: boolean; added_at: string; corrected_at: string | null; pictures: { id: string; caption: string }[] };
+export type InvestorExperience = "none" | "some" | "regular";
+export type InvestorCategory = "hnw" | "sophisticated" | "restricted" | "unsure";
+export type InvestorCapitalBand = "10-50" | "50-100" | "100-250" | "250+";
+export type InvestorProfileRow = { user_id: string; experience: InvestorExperience; category: InvestorCategory; capital_band: InvestorCapitalBand; risks_read_at: string; created_at: string; updated_at: string };
+export type ContactMessageRow = { id: string; member_id: string | null; email: string; topic: string; body: string; status: "open" | "answered"; staff_note: string | null; created_at: string; answered_at: string | null };
+
 type Table<Row, Insert, Update> = {
   Row: Row;
   Insert: Insert;
@@ -445,6 +486,13 @@ export type Database = {
       listing_files: Table<ListingFileRow, never, never>;
       deal_updates: Table<DealUpdateRow, never, never>;
       deal_reviews: Table<DealReviewRow, never, never>;
+      // Written through functions only.
+      operator_businesses: Table<OperatorBusinessRow, never, never>;
+      past_projects: Table<PastProjectRow, never, never>;
+      past_project_events: Table<PastProjectEventRow, never, never>;
+      past_project_pictures: Table<PastProjectPictureRow, never, never>;
+      investor_profiles: Table<InvestorProfileRow, never, never>;
+      contact_messages: Table<ContactMessageRow, never, never>;
     };
     Views: {
       operator_public_profiles: {
@@ -523,10 +571,24 @@ export type Database = {
       retention_preview: { Args: Record<string, never>; Returns: RetentionPreviewRow[] };
       // Server code only (service role).
       close_account: { Args: { p_user: string }; Returns: undefined };
-      clean_up_queue: { Args: Record<string, never>; Returns: { files: string[]; logins: { user_id: string; keep_profile: boolean }[] } };
+      clean_up_queue: { Args: Record<string, never>; Returns: { files: string[]; photos?: string[]; logins: { user_id: string; keep_profile: boolean }[] } };
       files_deleted: { Args: { p_paths: string[] }; Returns: undefined };
       login_removed: { Args: { p_user: string }; Returns: undefined };
       run_retention: { Args: Record<string, never>; Returns: Partial<Record<RetentionKind, number>> };
+      save_operator_business: { Args: { p_type: BusinessType; p_trading_name: string; p_address: string; p_since: number | null }; Returns: undefined };
+      save_past_project: { Args: { p_id: string | null; p_fields: PastProjectFields; p_add: boolean }; Returns: string };
+      delete_project_draft: { Args: { p_project_id: string }; Returns: undefined };
+      add_project_picture: { Args: { p_project_id: string; p_caption: string; p_size: number }; Returns: { picture_id: string; storage_path: string }[] };
+      remove_project_picture: { Args: { p_picture_id: string }; Returns: string };
+      open_project_picture: { Args: { p_picture_id: string }; Returns: string | null };
+      operator_past_projects: { Args: { p_operator_id: string }; Returns: OperatorPastProjectRow[] };
+      report_past_project: { Args: { p_project_id: string; p_reason: string }; Returns: undefined };
+      save_investor_profile: { Args: { p_experience: InvestorExperience; p_category: InvestorCategory; p_capital_band: InvestorCapitalBand; p_risks_read: boolean }; Returns: undefined };
+      contact_form_open: { Args: Record<string, never>; Returns: boolean };
+      send_contact_message: { Args: { p_email: string; p_topic: string; p_body: string }; Returns: undefined };
+      answer_contact_message: { Args: { p_message_id: string; p_note: string }; Returns: undefined };
+      // Server code only (service role).
+      project_picture_checked: { Args: { p_picture_id: string; p_size: number }; Returns: undefined };
       my_track_record_share_views: { Args: Record<string, never>; Returns: { share_id: string; views: number }[] };
     };
     Enums: {

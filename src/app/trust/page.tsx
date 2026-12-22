@@ -85,8 +85,8 @@ export default function TrustPage() {
         </InfoSection>
         <InfoSection id="disputes" title="Disputes and complaints">
           <p>
-            If the two sides disagree about a milestone it shows as disputed, and stays on the record even once settled. A complaints route, with a
-            monitored address and published response times, will be in place before the private beta. In this demonstration there is none yet.
+            If the two sides disagree about a milestone it shows as disputed, and stays on the record even once settled. Members can send us a
+            complaint from the Contact page. We do not have published response times yet.
           </p>
         </InfoSection>
       </div>

@@ -185,6 +185,8 @@ export function describeNotification(kind: string, targetId: string | null): { t
       return { text: "You have a new message about one of your loans.", href: deal && `${deal}/messages` };
     case "loan_message_removed":
       return { text: "Staff removed one of your messages about a loan after a report.", href: deal && `${deal}/messages` };
+    case "project_wording_removed":
+      return { text: "Staff removed the wording and photos on one of your past projects after a report. The facts and figures stay.", href: targetId ? `/app/projects/${targetId}` : null };
     case "account_closed":
       return { text: "The other side of one of your loans closed their account. The loan record stays.", href: deal };
     case "report_answered":
