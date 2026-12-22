@@ -85,6 +85,14 @@ html {
   -webkit-font-smoothing: antialiased;
 }
 
+/* The browser default of 13px is hard to hit on a phone. */
+input[type="checkbox"],
+input[type="radio"] {
+  width: 1.125rem;
+  height: 1.125rem;
+  flex-shrink: 0;
+}
+
 body {
   font-family: var(--font-sans);
 }

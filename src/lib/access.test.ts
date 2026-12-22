@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { aalRedirect, isProtectedPath, memberRedirect, nextFromReferer, safeNextPath, signInRedirect } from "./access";
+import { aalRedirect, isProtectedPath, memberRedirect, nextFromReferer, safeNextPath, signInRedirect, updatePasswordVerifyPath } from "./access";
 
 const base = { roles: [] as ("investor" | "operator" | "builder")[], staffRoles: [] as ("admin" | "reviewer")[], currentLevel: "aal1", nextLevel: "aal1" };
 
@@ -101,5 +101,13 @@ describe("your data", () => {
     expect(memberRedirect({ ...base, path: "/app/account/data" })).toBeNull();
     expect(memberRedirect({ ...base, roles: ["operator"], path: "/app/account/data" })).toMatch(/step=enrol/);
     expect(memberRedirect({ ...base, staffRoles: ["admin"], currentLevel: "aal2", nextLevel: "aal2", path: "/app/account/data" })).toBe("/admin");
+  });
+});
+
+describe("updatePasswordVerifyPath", () => {
+  it("asks for the code, then returns to the new password page", () => {
+    const url = new URL(updatePasswordVerifyPath(), "https://example.test");
+    expect(url.pathname).toBe("/app/account/security");
+    expect(safeNextPath(url.searchParams.get("next"))).toBe("/update-password");
   });
 });

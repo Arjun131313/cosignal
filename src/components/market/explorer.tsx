@@ -94,7 +94,9 @@ export function MarketplaceExplorer({ initialTab, initialView, initialSort, init
 
   useEffect(() => {
     const qs = toQuery(tab, view, tab === "developments" ? devSort : opSort, f);
-    window.history.replaceState(null, "", `/marketplace${qs}`);
+    // Only when it differs. Writing the same address on load cancelled a menu link
+    // pressed just after the page appeared, so the press seemed to do nothing.
+    if (window.location.search !== qs) window.history.replaceState(null, "", `/marketplace${qs}`);
   }, [tab, view, devSort, opSort, f]);
 
   const set = <K extends keyof Filters>(k: K, v: Filters[K]) => setF((p) => ({ ...p, [k]: v }));
@@ -311,6 +313,7 @@ export function MarketplaceExplorer({ initialTab, initialView, initialSort, init
 
         {/* Results */}
         <section aria-label="Results" className="min-w-0">
+          <h2 className="sr-only">Results</h2>
           <p className="mb-4 text-sm text-ink-600" aria-live="polite" data-testid="result-count">
             <span className="num font-semibold text-ink-900">{count}</span> {tab === "developments" ? (count === 1 ? "development" : "developments") : count === 1 ? "operator" : "operators"}
           </p>
