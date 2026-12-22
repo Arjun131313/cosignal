@@ -57,6 +57,7 @@ export async function AppHeader() {
                   ...(operator
                     ? ([
                         { href: "/app/listings", label: "Listings", icon: "listings" },
+                        { href: "/app/properties", label: "Properties", icon: "properties" },
                         { href: "/app/track-record", label: "Track record", icon: "trackRecord" },
                         { href: "/app/projects", label: "Past projects", icon: "projects" },
                         { href: "/app/company", label: "Business", icon: "company" },

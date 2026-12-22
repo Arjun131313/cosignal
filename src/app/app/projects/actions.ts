@@ -4,13 +4,12 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { dbErrorMessage } from "@/lib/db-errors";
 import { isUuid } from "@/lib/ids";
-import { MAX_PHOTO_BYTES, PROJECT_FORM_FIELDS, cleanJpeg, parseProjectForm } from "@/lib/past-projects";
+import { PROJECT_FORM_FIELDS, parseProjectForm } from "@/lib/past-projects";
+import { PHOTO_BUCKET as BUCKET, PHOTOS_NOT_SET_UP as NOT_SET_UP, checkStoredPhoto } from "@/lib/photo-store";
 import { requireMember } from "@/lib/session";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { FormState } from "@/lib/validation";
-
-const BUCKET = "project-photos";
-const NOT_SET_UP = "Photos are not set up on this site yet.";
+import type { PhotoStart } from "@/components/building-photos";
 
 /** Save a draft, add it to the profile, or correct one already added. save_past_project() decides which is allowed. */
 export async function saveProjectAction(_prev: FormState, formData: FormData): Promise<FormState> {
@@ -42,10 +41,8 @@ export async function deleteProjectDraftAction(formData: FormData): Promise<void
   redirect("/app/projects");
 }
 
-type Start = { ok: true; pictureId: string; path: string; token: string } | { ok: false; message: string };
-
 /** Step 1 of 2. The database checks this is the member's own project, then the server key makes a one-off upload link. */
-export async function startPhotoAction(projectId: string, caption: string, size: number): Promise<Start> {
+export async function startPhotoAction(projectId: string, caption: string, size: number): Promise<PhotoStart> {
   if (!isUuid(projectId)) return { ok: false, message: "Save the project first." };
   const { supabase } = await requireMember(`/app/projects/${projectId}`);
   const admin = createAdminClient();
@@ -70,15 +67,13 @@ export async function finishPhotoAction(pictureId: string): Promise<FormState> {
   const { data: x } = await supabase.from("past_project_pictures").select("id, project_id, storage_path").eq("id", pictureId).is("ready_at", null).maybeSingle();
   const { data: own } = x ? await supabase.from("past_projects").select("id").eq("id", x.project_id).eq("operator_id", ctx.userId).maybeSingle() : { data: null };
   if (!x || !own) return { ok: false, message: "We could not find that photo." };
-  const { data: stored } = await admin.storage.from(BUCKET).download(x.storage_path);
-  const bytes = stored && stored.size <= MAX_PHOTO_BYTES ? new Uint8Array(await stored.arrayBuffer()) : null;
-  const clean = bytes && cleanJpeg(bytes);
+  const checked = await checkStoredPhoto(admin, x.storage_path);
   revalidatePath(`/app/projects/${x.project_id}`);
-  if (!bytes || !clean || clean.length !== bytes.length) {
+  if ("problem" in checked) {
     await removePhoto(supabase, admin, x.id);
-    return { ok: false, message: stored ? "We could not read that photo, so it was deleted. Try saving it as a JPEG first." : "The upload did not finish. Please try again." };
+    return { ok: false, message: checked.problem };
   }
-  const { error } = await admin.rpc("project_picture_checked", { p_picture_id: x.id, p_size: bytes.length });
+  const { error } = await admin.rpc("project_picture_checked", { p_picture_id: x.id, p_size: checked.size });
   return error ? { ok: false, message: "The photo was stored but could not be checked. Delete it and try again." } : { ok: true, message: "Photo added." };
 }
 

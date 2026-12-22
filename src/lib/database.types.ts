@@ -349,6 +349,13 @@ export type BetaInviteRow = {
 };
 /** A loan waiting for the lender who opened their account with its code (20261223000100). */
 export type LoanInviteRow = { deal_id: string; title: string; from_name: string; expires_at: string };
+// ---- Properties (20261223000400): private to the operator ----
+export type PropertyRow = { id: string; operator_id: string; name: string; town: string; created_at: string };
+export type PropertyLoanRow = { deal_id: string; property_id: string; added_at: string };
+export type PropertyUpdateRow = { id: string; property_id: string; percent_done: number; delay_months: number; budget_pounds: number | null; spent_pounds: number | null; created_at: string };
+export type PropertyUpdateLoanRow = { deal_update_id: string; property_update_id: string };
+export type PropertyPhotoRow = { id: string; property_update_id: string; caption: string; storage_path: string | null; size_bytes: number; created_at: string; ready_at: string | null; removed_at: string | null };
+export type DealUpdateExtrasRow = { deal_update_id: string; budget_pounds: number | null; spent_pounds: number | null; photos: { id: string; caption: string; removed_at: string | null }[] };
 // ---- Past loans (20261223000110) ----
 export type PastLoanOutcome = "repaid" | "not_repaid" | "not_recognised";
 export type PastLoanState = "self_reported" | "both" | "differ" | "review" | "reviewed";
@@ -567,6 +574,11 @@ export type Database = {
       past_projects: Table<PastProjectRow, never, never>;
       past_project_events: Table<PastProjectEventRow, never, never>;
       past_project_pictures: Table<PastProjectPictureRow, never, never>;
+      properties: Table<PropertyRow, never, never>;
+      property_loans: Table<PropertyLoanRow, never, never>;
+      property_updates: Table<PropertyUpdateRow, never, never>;
+      property_update_loans: Table<PropertyUpdateLoanRow, never, never>;
+      property_photos: Table<PropertyPhotoRow, never, never>;
       investor_profiles: Table<InvestorProfileRow, never, never>;
       contact_messages: Table<ContactMessageRow, never, never>;
     };
@@ -602,6 +614,17 @@ export type Database = {
       answer_past_loan: { Args: { p_loan_id: string; p_outcome: PastLoanOutcome; p_repaid_on: string | null }; Returns: undefined };
       my_past_loans: { Args: Record<string, never>; Returns: MyPastLoanRow[] };
       past_loans_for_share: { Args: { p_token: string }; Returns: SharedPastLoanRow[] };
+      save_property: { Args: { p_id: string | null; p_name: string; p_town: string }; Returns: string };
+      delete_property: { Args: { p_property_id: string }; Returns: undefined };
+      set_loan_property: { Args: { p_deal_id: string; p_property_id: string | null }; Returns: undefined };
+      post_property_update: { Args: { p_property_id: string; p_percent: number; p_delay_months: number; p_body: string; p_budget: number | null; p_spent: number | null }; Returns: string };
+      correct_property_update: { Args: { p_update_id: string; p_body: string }; Returns: undefined };
+      add_property_photo: { Args: { p_update_id: string; p_caption: string; p_size: number }; Returns: { picture_id: string; storage_path: string }[] };
+      remove_property_photo: { Args: { p_picture_id: string }; Returns: string };
+      property_photo_checked: { Args: { p_picture_id: string; p_size: number }; Returns: undefined };
+      open_property_photo: { Args: { p_picture_id: string }; Returns: string | null };
+      deal_update_extras: { Args: { p_deal_id: string }; Returns: DealUpdateExtrasRow[] };
+      reported_update_photos: { Args: Record<string, never>; Returns: { update_id: string; photo_id: string; caption: string }[] };
       past_loan_links: { Args: Record<string, never>; Returns: PastLoanLinkRow[] };
       decide_past_loan_link: { Args: { p_flag_id: number; p_outcome: "cleared" | "upheld"; p_reason: string }; Returns: undefined };
       my_loan_invites: { Args: Record<string, never>; Returns: LoanInviteRow[] };

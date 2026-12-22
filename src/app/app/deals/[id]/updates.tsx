@@ -1,15 +1,45 @@
-import type { DealParty } from "@/lib/database.types";
+import Image from "next/image";
+import Link from "next/link";
+import { budgetLine } from "@/lib/budget";
+import type { DealParty, DealUpdateExtrasRow } from "@/lib/database.types";
 import { formatDate, formatDateTime } from "@/lib/format";
 import type { ServerSupabase } from "@/lib/supabase/server";
 import { ActionForm } from "@/components/action-form";
+import { BudgetSummary } from "@/components/budget";
 import { ReportForm } from "@/components/report-form";
 import { ReviewText } from "@/components/review-text";
 import { Button, Card, Field, Notice, SectionTitle } from "@/components/ui";
 import { correctUpdateAction, postUpdateAction, replyToReviewAction, reportUpdateOrReviewAction, writeReviewAction } from "../update-actions";
 
+function UpdatePictures({ photos }: { photos: DealUpdateExtrasRow["photos"] }) {
+  const gone = photos.filter((p) => p.removed_at);
+  const shown = photos.filter((p) => !p.removed_at);
+  return (
+    <>
+      {shown.length > 0 && (
+        <ul className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3" aria-label="Photos sent with this update">
+          {shown.map((p) => (
+            <li key={p.id} className="grid content-start gap-1.5">
+              <Image src={`/app/photos/updates/${p.id}`} alt={`Photo: ${p.caption}`} width={480} height={360} unoptimized className="aspect-[4/3] w-full rounded-lg bg-ink-100 object-cover" />
+              <span className="break-words text-ink-700">{p.caption}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+      {gone.length > 0 && <p className="mt-2 text-xs text-ink-500">{gone.length === 1 ? "A photo sent with this update was" : `${gone.length} photos sent with this update were`} removed later.</p>}
+    </>
+  );
+}
+
 /** The operator's own progress reports. Corrected underneath, never edited. */
 export async function ProgressUpdates({ supabase, dealId, me }: { supabase: ServerSupabase; dealId: string; me: DealParty }) {
-  const { data, error } = await supabase.from("deal_updates").select("*").eq("deal_id", dealId).order("created_at", { ascending: false });
+  const [{ data, error }, { data: extras }, { data: place }] = await Promise.all([
+    supabase.from("deal_updates").select("*").eq("deal_id", dealId).order("created_at", { ascending: false }),
+    supabase.rpc("deal_update_extras", { p_deal_id: dealId }),
+    // Only the operator can read this: a lender is never told that a loan shares its property with others.
+    me === "operator" ? supabase.from("property_loans").select("property_id").eq("deal_id", dealId).maybeSingle() : Promise.resolve({ data: null }),
+  ]);
+  const extraOf = new Map((extras ?? []).map((x) => [x.deal_update_id, x]));
   const updates = data?.filter((u) => !u.corrects) ?? [];
   const correctionsOf = (id: string) => (data ?? []).filter((c) => c.corrects === id).reverse();
   const removed = "Our staff removed the wording after a report.";
@@ -17,6 +47,19 @@ export async function ProgressUpdates({ supabase, dealId, me }: { supabase: Serv
     <Card>
       <SectionTitle>Progress updates</SectionTitle>
       <p className="mb-4 text-sm text-ink-700">Written by the operator and not checked by us. An update can be corrected but never changed or deleted.</p>
+      {place && (
+        <p className="mb-4 text-sm">
+          This loan is on one of your properties.{" "}
+          <Link href={`/app/properties/${place.property_id}`} className="font-semibold underline">
+            Send one update to every loan on it
+          </Link>
+        </p>
+      )}
+      {updates.some((u) => extraOf.get(u.id)?.budget_pounds != null) && (
+        <div className="mb-5">
+          <BudgetSummary rows={updates.map((u) => ({ created_at: u.created_at, budget_pounds: extraOf.get(u.id)?.budget_pounds ?? null, spent_pounds: extraOf.get(u.id)?.spent_pounds ?? null }))} />
+        </div>
+      )}
       {error ? (
         <Notice kind="warn">Updates could not be loaded. Please try again.</Notice>
       ) : updates.length ? (
@@ -28,7 +71,9 @@ export async function ProgressUpdates({ supabase, dealId, me }: { supabase: Serv
                 {u.delay_months ? <span className="font-semibold text-amber-700">, {u.delay_months === 1 ? "1 month" : `${u.delay_months} months`} late</span> : null}{" "}
                 <span className="text-ink-500">{formatDateTime(u.created_at)}</span>
               </p>
+              {extraOf.get(u.id)?.budget_pounds != null && <p className="mt-1 text-ink-700">{budgetLine(extraOf.get(u.id)!.budget_pounds!, extraOf.get(u.id)!.spent_pounds!)}</p>}
               <p className="mt-1 whitespace-pre-line break-words text-ink-700">{u.removed_at ? removed : u.body}</p>
+              <UpdatePictures photos={extraOf.get(u.id)?.photos ?? []} />
               {correctionsOf(u.id).map((c) => (
                 <div key={c.id} className="mt-2 border-l-2 border-line pl-3">
                   <p>

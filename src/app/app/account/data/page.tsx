@@ -57,6 +57,7 @@ async function Content() {
                   "Questions you sent our staff, and the answers.",
                   "Your company link, business details, check results, preferences, answers about yourself as an investor, notifications, track record links and any loan invitation still waiting for you.",
                   "Your past projects and their photos.",
+                  "Your properties: their names and which loans were on them. Budget figures and photos you sent with an update stay on those loans.",
                   "Past loans you added for a lender who has not answered any of them, and your private notes of who each lender is.",
                   "Messages you sent us through the contact form, answered or not.",
                   ...(s.unaccepted_records ? [`${count(s.unaccepted_records, "loan record")} nobody else joined.`] : []),
