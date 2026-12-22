@@ -7,7 +7,7 @@ export const PRIVACY: LegalDocument = {
     {
       title: "Who we are",
       body: [
-        "Cosignal is run by [legal name of the company or person], [postal address]. We decide how your information is used, which makes us the controller in data protection law. Contact us about your information at [privacy email address]. Our registration number with the Information Commissioner's Office is [number].",
+        "Cosignal is run by [legal name of the company or person], [postal address]. We decide how your information is used, which makes us the controller in data protection law. Contact us about your information at [privacy email address]. Our registration number with the Information Commission (the ICO) is [number].",
         "Cosignal records what members tell us and what they confirm. We never hold money, set interest rates or sign agreements for anyone.",
       ],
     },
@@ -97,7 +97,7 @@ export const PRIVACY: LegalDocument = {
     },
     {
       title: "Complaints",
-      body: ["Write to [privacy email address]. We will confirm we have your complaint within 30 days, look into it and tell you the outcome. You can also complain to the Information Commissioner's Office at ico.org.uk/make-a-complaint."],
+      body: ["Write to [privacy email address]. We will confirm we have your complaint within 30 days, look into it and tell you the outcome. You can also complain to the Information Commission (the ICO) at ico.org.uk/make-a-complaint."],
     },
     {
       title: "Cookies and storage",
