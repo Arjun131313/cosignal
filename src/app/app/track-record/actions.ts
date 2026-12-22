@@ -13,11 +13,12 @@ export async function createShareAction(_prev: FormState, formData: FormData): P
   const raw = { label: String(formData.get("label") ?? "") };
   const parsed = shareLabelSchema.safeParse(raw);
   if (!parsed.success) return { ok: false, message: "Please fix the highlighted fields.", fieldErrors: fieldErrorsFrom(parsed.error), values: raw };
-  const { data, error } = await supabase.rpc("create_track_record_share", { p_label: parsed.data.label });
+  const forVisitors = formData.get("forVisitors") === "on";
+  const { data, error } = await supabase.rpc("create_track_record_share", { p_label: parsed.data.label, p_for_visitors: forVisitors });
   const row = data?.[0];
   if (error || !row) return { ok: false, message: error ? dbErrorMessage(error) : "We could not make the link. Please try again.", values: raw };
   revalidatePath("/app/track-record");
-  return { ok: true, message: "Link made. Copy it now: we only show it once.", shareToken: row.token };
+  return { ok: true, message: "Link made. Copy it now: we only show it once.", shareToken: row.token, values: { opens: forVisitors ? "visitors" : "members" } };
 }
 
 /** Turn a link off for good. */

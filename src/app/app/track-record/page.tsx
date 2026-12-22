@@ -21,11 +21,12 @@ async function Content() {
       </>
     );
   }
-  const [{ data: rows }, { data: shares }, { data: views }, { data: pastRows }] = await Promise.all([
+  const [{ data: rows }, { data: shares }, { data: views }, { data: pastRows }, { data: visitors }] = await Promise.all([
     supabase.rpc("my_track_record"),
-    supabase.from("track_record_shares").select("id, operator_id, label, created_at, revoked_at").order("created_at", { ascending: false }),
+    supabase.from("track_record_shares").select("id, operator_id, label, for_visitors, created_at, revoked_at").order("created_at", { ascending: false }),
     supabase.rpc("my_track_record_share_views"),
     supabase.rpc("my_past_loans"),
+    supabase.rpc("visitor_links_open"),
   ]);
   const loans = loansFromOwnRecord(rows ?? []);
   const viewsById = new Map((views ?? []).map((v) => [v.share_id, v]));
@@ -37,6 +38,13 @@ async function Content() {
       <PageHeader
         title="Your track record"
         sub="The main figures come only from your loan records: a loan counts as confirmed by both only when the lender has joined the record and recorded the same terms. Delays and disputes stay on it for good. Past loans you typed in are shown separately below."
+        actions={
+          loans.length || past.length ? (
+            <Link href="/app/track-record/print" className={buttonClass("secondary")}>
+              Print or save as PDF
+            </Link>
+          ) : undefined
+        }
       />
       {loans.length === 0 ? (
         <Card className="border-dashed text-center">
@@ -101,10 +109,9 @@ async function Content() {
             Share your track record
           </h2>
           <p className="mb-4 mt-1 max-w-2xl text-sm text-ink-700">
-            Make a separate link for each person or group, so you can turn one off without affecting the others. For now, only signed-in members can
-            open a link. A good record does not promise future repayment, and sharing it is not an offer to borrow.
+            Make a separate link for each person or group, so you can turn one off without affecting the others. {visitors ? "People need an account to open a link, unless you tick the box." : "For now, only signed-in members can open a link. You can also print or save a copy."} A good record does not promise future repayment, and sharing it is not an offer to borrow.
           </p>
-          <CreateShareForm />
+          <CreateShareForm visitors={visitors === true} />
           {shares && shares.length > 0 && (
             <div className="relative mt-6 overflow-x-auto" role="region" aria-label="Your links" tabIndex={0}>
               <table className="w-full stack text-sm">
@@ -123,9 +130,13 @@ async function Content() {
                     const v = viewsById.get(s.id);
                     return (
                       <tr key={s.id} className="border-b border-line/70 last:border-b-0">
-                        <th scope="row" className="py-2.5 pr-4 text-left font-semibold text-ink-900">{s.label}</th>
+                        <th scope="row" className="py-2.5 pr-4 text-left font-semibold text-ink-900">
+                          {s.label}
+                          {s.for_visitors && <span className="block text-xs font-normal text-ink-500">Opens without an account</span>}
+                        </th>
                         <td data-label="Made" className="py-2.5 pr-4 text-ink-700">{formatDate(s.created_at)}</td>
                         <td data-label="Opened" className="py-2.5 pr-4 text-ink-700">
+                          {s.for_visitors ? "By members: " : ""}
                           {v && Number(v.views) > 0 ? `${v.views} ${Number(v.views) === 1 ? "time" : "times"}` : "Not yet"}
                         </td>
                         <td data-label="Action" className="py-2.5 text-right">

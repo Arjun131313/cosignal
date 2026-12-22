@@ -237,6 +237,7 @@ export type TrackRecordShareRow = {
   id: string;
   operator_id: string;
   label: string;
+  for_visitors: boolean;
   created_at: string;
   revoked_at: string | null;
 };
@@ -683,7 +684,10 @@ export type Database = {
       deal_milestone_states: { Args: { p_deal_id: string }; Returns: MilestoneStateRow[] };
       my_track_record: { Args: Record<string, never>; Returns: MyTrackRecordRow[] };
       track_record_for_share: { Args: { p_token: string }; Returns: SharedTrackRecordRow[] };
-      create_track_record_share: { Args: { p_label: string }; Returns: { share_id: string; token: string }[] };
+      visitor_links_open: { Args: Record<string, never>; Returns: boolean };
+      /** For visitors with no account only. null while switched off, or if the link is not one of these. */
+      visitor_track_record: { Args: { p_token: string }; Returns: Json };
+      create_track_record_share: { Args: { p_label: string; p_for_visitors?: boolean }; Returns: { share_id: string; token: string }[] };
       revoke_track_record_share: { Args: { p_share_id: string }; Returns: undefined };
       my_repayments: { Args: Record<string, never>; Returns: RepaymentRow[] };
       my_monthly_report: { Args: { p_month: string }; Returns: MonthlyReportRow[] };

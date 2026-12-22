@@ -57,6 +57,34 @@ export function loansFromShared(rows: readonly SharedTrackRecordRow[]): ExampleL
   }));
 }
 
+const toMonth = (date: string) => `${date.slice(0, 7)}-01`;
+
+/** The operator's own rows, rounded the way the database rounds a shared record, so a printed copy shows no more than a link. */
+export function sharedFromOwn(rows: readonly MyTrackRecordRow[]): SharedTrackRecordRow[] {
+  const lenders = new Map<number, { all: number; both: number }>();
+  for (const r of rows) {
+    if (r.lender_ref === null) continue;
+    const n = lenders.get(r.lender_ref) ?? { all: 0, both: 0 };
+    lenders.set(r.lender_ref, { all: n.all + 1, both: n.both + (r.basis === "both" ? 1 : 0) });
+  }
+  const counts = [...lenders.values()];
+  return [...rows]
+    .sort((a, b) => b.start_on.localeCompare(a.start_on))
+    .map((r) => ({
+      operator_id: "",
+      basis: r.basis,
+      amount_pounds: Math.max(5000, Math.round(r.amount_pounds / 5000) * 5000),
+      start_month: toMonth(r.start_on),
+      due_month: toMonth(r.due_on),
+      outcome: r.outcome,
+      delay_reported: r.delay_reported,
+      disputed: r.disputed,
+      repeat_lenders: counts.filter((c) => c.all > 1).length,
+      repeat_lenders_confirmed: counts.filter((c) => c.both > 1).length,
+      terms_differ: rows.filter((x) => x.terms_match === false).length,
+    }));
+}
+
 /** Totals the database sends with a shared record (the same on every row). */
 export function sharedTotals(rows: readonly SharedTrackRecordRow[]) {
   const first = rows[0];

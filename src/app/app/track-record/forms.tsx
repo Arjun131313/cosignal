@@ -8,10 +8,11 @@ import { createShareAction, revokeShareAction } from "./actions";
 
 const initial: FormState = {};
 
-export function CreateShareForm() {
+export function CreateShareForm({ visitors }: { visitors: boolean }) {
   const [state, action, pending] = useActionState(createShareAction, initial);
   const [copied, setCopied] = useState(false);
-  const url = state.shareToken ? `${window.location.origin}/app/shared/${state.shareToken.toLowerCase()}` : null;
+  const forVisitors = state.values?.opens === "visitors";
+  const url = state.shareToken ? `${window.location.origin}${forVisitors ? "" : "/app"}/shared/${state.shareToken.toLowerCase()}` : null;
   return (
     <div className="grid gap-4">
       <form action={action} className="grid gap-3 sm:grid-cols-[1fr_auto] sm:items-end">
@@ -19,6 +20,14 @@ export function CreateShareForm() {
         <Button type="submit" disabled={pending}>
           {pending ? "Making link…" : "Make a link"}
         </Button>
+        {visitors && (
+          <label className="flex items-start gap-2 text-sm text-ink-700 sm:col-span-2">
+            <input type="checkbox" name="forVisitors" className="mt-0.5 h-4 w-4 accent-ink-900" />
+            <span>
+              Let people open it without an account, for example a bank or broker. <span className="text-ink-500">Anyone the link is passed to can then see your name, town, business details and whole track record, including delays, disputes, defaults and past loans, with rounded amounts. We do not count these openings. You can turn the link off, but not take back copies people have saved.</span>
+            </span>
+          </label>
+        )}
       </form>
       <FormMessage ok={state.ok} message={state.message} />
       {url && (
@@ -38,7 +47,7 @@ export function CreateShareForm() {
             >
               <Copy size={14} aria-hidden="true" /> {copied ? "Copied" : "Copy link"}
             </Button>
-            <span className="text-xs text-ink-500">People must sign in to open it. We do not show this link again.</span>
+            <span className="text-xs text-ink-500">{forVisitors ? "Anyone with this link can open it, with no account." : "People must sign in to open it."} We do not show this link again.</span>
           </div>
         </div>
       )}
