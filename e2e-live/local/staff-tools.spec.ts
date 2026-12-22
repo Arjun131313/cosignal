@@ -1,3 +1,4 @@
+import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import { sharedLoan } from "./loan";
 import { PASSWORD, isLocal, noA11yProblems, person, totp } from "./people";
@@ -100,11 +101,11 @@ test("a backup code replaces a lost phone, once", async () => {
   await signInAgain(opal);
   await expect(opal).toHaveURL(/step=verify/);
   await opal.getByText("Lost your phone?").click();
-  await opal.getByLabel("Backup code").fill("WRONG-CODE");
+  await opal.getByRole("textbox", { name: "Backup code" }).fill("WRONG-CODE");
   await opal.getByRole("button", { name: "Use this code" }).click();
   await expect(opal.getByText("That code is not right, or has been used already.")).toBeVisible();
   await noA11yProblems(opal);
-  await opal.getByLabel("Backup code").fill(codes[0]);
+  await opal.getByRole("textbox", { name: "Backup code" }).fill(codes[0]);
   await opal.getByRole("button", { name: "Use this code" }).click();
   await expect(opal.getByText("Your old authenticator app has been removed")).toBeVisible();
   // The code removed the app; it did not open the account.
@@ -118,6 +119,7 @@ test("a backup code replaces a lost phone, once", async () => {
 
 test("staff suspend the operator, who is locked out at once, then open the account again", async () => {
   await sue.getByRole("link", { name: "Opal Operator" }).click();
+  await expect(sue.getByRole("heading", { name: "Opal Operator" })).toBeVisible();
   await sue.waitForLoadState("networkidle");
   const member = sue.url();
   await noA11yProblems(sue);
@@ -130,7 +132,8 @@ test("staff suspend the operator, who is locked out at once, then open the accou
     await expect(opal).toHaveURL(/\/account-suspended$/);
   }
   await expect(opal.getByRole("heading", { name: "Your account is suspended" })).toBeVisible();
-  await noA11yProblems(opal);
+  // A public page, so the same standard as the public pages in e2e/a11y.spec.ts.
+  expect((await new AxeBuilder({ page: opal }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze()).violations).toEqual([]);
   await ivor.goto(deal);
   await expect(ivor.getByRole("heading", { name: "Loan with a dispute (fictional)" })).toBeVisible();
 
