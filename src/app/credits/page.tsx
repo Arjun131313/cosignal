@@ -13,7 +13,7 @@ export default function CreditsPage() {
           and places shown have no connection with this site.
         </p>
       </PublicHero>
-      <section className="mx-auto max-w-6xl px-6 pb-16">
+      <section className="wrap pb-16">
         <ul className="grid gap-x-8 gap-y-2 text-sm sm:grid-cols-2 lg:grid-cols-3">
           {PHOTO_CREDITS.map((c) => (
             <li key={c.file} className="text-ink-700">

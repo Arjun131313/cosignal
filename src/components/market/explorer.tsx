@@ -96,10 +96,10 @@ export function MarketplaceExplorer({ initialTab, initialView, initialSort, init
     setF((p) => ({ ...p, [k]: (p[k] as string[]).includes(v) ? (p[k] as string[]).filter((x) => x !== v) : [...(p[k] as string[]), v] }));
 
   return (
-    <div className="mx-auto max-w-7xl px-4 pb-24 sm:px-6">
+    <div className="wrap pb-24">
       {/* Tabs, count, sort and view */}
-      <div className="sticky top-0 z-20 -mx-4 flex flex-wrap items-center gap-3 border-b border-line bg-paper/95 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6">
-        <div role="tablist" aria-label="What to browse" className="flex rounded-md bg-white p-1 ring-1 ring-line">
+      <div className="sticky top-16 z-20 -mx-5 flex flex-wrap items-center justify-between gap-2.5 border-b border-line bg-white/95 px-5 py-2.5 backdrop-blur sm:-mx-8 sm:px-8">
+        <div role="tablist" aria-label="What to browse" className="flex rounded-lg bg-paper-2 p-1 max-sm:w-full">
           {(["developments", "operators"] as Tab[]).map((t) => (
             <button
               key={t}
@@ -107,17 +107,14 @@ export function MarketplaceExplorer({ initialTab, initialView, initialSort, init
               type="button"
               aria-selected={tab === t}
               onClick={() => setTab(t)}
-              className={cx("rounded-md px-4 py-1.5 text-sm font-semibold capitalize transition", tab === t ? "bg-ink-900 text-white" : "text-ink-700 hover:text-ink-900")}
+              className={cx("rounded-md px-4 py-1.5 text-sm font-semibold capitalize transition-colors max-sm:flex-1", tab === t ? "bg-white text-ink-900 shadow-[var(--shadow-card)]" : "text-ink-700 hover:text-ink-900")}
             >
               {t}
             </button>
           ))}
         </div>
-        <p className="text-sm text-ink-600" aria-live="polite" data-testid="result-count">
-          <span className="num font-semibold text-ink-900">{count}</span> {tab === "developments" ? (count === 1 ? "development" : "developments") : count === 1 ? "operator" : "operators"}
-        </p>
-        <div className="ml-auto flex flex-wrap items-center justify-end gap-2">
-          <button type="button" onClick={() => setPanel(true)} className="inline-flex h-9 items-center gap-1.5 rounded-md bg-white px-3 text-sm font-semibold ring-1 ring-inset ring-line hover:ring-ink-300 lg:hidden">
+        <div className="flex min-w-0 items-center gap-2 max-sm:w-full">
+          <button type="button" onClick={() => setPanel(true)} className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg bg-white px-3 text-sm font-semibold ring-1 ring-inset ring-line hover:ring-ink-300 lg:hidden">
             <SlidersHorizontal size={15} aria-hidden="true" /> Filters{n ? ` (${n})` : ""}
           </button>
           <label className="sr-only" htmlFor="sort">
@@ -127,7 +124,7 @@ export function MarketplaceExplorer({ initialTab, initialView, initialSort, init
             id="sort"
             value={tab === "developments" ? devSort : opSort}
             onChange={(e) => (tab === "developments" ? setDevSort(e.target.value as DevelopmentSort) : setOpSort(e.target.value as OperatorSort))}
-            className="h-9 min-w-0 max-w-[11rem] rounded-md border-0 bg-white px-3 text-sm ring-1 ring-inset ring-line"
+            className="h-9 min-w-0 rounded-lg max-sm:flex-1 border-0 bg-white px-3 text-sm ring-1 ring-inset ring-line"
           >
             {Object.entries(tab === "developments" ? DEVELOPMENT_SORTS : OPERATOR_SORTS).map(([k, v]) => (
               <option key={k} value={k}>
@@ -135,7 +132,7 @@ export function MarketplaceExplorer({ initialTab, initialView, initialSort, init
               </option>
             ))}
           </select>
-          <div className="flex rounded-md bg-white p-1 ring-1 ring-line" role="group" aria-label="Layout">
+          <div className="flex shrink-0 rounded-lg bg-paper-2 p-1" role="group" aria-label="Layout">
             {(
               [
                 ["grid", LayoutGrid, "Grid"],
@@ -149,7 +146,7 @@ export function MarketplaceExplorer({ initialTab, initialView, initialSort, init
                 aria-pressed={view === v}
                 aria-label={`${label} view`}
                 onClick={() => setView(v)}
-                className={cx("rounded p-1.5 transition", view === v ? "bg-ink-900 text-white" : "text-ink-600 hover:text-ink-900")}
+                className={cx("rounded p-1.5 transition", view === v ? "bg-white text-ink-900 shadow-[var(--shadow-card)]" : "text-ink-600 hover:text-ink-900")}
               >
                 <Icon size={16} aria-hidden="true" />
               </button>
@@ -160,12 +157,12 @@ export function MarketplaceExplorer({ initialTab, initialView, initialSort, init
 
       <div className="mt-6 grid grid-cols-1 gap-8 lg:grid-cols-[16.5rem_minmax(0,1fr)]">
         {/* Filters: a sidebar on large screens, a sheet on small ones. */}
-        <div className={cx(panel ? "fixed inset-0 z-40 bg-night/50 lg:static lg:bg-transparent" : "hidden lg:block")} onClick={() => setPanel(false)}>
+        <div className={cx(panel ? "fixed inset-0 z-50 bg-night/50 lg:static lg:bg-transparent" : "hidden lg:block")} onClick={() => setPanel(false)}>
           <aside
             aria-label="Filters"
             onClick={(e) => e.stopPropagation()}
             className={cx(
-              "overflow-y-auto bg-paper lg:sticky lg:top-20 lg:max-h-[calc(100vh-6rem)] lg:bg-transparent",
+              "overflow-y-auto bg-white lg:sticky lg:top-[8.5rem] lg:max-h-[calc(100vh-9.5rem)] lg:pr-3 lg:bg-transparent",
               panel && "absolute inset-y-0 left-0 w-[min(88vw,22rem)] p-5 shadow-[var(--shadow-lift)] lg:static lg:w-auto lg:p-0 lg:shadow-none",
             )}
           >
@@ -205,9 +202,9 @@ export function MarketplaceExplorer({ initialTab, initialView, initialSort, init
             </Group>
             {tab === "developments" && (
               <>
-                <Group title="Investment and duration">
+                <Group title="Loan size and duration">
                   <Select
-                    label="Minimum investment up to"
+                    label="Smallest loan up to"
                     value={f.maxMinimum}
                     onChange={(v) => set("maxMinimum", v)}
                     options={[
@@ -307,7 +304,10 @@ export function MarketplaceExplorer({ initialTab, initialView, initialSort, init
         </div>
 
         {/* Results */}
-        <section aria-label="Results">
+        <section aria-label="Results" className="min-w-0">
+          <p className="mb-4 text-sm text-ink-600" aria-live="polite" data-testid="result-count">
+            <span className="num font-semibold text-ink-900">{count}</span> {tab === "developments" ? (count === 1 ? "development" : "developments") : count === 1 ? "operator" : "operators"}
+          </p>
           {count === 0 ? (
             <div className="rounded-[var(--radius-card)] border border-dashed border-ink-300 bg-white p-10 text-center">
               <p className="font-semibold text-ink-900">Nothing matches those filters</p>
@@ -319,7 +319,7 @@ export function MarketplaceExplorer({ initialTab, initialView, initialSort, init
           ) : view === "map" ? (
             <UkMap developments={mapDevs} />
           ) : tab === "developments" ? (
-            <ul className={cx("grid gap-5", view === "grid" ? "sm:grid-cols-2 xl:grid-cols-3" : "grid-cols-1")}>
+            <ul className={cx("grid gap-5", view === "grid" ? "grid-cols-1 sm:grid-cols-2 xl:grid-cols-3" : "grid-cols-1")}>
               {devs.map((d, i) => (
                 <li key={d.slug}>
                   <DevelopmentCard d={d} layout={view === "list" ? "list" : "grid"} priority={i < 3} />
@@ -327,7 +327,7 @@ export function MarketplaceExplorer({ initialTab, initialView, initialSort, init
               ))}
             </ul>
           ) : (
-            <ul className={cx("grid gap-5", view === "grid" ? "sm:grid-cols-2 xl:grid-cols-3" : "grid-cols-1")}>
+            <ul className={cx("grid gap-5", view === "grid" ? "grid-cols-1 sm:grid-cols-2 xl:grid-cols-3" : "grid-cols-1")}>
               {ops.map((o) => (
                 <li key={o.slug}>
                   <OperatorCard o={o} layout={view === "list" ? "list" : "grid"} />

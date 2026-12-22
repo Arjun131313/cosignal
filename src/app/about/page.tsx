@@ -23,12 +23,13 @@ export default function AboutPage() {
       <PublicHero title={`About ${BRAND}`} eyebrow={PROPOSITION.eyebrow}>
         <p>{PROPOSITION.lede}</p>
       </PublicHero>
-      <div className="mx-auto max-w-6xl px-6 pb-16">
-        <InfoSection id="how" title="How it works">
-          <div className="max-w-none">
-            <JourneySteps />
-          </div>
-        </InfoSection>
+      <div className="wrap pb-16">
+        <section id="how" aria-labelledby="h-how" className="mb-12 border-t border-line pt-10">
+          <h2 id="h-how" className="font-display mb-8 text-[1.45rem] leading-tight text-ink-900">
+            How it works
+          </h2>
+          <JourneySteps />
+        </section>
         <InfoSection id="principles" title="What we stand by">
           <Bullets items={PRINCIPLES} />
         </InfoSection>

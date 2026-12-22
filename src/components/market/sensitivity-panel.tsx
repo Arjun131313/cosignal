@@ -111,8 +111,8 @@ export function SensitivityPanel({ d }: { d: Development }) {
         </p>
       )}
 
-      <div role="region" aria-label="Your assumptions at each fall in value" tabIndex={0} className="relative mt-6 overflow-x-auto border border-line bg-white">
-        <table className="w-full min-w-[34rem] text-sm">
+      <div role="region" aria-label="Your assumptions at each fall in value" tabIndex={0} className="relative mt-6 overflow-x-auto rounded-[var(--radius-card)] border border-line bg-white">
+        <table className="stack w-full px-4 text-sm sm:px-0">
           <caption className="sr-only">Your assumptions at each fall in value</caption>
           <thead>
             <tr className="border-b border-line bg-paper text-left text-xs text-ink-500">
@@ -137,9 +137,9 @@ export function SensitivityPanel({ d }: { d: Development }) {
                   <span className="num font-semibold text-ink-900">{formatPounds(r.finishedValue)}</span>
                   <span className="block text-xs text-ink-500">{r.fall === 0 ? "As self-reported" : `Falls ${percent(r.fall)}`}</span>
                 </th>
-                <td className="num px-4 py-2.5 text-right">{formatPounds(r.exitProceeds)}</td>
-                <td className="num px-4 py-2.5 text-right">{formatPounds(r.owedAtExit)}</td>
-                <td className={cx("num px-4 py-2.5 text-right font-semibold", r.surplus < 0 ? "text-rust-700" : "text-ink-900")}>
+                <td data-label="Exit raises" className="num px-4 py-2.5 text-right">{formatPounds(r.exitProceeds)}</td>
+                <td data-label="Owed at exit" className="num px-4 py-2.5 text-right">{formatPounds(r.owedAtExit)}</td>
+                <td data-label="Left over or short" className={cx("num px-4 py-2.5 text-right font-semibold", r.surplus < 0 ? "text-rust-700" : "text-ink-900")}>
                   {r.surplus >= 0 ? `+${formatPounds(r.surplus)}` : `−${formatPounds(-r.surplus)} short`}
                 </td>
               </tr>

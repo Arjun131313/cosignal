@@ -208,7 +208,7 @@ function InvestorStep({ step, s, next }: { step: number; s: InvestorState; next:
   return (
     <div className="grid gap-5">
       <Summary checks={checks} />
-      <div className="rounded-xl border border-line bg-paper p-4 text-sm" data-testid="operator-view">
+      <div className="rounded-lg border border-line bg-paper p-4 text-sm" data-testid="operator-view">
         <p className="font-semibold text-ink-900">What an operator would see about you</p>
         {seen ? (
           <ul className="mt-2 space-y-1 text-ink-700">
@@ -245,7 +245,7 @@ function RiskStep({ s, next }: { s: InvestorState; next: () => void }) {
       {RISK_QUESTIONS.map((q) => {
         const wrong = checked && mistakes.includes(q.key);
         return (
-          <fieldset key={q.key} className={cx("rounded-xl border p-4", wrong ? "border-amber-600/40 bg-amber-50" : "border-line")}>
+          <fieldset key={q.key} className={cx("rounded-lg border p-4", wrong ? "border-amber-600/40 bg-amber-50" : "border-line")}>
             <legend className="px-1 text-sm font-medium text-ink-900">{q.q}</legend>
             <div className="mt-2 grid gap-2">
               {q.options.map((o, i) => (
@@ -431,7 +431,7 @@ function TrackRecordStep({ s, next }: { s: OperatorState; next: () => void }) {
         <div />
       </div>
       <Chips legend="Strategies" all={STRATEGIES} selected={s.strategies} onChange={(v) => updOperator({ strategies: v })} />
-      <fieldset className="rounded-xl border border-line p-4">
+      <fieldset className="rounded-lg border border-line p-4">
         <legend className="px-1 text-sm font-medium text-ink-900">Add a past loan</legend>
         <div className="grid gap-3 sm:grid-cols-2">
           <label className={label}>
@@ -466,7 +466,7 @@ function TrackRecordStep({ s, next }: { s: OperatorState; next: () => void }) {
         </Action>
       </fieldset>
       {s.projects.length > 0 && (
-        <ul className="divide-y divide-line rounded-xl border border-line text-sm" data-testid="projects">
+        <ul className="divide-y divide-line rounded-lg border border-line text-sm" data-testid="projects">
           {s.projects.map((x, i) => (
             <li key={i} className="flex flex-wrap justify-between gap-2 px-4 py-2.5">
               <span>
@@ -551,7 +551,7 @@ function Result({ c }: { c: CheckRow }) {
 
 function Finish({ ready, side }: { ready: boolean; side: "investor" | "operator" }) {
   return (
-    <div className={cx("rounded-xl p-4 text-sm", ready ? "bg-signal-50 text-ink-900" : "bg-paper text-ink-700")} data-testid="finish">
+    <div className={cx("rounded-lg p-4 text-sm", ready ? "bg-signal-50 text-ink-900" : "bg-paper text-ink-700")} data-testid="finish">
       <p className="font-semibold">{ready ? "All checks passed in the demonstration." : "Some checks still need you or our staff."}</p>
       <p className="mt-1">
         {side === "investor"

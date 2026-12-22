@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { view } from "./helpers";
 
 async function fresh(page: Page, path: string) {
   await page.goto(path);
@@ -72,6 +73,7 @@ test("an investor and an operator go from interest to terms recorded by both, wi
 
 test("an operator answers a waiting request and invites an investor from the directory", async ({ page }) => {
   await fresh(page, "/demo/operator");
+  await view(page, "enquiries");
   await page.getByRole("link", { name: "Answer introduction requests" }).click();
   await page.getByRole("link", { name: /INT-101/ }).click();
   await expect(page.getByText("Investor INV-3K7")).toBeVisible();

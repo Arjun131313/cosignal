@@ -21,25 +21,26 @@ export function Logo({ className = "h-7 w-7" }: { className?: string }) {
 
 type Variant = "primary" | "secondary" | "ghost" | "danger";
 
-export function buttonClass(variant: Variant = "primary", size: "sm" | "md" = "md", className?: string) {
+export function buttonClass(variant: Variant = "primary", size: "sm" | "md" | "lg" = "md", className?: string) {
   const v = {
-    primary: "bg-ink-900 text-white shadow-[inset_0_-1px_0_rgba(0,0,0,0.25)] hover:bg-ink-800 disabled:bg-ink-300",
-    secondary: "bg-white text-ink-900 ring-1 ring-inset ring-ink-200 hover:ring-ink-400 disabled:text-ink-400",
+    primary: "bg-ink-900 text-white shadow-[0_1px_2px_rgba(15,26,46,0.25),inset_0_1px_0_rgba(255,255,255,0.12)] hover:bg-ink-700 disabled:bg-ink-300",
+    secondary: "bg-white text-ink-900 shadow-[var(--shadow-card)] ring-1 ring-inset ring-ink-200 hover:bg-paper hover:ring-ink-300 disabled:text-ink-400",
     ghost: "text-ink-700 hover:bg-ink-100",
     danger: "bg-white text-rust-700 ring-1 ring-rust-600/40 hover:bg-rust-50",
   }[variant];
-  const s = size === "sm" ? "h-8 px-3 text-sm" : "h-10 px-4 text-[0.9375rem]";
-  return cx("inline-flex items-center justify-center gap-2 rounded-md font-semibold transition-colors disabled:cursor-not-allowed", v, s, className);
+  const s = { sm: "h-8 px-3 text-sm", md: "h-10 px-4 text-[0.9375rem]", lg: "h-12 px-6 text-base" }[size];
+  return cx("inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg font-semibold transition-[background-color,box-shadow,transform] active:translate-y-px disabled:cursor-not-allowed", v, s, className);
 }
 
-type BtnProps = ButtonHTMLAttributes<HTMLButtonElement> & { variant?: Variant; size?: "sm" | "md" };
+type BtnProps = ButtonHTMLAttributes<HTMLButtonElement> & { variant?: Variant; size?: "sm" | "md" | "lg" };
 
 export function Button({ variant = "primary", size = "md", className, ...p }: BtnProps) {
   return <button className={buttonClass(variant, size, className)} {...p} />;
 }
 
-export function Card({ children, className }: { children: ReactNode; className?: string }) {
-  return <div className={cx("rounded-[var(--radius-card)] border border-line bg-white p-5 sm:p-6", className)}>{children}</div>;
+/** `flush` leaves the padding to the content, for lists whose rows run edge to edge. */
+export function Card({ children, className, flush }: { children: ReactNode; className?: string; flush?: boolean }) {
+  return <div className={cx("min-w-0 rounded-[var(--radius-card)] border border-line bg-white shadow-[var(--shadow-card)]", !flush && "p-5 sm:p-6", className)}>{children}</div>;
 }
 
 export function SectionTitle({ children, aside }: { children: ReactNode; aside?: ReactNode }) {
@@ -53,12 +54,12 @@ export function SectionTitle({ children, aside }: { children: ReactNode; aside?:
 
 export function PageHeader({ title, sub, actions }: { title: string; sub?: ReactNode; actions?: ReactNode }) {
   return (
-    <div className="mb-8 flex flex-col gap-4 border-b border-line pb-6 sm:flex-row sm:items-end sm:justify-between">
+    <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
       <div>
-        <h1 className="font-display text-[1.95rem] leading-tight text-ink-900 sm:text-[2.44rem]">{title}</h1>
-        {sub && <p className="mt-2 max-w-2xl text-ink-700">{sub}</p>}
+        <h1 className="font-display text-[1.75rem] leading-tight text-ink-900 sm:text-[2rem]">{title}</h1>
+        {sub && <p className="mt-1.5 max-w-2xl text-ink-600">{sub}</p>}
       </div>
-      {actions && <div className="flex gap-2">{actions}</div>}
+      {actions && <div className="flex shrink-0 flex-wrap gap-2">{actions}</div>}
     </div>
   );
 }
@@ -70,7 +71,7 @@ export function PageHeader({ title, sub, actions }: { title: string; sub?: React
 export function ScopedBadge({ ok, title, detail, limit }: { ok: boolean | "warn"; title: string; detail: ReactNode; limit: ReactNode }) {
   const tone = ok === true ? "border-signal-600/30 bg-signal-50" : ok === "warn" ? "border-amber-600/30 bg-amber-50" : "border-line bg-paper";
   return (
-    <div className={cx("rounded-xl border p-3", tone)} data-testid="scoped-badge">
+    <div className={cx("rounded-lg border p-3", tone)} data-testid="scoped-badge">
       <div className="flex items-center gap-2 font-medium">
         {ok === true ? (
           <ShieldCheck size={18} className="text-signal-600" aria-hidden="true" />
@@ -92,7 +93,7 @@ export function Notice({ kind = "info", children, title }: { kind?: "info" | "ga
     warn: { cls: "border-rust-600/30 bg-rust-50 text-rust-700", icon: <AlertTriangle size={18} /> },
   }[kind];
   return (
-    <div role="note" className={cx("flex gap-3 rounded-xl border p-3 text-sm", map.cls)}>
+    <div role="note" className={cx("flex gap-3 rounded-lg border p-3 text-sm", map.cls)}>
       <span className="mt-0.5 shrink-0" aria-hidden="true">
         {map.icon}
       </span>
@@ -134,7 +135,7 @@ export function Field({
   const hintId = `${id}-hint`;
   const describedBy = [hint ? hintId : null, errors?.length ? errId : null].filter(Boolean).join(" ") || undefined;
   const cls = cx(
-    "rounded-md border bg-white px-3 py-2 font-normal shadow-[inset_0_1px_1px_rgba(18,25,38,0.04)] hover:border-ink-300",
+    "rounded-lg border bg-white px-3 py-2 font-normal shadow-[inset_0_1px_1px_rgba(18,25,38,0.04)] hover:border-ink-300",
     errors?.length ? "border-rust-600" : "border-ink-200",
   );
   return (
@@ -181,7 +182,7 @@ export function FormMessage({ ok, message }: { ok?: boolean; message?: string })
 
 export function PageSkeleton({ label = "Loading" }: { label?: string }) {
   return (
-    <div className="mx-auto w-full max-w-4xl px-6 py-10" aria-busy="true">
+    <div className="wrap py-10" aria-busy="true">
       <p className="sr-only">{label}…</p>
       <div className="h-8 w-64 animate-pulse rounded bg-ink-100" />
       <div className="mt-4 h-4 w-96 max-w-full animate-pulse rounded bg-ink-100" />

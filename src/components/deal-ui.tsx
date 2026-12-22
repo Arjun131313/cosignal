@@ -29,12 +29,12 @@ type Position = "confirm" | "dispute" | null;
  * the colour: a solid key = confirmed, a struck-through ring = disputed, a
  * dashed ring = not yet.
  */
-export function KeySlot({ position, className, animate }: { position: Position; className?: string; animate?: boolean }) {
+export function KeySlot({ position, className, animate, fill = "var(--color-ink-900)" }: { position: Position; className?: string; animate?: boolean; fill?: string }) {
   return (
     <svg viewBox="0 0 20 20" className={cx("h-5 w-5 shrink-0", animate && "anim-key", className)} aria-hidden="true">
       {position === "confirm" ? (
         <>
-          <circle cx="10" cy="10" r="8" fill="var(--color-ink-900)" />
+          <circle cx="10" cy="10" r="8" fill={fill} />
           <circle cx="10" cy="8.6" r="2" fill="var(--color-paper)" />
           <rect x="9.2" y="9.6" width="1.6" height="4" rx="0.8" fill="var(--color-paper)" />
         </>
@@ -53,13 +53,14 @@ export function KeySlot({ position, className, animate }: { position: Position; 
 /** Both keys with the seal between them. The seal is green only when both parties confirmed. */
 export function TwoKeys({ operator, investor, animate }: { operator: Position; investor: Position; animate?: boolean }) {
   const sealed = operator === "confirm" && investor === "confirm";
+  const fill = sealed ? "var(--color-signal-600)" : "var(--color-amber-600)";
   return (
     <span className="inline-flex items-center" aria-hidden="true">
-      <KeySlot position={operator} />
+      <KeySlot position={operator} fill={fill} />
       <span className="relative mx-0.5 h-[3px] w-6 overflow-hidden rounded-full bg-ink-100">
         {sealed && <span className={cx("absolute inset-0 rounded-full bg-signal-600", animate && "anim-seal")} />}
       </span>
-      <KeySlot position={investor} animate={animate} />
+      <KeySlot position={investor} animate={animate} fill={fill} />
     </span>
   );
 }

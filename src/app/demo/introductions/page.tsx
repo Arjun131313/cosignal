@@ -16,7 +16,7 @@ export default function IntroductionsPage() {
         </p>
         <p>Real introductions are switched off until we have written specialist regulatory advice.</p>
       </PublicHero>
-      <div className="mx-auto max-w-6xl px-6 pb-16">
+      <div className="wrap pb-16">
         <Suspense fallback={<PageSkeleton label="Loading introductions" />}>
           <IntroductionsApp />
         </Suspense>

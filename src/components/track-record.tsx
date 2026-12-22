@@ -180,8 +180,9 @@ export function GapsNotice({ loans, projectsBeforeJoining = 0, gaps }: { loans: 
   );
 }
 
-export function MaturityCalendar({ loans, asOf = EXAMPLE_AS_OF }: { loans: readonly ExampleLoan[]; asOf?: string }) {
-  const due = maturities(loans);
+export function MaturityCalendar({ loans, asOf = EXAMPLE_AS_OF, limit }: { loans: readonly ExampleLoan[]; asOf?: string; limit?: number }) {
+  const all = maturities(loans);
+  const due = limit ? all.slice(0, limit) : all;
   return (
     <Card>
       <SectionTitle aside={<span className="text-xs text-ink-500">As at {formatDate(asOf)}</span>}>Repayments coming due</SectionTitle>
@@ -218,6 +219,7 @@ export function MaturityCalendar({ loans, asOf = EXAMPLE_AS_OF }: { loans: reado
           })}
         </ol>
       )}
+      {all.length > due.length && <p className="border-t border-line pt-3 text-xs text-ink-500">And {all.length - due.length} more after these.</p>}
     </Card>
   );
 }
@@ -225,8 +227,8 @@ export function MaturityCalendar({ loans, asOf = EXAMPLE_AS_OF }: { loans: reado
 export function LoanHistoryTable({ loans, monthOnly = false }: { loans: readonly ExampleLoan[]; monthOnly?: boolean }) {
   const sorted = [...loans].sort((a, b) => b.started.localeCompare(a.started));
   return (
-    <div className="relative overflow-x-auto" role="region" aria-label="Every recorded loan, scrolls sideways" tabIndex={0}>
-      <table className="w-full min-w-[36rem] text-sm">
+    <div className="relative overflow-x-auto" role="region" aria-label="Every recorded loan" tabIndex={0}>
+      <table className="w-full stack text-sm">
         <caption className="sr-only">Every recorded loan, newest first</caption>
         <thead>
           <tr className="border-b border-line text-left text-xs text-ink-500">
@@ -241,15 +243,15 @@ export function LoanHistoryTable({ loans, monthOnly = false }: { loans: readonly
           {sorted.map((l) => (
             <tr key={l.ref} className="border-b border-line/70 last:border-b-0">
               <th scope="row" className="py-2.5 pr-4 text-left font-normal text-ink-900">{l.project}</th>
-              <td className="num py-2.5 pr-4 text-right">{formatPounds(l.amountPounds)}</td>
-              <td className="py-2.5 pr-4 whitespace-nowrap text-ink-700">{monthOnly ? monthLabel(l.due) : formatDate(l.due)}</td>
-              <td className="py-2.5 pr-4">
+              <td data-label="Amount" className="num py-2.5 pr-4 text-right">{formatPounds(l.amountPounds)}</td>
+              <td data-label="Due" className="py-2.5 pr-4 whitespace-nowrap text-ink-700">{monthOnly ? monthLabel(l.due) : formatDate(l.due)}</td>
+              <td data-label="Outcome" className="py-2.5 pr-4">
                 <TonePill tone={outcomeTone(l)}>
                   {OUTCOME_LABELS[l.outcome]}
                   {l.monthsLate ? `, ${l.monthsLate} months` : ""}
                 </TonePill>
               </td>
-              <td className="py-2.5">
+              <td data-label="How we know" className="py-2.5">
                 <BasisTag basis={l.basis} />
               </td>
             </tr>

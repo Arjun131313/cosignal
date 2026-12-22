@@ -128,7 +128,7 @@ export function ListingForm() {
         </fieldset>
 
         {problems.length > 0 && (
-          <ul className="grid gap-1 rounded-xl border border-line bg-paper p-4 text-sm text-ink-700" data-testid="draft-problems" aria-label="Still to fix">
+          <ul className="grid gap-1 rounded-lg border border-line bg-paper p-4 text-sm text-ink-700" data-testid="draft-problems" aria-label="Still to fix">
             {problems.map((p) => (
               <li key={p.field + p.message}>{p.message}</li>
             ))}
@@ -229,7 +229,7 @@ export function ListingForm() {
         {submitted.length === 0 ? (
           <p className="mt-2 text-sm text-ink-700">Nothing sent yet. Listings you send appear here while staff review them.</p>
         ) : (
-          <ul className="mt-3 divide-y divide-line rounded-xl border border-line bg-white text-sm" data-testid="my-listings">
+          <ul className="mt-3 divide-y divide-line rounded-lg border border-line bg-white text-sm" data-testid="my-listings">
             {submitted.map((x) => (
               <li key={x.ref} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
                 <span className="min-w-0">

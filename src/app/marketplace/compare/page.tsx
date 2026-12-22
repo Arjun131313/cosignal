@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: "Compare operators (demonstration)" }
 export default function ComparePage() {
   return (
     <PublicPage>
-      <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
+      <div className="wrap py-8">
         <Link href="/marketplace?tab=operators" className="inline-flex items-center gap-1 text-sm text-ink-600 hover:text-ink-900">
           <ChevronLeft size={16} aria-hidden="true" /> All operators
         </Link>

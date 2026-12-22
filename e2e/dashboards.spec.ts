@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { view } from "./helpers";
 
 // Phase 7: the two demonstration dashboards act on the same records, with no disabled buttons.
 
@@ -20,6 +21,7 @@ async function noDisabledButtons(page: Page) {
 
 test("an operator update reaches the investor, who queries it and confirms the milestone the operator sees", async ({ page }) => {
   await open(page, "/demo/operator", true);
+  await view(page, "updates");
   const updates = page.locator("#updates");
 
   // Publishing with nothing filled in explains what is missing instead of doing nothing.
@@ -54,6 +56,7 @@ test("an operator update reaches the investor, who queries it and confirms the m
   await open(page, "/demo/operator");
   await expect(page.getByTestId("milestone-notice")).toContainText("now confirmed by both sides");
   await expect(page.locator("#updates")).toContainText("An investor asked");
+  await view(page, "updates");
   await page.locator("#updates").getByRole("button", { name: "Add a correction" }).click();
   await page.locator("#updates").getByLabel("Correction").fill("Three rooms, not four: one worktop was damaged.");
   await page.locator("#updates").getByRole("button", { name: "Add the correction" }).click();
@@ -79,6 +82,7 @@ test("a disputed milestone stays on both records", async ({ page }) => {
 
 test("an investor reviews a repaid loan, the operator replies once, and enquiries are answered", async ({ page }) => {
   await open(page, "/demo/investor", true);
+  await view(page, "reviews");
   const reviews = page.locator("#reviews");
   await expect(reviews).toContainText("2 repaid loans are waiting for your review");
   await reviews.getByLabel("Loan", { exact: true }).selectOption({ label: "Fernhollow Homes Ltd: Five-bed HMO near the university" });
@@ -88,10 +92,11 @@ test("an investor reviews a repaid loan, the operator replies once, and enquirie
   await expect(reviews.getByRole("radio", { name: "4 stars" })).toBeChecked();
   await reviews.getByLabel("How did the loan go?").fill("Clear monthly updates and the capital came back on the agreed day.");
   await reviews.getByRole("button", { name: "Publish the review" }).click();
-  await expect(reviews.getByTestId("written-review")).toContainText("cannot be edited or removed");
+  await expect(reviews.getByTestId("written-review")).toContainText("cannot be edited or deleted");
   await expect(reviews).toContainText("1 repaid loan is waiting");
 
   await open(page, "/demo/operator");
+  await view(page, "reviews");
   const theirs = page.getByTestId("operator-review").filter({ hasText: "came back on the agreed day" });
   await theirs.getByRole("button", { name: "Reply to this review" }).click();
   await theirs.getByLabel("Your public reply").fill("Thank you, it was a pleasure working together.");
@@ -101,6 +106,7 @@ test("an investor reviews a repaid loan, the operator replies once, and enquirie
 
   // Enquiries: reply, decline, and invite into the simulated introduction.
   await expect(page.locator("#overview")).toContainText("Open enquiries3");
+  await view(page, "enquiries");
   const first = page.getByTestId("enquiry-ENQ-3");
   await first.getByRole("button", { name: "Reply" }).click();
   await first.getByLabel("Your reply").fill("The licence application went in on 1 December.");

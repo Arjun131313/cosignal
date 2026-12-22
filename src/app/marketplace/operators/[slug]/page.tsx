@@ -66,7 +66,7 @@ async function Content({ params }: { params: PageProps<"/marketplace/operators/[
     <>
       {/* Header */}
       <section className="border-b border-line bg-white">
-        <div className="mx-auto max-w-7xl px-4 pb-8 pt-5 sm:px-6">
+        <div className="wrap pb-8 pt-5">
           <Link href="/marketplace?tab=operators" className="inline-flex items-center gap-1 text-sm text-ink-600 hover:text-ink-900">
             <ChevronLeft size={16} aria-hidden="true" /> All operators
           </Link>
@@ -117,11 +117,11 @@ async function Content({ params }: { params: PageProps<"/marketplace/operators/[
       </section>
 
       {/* Section nav */}
-      <nav aria-label="On this page" className="sticky top-0 z-20 border-b border-line bg-paper/95 backdrop-blur">
-        <ul className="no-scrollbar mx-auto flex max-w-7xl gap-6 overflow-x-auto px-4 text-sm sm:px-6">
+      <nav aria-label="On this page" className="sticky top-16 z-20 border-b border-line bg-white/95 backdrop-blur">
+        <ul className="no-scrollbar wrap flex gap-6 overflow-x-auto text-sm">
           {SECTIONS.map(([id, label]) => (
             <li key={id}>
-              <a href={`#${id}`} className="block border-b-2 border-transparent py-3 text-ink-700 hover:border-ink-400 hover:text-ink-900">
+              <a href={`#${id}`} className="block whitespace-nowrap border-b-2 border-transparent py-3 text-ink-700 hover:border-ink-400 hover:text-ink-900">
                 {label}
               </a>
             </li>
@@ -129,11 +129,11 @@ async function Content({ params }: { params: PageProps<"/marketplace/operators/[
         </ul>
       </nav>
 
-      <div className="mx-auto grid max-w-7xl gap-10 px-4 py-10 sm:px-6 lg:grid-cols-[1fr_20rem]">
+      <div className="wrap grid gap-10 py-10 lg:grid-cols-[1fr_20rem]">
         <div className="min-w-0 space-y-14">
           <Overview o={o} />
           <TrackRecord o={o} />
-          <section id="developments" aria-labelledby="h-devs" className="scroll-mt-20">
+          <section id="developments" aria-labelledby="h-devs" className="scroll-mt-12">
             <H2 id="h-devs" sub={`${o.current} live, ${o.completed} completed in total. Listed here: ${devs.length}.`}>
               Developments
             </H2>
@@ -169,7 +169,7 @@ function H2({ id, children, sub }: { id: string; children: React.ReactNode; sub?
 
 function Overview({ o }: { o: Operator }) {
   return (
-    <section id="overview" aria-labelledby="h-overview" className="scroll-mt-20">
+    <section id="overview" aria-labelledby="h-overview" className="scroll-mt-12">
       <H2 id="h-overview">Overview</H2>
       <p className="max-w-[65ch] text-lg leading-relaxed text-ink-800">{o.headline}</p>
       <p className="mt-4 max-w-[70ch] leading-relaxed text-ink-700">{o.bio}</p>
@@ -259,7 +259,7 @@ function TrackRecord({ o }: { o: Operator }) {
   const rate = onTimeRate(o);
   const ds = disclosureScore(o);
   return (
-    <section id="track-record" aria-labelledby="h-track" className="scroll-mt-20">
+    <section id="track-record" aria-labelledby="h-track" className="scroll-mt-12">
       <H2 id="h-track" sub="Each figure is split by how we know it. Nothing is blended.">
         Track record
       </H2>
@@ -350,7 +350,7 @@ function Reviews({ o }: { o: Operator }) {
   const rating = averageRating(o);
   const dist = [5, 4, 3, 2, 1].map((s) => ({ s, n: o.reviews.filter((r) => r.rating === s).length }));
   return (
-    <section id="reviews" aria-labelledby="h-reviews" className="scroll-mt-20">
+    <section id="reviews" aria-labelledby="h-reviews" className="scroll-mt-12">
       <H2 id="h-reviews" sub="Only the other side of a loan both parties confirmed can leave a review. Operators can reply but cannot remove a review.">
         Reviews
       </H2>
@@ -412,7 +412,7 @@ const STATE: Record<CheckState, { label: string; cls: string; icon: React.ReactN
 
 function Checks({ o }: { o: Operator }) {
   return (
-    <section id="checks" aria-labelledby="h-checks" className="scroll-mt-20">
+    <section id="checks" aria-labelledby="h-checks" className="scroll-mt-12">
       <H2 id="h-checks" sub="Every check says what was looked at, when, from where, and what it does not tell you. No check is a credit check, a guarantee or an audit.">
         Checks
       </H2>
@@ -444,7 +444,7 @@ function Checks({ o }: { o: Operator }) {
 
 function Company({ o }: { o: Operator }) {
   return (
-    <section id="company" aria-labelledby="h-company" className="scroll-mt-20">
+    <section id="company" aria-labelledby="h-company" className="scroll-mt-12">
       <H2 id="h-company" sub="From Companies House. Fictional company numbers start ZZ, a prefix Companies House does not issue.">
         Company and director history
       </H2>
@@ -495,7 +495,7 @@ function Company({ o }: { o: Operator }) {
 
 function Sidebar({ o }: { o: Operator }) {
   return (
-    <aside className="space-y-4 lg:sticky lg:top-16 lg:self-start" aria-label="Summary">
+    <aside className="space-y-4 lg:sticky lg:top-32 lg:self-start" aria-label="Summary">
       <div className="rounded-[var(--radius-card)] border border-line bg-white p-5">
         <p className="text-xs text-ink-500">At a glance</p>
         <dl className="mt-3 space-y-2.5 text-sm">

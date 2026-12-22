@@ -135,7 +135,7 @@ export function DemoActionButton({
             {body ?? (
               <>
             This operator and development are fictional. When the marketplace goes live, this is where a verified investor would ask for an
-            introduction. Introducing investors to property borrowers is regulated in the UK, so it stays switched off for real users until a
+            introduction. Introducing investors to property borrowers can be a regulated activity in the UK, so it stays switched off for real users until a
             specialist solicitor has advised in writing on how to do it lawfully.
               </>
             )}

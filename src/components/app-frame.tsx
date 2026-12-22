@@ -1,0 +1,139 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
+import {
+  Bell,
+  Building2,
+  CalendarDays,
+  Compass,
+  ExternalLink,
+  FileText,
+  Handshake,
+  LayoutDashboard,
+  Landmark,
+  LineChart,
+  Menu,
+  Shield,
+  UserRound,
+  X,
+  type LucideIcon,
+} from "lucide-react";
+import { BRAND } from "@/lib/brand";
+import { Logo, cx } from "./ui";
+
+const ICONS = {
+  dashboard: LayoutDashboard,
+  loans: Landmark,
+  repayments: CalendarDays,
+  introductions: Handshake,
+  notifications: Bell,
+  listings: FileText,
+  developments: Compass,
+  trackRecord: LineChart,
+  company: Building2,
+  profile: UserRound,
+  security: Shield,
+  external: ExternalLink,
+} satisfies Record<string, LucideIcon>;
+
+export type AppNavItem = { href: string; label: string; icon: keyof typeof ICONS; badge?: string };
+export type AppNavGroup = { title?: string; items: AppNavItem[] };
+
+function Brand() {
+  return (
+    <Link href="/app" className="flex items-center gap-2 text-ink-900">
+      <Logo />
+      <span className="font-display text-[1.2rem]">{BRAND}</span>
+    </Link>
+  );
+}
+
+/** Side menu for signed-in pages. On phones the same menu slides in from a button in the top bar. */
+export function AppSidebar({ groups, footer }: { groups: AppNavGroup[]; footer?: React.ReactNode }) {
+  const pathname = usePathname();
+  const [open, setOpen] = useState(false);
+  const button = useRef<HTMLButtonElement>(null);
+  const panel = useRef<HTMLElement>(null);
+
+  // Following a link closes the phone menu.
+  const [seen, setSeen] = useState(pathname);
+  if (seen !== pathname) {
+    setSeen(pathname);
+    setOpen(false);
+  }
+
+  useEffect(() => {
+    if (!open) return;
+    panel.current?.querySelector<HTMLElement>("a, button")?.focus();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      setOpen(false);
+      button.current?.focus();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
+
+  const active = (href: string) => (href === "/app" || href === "/admin" ? pathname === href : pathname === href || pathname.startsWith(`${href}/`));
+
+  return (
+    <>
+      <div className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-line bg-white/95 px-5 backdrop-blur lg:hidden">
+        <Brand />
+        <button ref={button} type="button" aria-expanded={open} aria-controls="app-menu" onClick={() => setOpen((v) => !v)} className="-mr-2 inline-flex h-10 items-center gap-2 rounded-lg px-2 text-sm font-medium text-ink-800 hover:bg-paper-2">
+          <Menu size={20} aria-hidden="true" /> Menu
+        </button>
+      </div>
+      {open && <div className="fixed inset-0 z-40 bg-night/50 lg:hidden" onClick={() => setOpen(false)} aria-hidden="true" />}
+      <aside
+        ref={panel}
+        id="app-menu"
+        className={cx(
+          "flex-col overflow-y-auto border-line bg-paper lg:sticky lg:top-0 lg:z-auto lg:flex lg:h-dvh lg:w-auto lg:border-r lg:shadow-none",
+          open ? "fixed inset-y-0 left-0 z-50 flex w-[min(86vw,19rem)] shadow-[var(--shadow-lift)]" : "hidden",
+        )}
+      >
+        <div className="flex h-16 shrink-0 items-center justify-between px-5">
+          <Brand />
+          <button type="button" aria-label="Close menu" onClick={() => setOpen(false)} className="-mr-2 rounded-lg p-2 hover:bg-ink-100 lg:hidden">
+            <X size={18} aria-hidden="true" />
+          </button>
+        </div>
+        <nav aria-label="Account" className="flex-1 space-y-5 px-3 pb-6 pt-2 text-sm">
+          {groups.map((g, i) => (
+            <div key={g.title ?? i}>
+              {g.title && <p className="mb-1 px-2.5 text-xs font-medium text-ink-600">{g.title}</p>}
+              <ul className="space-y-0.5">
+                {g.items.map((n) => {
+                  const on = active(n.href);
+                  const Icon = ICONS[n.icon];
+                  return (
+                    <li key={n.href}>
+                      <Link
+                        href={n.href}
+                        aria-current={on ? "page" : undefined}
+                        className={cx("flex items-center gap-2.5 rounded-lg px-2.5 py-2 transition-colors", on ? "bg-white font-semibold text-ink-900 shadow-[var(--shadow-card)]" : "text-ink-700 hover:bg-ink-100 hover:text-ink-900")}
+                      >
+                        <Icon size={16} aria-hidden="true" className={on ? "text-ink-900" : "text-ink-500"} />
+                        <span className="flex-1">{n.label}</span>
+                        {n.badge && (
+                          <span className="num rounded-md bg-ink-900 px-1.5 text-xs font-medium text-white">
+                            {n.badge}
+                            <span className="sr-only"> unread</span>
+                          </span>
+                        )}
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          ))}
+        </nav>
+        {footer && <div className="border-t border-line p-4">{footer}</div>}
+      </aside>
+    </>
+  );
+}

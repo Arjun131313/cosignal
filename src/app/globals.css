@@ -1,11 +1,9 @@
 @import "tailwindcss";
 
 /*
- * Design tokens: "Register". Navy ink on cool white, like a land registry
- * extract: serif headings, a plain sans for everything else, square-ish
- * corners and ruled lines instead of shadows. The "brick" tokens are now a
- * second navy (kept by name so existing classes keep working); the only
- * real colour on a page is the evidence colour below.
+ * Design tokens. White and very light grey surfaces, navy ink, one sans family
+ * (Mona Sans, slightly widened and tightened for headings) and fine rules.
+ * The only real colour on a page is photography and the evidence colours below.
  * Meaning colours are fixed across the product:
  *   - signal green  = confirmed by BOTH parties (never used for decoration)
  *   - sky blue      = independently verified evidence
@@ -13,6 +11,7 @@
  *   - amber         = one key, delayed or a possible match
  *   - rust          = disputed or defaulted
  * Colour is never the only cue: every status also has a text label and icon.
+ * The "brick" tokens are a second navy, kept by name for existing classes.
  */
 @theme {
   --color-ink-950: #0f1a2e;
@@ -24,12 +23,12 @@
   --color-ink-400: #7f8898;
   --color-ink-300: #aab2bf;
   --color-ink-200: #d3d8e0;
-  --color-ink-100: #e9ecf1;
-  --color-paper: #f4f6f9;
-  --color-paper-2: #e9edf3;
-  --color-line: #d9dfe8;
-  --color-night: #13203a;
-  --color-night-2: #1b2b4a;
+  --color-ink-100: #eceff3;
+  --color-paper: #f7f8fa;
+  --color-paper-2: #eef1f5;
+  --color-line: #e2e6ec;
+  --color-night: #101b31;
+  --color-night-2: #1a2843;
 
   --color-brick-700: #1d3a6b;
   --color-brick-600: #29498a;
@@ -58,18 +57,29 @@
   --color-sky-100: #d9e5fa;
   --color-sky-50: #eef3fc;
 
-  --font-sans: var(--font-public), ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
-  --font-display: var(--font-source-serif), ui-serif, Georgia, serif;
-  --font-serif: var(--font-source-serif), ui-serif, Georgia, 'Times New Roman', serif;
+  --font-sans: var(--font-mona), ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
   --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
 
-  --radius-card: 6px;
+  --radius-card: 10px;
 
-  --shadow-card: none;
-  --shadow-lift: 0 2px 4px rgba(11, 18, 32, 0.05), 0 22px 44px -18px rgba(11, 18, 32, 0.28);
+  --shadow-card: 0 1px 2px rgba(15, 26, 46, 0.04);
+  --shadow-lift: 0 1px 2px rgba(15, 26, 46, 0.06), 0 12px 32px -12px rgba(15, 26, 46, 0.22);
+  --shadow-window: 0 0 0 1px rgba(15, 26, 46, 0.08), 0 2px 6px rgba(15, 26, 46, 0.06), 0 40px 80px -28px rgba(15, 26, 46, 0.45);
+}
+
+/* The one page container. Header, content and footer all use it, so every left edge lines up. */
+@utility wrap {
+  width: 100%;
+  max-width: 80rem;
+  margin-inline: auto;
+  padding-inline: 1.25rem;
+  @media (width >= 40rem) {
+    padding-inline: 2rem;
+  }
 }
 
 html {
+  scroll-padding-top: 5.5rem;
   background: var(--color-paper);
   color: var(--color-ink-900);
   -webkit-font-smoothing: antialiased;
@@ -79,25 +89,21 @@ body {
   font-family: var(--font-sans);
 }
 
-/* Headings: Source Serif, set solid. */
+/* Headings: the same family, a little wider and tighter. */
 .font-display {
   font-weight: 600;
-  letter-spacing: -0.01em;
+  font-stretch: 108%;
+  letter-spacing: -0.025em;
 }
 
-/* Marketing headlines: editorial serif, used sparingly. */
-.font-serif {
-  font-family: var(--font-serif);
-  font-weight: 600;
-  letter-spacing: -0.015em;
-}
-
-/* Cards that open something: the border darkens on hover. No movement. */
+/* Cards that open something: the border and shadow deepen on hover. No movement. */
 .lift {
-  transition: border-color 150ms ease;
+  box-shadow: var(--shadow-card);
+  transition: border-color 150ms ease, box-shadow 200ms ease;
 }
 .lift:hover {
-  border-color: var(--color-ink-400);
+  border-color: var(--color-ink-300);
+  box-shadow: var(--shadow-lift);
 }
 
 
@@ -137,13 +143,73 @@ p, li, dd, figcaption {
   text-wrap: pretty;
 }
 
+/* Headline statuses on the homepage record: the second key turning. */
+@keyframes key-land {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.22); }
+  100% { transform: scale(1); }
+}
+.key-land { animation: key-land 420ms cubic-bezier(.2,.8,.2,1); }
+
+@keyframes panel-in {
+  from { opacity: 0; transform: translateY(-6px) scale(.985); }
+  to { opacity: 1; transform: none; }
+}
+.panel-in { animation: panel-in 160ms cubic-bezier(.2,.8,.2,1); }
+
+dialog::backdrop {
+  background: rgba(16, 27, 49, 0.45);
+}
+
+/* The typeface's tabular digits are slashed and look like code, so amounts use its normal lining figures. */
 .num {
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: lining-nums;
 }
 
 @media (prefers-reduced-motion: reduce) {
   * {
     transition: none !important;
     animation: none !important;
+  }
+}
+
+/*
+ * On phones a table with class "stack" becomes a list: each row is headed by
+ * its first cell and every other cell shows its own label (data-label).
+ */
+@media (max-width: 47.99rem) {
+  .stack,
+  .stack tbody,
+  .stack tr,
+  .stack th[scope="row"] {
+    display: block;
+    min-width: 0;
+  }
+  .stack thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .stack tr {
+    padding-block: 0.875rem;
+  }
+  .stack th[scope="row"] {
+    padding: 0 0 0.375rem;
+  }
+  .stack td {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1.25rem;
+    padding: 0.1875rem 0;
+    text-align: right;
+  }
+  .stack td::before {
+    content: attr(data-label);
+    flex: none;
+    color: var(--color-ink-600);
+    font-weight: 400;
   }
 }

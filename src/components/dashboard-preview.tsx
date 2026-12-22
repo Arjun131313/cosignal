@@ -4,7 +4,7 @@ import { BasisLegend, RepaidByYearChart } from "./charts";
 import { MaturityCalendar } from "./track-record";
 
 /**
- * A framed preview of the operator's repayment dashboard (planned), drawn
+ * A framed preview of the operator's repayment dashboard, drawn
  * from the same fictional data as the sample profile.
  */
 export function DashboardPreview() {
@@ -13,14 +13,14 @@ export function DashboardPreview() {
   const next = maturities(EXAMPLE_LOANS)[0];
   const figures = [
     { label: "Repaid on time, confirmed by both", value: `${confirmed.onTime} of ${confirmed.closed}` },
-    { label: "Capital not yet due", value: formatPounds(all.outstandingPounds) },
+    { label: "Capital not yet due, including self-reported", value: formatPounds(all.outstandingPounds) },
     { label: "Next repayment due", value: next ? formatDate(next.due) : "None" },
   ];
   return (
     <figure className="overflow-hidden rounded-[var(--radius-card)] border border-line bg-paper-2 shadow-[0_1px_0_rgba(18,25,38,0.04),0_12px_32px_-16px_rgba(18,25,38,0.18)]">
       <figcaption className="flex items-center justify-between gap-3 border-b border-line bg-white px-4 py-2.5 text-xs text-ink-500">
         <span className="font-semibold text-ink-700">Repayment dashboard</span>
-        <span>Preview of a planned feature. Fictional data, as at {formatDate(EXAMPLE_AS_OF)}.</span>
+        <span>Fictional data, as at {formatDate(EXAMPLE_AS_OF)}.</span>
       </figcaption>
       <div className="grid gap-3 p-3 sm:p-4">
         <dl className="grid gap-3 sm:grid-cols-3">
@@ -37,10 +37,10 @@ export function DashboardPreview() {
               <p className="text-sm font-semibold text-ink-900">Capital repaid each year</p>
               <BasisLegend />
             </div>
-            <RepaidByYearChart data={repaidByYear(EXAMPLE_LOANS)} height={180} />
+            <RepaidByYearChart data={repaidByYear(EXAMPLE_LOANS)} height={300} />
           </div>
           <div className="[&>div]:h-full">
-            <MaturityCalendar loans={EXAMPLE_LOANS} />
+            <MaturityCalendar loans={EXAMPLE_LOANS} limit={4} />
           </div>
         </div>
       </div>

@@ -6,9 +6,9 @@ import { Suspense } from "react";
 import { PUBLIC_NAV, isNavActive } from "@/lib/site-nav";
 import { cx } from "./ui";
 
-type Props = { className?: string; tone?: "light" | "dark" };
+type Props = { className?: string };
 
-/** Public site navigation. On small screens it becomes a scrolling row under the logo. */
+/** Public site navigation. Small screens use MobileMenu instead. */
 export function PublicNav(props: Props) {
   return (
     <Suspense fallback={<NavList {...props} tab={null} />}>
@@ -22,7 +22,7 @@ function NavWithTab(props: Props) {
   return <NavList {...props} tab={tab} />;
 }
 
-function NavList({ className, tone = "light", tab }: Props & { tab: string | null }) {
+function NavList({ className, tab }: Props & { tab: string | null }) {
   const pathname = usePathname();
   return (
     <ul className={cx("flex items-center gap-0.5 text-sm", className)}>
@@ -34,9 +34,9 @@ function NavList({ className, tone = "light", tab }: Props & { tab: string | nul
               href={n.href}
               aria-current={active ? "page" : undefined}
               className={cx(
-                "block rounded-md px-3 py-1.5 transition-colors",
-                tone === "dark" ? "text-white/80 hover:bg-white/10 hover:text-white" : "text-ink-700 hover:bg-ink-100 hover:text-ink-900",
-                active && (tone === "dark" ? "bg-white/10 text-white" : "bg-ink-100 font-semibold text-ink-900"),
+                "block rounded-lg px-3 py-1.5 transition-colors",
+                "text-ink-700 hover:bg-ink-100 hover:text-ink-900",
+                active && "bg-ink-100 font-medium text-ink-900",
               )}
             >
               {n.label}

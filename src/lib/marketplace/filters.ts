@@ -115,12 +115,12 @@ export function disclosureScore(o: Operator): number | null {
   return o.chargesRegistered === 0 ? null : Math.min(1, o.chargesRecorded / o.chargesRegistered);
 }
 
-export type VerificationLevel = "Fully checked" | "Partly checked" | "Checks in progress";
+export type VerificationLevel = "All checks passed" | "Most checks passed" | "Checks in progress";
 
 export function verificationLevel(o: Operator): VerificationLevel {
   const passed = o.checks.filter((c) => c.state === "passed").length;
-  if (passed === o.checks.length) return "Fully checked";
-  if (passed >= o.checks.length - 2) return "Partly checked";
+  if (passed === o.checks.length) return "All checks passed";
+  if (passed >= o.checks.length - 2) return "Most checks passed";
   return "Checks in progress";
 }
 
@@ -191,7 +191,7 @@ function operatorPasses(o: Operator, f: Filters): boolean {
   if (o.yearsExperience < f.minYears) return false;
   if (f.repayment === "all-on-time" && (o.lateRepayments > 0 || o.defaults > 0)) return false;
   if (f.repayment === "no-defaults" && o.defaults > 0) return false;
-  if (f.verification === "fully" && verificationLevel(o) !== "Fully checked") return false;
+  if (f.verification === "fully" && verificationLevel(o) !== "All checks passed") return false;
   if (f.verification === "no-flags" && hasAttention(o)) return false;
   if (f.minRating) {
     const r = averageRating(o);
@@ -289,4 +289,9 @@ export function compactPounds(n: number): string {
 
 export function percent(n: number, digits = 0): string {
   return `${(n * 100).toFixed(digits)}%`;
+}
+
+/** "Sneinton, Nottingham", without saying the same name twice ("Hove", not "Hove, Hove"). */
+export function placeLabel(p: { area: string; town: string; region: string }, withRegion = false): string {
+  return Array.from(new Set(withRegion ? [p.area, p.town, p.region] : [p.area, p.town])).join(", ");
 }
