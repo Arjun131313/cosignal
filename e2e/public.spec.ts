@@ -344,8 +344,10 @@ test("development cards show security, smallest share and exit", async ({ page }
   for (const t of ["Security offered", "Smallest loan", "Exit", "Capital at risk"]) await expect(card).toContainText(t);
 });
 
-test("the homepage separates the operator checks we have built from the planned ones", async ({ page }) => {
+test("the Trust Centre separates the operator checks we have built from the planned ones", async ({ page }) => {
   await page.goto("/");
+  await page.getByRole("link", { name: "what we check, and what each check doesn\u2019t tell you" }).click();
+  await expect(page).toHaveURL(/\/trust#checks$/);
   const list = (title: string) => page.locator("#checks div", { has: page.getByRole("heading", { name: title, exact: true }) }).last();
   const built = list("Operators, from Companies House");
   await expect(built).toContainText("Insolvency history");
@@ -355,6 +357,16 @@ test("the homepage separates the operator checks we have built from the planned 
     await expect(list("Operators, planned").getByText(planned, { exact: true })).toBeVisible();
   }
   await expect(list("Operators, planned")).toContainText("We do not do these checks today");
+});
+
+test("the homepage stays short on a phone and links to the common questions", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  expect(await page.evaluate(() => document.body.scrollHeight)).toBeLessThan(8500);
+  await page.getByRole("link", { name: "common questions" }).click();
+  await expect(page).toHaveURL(/\/trust#questions$/);
+  await page.getByText("What stops an operator making up a track record?").click();
+  await expect(page.getByText("reviews come only from the other side of a loan")).toBeVisible();
 });
 
 test("the draft privacy notice and terms cannot be seen or found by visitors", async ({ page }) => {

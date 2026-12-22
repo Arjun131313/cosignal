@@ -17,6 +17,8 @@ import { Avatar, EVIDENCE } from "./primitives";
  */
 
 const SHOWN = ["L20", "L16", "L12", "L11", "L10", "L09"];
+/** Left out on phones to keep the page short. The late loan and the self-reported one always stay. */
+const WIDE_ONLY = ["L12", "L10"];
 const EVIDENCE_OF: Record<Basis, Evidence> = { self_reported: "self", both: "both", verified: "verified" };
 const SHORT: Record<Evidence, string> = { self: "Self-reported", both: "Confirmed by both", verified: "Independently verified" };
 
@@ -90,7 +92,7 @@ export function RecordWindow() {
 
       <div className="grid lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
         <table className="h-fit w-full text-sm">
-          <caption className="sr-only">Six of {EXAMPLE_LOANS.length} loans on this fictional operator&rsquo;s record. Choose one to see its steps.</caption>
+          <caption className="sr-only">Some of the {EXAMPLE_LOANS.length} loans on this fictional operator&rsquo;s record. Choose one to see its steps.</caption>
           <thead>
             <tr className="border-b border-line text-left text-xs text-ink-600">
               <th scope="col" className="py-2.5 pl-4 pr-3 font-medium sm:pl-5">
@@ -122,7 +124,7 @@ export function RecordWindow() {
                 </>
               );
               return (
-                <tr key={l.ref} onClick={() => setRef(l.ref)} className={cx("cursor-pointer border-b border-line/70 transition-colors last:border-b-0", on ? "bg-brick-50" : "hover:bg-paper")}>
+                <tr key={l.ref} onClick={() => setRef(l.ref)} className={cx("cursor-pointer border-b border-line/70 transition-colors last:border-b-0", WIDE_ONLY.includes(l.ref) && "max-sm:hidden", on ? "bg-brick-50" : "hover:bg-paper")}>
                   <td className="py-2.5 pl-4 pr-3 align-top sm:py-3 sm:pl-5">
                     <button type="button" aria-pressed={on} onClick={() => setRef(l.ref)} className="text-left font-medium leading-snug">
                       {l.project}
@@ -206,7 +208,8 @@ export function RecordWindow() {
 
       <figcaption className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1.5 border-t border-line px-4 py-3 text-[0.8125rem] text-ink-600 sm:px-5">
         <span>
-          Showing 6 of {EXAMPLE_LOANS.length} loans. <span>The late one stays on the record for good.</span>
+          Showing <span className="sm:hidden">{SHOWN.length - WIDE_ONLY.length}</span>
+          <span className="max-sm:hidden">{SHOWN.length}</span> of {EXAMPLE_LOANS.length} loans. <span>The late one stays on the record for good.</span>
         </span>
         <Link href={`/marketplace/developments/${open.slug}`} className="font-medium text-ink-900 underline decoration-ink-300 underline-offset-4 hover:decoration-ink-900">
           Fictional listing seeking {compactPounds(open.fundingRequired)}, <span data-testid="hero-security">{securityShort(open.security)}</span>

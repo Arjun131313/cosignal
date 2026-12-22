@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { PublicHero, PublicPage } from "@/components/site-chrome";
 import { Bullets, InfoSection, OnThisPage } from "@/components/info-page";
+import { CheckLists, Questions } from "@/components/checks";
 import { LiveVersusDemo } from "@/components/proposition";
 
 export const metadata: Metadata = {
@@ -17,6 +18,7 @@ const SECTIONS = [
   { id: "security", label: "Security" },
   { id: "safeguards", label: "Safeguards" },
   { id: "disputes", label: "Disputes" },
+  { id: "questions", label: "Questions" },
 ] as const;
 
 export default function TrustPage() {
@@ -62,6 +64,10 @@ export default function TrustPage() {
             Proof of funds is planned for investors before any live introduction, through a specialist provider, subject to legal and privacy
             assessment. In the demonstration it is simulated.
           </p>
+          <p>Nobody can pay for a better result.</p>
+          <div className="pt-4">
+            <CheckLists />
+          </div>
         </InfoSection>
         <InfoSection id="privacy" title="Privacy">
           <Bullets
@@ -93,6 +99,9 @@ export default function TrustPage() {
             complaint from Help and complaints in their account. Our staff can open the loan record to help, which is logged, but cannot change it and do
             not decide who is right. We do not have published response times yet.
           </p>
+        </InfoSection>
+        <InfoSection id="questions" title="Common questions">
+          <Questions />
         </InfoSection>
       </div>
     </PublicPage>

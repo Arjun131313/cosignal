@@ -15,12 +15,12 @@ export const PROPOSITION = {
   short: "A network where private capital investors discover and check property operators, then track every project together once terms are agreed privately. Discovery runs as a demonstration with fictional data today.",
 } as const;
 
-/** Four steps, in the same words on every page. */
+/** Four steps, in the same words on every page. `brief` is the homepage on a phone. */
 export const JOURNEY = [
-  { key: "discover", title: "Discover", text: "Browse operators and developments by strategy, location and a track record split into self-reported, confirmed by both sides and independently verified." },
-  { key: "check", title: "Check", text: "See an operator's Companies House record: status, officers, insolvency history and charges. It says when it was read and what it leaves out. Identity and reference checks are planned." },
-  { key: "agree", title: "Agree privately", text: "Investor and operator agree terms between themselves with their own solicitors. We never set rates, hold or move money, or sign anything." },
-  { key: "track", title: "Track together", text: "Every milestone, from funds sent to capital repaid, counts only when both sides confirm it. Delays and disputes stay on the record for good." },
+  { key: "discover", title: "Discover", text: "Browse operators and developments by strategy, location and a track record split into self-reported, confirmed by both sides and independently verified.", brief: "Browse operators and developments by place, strategy and track record." },
+  { key: "check", title: "Check", text: "See an operator's Companies House record: status, officers, insolvency history and charges. It says when it was read and what it leaves out. Identity and reference checks are planned.", brief: "See an operator's Companies House record, when it was read and what it leaves out. Identity and reference checks are planned." },
+  { key: "agree", title: "Agree privately", text: "Investor and operator agree terms between themselves with their own solicitors. We never set rates, hold or move money, or sign anything.", brief: "Agree terms between yourselves, with your own solicitors. We never hold or move money." },
+  { key: "track", title: "Track together", text: "Every milestone, from funds sent to capital repaid, counts only when both sides confirm it. Delays and disputes stay on the record for good.", brief: "Every milestone counts only when both sides confirm it. Delays and disputes stay on the record." },
 ] as const;
 
 /** What a member can do for real today, on their own loans. */

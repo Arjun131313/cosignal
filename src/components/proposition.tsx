@@ -2,7 +2,7 @@ import { Check, MonitorPlay } from "lucide-react";
 import { DEMONSTRATION_NOTE, DEMONSTRATION_ONLY, JOURNEY, LIVE_TODAY } from "@/lib/proposition";
 
 /** The four-step journey, numbered, in the same words as the homepage. */
-export function JourneySteps() {
+export function JourneySteps({ briefOnPhones = false }: { briefOnPhones?: boolean }) {
   return (
     <ol className="grid gap-x-8 gap-y-6 sm:grid-cols-2 sm:gap-y-10 lg:grid-cols-4">
       {JOURNEY.map((j, i) => (
@@ -12,7 +12,10 @@ export function JourneySteps() {
             <span className="h-px flex-1 bg-line max-sm:hidden" />
           </div>
           <h3 className="font-display mt-0.5 text-xl sm:mt-5 text-ink-900">{j.title}</h3>
-          <p className="mt-1.5 leading-relaxed text-ink-600 sm:mt-2">{j.text}</p>
+          <div className="mt-1.5 leading-relaxed text-ink-600 sm:mt-2">
+            {briefOnPhones && <p className="sm:hidden">{j.brief}</p>}
+            <p className={briefOnPhones ? "max-sm:hidden" : undefined}>{j.text}</p>
+          </div>
         </li>
       ))}
     </ol>
