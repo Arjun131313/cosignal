@@ -5,7 +5,10 @@ import { SetupNotice } from "@/components/setup-notice";
 import { BETA_NOTE, PROPOSITION } from "@/lib/proposition";
 import { SignUpForm } from "../forms";
 
-export const metadata: Metadata = { title: "Create an account" };
+export const metadata: Metadata = {
+  title: "Create an account",
+  description: "Create an account with the invitation code you were given, as a private investor, a property operator or a builder.",
+};
 
 export default function SignUpPage() {
   return (

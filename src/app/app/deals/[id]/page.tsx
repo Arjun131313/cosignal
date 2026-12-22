@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import type { MilestoneStatus } from "@/lib/database.types";
 import { formatDate, formatDateTime } from "@/lib/format";
-import { EVENT_LABELS, PARTY_LABELS, STATUS_LABELS, availableActions, currentTerms, describeTerms, otherParty, progress, termsDifferences } from "@/lib/milestones";
+import { EVENT_LABELS, PARTY_LABELS, STATUS_LABELS, availableActions, currentTerms, describeTerms, otherParty, outOfOrderWarning, progress, termsDifferences } from "@/lib/milestones";
 import { MEMBER_INTEGRITY_NOTICE } from "@/lib/integrity";
 import { requireMember } from "@/lib/session";
 import { KeyState, RECORD_ONLY_NOTE, StatusPill, TonePill, TwoKeys } from "@/components/deal-ui";
@@ -13,7 +13,7 @@ import { withdrawInviteAction } from "../actions";
 import { Repayment } from "./repayment";
 import { Security } from "./security";
 import { LoanReviews, ProgressUpdates } from "./updates";
-import { MilestoneActionForm, TermsCorrectionForm } from "../forms";
+import { MilestoneActionForm, NewCodeForm, TermsCorrectionForm } from "../forms";
 
 export const metadata: Metadata = { title: "Loan record" };
 
@@ -27,13 +27,14 @@ async function Content({ params, searchParams }: PageProps<"/app/deals/[id]">) {
   const { data: deal } = await supabase.from("my_deals").select("*").eq("id", id).maybeSingle();
   if (!deal) notFound();
 
-  const [termsRes, statesRes, eventsRes, messagesRes, integrityRes, closedRes] = await Promise.all([
+  const [termsRes, statesRes, eventsRes, messagesRes, integrityRes, closedRes, namesRes] = await Promise.all([
     supabase.from("deal_terms").select("*").eq("deal_id", id).order("id"),
     supabase.rpc("deal_milestone_states", { p_deal_id: id }),
     supabase.from("milestone_events").select("*").eq("deal_id", id).order("id"),
     deal.status === "active" ? supabase.from("deal_messages").select("id", { count: "exact", head: true }).eq("deal_id", id) : Promise.resolve({ count: 0 }),
     deal.status === "active" ? supabase.rpc("deal_integrity_status", { p_deal_id: id }) : Promise.resolve({ data: "clear" as const }),
     supabase.rpc("other_side_closed_at", { p_deal_id: id }),
+    supabase.rpc("deal_name_changes", { p_deal_id: id }),
   ]);
   const integrity = integrityRes.data ?? "clear";
   const terms = termsRes.data ?? [];
@@ -48,6 +49,9 @@ async function Content({ params, searchParams }: PageProps<"/app/deals/[id]">) {
   const p = progress(milestones.map((m) => m.status as MilestoneStatus));
   const titleById = new Map(milestones.map((m) => [m.id, m.title]));
   const isActive = deal.status === "active";
+  const names = namesRes.data ?? [];
+  const theirNames = names.filter((n) => n.party === them);
+  const lastName = theirNames[theirNames.length - 1];
 
   return (
     <>
@@ -72,7 +76,12 @@ async function Content({ params, searchParams }: PageProps<"/app/deals/[id]">) {
         <Notice>{RECORD_ONLY_NOTE}</Notice>
         {closedRes.data && (
           <Notice title={`The ${PARTY_LABELS[them].toLowerCase()} closed their account on ${formatDate(closedRes.data)}`}>
-            They can no longer confirm steps or read messages. This record and its history stay. Closing an account does not change what either of you owes.
+            They can no longer confirm steps or read messages. This record and its history stay, except any earlier names, which are deleted. Closing an account does not change what either of you owes.
+          </Notice>
+        )}
+        {lastName && (
+          <Notice kind="warn" title={`The ${PARTY_LABELS[them].toLowerCase()} changed the name on their account`}>
+            On {formatDate(lastName.changed_at)} it changed from {lastName.old_name} to {lastName.new_name}. People change their name for ordinary reasons. If you did not expect it, check with them in a way you already trust before any money moves.
           </Notice>
         )}
         {integrity !== "clear" && (
@@ -91,12 +100,19 @@ async function Content({ params, searchParams }: PageProps<"/app/deals/[id]">) {
                 : "The other party has not finished joining yet."}
             </p>
             {deal.is_creator && (
-              <form action={withdrawInviteAction} className="mt-3">
-                <input type="hidden" name="dealId" value={id} />
-                <Button type="submit" variant="danger" size="sm">
-                  Withdraw this record
-                </Button>
-              </form>
+              <div className="mt-4 grid gap-4">
+                <NewCodeForm dealId={id} fromOperator={me === "operator"} />
+                <details className="text-sm">
+                  <summary className="cursor-pointer select-none font-semibold text-rust-700 hover:underline">Withdraw this record</summary>
+                  <form action={withdrawInviteAction} className="mt-2 grid justify-items-start gap-2">
+                    <input type="hidden" name="dealId" value={id} />
+                    <p className="text-ink-700">The code stops working and this record cannot be reopened. You would need to start a new one.</p>
+                    <Button type="submit" variant="danger" size="sm">
+                      Yes, withdraw it
+                    </Button>
+                  </form>
+                </details>
+              </div>
             )}
           </Card>
         )}
@@ -164,7 +180,7 @@ async function Content({ params, searchParams }: PageProps<"/app/deals/[id]">) {
                   {actions.length > 0 && (
                     <details className="group ml-[2.25rem] mt-2.5 text-sm">
                       <summary className="inline-flex h-8 cursor-pointer select-none list-none items-center rounded-lg bg-white px-3 font-semibold text-ink-900 ring-1 ring-inset ring-ink-200 transition-colors hover:bg-paper hover:ring-ink-300 [&::-webkit-details-marker]:hidden">Update this milestone</summary>
-                      <MilestoneActionForm dealId={id} milestoneId={m.id} title={m.title} actions={actions} />
+                      <MilestoneActionForm dealId={id} milestoneId={m.id} title={m.title} actions={actions} warning={outOfOrderWarning(milestones, m.pos, me)} />
                     </details>
                   )}
                 </li>
@@ -186,7 +202,7 @@ async function Content({ params, searchParams }: PageProps<"/app/deals/[id]">) {
 
         <Card>
           <SectionTitle>History</SectionTitle>
-          <p className="mb-3 text-xs text-ink-500">Neither of you, nor our staff, can edit or delete anything in this history. Our staff can see loan records and their history to help with disputes. They see a message only if one of you reports it.</p>
+          <p className="mb-3 text-xs text-ink-500">Neither of you, nor our staff, can edit or delete anything in this history. Earlier names go only when that person closes their account. Our staff can see loan records and their history to help with disputes. They see a message only if one of you reports it.</p>
           {isActive && (
             <p className="mb-3 text-sm">
               <Link href={`/app/help?loan=${id}`} className="underline underline-offset-4">
@@ -194,7 +210,7 @@ async function Content({ params, searchParams }: PageProps<"/app/deals/[id]">) {
               </Link>
             </p>
           )}
-          {events.length || terms.length ? (
+          {events.length || terms.length || names.length ? (
             <ol className="grid gap-3 text-sm" aria-label="History">
               {[
                 ...events.map((e) => ({
@@ -204,6 +220,7 @@ async function Content({ params, searchParams }: PageProps<"/app/deals/[id]">) {
                   note: e.note,
                 })),
                 ...terms.map((t) => ({ at: t.created_at, key: `t${t.id}`, text: `${who(t.party)} recorded terms: ${describeTerms(t)}, starting ${formatDate(t.start_on)}`, note: null })),
+                ...names.map((n, i) => ({ at: n.changed_at, key: `n${i}`, text: `${n.party === me ? "You" : `The ${PARTY_LABELS[them].toLowerCase()}`} changed the name on ${n.party === me ? "your" : "their"} account from ${n.old_name} to ${n.new_name}`, note: null })),
               ]
                 .sort((a, b) => b.at.localeCompare(a.at) || b.key.localeCompare(a.key))
                 .map((h) => (

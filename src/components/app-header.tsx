@@ -21,6 +21,7 @@ export async function AppHeader() {
           items: [
             { href: "/admin", label: "Staff", icon: "dashboard" },
             { href: "/admin/members", label: "Members", icon: "profile" },
+            { href: "/admin/companies", label: "Company letters", icon: "company" },
             { href: "/admin/loans", label: "Disputed loans", icon: "loans" },
             { href: "/admin/help", label: "Questions and complaints", icon: "help" },
             { href: "/admin/messages", label: "Contact form messages", icon: "messages" },

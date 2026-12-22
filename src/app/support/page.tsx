@@ -3,7 +3,10 @@ import Link from "next/link";
 import { PublicHero, PublicPage } from "@/components/site-chrome";
 import { InfoSection } from "@/components/info-page";
 
-export const metadata: Metadata = { title: "Support" };
+export const metadata: Metadata = {
+  title: "Support",
+  description: "Answers about recording a loan, confirming steps, two-step sign-in and what we do with your information.",
+};
 
 const QUESTIONS = [
   { id: "upload", q: "What do I need to upload after I sign up?", a: "Investors upload nothing. Operators upload nothing to get started, and can add photos to past projects and PDFs about a property to a listing. We do not ask for passports, bank statements or card details, so please do not send them. Getting started in your account lists each step and what you need for it." },
@@ -11,7 +14,7 @@ const QUESTIONS = [
   { id: "two-step", q: "Why do operators need two-step sign-in?", a: "Other members rely on what an operator's account shows, so we protect it with a code from an authenticator app as well as a password." },
   { id: "sole-trader", q: "I am a sole trader. Can I join as an operator?", a: "Yes. Choose Sole trader or Partnership on the Business page and give your trading name, business address and the year you started. Your profile says plainly that there is no Companies House record to check." },
   { id: "projects", q: "Can I show projects I finished before joining?", a: "You can add them now on the Past projects page, including any that went badly. Investors cannot see them while listings are switched off. They are always labelled self-reported and never counted with your loan track record. Once one is on your profile you can correct it but not delete it, unless you close your account." },
-  { id: "record", q: "How do I record a loan?", a: "From your dashboard, create a loan record, enter the terms you agreed privately and send the invite code to the other side. It counts as confirmed by both once they join and record the same terms." },
+  { id: "record", q: "How do I record a loan?", a: "From your dashboard, create a loan record, enter the terms you agreed privately and send the invite code to the other side. It counts as confirmed by both once they join, record the same terms, and you both confirm the funds were transferred." },
   { id: "dispute", q: "The other side confirmed a step I disagree with", a: "Open the loan record, press Update this milestone on that step, choose Dispute and say why. It shows as disputed to both of you and stays on the record, so use messages to sort it out. If you cannot agree, choose Ask our staff for help with this loan. We can explain the record, but we do not decide who is right." },
   { id: "delete", q: "Can I delete my account?", a: "Yes, from Your data in your account, where you can also download a copy of what we hold. Your profile and sign-in details are deleted. Some records are kept. Loan records you share with someone else stay, because they are their records too, and show \"Former member\" in place of your name. Your data lists everything we keep before you decide." },
   { id: "demo", q: "Can I contact an operator in the marketplace?", a: "Not yet. Everyone in the marketplace is fictional and introductions are switched off until we have specialist regulatory advice." },

@@ -20,6 +20,6 @@ describe("dbErrorMessage", () => {
 describe("dbErrorMessage rewrites", () => {
   it("never shows table names", () => {
     expect(dbErrorMessage({ code: "42501", message: "deal_messages is append-only (UPDATE blocked)" })).toBe("This history cannot be changed.");
-    expect(dbErrorMessage({ code: "P0002", message: "no open invite of yours with that id" })).toBe("This record can no longer be withdrawn.");
+    expect(dbErrorMessage({ code: "P0002", message: "no open invite of yours with that id" })).toBe("This record is no longer waiting for someone to join.");
   });
 });

@@ -22,7 +22,7 @@ export function InvitePanel({ code, intro, days, what, href, hrefLabel, withLink
       </p>
       <p className="text-sm text-ink-700">
         This is the only time we show the code: we keep only a scrambled copy. It works for one person and expires in {days} days. Check you are sending it to the right one.{" "}
-        {what === "loan" ? "If it is lost, withdraw the record and start again." : "If it is lost, you can make a new one from the Past loans page."}
+        {what === "loan" ? "If it is lost, you can make a new one from the loan record." : "If it is lost, you can make a new one from the Past loans page."}
       </p>
       <div className="flex flex-wrap gap-2">
         {withLink && (

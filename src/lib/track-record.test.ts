@@ -47,7 +47,7 @@ describe("loansFromShared", () => {
   it("takes repeat lenders and differing terms from the database totals", () => {
     const t = sharedTotals(shared);
     expect(t.repeatLenders).toEqual({ all: 1, confirmed: 1 });
-    expect(recordGaps(shared, t.termsDiffer).join(" ")).toContain("On 2 of 2 loans, the operator and the lender recorded different terms");
+    expect(recordGaps(shared, t.termsDiffer).join(" ")).toContain("On 2 of 2 loans, the operator and the investor recorded different terms");
     expect(sharedTotals([]).termsDiffer).toBe(0);
   });
 });
@@ -55,7 +55,7 @@ describe("loansFromShared", () => {
 describe("recordGaps", () => {
   it("names each gap and always ends with the unrecorded-loans caveat", () => {
     const gaps = recordGaps(own);
-    expect(gaps[0]).toBe("2 of 4 loans count as self-reported: no lender has joined, the two sides recorded different terms, or a staff review is not finished.");
+    expect(gaps[0]).toBe("2 of 4 loans count as self-reported: no investor has joined, the two sides recorded different terms or have not both confirmed the funds were transferred, or a staff review is not finished.");
     expect(gaps.join(" ")).toContain("recorded different terms");
     expect(gaps.join(" ")).toContain("currently disputes");
     expect(gaps.join(" ")).toContain("A delay was reported on 1 of 4 loans");

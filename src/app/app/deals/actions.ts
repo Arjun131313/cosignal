@@ -102,6 +102,16 @@ export async function declineLoanInviteAction(formData: FormData) {
   redirect("/app/deals");
 }
 
+/** A new code for a record nobody has joined. The old one stops working. */
+export async function renewInviteAction(_prev: FormState, formData: FormData): Promise<FormState> {
+  const dealId = dealIdFrom(formData);
+  const { supabase } = await requireMember(dealId ? `/app/deals/${dealId}` : "/app/deals");
+  if (!dealId) return { ok: false, message: "Loan record not found." };
+  const { data, error } = await supabase.rpc("renew_deal_invite", { p_deal_id: dealId });
+  if (error || !data) return error ? failed(error) : { ok: false, message: "We could not make a new code. Please try again." };
+  return { ok: true, message: "New code made.", inviteCode: data };
+}
+
 export async function withdrawInviteAction(formData: FormData) {
   const dealId = dealIdFrom(formData);
   const { supabase } = await requireMember(dealId ? `/app/deals/${dealId}` : "/app/deals");

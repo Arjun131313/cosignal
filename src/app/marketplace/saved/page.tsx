@@ -2,7 +2,10 @@ import type { Metadata } from "next";
 import { PublicPage } from "@/components/site-chrome";
 import { SavedView } from "@/components/market/saved-views";
 
-export const metadata: Metadata = { title: "Saved (demonstration)" };
+export const metadata: Metadata = {
+  title: "Saved (demonstration)",
+  description: "The fictional operators and developments you saved in the demonstration marketplace.",
+};
 
 export default function SavedPage() {
   return (

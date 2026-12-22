@@ -9,7 +9,7 @@ import { forgetInvite, useInviteCode } from "@/lib/invite-link";
 import { Button, Field, FormMessage } from "@/components/ui";
 import { InvitePanel } from "@/components/invite-panel";
 import { keepTyped } from "@/components/keep-typed";
-import { createDealAction, joinDealAction, joinInvitedAction, recordMilestoneAction, recordTermsAction, sendMessageAction } from "./actions";
+import { createDealAction, joinDealAction, joinInvitedAction, recordMilestoneAction, recordTermsAction, renewInviteAction, sendMessageAction } from "./actions";
 
 const initial: FormState = {};
 
@@ -41,7 +41,7 @@ export function NewDealForm({ sides }: { sides: DealParty[] }) {
         withLink={fromOperator}
         intro={
           fromOperator
-            ? "Loan record started. Send your lender the invitation privately, for example by text or email. It opens a free account for them if they need one, and takes them to this loan."
+            ? "Loan record started. Send your investor the invitation privately, for example by text or email. It opens a free account for them if they need one, and takes them to this loan."
             : "Loan record started. Send this code to the operator privately, for example by text or email. If they are not a member yet, they also need an invitation from us."
         }
         href={state.redirectTo ?? "/app/deals"}
@@ -67,6 +67,36 @@ export function NewDealForm({ sides }: { sides: DealParty[] }) {
       <Button type="submit" disabled={pending}>
         {pending ? "Starting…" : "Start the record and get a code"}
       </Button>
+    </form>
+  );
+}
+
+/** For someone who lost the code before the other side joined. */
+export function NewCodeForm({ dealId, fromOperator }: { dealId: string; fromOperator: boolean }) {
+  const [state, action, pending] = useActionState(renewInviteAction, initial);
+  if (state.ok && state.inviteCode) {
+    return (
+      <InvitePanel
+        code={state.inviteCode}
+        what="loan"
+        days={14}
+        withLink={fromOperator}
+        intro={
+          fromOperator
+            ? "New code made. The old one no longer works. Send your investor the invitation privately, for example by text or email. It opens a free account for them if they need one, and takes them to this loan."
+            : "New code made. The old one no longer works. Send this code to the operator privately, for example by text or email. If they are not a member yet, they also need an invitation from us."
+        }
+      />
+    );
+  }
+  return (
+    <form action={action} className="grid justify-items-start gap-2" aria-label="Make a new code">
+      <input type="hidden" name="dealId" value={dealId} />
+      <FormMessage ok={state.ok} message={state.message} />
+      <Button type="submit" variant="secondary" size="sm" disabled={pending}>
+        {pending ? "Making a new code…" : "Make a new code"}
+      </Button>
+      <p className="text-[0.8125rem] text-ink-500">Use this if the code is lost or has expired. The old code stops working, and the new one lasts 14 days.</p>
     </form>
   );
 }
@@ -99,7 +129,7 @@ export function JoinDealForm() {
 export function JoinInvitedForm({ dealId }: { dealId: string }) {
   const [state, action, pending] = useActionState(joinInvitedAction, initial);
   return (
-    <form action={action} noValidate className="grid gap-5" aria-label="Add your side of the loan">
+    <form action={action} onSubmit={keepTyped(action)} noValidate className="grid gap-5" aria-label="Add your side of the loan">
       <input type="hidden" name="dealId" value={dealId} />
       <FormMessage ok={state.ok} message={state.message} />
       <TermsFields v={state.values ?? {}} e={state.fieldErrors ?? {}} />
@@ -126,7 +156,7 @@ export function TermsCorrectionForm({ dealId, defaults }: { dealId: string; defa
   );
 }
 
-export function MilestoneActionForm({ dealId, milestoneId, title, actions }: { dealId: string; milestoneId: string; title: string; actions: ActionChoice[] }) {
+export function MilestoneActionForm({ dealId, milestoneId, title, actions, warning }: { dealId: string; milestoneId: string; title: string; actions: ActionChoice[]; warning?: string | null }) {
   const [state, action, pending] = useActionState(recordMilestoneAction, initial);
   const [kind, setKind] = useState<string>(actions[0]?.kind ?? "confirm");
   // After recording, the choice just made may no longer be offered.
@@ -151,6 +181,7 @@ export function MilestoneActionForm({ dealId, milestoneId, title, actions }: { d
           </label>
         ))}
       </fieldset>
+      {warning && chosen?.kind === "confirm" && <p className="rounded-lg bg-amber-100 px-3 py-2 text-sm text-amber-700">{warning}</p>}
       <div className="grid gap-1 text-sm">
         <label htmlFor={noteId} className="font-medium">
           {chosen?.needsNote ? "Note (required)" : "Note (optional)"}

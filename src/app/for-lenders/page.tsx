@@ -5,7 +5,10 @@ import { AudienceHero, DemoLinks, MilestoneProof, PageH2, PointList } from "@/co
 import { JourneySteps, LiveVersusDemo } from "@/components/proposition";
 import { PROPOSITION } from "@/lib/proposition";
 
-export const metadata: Metadata = { title: "For capital investors" };
+export const metadata: Metadata = {
+  title: "For capital investors",
+  description: "Look into property operators and their developments, and see how each part of a track record is known. Capital lent is at risk.",
+};
 
 const POINTS = [
   {

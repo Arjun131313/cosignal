@@ -3,9 +3,11 @@
 import Link from "next/link";
 import { useActionState, useEffect, useRef, useSyncExternalStore } from "react";
 import { forgetInvite, useInviteCode } from "@/lib/invite-link";
+import { LEGAL_PUBLISHED } from "@/lib/legal/published";
 import { SIGN_UP_ACKNOWLEDGEMENT } from "@/lib/proposition";
 import type { FormState } from "@/lib/validation";
 import { Button, Field, FormMessage } from "@/components/ui";
+import { HumanCheck } from "@/components/human-check";
 import { keepTyped } from "@/components/keep-typed";
 import { resetRequestAction, signInAction, signUpAction, updatePasswordAction } from "./actions";
 
@@ -65,12 +67,18 @@ export function SignUpForm() {
           <input type="checkbox" name="terms" className="mt-1" aria-invalid={e.terms?.length ? true : undefined} aria-describedby={e.terms?.length ? "terms-error" : undefined} />
           <span>{SIGN_UP_ACKNOWLEDGEMENT}</span>
         </label>
+        {LEGAL_PUBLISHED && (
+          <p className="text-sm text-ink-700">
+            By creating an account you accept the <Link href="/terms" className="underline">member terms</Link>. The <Link href="/privacy" className="underline">privacy notice</Link> says how we use your information.
+          </p>
+        )}
         {e.terms?.length ? (
           <p id="terms-error" className="text-sm text-rust-700">
             {e.terms[0]}
           </p>
         ) : null}
       </div>
+      <HumanCheck attempt={state} />
       <Button type="submit" disabled={pending}>
         {pending ? "Creating account…" : "Create account"}
       </Button>
@@ -110,6 +118,7 @@ export function SignInForm({ next }: { next?: string }) {
       <FormMessage ok={state.ok} message={state.message} />
       <Field label="Email" name="email" type="email" autoComplete="email" defaultValue={state.values?.email} errors={e.email} />
       <Field label="Password" name="password" type="password" autoComplete="current-password" errors={e.password} />
+      <HumanCheck attempt={state} />
       <Button type="submit" disabled={pending}>
         {pending ? "Signing in…" : "Sign in"}
       </Button>
@@ -129,6 +138,7 @@ export function ResetRequestForm() {
     <form action={action} noValidate className="grid gap-4" aria-label="Reset your password">
       <FormMessage ok={state.ok} message={state.message} />
       <Field label="Email" name="email" type="email" autoComplete="email" defaultValue={state.values?.email} errors={e.email} />
+      <HumanCheck attempt={state} />
       <Button type="submit" disabled={pending}>
         {pending ? "Sending…" : "Email me a reset link"}
       </Button>

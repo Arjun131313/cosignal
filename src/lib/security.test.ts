@@ -16,7 +16,7 @@ describe("what secures a loan", () => {
 
 describe("what the register shows", () => {
   const base: LoanCompanyRecord = {
-    company_name: "MADE UP LTD", company_number: "ZZ000005", status: "active", source: "fixture", checked_at: "2026-07-20T10:00:00Z", charges_read: true, watching: false,
+    company_name: "MADE UP LTD", company_number: "ZZ000006", status: "active", source: "fixture", checked_at: "2026-07-20T10:00:00Z", charges_read: true, watching: false,
     insolvency: false, accounts_overdue: false, charge_on: "2026-06-10", date_changed: false, found_created_on: null, found_delivered_on: null, found_status: null, lender_named: null, other_outstanding: 0,
   };
   it("never calls a charge missing before the 21 days are up", () => {

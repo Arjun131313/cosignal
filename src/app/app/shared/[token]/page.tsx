@@ -1,4 +1,5 @@
 import { businessStatement } from "@/lib/business";
+import { companyFact } from "@/lib/company-proof";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { Building2, MapPin } from "lucide-react";
@@ -7,7 +8,7 @@ import { requireMember } from "@/lib/session";
 import { isShareToken, loansFromShared, recordGaps, sharedTotals } from "@/lib/track-record";
 import { PastLoansCard } from "@/components/past-loans";
 import { BasisBar, GapsNotice, LoanHistoryTable, RecordFigures, RepaidChartCard } from "@/components/track-record";
-import { Card, Notice, PageSkeleton, SectionTitle } from "@/components/ui";
+import { Card, Notice, PageSkeleton, ScopedBadge, SectionTitle } from "@/components/ui";
 
 export const metadata: Metadata = { title: "Shared track record", robots: { index: false, follow: false } };
 
@@ -27,9 +28,9 @@ async function Content({ params }: { params: PageProps<"/app/shared/[token]">["p
   if (error || !rows) return <NotFound />;
   const { data: past } = await supabase.rpc("past_loans_for_share", { p_token: token });
   const operatorId = rows[0]?.operator_id ?? past?.[0]?.operator_id;
-  const { data: op } = operatorId
-    ? await supabase.from("operator_public_profiles").select("*").eq("id", operatorId).maybeSingle()
-    : { data: null };
+  const [{ data: op }, { data: facts }] = operatorId
+    ? await Promise.all([supabase.from("operator_public_profiles").select("*").eq("id", operatorId).maybeSingle(), supabase.rpc("operator_company_facts", { p_operator_id: operatorId })])
+    : [{ data: null }, { data: null }];
   const statement = op && businessStatement(op);
   const loans = loansFromShared(rows);
   const totals = sharedTotals(rows);
@@ -65,8 +66,15 @@ async function Content({ params }: { params: PageProps<"/app/shared/[token]">["p
         {op?.company_number && (
           <p className="mt-1 text-sm text-ink-500">
             {statement ? "Also linked: company number" : "Company number"} {op.company_number}
-            {op.company_checked_at ? `, details read from ${op.company_source === "companies_house" ? "Companies House" : "fictional test data"} on ${formatDate(op.company_checked_at)}. This does not show that this person runs or owns the company, or how it is doing financially. It is not a credit check` : ""}.
+            {op.company_checked_at ? `, details read from ${op.company_source === "companies_house" ? "Companies House" : "fictional test data"} on ${formatDate(op.company_checked_at)}. This does not show how the company is doing financially. It is not a credit check` : ""}.
           </p>
+        )}
+        {Boolean(facts?.length) && (
+          <div className="mt-4 grid gap-3">
+            {facts!.map((f) => (
+              <ScopedBadge key={`${f.company_number}-${f.linked}`} {...companyFact(f)} />
+            ))}
+          </div>
         )}
       </header>
       {loans.length === 0 ? (
@@ -90,7 +98,7 @@ async function Content({ params }: { params: PageProps<"/app/shared/[token]">["p
           <Card>
             <SectionTitle>Every recorded loan</SectionTitle>
             <LoanHistoryTable loans={loans} monthOnly />
-            <p className="mt-4 text-xs text-ink-500">Amounts are rounded to the nearest £5,000 (never below £5,000) and dates to the month. Lenders and interest rates are never shown.</p>
+            <p className="mt-4 text-xs text-ink-500">Amounts are rounded to the nearest £5,000 (never below £5,000) and dates to the month. Investors and interest rates are never shown.</p>
           </Card>
         </div>
       )}

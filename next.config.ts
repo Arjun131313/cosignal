@@ -14,6 +14,9 @@ function supabaseOrigins(): string[] {
   }
 }
 
+/** Cloudflare's check that someone is a person, allowed only when it is switched on (src/lib/human-check.ts). */
+const humanCheck = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY?.trim() ? " https://challenges.cloudflare.com" : "";
+
 /**
  * Content Security Policy. Scripts use 'unsafe-inline' because Cache Components
  * (partial prerendering) serves a static shell, which cannot carry per-request
@@ -22,12 +25,12 @@ function supabaseOrigins(): string[] {
  */
 const csp = [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
+  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}${humanCheck}`,
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob:",
   "font-src 'self'",
   `connect-src 'self' ${supabaseOrigins().join(" ")}${isDev ? " ws: http://localhost:*" : ""}`.trim(),
-  "frame-src 'none'",
+  `frame-src${humanCheck || " 'none'"}`,
   "frame-ancestors 'none'",
   "object-src 'none'",
   "base-uri 'self'",

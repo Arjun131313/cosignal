@@ -6,7 +6,10 @@ import { SetupNotice } from "@/components/setup-notice";
 import { Notice } from "@/components/ui";
 import { SignInForm } from "../forms";
 
-export const metadata: Metadata = { title: "Sign in" };
+export const metadata: Metadata = {
+  title: "Sign in",
+  description: "Sign in to your loan records, messages and track record.",
+};
 
 async function SignInContent({ searchParams }: { searchParams: PageProps<"/sign-in">["searchParams"] }) {
   const sp = await searchParams;

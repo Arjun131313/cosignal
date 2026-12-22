@@ -74,8 +74,8 @@ export const EXAMPLE_LOANS: ExampleLoan[] = [
 ];
 
 export const BASIS_LABELS: Record<Basis, { label: string; help: string }> = {
-  self_reported: { label: "Self-reported", help: "Entered by the operator only, the lender recorded different terms, or our staff are reviewing the loan. It is not counted as confirmed by the lender." },
-  both: { label: "Confirmed by both", help: "The lender joined the record here and recorded the same terms as the operator." },
+  self_reported: { label: "Self-reported", help: "Entered by the operator only, the two sides recorded different terms or have not both confirmed the funds were transferred, or our staff are reviewing the loan. It does not count as confirmed by both." },
+  both: { label: "Confirmed by both", help: "The investor joined the record here and recorded the same terms, and both sides confirmed the funds were transferred." },
   verified: { label: "Confirmed and document checked", help: "Planned: confirmed by both, and staff checked a supporting document. Not an audit." },
 };
 
@@ -151,7 +151,7 @@ export function trackRecord(loans: readonly ExampleLoan[], only?: readonly Basis
 export function reportingGaps(loans: readonly ExampleLoan[], projectsBeforeJoining: number): string[] {
   const gaps: string[] = [];
   const self = loans.filter((l) => l.basis === "self_reported").length;
-  if (self > 0) gaps.push(`${self} of ${loans.length} loans were entered by the operator only. Their lenders have not confirmed them.`);
+  if (self > 0) gaps.push(`${self} of ${loans.length} loans were entered by the operator only. Their investors have not confirmed them.`);
   if (projectsBeforeJoining > 0) {
     gaps.push(`The operator says it completed ${projectsBeforeJoining} projects before joining. No loans for those are recorded here, so we cannot say how they were funded or repaid.`);
   }

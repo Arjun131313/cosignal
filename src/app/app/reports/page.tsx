@@ -26,7 +26,7 @@ async function Content({ searchParams }: { searchParams: PageProps<"/app/reports
     return (
       <>
         <PageHeader title="Monthly report" />
-        <Notice kind="warn">Reports are for lenders and operators.</Notice>
+        <Notice kind="warn">Reports are for investors and operators.</Notice>
       </>
     );
   }
@@ -71,8 +71,8 @@ async function Content({ searchParams }: { searchParams: PageProps<"/app/reports
 
       {!loan && isOperator && (
         <Notice>
-          To print or send a report to a lender, choose &ldquo;Report for this loan only&rdquo; under their loan, so they never see your other
-          lenders&rsquo; loans.
+          To print or send a report to an investor, choose &ldquo;Report for this loan only&rdquo; under their loan, so they never see your other
+          investors&rsquo; loans.
         </Notice>
       )}
 

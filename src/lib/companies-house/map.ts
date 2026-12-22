@@ -2,7 +2,7 @@ import type { CompanyChargeRow, CompanyOfficerRow, CompanyRow, CompanySource, Re
 import { isActiveDirector, namesMatch } from "./match";
 import type { ChAddress, ChBundle } from "./types";
 
-export type MappedCompany = Omit<CompanyRow, "id" | "charges_read_at" | "watch_tried_at">;
+export type MappedCompany = Omit<CompanyRow, "id" | "charges_read_at" | "watch_tried_at" | "proven_at">;
 export type MappedOfficer = Omit<CompanyOfficerRow, "id" | "company_id">;
 export type MappedCharge = Omit<CompanyChargeRow, "id" | "company_id">;
 

@@ -41,7 +41,7 @@ const TODAY_NOTE: Record<string, string> = {
   References: "Planned. We do not ask for references today.",
   "About you": "Signing up today asks for these too. Operators never see your country, experience or investor category. The other side of a loan you record sees your name.",
   Preferences: "Signing up today asks for these too. Operators never see how much you might lend.",
-  "Track record": "Today your loan track record comes only from loans you record with the lender. You can type in past projects, which are kept apart and labelled self-reported.",
+  "Track record": "Today your loan track record comes only from loans you record with the investor. You can type in past projects, which are kept apart and labelled self-reported.",
 };
 
 const input = "h-11 w-full rounded-lg border border-line bg-white px-3 text-[0.95rem]";

@@ -70,7 +70,7 @@ async function Content({ searchParams }: { searchParams: PageProps<"/admin/invit
 export default function InvitesPage({ searchParams }: PageProps<"/admin/invites">) {
   return (
     <>
-      <PageHeader title="Invitations" sub="Accounts can only be created with a one-time code. An operator's loan invitation also opens an account for that one lender, and those are listed here too." />
+      <PageHeader title="Invitations" sub="Accounts can only be created with a one-time code. An operator's loan invitation also opens an account for that one investor, and those are listed here too." />
       <Suspense fallback={<PageSkeleton />}>
         <Content searchParams={searchParams} />
       </Suspense>

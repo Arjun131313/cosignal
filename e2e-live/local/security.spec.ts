@@ -19,7 +19,7 @@ test("both sides record the security, and see whether a charge from that date is
   await expect(una.getByTestId("company-record")).toContainText("no company linked here");
 
   await frankie.goto("/app/company", { waitUntil: "networkidle" });
-  await frankie.getByLabel(/company number/i).fill("ZZ000005");
+  await frankie.getByLabel(/company number/i).fill("ZZ000006");
   await frankie.getByRole("button", { name: /check company|look up|check/i }).first().click();
   await expect(frankie.getByTestId("company-result")).toContainText("MAKE BELIEVE CONVERSIONS LTD");
   await expect(frankie.getByText("The operator linked this company")).toBeVisible();
