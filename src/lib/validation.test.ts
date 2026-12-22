@@ -120,3 +120,15 @@ describe("discoveryWaitlistSchema", () => {
     expect(discoveryWaitlistSchema.safeParse({ email: "a@example.test", side: "lender" }).success).toBe(false);
   });
 });
+
+describe("loan start date", () => {
+  const terms = { amount: "25000", rate: "9.5", termMonths: "12" };
+  it.each(["1026-03-03", "1989-12-31", "2926-03-03"])("rejects a slip such as %s", (startOn) => {
+    const r = termsSchema.safeParse({ ...terms, startOn });
+    expect(!r.success && r.error.issues[0].message).toMatch(/^Check the year/);
+  });
+  it("accepts past loans and ones about to start", () => {
+    const soon = new Date(Date.now() + 90 * 86_400_000).toISOString().slice(0, 10);
+    for (const startOn of ["1998-06-01", "2024-02-29", soon]) expect(termsSchema.safeParse({ ...terms, startOn }).success).toBe(true);
+  });
+});

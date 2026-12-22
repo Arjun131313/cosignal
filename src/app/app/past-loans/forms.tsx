@@ -5,6 +5,7 @@ import { useInviteCode } from "@/lib/invite-link";
 import { MAX_ROWS } from "@/lib/past-loans";
 import type { FormState } from "@/lib/validation";
 import { InvitePanel } from "@/components/invite-panel";
+import { keepTyped } from "@/components/keep-typed";
 import { Button, Field, FormMessage } from "@/components/ui";
 import { addPastLoansAction, answerPastLoanAction, openPastLoansAction, removePastLoansAction, renewCodeAction } from "./actions";
 
@@ -43,7 +44,7 @@ export function AddPastLoansForm() {
     );
   }
   return (
-    <form action={action} noValidate className="grid gap-6" aria-label="Bring in past loans">
+    <form action={action} onSubmit={keepTyped(action)} noValidate className="grid gap-6" aria-label="Bring in past loans">
       <input type="hidden" name="rows" value={rows.join(",")} />
       <FormMessage ok={state.ok} message={state.message} />
       <Field label="Which lender is this?" name="label" defaultValue={v.label} errors={e.label} hint="Only you see this, for example 'J from the Leeds flat'. Add one lender at a time." />
@@ -96,7 +97,7 @@ export function OpenPastLoansForm() {
   const [state, action, pending] = useActionState(openPastLoansAction, initial);
   const invited = useInviteCode();
   return (
-    <form action={action} noValidate className="grid gap-5" aria-label="Open past loans">
+    <form action={action} onSubmit={keepTyped(action)} noValidate className="grid gap-5" aria-label="Open past loans">
       <FormMessage ok={state.ok} message={state.message} />
       <Field key={invited} label="Code from the operator" name="code" autoComplete="off" defaultValue={state.values?.code ?? invited} errors={state.fieldErrors?.code} hint="16 characters, for example 1A2B-3C4D-5E6F-7A8B." />
       <Button type="submit" disabled={pending}>
@@ -110,7 +111,7 @@ export function AnswerForm({ loanId, title, outcome, repaidOn, lender }: { loanI
   const [state, action, pending] = useActionState(answerPastLoanAction, initial);
   const id = `repaid-${loanId}`;
   return (
-    <form action={action} noValidate className="grid gap-4" aria-label={`Your answer: ${title}`}>
+    <form action={action} onSubmit={keepTyped(action)} noValidate className="grid gap-4" aria-label={`Your answer: ${title}`}>
       <input type="hidden" name="loanId" value={loanId} />
       <FormMessage ok={state.ok} message={state.message} />
       <div className="grid gap-4 sm:grid-cols-2">

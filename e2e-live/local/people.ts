@@ -32,6 +32,9 @@ export function totp(secret: string): string {
   return ((h.readUInt32BE(o) & 0x7fffffff) % 1_000_000).toString().padStart(6, "0");
 }
 
+/** The authenticator key of each person who set up two-step sign-in, for journeys that sign in again. */
+export const authenticatorKeys = new WeakMap<Page, string>();
+
 /** Creates a login, signs in through the real pages and completes two-step sign-in where it is required. */
 export async function person(browser: Browser, name: string, opts: { roles?: string[]; staff?: "admin"; sandbox?: boolean }): Promise<Page> {
   const email = `${name.toLowerCase().replace(/\W+/g, ".")}.${Date.now()}@example.test`;
@@ -55,6 +58,7 @@ export async function person(browser: Browser, name: string, opts: { roles?: str
     await expect(page).toHaveURL(/step=enrol/);
     await page.getByRole("button", { name: "Set up two-step sign-in" }).click();
     const secret = (await page.locator("code").first().innerText()).trim();
+    authenticatorKeys.set(page, secret);
     await page.getByLabel("6-digit code").fill(totp(secret));
     await page.getByRole("button", { name: "Turn on two-step sign-in" }).click();
     await expect.poll(async () => !page.url().includes("step=enrol") || (await page.getByText("Two-step sign-in is on").count()) > 0).toBe(true);

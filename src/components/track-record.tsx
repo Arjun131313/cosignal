@@ -135,11 +135,11 @@ export function RepaidChartCard({ loans }: { loans: readonly ExampleLoan[] }) {
   const hideVerified = !loans.some((l) => l.basis === "verified");
   return (
     <Card>
-      <SectionTitle aside={<BasisLegend hideVerified={hideVerified} />}>Capital repaid each year</SectionTitle>
-      <RepaidByYearChart data={data} />
-      <div className="sr-only">
+      <SectionTitle aside={<BasisLegend hideVerified={hideVerified} />}>Capital repaid, by the year it was due</SectionTitle>
+      {data.length ? <RepaidByYearChart data={data} /> : <p className="py-8 text-center text-sm text-ink-600">Nothing repaid yet. A loan appears here once its repayment is confirmed.</p>}
+      {data.length > 0 && <div className="sr-only">
       <table>
-        <caption>Capital repaid each year, by source</caption>
+        <caption>Capital repaid, by the year it was due and by source</caption>
         <thead>
           <tr>
             <th scope="col">Year</th>
@@ -159,7 +159,7 @@ export function RepaidChartCard({ loans }: { loans: readonly ExampleLoan[] }) {
           ))}
         </tbody>
       </table>
-      </div>
+      </div>}
     </Card>
   );
 }

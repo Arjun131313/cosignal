@@ -27,7 +27,7 @@ export const PLANS: Plan[] = [
     id: "investor",
     name: "Capital investor",
     monthlyPounds: 0,
-    who: "For people with capital who want to back experienced property operators",
+    who: "For people who lend privately to property operators",
     available: "now",
     features: ["Record and confirm loans you have made", "Private messages with each operator", "Repayment calendar and reports"],
     coming: ["Browse, save and compare operators and developments", "Verified investor profile before any introduction", "Alerts when a saved search matches"],
@@ -38,7 +38,7 @@ export const PLANS: Plan[] = [
     monthlyPounds: 40,
     who: `For the first ${FOUNDING_PLACES} operators. Your price stays at £40 for as long as you stay subscribed.`,
     available: "now",
-    features: ["Everything in Standard, at £40 instead of £59", "Shareable track record", "Repayment dashboard and maturity calendar"],
+    features: ["Two-key loan records, milestones and messages", "Shareable track record", "Repayment dashboard and maturity calendar"],
     coming: ["Marketplace profile and development listings", "Automatic monthly investor reports"],
   },
   {
