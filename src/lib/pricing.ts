@@ -38,7 +38,7 @@ export const PLANS: Plan[] = [
     monthlyPounds: 40,
     who: `For the first ${FOUNDING_PLACES} operators. Your price stays at £40 for as long as you stay subscribed.`,
     available: "now",
-    features: ["Two-key loan records, milestones and messages", "Shareable track record", "Repayment dashboard and maturity calendar"],
+    features: ["Loan records both sides confirm, and messages", "Shareable track record", "Repayment dates in one place"],
     coming: ["Marketplace profile and development listings", "Automatic monthly investor reports"],
   },
   {
@@ -47,7 +47,7 @@ export const PLANS: Plan[] = [
     monthlyPounds: 59,
     who: "For operators running one or two projects at a time",
     available: "later",
-    features: ["Marketplace profile with a track record split by how we know each figure", "Up to 2 live development listings", "Two-key loan records, milestones and messages"],
+    features: ["Marketplace profile with a track record split by how we know each figure", "Up to 2 live development listings", "Loan records both sides confirm, and messages"],
   },
   {
     id: "professional",

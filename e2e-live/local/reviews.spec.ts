@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { sharedLoan } from "./loan";
+import { openPart, openStep, sharedLoan } from "./loan";
 import { isLocal, noA11yProblems, person, reportCard } from "./people";
 
 /** Progress updates and reviews on a loan record, with made-up people on the LOCAL copy. */
@@ -16,11 +16,10 @@ let deal = "";
 
 async function confirmRepaid(page: Page) {
   await page.goto(deal, { waitUntil: "networkidle" });
-  const m = page.getByTestId("milestone-9");
-  await m.getByText("Update this milestone").click();
-  await m.getByLabel("Confirm").check();
+  const m = await openStep(page, 9);
+  await m.getByRole("radio", { name: "Confirm" }).check();
   await m.getByRole("button", { name: "Record" }).click();
-  await expect(m.getByText("Recorded. The other side can see it now.")).toBeVisible();
+  await expect(page.getByText(/^Recorded: .* The other side can see it now\.$/)).toBeVisible();
 }
 
 test("an operator and an investor join one loan record", async ({ browser }) => {
@@ -31,7 +30,7 @@ test("an operator and an investor join one loan record", async ({ browser }) => 
     person(browser, "Stan Staff", { staff: "admin" }),
   ]);
   deal = await sharedLoan(olly, ines, "Bridging loan (fictional)");
-  await expect(ines.getByText("Reviews open once you have both confirmed")).toBeVisible();
+  await expect(ines.getByRole("form", { name: "Write a review" })).toHaveCount(0);
 });
 
 test("the other side is alerted about steps and messages, and can report one message", async () => {
@@ -70,6 +69,7 @@ test("the other side is alerted about steps and messages, and can report one mes
 
 test("the operator posts an update and corrects it; the investor reads and reports it", async () => {
   await olly.goto(deal, { waitUntil: "networkidle" });
+  await openPart(olly, "Updates");
   const post = olly.getByRole("form", { name: "Post an update" });
   await post.getByLabel("Work complete (%)").fill("40");
   await post.getByLabel("Running late by (months)").fill("2");
@@ -87,6 +87,7 @@ test("the operator posts an update and corrects it; the investor reads and repor
 
   await ines.goto("/app/notifications");
   await ines.getByRole("link", { name: /progress update/ }).first().click();
+  // The notification opens the part it is about.
   await expect(ines.getByText("2 months late", { exact: false }).first()).toBeVisible();
   await noA11yProblems(ines);
   const report = ines.locator("details", { hasText: "Report this update" });
@@ -99,7 +100,7 @@ test("the operator posts an update and corrects it; the investor reads and repor
   await card.getByLabel(/Your reason/).fill("Removed for the test.");
   await card.getByRole("button", { name: "Remove it" }).click();
   await expect(stan.getByText("Saved.")).toBeVisible();
-  await ines.goto(deal);
+  await ines.goto(`${deal}#updates`);
   await expect(ines.getByText("Our staff removed this wording.")).toBeVisible();
   await expect(ines.getByText("40% complete")).toBeVisible();
 });
@@ -141,6 +142,17 @@ test("neither side reads a review until both are in; the low rating stays and sh
   await expect(olly.getByText("You replied")).toBeVisible();
   await expect(olly.getByRole("button", { name: "Send reply" })).toHaveCount(0);
   await noA11yProblems(olly);
+
+  // Disputing the repayment afterwards does not take the review off the page.
+  await olly.reload({ waitUntil: "networkidle" });
+  const repaid = await openStep(olly, 9);
+  await repaid.getByRole("radio", { name: "Dispute" }).check();
+  await repaid.getByRole("textbox").fill("The interest was wrong (fictional).");
+  await repaid.getByRole("button", { name: "Record" }).click();
+  await expect(olly.getByText(/^Recorded: /)).toBeVisible();
+  await ines.reload();
+  await expect(ines.getByTestId("milestone-9").locator("[data-status]")).toHaveAttribute("data-status", "disputed");
+  await expect(ines.getByText("2 out of 5")).toBeVisible();
 
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL!;
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY!;

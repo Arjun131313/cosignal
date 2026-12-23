@@ -33,8 +33,16 @@ async function Content() {
   const known = Boolean(company || statement);
   const form = (
     <Card>
-      {known && <SectionTitle>Check again or change it</SectionTitle>}
-      <BusinessPanel fixtureMode={fixtureMode} saved={business} />
+      {known ? (
+        <details className="fold">
+          <summary>Check again or change it</summary>
+          <div className="mt-4">
+            <BusinessPanel fixtureMode={fixtureMode} saved={business} />
+          </div>
+        </details>
+      ) : (
+        <BusinessPanel fixtureMode={fixtureMode} saved={business} />
+      )}
     </Card>
   );
 
@@ -78,7 +86,7 @@ export default function CompanyPage() {
     <>
       <PageHeader
         title="Your business"
-        sub="For a company, we read its public record: status, officers, insolvency history and charges. If you have no company, tell us who you trade as. Members see a summary on your operator profile."
+        sub="Tell us your company, or who you trade as. Members see a summary on your operator profile."
       />
       <Suspense fallback={<PageSkeleton />}>
         <Content />

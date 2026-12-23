@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { openPart } from "./loan";
 import { isLocal, noA11yProblems, PASSWORD, person } from "./people";
 
 test.skip(!isLocal, "local copy not running");
@@ -48,6 +49,7 @@ test("one link opens the lender's account and takes them to the loan", async ({ 
   await noA11yProblems(lena);
   await terms(lena);
   await lena.getByRole("button", { name: "Record my side" }).click();
+  await openPart(lena, "Terms");
   await expect(lena.getByText("Both recorded the same terms")).toBeVisible();
 
   // The code is spent: a second person cannot use it.
@@ -84,5 +86,6 @@ test("a lender who does not recognise the loan can say so, and a member can use 
   await expect(mia.getByLabel("Code from the other party")).toHaveValue(second);
   await terms(mia);
   await mia.getByRole("button", { name: "Join the loan record" }).click();
+  await openPart(mia, "Terms");
   await expect(mia.getByText("Both recorded the same terms")).toBeVisible();
 });

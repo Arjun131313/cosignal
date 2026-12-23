@@ -5,12 +5,17 @@ test("links that change only the address still switch the marketplace tab and vi
   const count = page.locator("[data-testid=result-count]:visible");
   await expect(count).toContainText("17 developments");
 
-  const footer = page.locator("footer:visible");
-  await footer.getByRole("link", { name: "Operators", exact: true }).first().click();
+  const jump = async (words: string, to: RegExp) => {
+    await page.keyboard.press("Control+k");
+    await page.getByRole("combobox", { name: "Search pages, operators and developments" }).fill(words);
+    await page.getByRole("option", { name: to }).first().click();
+  };
+  await page.waitForLoadState("networkidle");
+  await jump("operators", /^Operators/);
   await expect(page).toHaveURL(/tab=operators/);
   await expect(count).toContainText("operators");
 
-  await footer.getByRole("link", { name: "Map", exact: true }).click();
+  await jump("map", /^Map/);
   await expect(page).toHaveURL(/view=map/);
   await expect(page.getByRole("group", { name: /Map of \d+ fictional developments/ })).toBeVisible();
   await expect(count).toContainText("developments");
@@ -22,19 +27,12 @@ test("links that change only the address still switch the marketplace tab and vi
   await expect(count).toContainText("17 developments");
 });
 
-test("the menu lights up Operators on the operators tab and on operator profiles", async ({ page }) => {
+test("the menu lights up Marketplace on everything inside it", async ({ page }) => {
   test.skip((page.viewportSize()?.width ?? 1280) < 1024, "The desktop menu is checked on desktop only.");
-  const nav = page.locator("header:visible");
-  await page.goto("/marketplace");
-  await expect(nav.getByRole("link", { name: "Marketplace", exact: true })).toHaveAttribute("aria-current", "page");
-  await nav.getByRole("link", { name: "Operators", exact: true }).click();
-  await expect(page.locator("[data-testid=result-count]:visible")).toContainText("operators");
-  await expect(nav.getByRole("link", { name: "Operators", exact: true })).toHaveAttribute("aria-current", "page");
-  await expect(nav.getByRole("link", { name: "Marketplace", exact: true })).not.toHaveAttribute("aria-current", "page");
-  await page.goto("/marketplace/developments/sneinton-seven-bed-hmo");
-  await expect(page.locator("header:visible").getByRole("link", { name: "Marketplace", exact: true })).toHaveAttribute("aria-current", "page");
-  await page.goto("/marketplace/operators/fernhollow");
-  await expect(page.locator("header:visible").getByRole("link", { name: "Operators", exact: true })).toHaveAttribute("aria-current", "page");
+  for (const path of ["/marketplace", "/marketplace?tab=operators", "/marketplace/developments/sneinton-seven-bed-hmo", "/marketplace/operators/fernhollow"]) {
+    await page.goto(path);
+    await expect(page.locator("header:visible").getByRole("link", { name: "Marketplace", exact: true })).toHaveAttribute("aria-current", "page");
+  }
 });
 
 test("opening the marketplace does not rewrite its own address, which cancelled menu links pressed early", async ({ page }) => {

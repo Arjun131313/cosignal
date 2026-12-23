@@ -10,6 +10,7 @@ import { ActionForm } from "@/components/action-form";
 import { BudgetSummary } from "@/components/budget";
 import { TonePill } from "@/components/deal-ui";
 import { Button, Card, Field, Notice, PageHeader, PageSkeleton, SectionTitle, buttonClass } from "@/components/ui";
+import { Parts } from "@/components/tabs";
 import { correctPropertyUpdateAction, deletePropertyAction, postPropertyUpdateAction, savePropertyAction, setLoanPropertyAction } from "../actions";
 import { UpdatePhotos } from "../photos";
 
@@ -52,10 +53,10 @@ async function Content({ params }: PageProps<"/app/properties/[id]">) {
   // eslint-disable-next-line react-hooks/purity -- read once per request, inside Suspense
   const now = Date.now();
 
-  return (
-    <>
-      <PageHeader title={property.name} sub={`${property.town}. Only you see this page: each lender sees the updates on their own loan, and is not told about the others.`} />
-      <div className="grid gap-5">
+  const loansPart = {
+    id: "loans",
+    label: "Loans",
+    content: (
         <Card>
           <SectionTitle aside={here.length > 0 && <span className="text-sm text-ink-500">{formatPounds(recorded)} recorded in total</span>}>Loans on this property</SectionTitle>
           {here.length ? (
@@ -115,7 +116,13 @@ async function Content({ params }: PageProps<"/app/properties/[id]">) {
             </Link>
           )}
         </Card>
-
+    ),
+  };
+  const updatesPart = {
+    id: "updates",
+    label: "Updates",
+    content: (
+      <div className="grid gap-5">
         <Card>
           <SectionTitle>Send an update</SectionTitle>
           <BudgetSummary rows={updates ?? []} />
@@ -200,11 +207,16 @@ async function Content({ params }: PageProps<"/app/properties/[id]">) {
             </ol>
           </Card>
         )}
-
+        <Notice>What you say here is self-reported, and lenders are told so. We never hold or move money.</Notice>
+      </div>
+    ),
+  };
+  const detailsPart = {
+    id: "details",
+    label: "Name and town",
+    content: (
         <Card>
-          <details className="fold">
-            <summary>Change the name or town</summary>
-            <ActionForm action={savePropertyAction} label="Change the name or town" className="mt-4 max-w-xl" keepValues>
+            <ActionForm action={savePropertyAction} label="Change the name or town" className="max-w-xl" keepValues>
               <input type="hidden" name="propertyId" value={id} />
               <Field label="Name" name="name" defaultValue={property.name} />
               <Field label="Town" name="town" defaultValue={property.town} />
@@ -214,7 +226,6 @@ async function Content({ params }: PageProps<"/app/properties/[id]">) {
                 </Button>
               </div>
             </ActionForm>
-          </details>
           {!updates?.length && (
             <ActionForm action={deletePropertyAction} label="Delete this property" className="mt-4 border-t border-line pt-4">
               <input type="hidden" name="propertyId" value={id} />
@@ -227,8 +238,13 @@ async function Content({ params }: PageProps<"/app/properties/[id]">) {
             </ActionForm>
           )}
         </Card>
-        <Notice>What you say here is self-reported, and lenders are told so. We never hold or move money.</Notice>
-      </div>
+    ),
+  };
+
+  return (
+    <>
+      <PageHeader title={property.name} sub={`${property.town}. Only you see this page: each lender sees the updates on their own loan, and is not told about the others.`} />
+      <Parts label="Parts of this property" parts={targets.length || updates?.length ? [updatesPart, loansPart, detailsPart] : [loansPart, updatesPart, detailsPart]} />
     </>
   );
 }

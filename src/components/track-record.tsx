@@ -1,11 +1,8 @@
-import { CalendarClock, EyeOff } from "lucide-react";
+import { EyeOff } from "lucide-react";
 import {
   BASIS_FILL,
   BASIS_LABELS,
-  EXAMPLE_AS_OF,
   OUTCOME_LABELS,
-  maturities,
-  monthsBetween,
   repaidByYear,
   reportingGaps,
   trackRecord,
@@ -17,7 +14,7 @@ import { monthLabel } from "@/lib/track-record";
 import type { Tone } from "@/lib/milestones";
 import { BasisLegend, RepaidByYearChart } from "./charts";
 import { TonePill } from "./deal-ui";
-import { Card, SectionTitle, cx } from "./ui";
+import { Card, SectionTitle } from "./ui";
 
 const CONFIRMED: Basis[] = ["both", "verified"];
 
@@ -178,50 +175,6 @@ export function GapsNotice({ loans, projectsBeforeJoining = 0, gaps }: { loans: 
         ))}
       </ul>
     </section>
-  );
-}
-
-export function MaturityCalendar({ loans, asOf = EXAMPLE_AS_OF, limit }: { loans: readonly ExampleLoan[]; asOf?: string; limit?: number }) {
-  const all = maturities(loans);
-  const due = limit ? all.slice(0, limit) : all;
-  return (
-    <Card>
-      <SectionTitle aside={<span className="text-xs text-ink-500">As at {formatDate(asOf)}</span>}>Repayments coming due</SectionTitle>
-      {due.length === 0 ? (
-        <p className="text-sm text-ink-500">Nothing outstanding.</p>
-      ) : (
-        <ol className="divide-y divide-line">
-          {due.map((l) => {
-            const months = monthsBetween(asOf, l.due);
-            return (
-              <li key={l.ref} className="grid grid-cols-[auto_1fr_auto] items-center gap-4 py-3">
-                <span className="flex h-11 w-11 flex-col items-center justify-center rounded-md border border-line bg-paper text-center leading-none">
-                  <span className="text-xs font-semibold text-ink-500">{new Date(`${l.due}T12:00:00Z`).toLocaleString("en-GB", { month: "short", timeZone: "UTC" })}</span>
-                  <span className="num mt-0.5 text-xs font-semibold text-ink-900">{l.due.slice(0, 4)}</span>
-                </span>
-                <span className="min-w-0">
-                  <span className="block truncate font-medium text-ink-900">{l.project}</span>
-                  <span className="block text-xs text-ink-500">
-                    Due {formatDate(l.due)}
-                  </span>
-                  <span className="mt-0.5 block">
-                    <BasisTag basis={l.basis} />
-                  </span>
-                </span>
-                <span className="text-right">
-                  <span className="num block font-semibold">{formatPounds(l.amountPounds)}</span>
-                  <span className={cx("inline-flex items-center gap-1 text-xs", months <= 3 ? "text-amber-700" : "text-ink-500")}>
-                    <CalendarClock size={12} aria-hidden="true" />
-                    {months <= 0 ? "Due this month" : `In ${months} ${months === 1 ? "month" : "months"}`}
-                  </span>
-                </span>
-              </li>
-            );
-          })}
-        </ol>
-      )}
-      {all.length > due.length && <p className="border-t border-line pt-3 text-xs text-ink-500">And {all.length - due.length} more after these.</p>}
-    </Card>
   );
 }
 

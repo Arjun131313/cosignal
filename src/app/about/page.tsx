@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 
 const PRINCIPLES = [
   "We record, we never execute: no holding or moving money, no setting rates, no signing agreements.",
-  "Two keys: a milestone counts only when both sides confirm it. Disagreements show as disputed.",
+  "Both sides confirm: a step counts only when you both agree it happened. Disagreements show as disputed.",
   "Bad news stays: no member can delete or hide a delay, a default or a dispute.",
   "Every figure says where it came from: self-reported, confirmed by both sides or, once we check documents, independently verified.",
   "No commission, no completion fees, and nobody can pay to improve their record.",
@@ -23,7 +23,7 @@ const PRINCIPLES = [
 export default function AboutPage() {
   return (
     <PublicPage>
-      <PublicHero title={`About ${BRAND}`} eyebrow={PROPOSITION.eyebrow}>
+      <PublicHero title={`About ${BRAND}`}>
         <p>{PROPOSITION.lede}</p>
       </PublicHero>
       <div className="wrap pb-16">
@@ -38,7 +38,7 @@ export default function AboutPage() {
         </InfoSection>
         <InfoSection id="stage" title="Where we are">
           <p>
-            The marketplace is a demonstration with fictional data. Loan records, two-key milestones, messages and repayment tracking already work for
+            The marketplace is a demonstration with fictional data. Loan records, messages and repayment tracking already work for
             loans members agree privately. Introductions stay off until we have written specialist regulatory advice.
           </p>
           <div className="flex flex-wrap gap-3 pt-2">

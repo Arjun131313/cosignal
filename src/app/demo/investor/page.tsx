@@ -66,8 +66,8 @@ export default function InvestorDashboard() {
           <Panel id="portfolio" title="Portfolio" sub="Each step counts only when both of you confirm it. Amber means one side has confirmed.">
             <InvestorPortfolio />
             <p className="mt-3 text-xs text-ink-500">
-              Try the full two-key record on the{" "}
-              <Link href="/demo" className="underline">
+              Try confirming one yourself on the{" "}
+              <Link href="/demo/loan" className="underline">
                 loan record demo
               </Link>
               . Interest terms are private to you and the operator and are not shown.

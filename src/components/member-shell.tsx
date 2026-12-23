@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Suspense, type ReactNode } from "react";
 import { LEGAL_PUBLISHED } from "@/lib/legal/published";
 import { BRAND } from "@/lib/brand";
-import { AppHeader } from "./app-header";
+import { AppHeader, MemberTabs } from "./app-header";
 
 /** Frame for signed-in pages: side menu on the left, the page beside it. */
 export function MemberShell({ children }: { children: ReactNode }) {
@@ -13,6 +13,9 @@ export function MemberShell({ children }: { children: ReactNode }) {
       </Suspense>
       <div className="flex min-w-0 flex-col lg:min-h-dvh">
         <main id="main" className="mx-auto w-full max-w-[72rem] flex-1 px-5 py-8 sm:px-8 lg:px-10 lg:py-10">
+          <Suspense fallback={null}>
+            <MemberTabs />
+          </Suspense>
           {children}
         </main>
         <footer className="mt-10 border-t border-line text-xs leading-relaxed text-ink-600">

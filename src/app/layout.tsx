@@ -7,7 +7,7 @@ export const metadata: Metadata = {
   // Makes the preview picture (opengraph-image.png) an absolute address, which WhatsApp and LinkedIn need.
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL?.trim() || "https://cosignal-dev.netlify.app"),
   title: { default: `${BRAND}: connecting property expertise with private capital`, template: `%s · ${BRAND}` },
-  description: `${BRAND} is a property network where private investors discover experienced operators, explore track records marked by how each figure is known and keep every milestone confirmed by both sides. ${TAGLINE} We never hold or move money.`,
+  description: `${BRAND} is a property network where private investors discover experienced operators, explore track records marked by how each figure is known and keep every step confirmed by both sides. ${TAGLINE} We never hold or move money.`,
   robots: { index: false, follow: false },
 };
 

@@ -15,6 +15,8 @@ test("one update reaches every lender on a property, and no lender learns of ano
   await pia.getByLabel("Town").fill("Leeds");
   await pia.getByRole("button", { name: "Add property" }).click();
   await expect(pia.getByRole("heading", { level: 1, name: "Six flats project" })).toBeVisible();
+  const part = (name: string) => pia.getByRole("navigation", { name: "Parts of this property" }).getByRole("link", { name }).click();
+  await part("Loans");
   for (const loan of ["Mill Street, first loan, Lou Birch", "Mill Street, second loan, Max Cole"]) {
     await pia.getByLabel("Add a loan you have already recorded").selectOption({ label: loan });
     await pia.getByRole("button", { name: "Add loan" }).click();
@@ -22,6 +24,7 @@ test("one update reaches every lender on a property, and no lender learns of ano
   }
   await expect(pia.getByText("£50,000 recorded in total")).toBeVisible();
 
+  await part("Updates");
   const send = async (percent: string, budget: string, spent: string, words: string) => {
     const form = pia.getByRole("form", { name: "Send an update" });
     await form.getByLabel("Work complete (%)").fill(percent);
@@ -49,7 +52,8 @@ test("one update reaches every lender on a property, and no lender learns of ano
   await noA11yProblems(pia);
 
   for (const [lender, loan] of [[lou, louLoan], [max, maxLoan]] as const) {
-    await lender.goto(loan);
+    await lender.goto(`${loan}#updates`);
+    await lender.reload();
     await expect(lender.getByText("Roof on and windows in, for more than planned.")).toBeVisible();
     await expect(lender.getByTestId("budget")).toContainText("The first budget sent to this loan was £90,000.");
     const img = lender.getByRole("img", { name: "Photo: The new roof" });
@@ -77,7 +81,8 @@ test("one update reaches every lender on a property, and no lender learns of ano
   await card.getByRole("button", { name: "Remove it" }).click();
   await expect(staff.getByText("Saved.", { exact: false })).toBeVisible();
   expect((await staff.request.get(href!)).status()).toBe(404);
-  await lou.goto(louLoan);
+  await lou.goto(`${louLoan}#updates`);
+  await lou.reload();
   await expect(lou.getByText("Roof on and windows in, for more than planned.")).toHaveCount(0);
   await expect(lou.getByText("A photo sent with this update was removed later.")).toBeVisible();
   await expect(lou.getByText("£4,000 over budget.")).toBeVisible();
@@ -85,8 +90,10 @@ test("one update reaches every lender on a property, and no lender learns of ano
   // Taking a loan off the property changes nothing for its lender.
   await pia.goto("/app/properties");
   await pia.getByRole("link", { name: "Six flats project" }).click();
+  await part("Loans");
   await pia.getByRole("button", { name: /^Take off.*second loan/ }).click();
   await expect(pia.getByText("£25,000 recorded in total")).toBeVisible();
-  await max.goto(maxLoan);
+  await max.goto(`${maxLoan}#updates`);
+  await max.reload();
   await expect(max.getByText("Strip-out finished. The steel arrived late.")).toBeVisible();
 });

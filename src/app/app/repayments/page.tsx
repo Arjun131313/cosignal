@@ -6,7 +6,7 @@ import { formatPounds } from "@/lib/format";
 import { summarise } from "@/lib/repayments";
 import { requireMember } from "@/lib/session";
 import { RECORD_ONLY_NOTE } from "@/components/deal-ui";
-import { RepaymentCalendar, RepaymentTable } from "@/components/repayment-ui";
+import { RepaymentTable } from "@/components/repayment-ui";
 import { KpiStrip } from "@/components/market/dashboard";
 import { Card, Notice, PageHeader, PageSkeleton, SectionTitle, buttonClass } from "@/components/ui";
 
@@ -45,8 +45,8 @@ async function Content() {
   return (
     <>
       <PageHeader
-        title="Repayments"
-        sub="Every loan you are part of, with the due date from the terms you recorded. A loan counts as repaid only once you and the other side both confirm it."
+        title="Repayment dates"
+        sub="When each loan is due. It counts as repaid only once you both confirm it."
         actions={
           <>
             <Link href="/app/reports" className={buttonClass("secondary")}>
@@ -65,7 +65,7 @@ async function Content() {
           <p className="font-semibold text-ink-900">No loans recorded yet</p>
           <p className="mt-1 text-sm text-ink-700">Record a loan you have agreed, or join one with a code, and its due date appears here.</p>
           <Link href="/app/deals" className={buttonClass("primary", "md", "mt-4")}>
-            Go to loan records
+            Go to your loans
           </Link>
           <p className="mt-4 text-xs text-ink-500">{RECORD_ONLY_NOTE}</p>
         </Card>
@@ -81,15 +81,11 @@ async function Content() {
               <SectionTitle>Every loan</SectionTitle>
               <RepaymentTable rows={rows} extensions={extensions ?? []} />
             </Card>
-            <Card>
-              <SectionTitle>Maturity calendar</SectionTitle>
-              <RepaymentCalendar rows={rows} today={today} />
-              {s.openLoans > 0 && (
-                <p className="mt-4 text-xs text-ink-500">
-                  The file adds loan names and due dates to your calendar, with a reminder 14 days before each. If your calendar syncs online, they will be stored there too.
-                </p>
-              )}
-            </Card>
+          {s.openLoans > 0 && (
+            <p className="text-sm text-ink-600">
+              The calendar file holds loan names and due dates, with a reminder 14 days before each. If your calendar syncs online, they will be stored there too.
+            </p>
+          )}
           <p className="text-xs text-ink-600">{RECORD_ONLY_NOTE}</p>
         </div>
       )}

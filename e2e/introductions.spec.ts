@@ -67,8 +67,8 @@ test("an investor and an operator go from interest to terms recorded by both, wi
   const body = (await page.locator("body").innerText()).toLowerCase();
   for (const banned of ["% a year", "% p.a", "interest rate:", "yield"]) expect(body).not.toContain(banned);
   await noDisabledButtons(page);
-  await page.getByRole("link", { name: "Track the loan with two keys" }).click();
-  await expect(page).toHaveURL(/\/demo$/);
+  await page.getByRole("link", { name: "See how a loan is tracked" }).click();
+  await expect(page).toHaveURL(/\/demo\/loan$/);
 });
 
 test("an operator answers a waiting request and invites an investor from the directory", async ({ page }) => {

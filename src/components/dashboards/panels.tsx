@@ -78,7 +78,7 @@ function Note({ id, label, value, onChange, rows = 3 }: { id: string; label: str
 export function AwaitingKpi() {
   const s = useDash();
   const n = INVESTOR_LOANS.filter((l) => l.status !== "Repaid" && awaitingInvestor(l, s)).length;
-  return <Kpi label="Waiting for you" value={String(n)} note={n === 1 ? "milestone to confirm" : "milestones to confirm"} tone={n ? "warn" : undefined} />;
+  return <Kpi label="Waiting for you" value={String(n)} note={n === 1 ? "step to confirm" : "steps to confirm"} tone={n ? "warn" : undefined} />;
 }
 
 export function InvestorPortfolio() {
@@ -91,7 +91,7 @@ export function InvestorPortfolio() {
           <th className="py-2 pr-3 font-medium">Development</th>
           <th className="py-2 pr-3 font-medium">Capital lent</th>
           <th className="py-2 pr-3 font-medium">Due</th>
-          <th className="py-2 pr-3 font-medium">Milestones</th>
+          <th className="py-2 pr-3 font-medium">Steps</th>
           <th className="py-2 font-medium">Status</th>
         </tr>
       </thead>
@@ -359,7 +359,7 @@ export function InvestorReviews() {
           </fieldset>
           <Note id="review-text" label="How did the loan go?" value={text} onChange={setText} />
           <p className="max-w-[65ch] text-xs text-ink-600">
-            Describe communication, milestones and repayment. Do not mention rates or what you earned. Once published, a review cannot be edited or deleted.
+            Describe communication, progress and repayment. Do not mention rates or what you earned. Once published, a review cannot be edited or deleted.
           </p>
           <ExplainButton
             missing={reviewProblem(rating, text)}

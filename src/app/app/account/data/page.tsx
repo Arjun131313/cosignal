@@ -42,7 +42,9 @@ async function Content() {
       <Card>
         <SectionTitle>Close your account</SectionTitle>
         {s ? (
-          <div className="grid gap-4 text-sm text-ink-700">
+          <details className="fold text-sm text-ink-700">
+            <summary>See what is deleted, what is kept, and close it</summary>
+          <div className="mt-4 grid gap-4">
             <p>This happens straight away and cannot be undone. Download your copy first.</p>
             {s.open_loans > 0 && (
               <Notice kind="warn" title={`${count(s.open_loans, "loan")} not yet confirmed as repaid by both of you`}>
@@ -71,7 +73,7 @@ async function Content() {
               <Bullets
                 items={[
                   s.loan_records
-                    ? `${count(s.loan_records, "loan record")} you share with someone else, with the terms, milestones, delays, disputes, updates, monthly updates, repayment plans, requests for more time, what secures them, reviews and messages. It is their record too. It shows “Former member” in place of your name, though anything typed into a note or message stays as written.`
+                    ? `${count(s.loan_records, "loan record")} you share with someone else, with the terms, steps, delays, disputes, updates, monthly updates, repayment plans, requests for more time, what secures them, reviews and messages. It is their record too. It shows “Former member” in place of your name, though anything typed into a note or message stays as written.`
                     : "Loan records you share with someone else. You have none.",
                   "Past loans you added or were asked about, if the lender answered at least one: that whole group, with every answer. Your name is not shown, but loan names stay as typed.",
                   "Budget figures and photos you sent with a loan update, on the loans they were sent to, and our record of which loans were sent the same update. Lenders are not shown that record.",
@@ -88,6 +90,7 @@ async function Content() {
             <p>We tell the other side of each loan that the account was closed.</p>
             <CloseAccountForm />
           </div>
+          </details>
         ) : (
           <Notice kind="warn">We could not load this just now. Please try again in a few minutes.</Notice>
         )}

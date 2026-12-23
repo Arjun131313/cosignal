@@ -1,5 +1,6 @@
 import { createHmac } from "node:crypto";
 import { expect, test, type Page } from "@playwright/test";
+import { openStep } from "./local/loan";
 
 /**
  * Stage 2 journey against a REAL Supabase dev project (opt-in, like live.spec.ts):
@@ -53,12 +54,11 @@ async function fillTerms(page: Page, t: { amount: string; rate: string; months: 
 }
 
 async function recordOnMilestone(page: Page, pos: number, action: string, note?: string) {
-  const m = page.getByTestId(`milestone-${pos}`);
-  await m.getByText("Update this milestone").click();
-  await m.getByLabel(action).check();
+  const m = await openStep(page, pos);
+  await m.getByRole("radio", { name: action }).check();
   if (note) await m.getByLabel(/^Note/).fill(note);
   await m.getByRole("button", { name: "Record" }).click();
-  await expect(m.getByText("Recorded. The other side can see it now.")).toBeVisible();
+  await expect(page.getByText(/^Recorded: .* The other side can see it now\.$/)).toBeVisible();
 }
 
 const TERMS = { amount: "25,000", rate: "9.5", months: "12", start: "2027-03-03" };
@@ -197,7 +197,7 @@ test("the lender sees the loan in repayments, downloads its due date and reads t
   test.skip(!state.dealUrl, "needs the record from the previous tests");
   await signIn(page, IVY, "/app/repayments");
   await expect(page).toHaveURL(/\/app\/repayments$/);
-  await expect(page.getByRole("heading", { level: 1, name: "Repayments" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Repayment dates" })).toBeVisible();
   await expect(page.getByRole("rowheader", { name: /Bridging loan, ZZ1 Test Street \(fictional\)/ })).toBeVisible();
   await expect(page.getByText("You lent").first()).toBeVisible();
 
@@ -221,7 +221,7 @@ test("the lender's dashboard gathers what needs attention, repayments and the re
   await signIn(page, IVY, "/app");
   await expect(page).toHaveURL(/\/app$/);
   await expect(page.getByRole("heading", { level: 1, name: /^Welcome back, / })).toBeVisible();
-  const attention = page.getByRole("region", { name: "Needs your attention" });
+  const attention = page.getByRole("region", { name: "What to do next" });
   await expect(attention.getByText("Disputed", { exact: true })).toBeVisible();
   await expect(attention.getByText("Delay reported", { exact: true })).toBeVisible();
   await expect(page.getByText("1 of 10", { exact: true })).toBeVisible();

@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { api, authenticatorKeys, noA11yProblems, person, totp } from "./people";
-import { sharedLoan } from "./loan";
+import { openPart, openStep, sharedLoan } from "./loan";
 
 test("an operator who forgets their password enters a code, then chooses a new one", async ({ browser }) => {
   const operator = await person(browser, "Rita Reset", { roles: ["operator"] });
@@ -34,6 +34,7 @@ test("an operator with loans keeps the operator role, and a mistyped year is cau
   const deal = await sharedLoan(operator, investor, "Kept loan (fictional)");
 
   await investor.goto(deal, { waitUntil: "networkidle" });
+  await openPart(investor, "Terms");
   await investor.getByText("Correct your record of the terms").click();
   await investor.getByLabel("Start date").fill("1026-03-03");
   await investor.getByRole("button", { name: "Save my corrected terms" }).click();
@@ -41,16 +42,15 @@ test("an operator with loans keeps the operator role, and a mistyped year is cau
 
   // An answer that needs fixing keeps the choice and the note.
   await investor.goto(deal, { waitUntil: "networkidle" });
-  const step = investor.getByTestId("milestone-5");
-  await step.getByText("Update this milestone").click();
+  const step = await openStep(investor, 5);
   await step.getByLabel("Dispute").check();
   await step.getByRole("button", { name: "Record" }).click();
   await expect(step.getByText(/^Add a short note/)).toBeVisible();
   await expect(step.getByLabel("Dispute")).toBeChecked();
   await step.getByLabel(/^Note/).fill("The date is wrong (fictional)");
   await step.getByRole("button", { name: "Record" }).click();
-  await expect(step.getByText(/^Recorded/)).toBeVisible();
-  await expect(step.getByRole("radio", { checked: true })).toHaveCount(1);
+  await expect(investor.getByText(/^Recorded: /)).toBeVisible();
+  await expect(step.locator("input[type=radio]:checked")).toHaveCount(1);
 
   await operator.goto("/app/onboarding", { waitUntil: "networkidle" });
   await operator.locator("input[name=roles][value=investor]").check();
@@ -98,8 +98,7 @@ test("a lost code is replaced, a step out of order is questioned, and a new name
   await expect(investor).toHaveURL(/\/app\/deals\/[0-9a-f-]{36}$/);
   const deal = new URL(investor.url()).pathname;
 
-  const step = investor.getByTestId("milestone-3");
-  await step.getByText("Update this milestone").click();
+  const step = await openStep(investor, 3);
   await expect(step.getByText(/You have not confirmed steps 1 and 2\./)).toBeVisible();
   await step.getByLabel("Report a delay").check();
   await expect(step.getByText(/You have not confirmed/)).toHaveCount(0);

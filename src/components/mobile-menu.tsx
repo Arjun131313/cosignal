@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 import { Menu, X } from "lucide-react";
-import { MOBILE_EXTRA_NAV, PUBLIC_NAV } from "@/lib/site-nav";
+import { PUBLIC_NAV } from "@/lib/site-nav";
 import { cx } from "./ui";
 
 /** Menu button and full-width panel for small screens. Closes on Escape, on outside tap and after navigating. */
@@ -67,16 +67,6 @@ export function MobileMenu() {
             {PUBLIC_NAV.map((n) => (
               <li key={n.href}>
                 <Link href={n.href} className={cx(link, pathname === n.href && "bg-ink-100 font-semibold")} aria-current={pathname === n.href ? "page" : undefined}>
-                  {n.label}
-                </Link>
-              </li>
-            ))}
-          </ul>
-          <p className="mt-4 px-3 text-xs font-semibold text-ink-500">Try the demonstration</p>
-          <ul className="mt-1 grid gap-0.5">
-            {MOBILE_EXTRA_NAV.map((n) => (
-              <li key={n.href}>
-                <Link href={n.href} className={link}>
                   {n.label}
                 </Link>
               </li>

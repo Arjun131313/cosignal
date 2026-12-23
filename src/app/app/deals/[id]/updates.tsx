@@ -49,7 +49,7 @@ export async function ProgressUpdates({ supabase, dealId, me }: { supabase: Serv
   const correctionsOf = (id: string) => (data ?? []).filter((c) => c.corrects === id).reverse();
   const removed = "Our staff removed this wording.";
   return (
-    <Card id="updates">
+    <Card>
       <SectionTitle>Progress updates</SectionTitle>
       <p className="mb-4 text-sm text-ink-700">Written by the operator and not checked by us. The operator can correct an update, but cannot change or delete its words or figures. Photos can be added for 7 days, or removed later.
         {me === "investor" && " This record covers your loan only: ask the operator about any other borrowing on the property."}
@@ -140,9 +140,11 @@ export async function ProgressUpdates({ supabase, dealId, me }: { supabase: Serv
 }
 
 /** One review each, only once both sides have confirmed repayment. */
-export async function LoanReviews({ supabase, dealId, me, theirName }: { supabase: ServerSupabase; dealId: string; me: DealParty; theirName: string }) {
+export async function LoanReviews({ repaid, supabase, dealId, me, theirName }: { repaid: boolean; supabase: ServerSupabase; dealId: string; me: DealParty; theirName: string }) {
   const [{ data: reviews, error }, { data: canReview }, { data: waiting }] = await Promise.all([supabase.from("deal_reviews").select("*").eq("deal_id", dealId).order("created_at"), supabase.rpc("can_review_deal", { p_deal_id: dealId }), supabase.rpc("review_waiting", { p_deal_id: dealId })]);
   const hidden = waiting?.[0];
+  // Before the loan is repaid there is nothing to show. A review, once written, never leaves the page.
+  if (!repaid && !error && !hidden && !reviews?.length && !canReview) return null;
   return (
     <Card id="reviews">
       <SectionTitle>Reviews</SectionTitle>

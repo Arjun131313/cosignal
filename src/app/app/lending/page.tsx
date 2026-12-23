@@ -9,7 +9,6 @@ import { requireMember } from "@/lib/session";
 import { ActionForm } from "@/components/action-form";
 import { TonePill } from "@/components/deal-ui";
 import { Kpi, KpiStrip } from "@/components/market/dashboard";
-import { RepaymentCalendar, RepaymentTable } from "@/components/repayment-ui";
 import { Button, Card, Field, Notice, PageHeader, PageSkeleton, SectionTitle, buttonClass } from "@/components/ui";
 import { addReceiptAction, nameOperatorAction, removeReceiptAction } from "./actions";
 import { loadLending } from "./data";
@@ -29,7 +28,7 @@ async function Content() {
       </>
     );
   }
-  const { failed, rows, deals, typed, receipts, extensions, about } = await loadLending(supabase);
+  const { failed, rows, deals, typed, receipts, about } = await loadLending(supabase);
   if (failed) {
     return (
       <>
@@ -126,19 +125,10 @@ async function Content() {
               </li>
             ))}
           </ul>
+          <p className="mt-4 text-sm text-ink-700">
+            Loans that ended before you joined are kept apart, in <Link href="/app/past-loans" className="underline">Past loans</Link>.
+          </p>
         </Card>
-
-          <Card>
-            <SectionTitle>Every loan</SectionTitle>
-            <RepaymentTable rows={rows} extensions={extensions} />
-            <p className="mt-4 text-sm text-ink-700">
-              Loans that ended before you joined are kept apart, in <Link href="/app/past-loans" className="underline">Past loans</Link>.
-            </p>
-          </Card>
-          <Card>
-            <SectionTitle>Due by month</SectionTitle>
-            <RepaymentCalendar rows={mine} today={today} />
-          </Card>
 
         <Card>
           <SectionTitle aside={<span className="text-sm text-ink-500">Private to you</span>}>Payments you received</SectionTitle>

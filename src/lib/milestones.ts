@@ -61,7 +61,7 @@ export const STATUS_LABELS: Record<MilestoneStatus, { label: string; tone: Tone;
   evidence: { label: "Confirmed by both; evidence described", tone: "signal", help: "Both sides confirmed, and evidence held outside this site has been described. We have not seen or checked it." },
   delayed: { label: "Delayed", tone: "amber", help: "A party has reported a delay. The report stays in the history for good." },
   disputed: { label: "Disputed", tone: "rust", help: "The two sides do not agree. The history shows who said what, and when." },
-  cancelled: { label: "Cancelled", tone: "neutral", help: "Both sides agreed this milestone does not apply." },
+  cancelled: { label: "Cancelled", tone: "neutral", help: "Both sides agreed this step does not apply." },
 };
 
 export const EVENT_LABELS: Record<MilestoneEventKind, string> = {

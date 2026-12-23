@@ -90,7 +90,7 @@ async function Content() {
             <Card key={d.deal_id} className="grid gap-3 text-sm">
               <div>
                 <h3 className="font-semibold text-ink-900">
-                  <Link href={`/app/deals/${d.deal_id}`} className="underline underline-offset-2">
+                  <Link href={`/app/deals/${d.deal_id}#updates`} className="underline underline-offset-2">
                     {d.title}
                   </Link>
                 </h3>

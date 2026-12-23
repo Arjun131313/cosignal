@@ -50,15 +50,15 @@ export function DevelopmentCard({ d, layout = "grid", priority }: { d: Developme
         </h3>
         <dl className="mb-3 mt-auto grid grid-cols-[auto_auto_auto] justify-between gap-x-3 gap-y-3 border-y border-line py-3 text-sm">
           <div>
-            <dt className="whitespace-nowrap text-xs text-ink-500">Funding need</dt>
+            <dt className="whitespace-nowrap text-xs text-ink-500">Needs</dt>
             <dd className="num font-semibold text-ink-900">{compactPounds(d.fundingRequired)}</dd>
           </div>
           <div>
-            <dt className="whitespace-nowrap text-xs text-ink-500">Duration</dt>
+            <dt className="whitespace-nowrap text-xs text-ink-500">For</dt>
             <dd className="num font-semibold text-ink-900">{d.durationMonths} months</dd>
           </div>
           <div>
-            <dt className="whitespace-nowrap text-xs text-ink-500">Loan to GDV</dt>
+            <dt className="whitespace-nowrap text-xs text-ink-500">Loan to end value</dt>
             <dd className="num font-semibold text-ink-900">{percent(loanToGdv(d))}</dd>
           </div>
           <div>
@@ -70,7 +70,7 @@ export function DevelopmentCard({ d, layout = "grid", priority }: { d: Developme
             <dd className="num font-semibold text-ink-900">{compactPounds(d.minimumParticipation)}</dd>
           </div>
           <div>
-            <dt className="whitespace-nowrap text-xs text-ink-500">Exit</dt>
+            <dt className="whitespace-nowrap text-xs text-ink-500">Plans to repay by</dt>
             <dd className="font-semibold text-ink-900">{d.exit.route}</dd>
           </div>
         </dl>

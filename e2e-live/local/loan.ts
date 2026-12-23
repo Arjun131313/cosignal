@@ -21,3 +21,18 @@ export async function sharedLoan(operator: Page, investor: Page, title: string, 
   await expect(investor).toHaveURL(/\/app\/deals\/[0-9a-f-]{36}$/);
   return new URL(investor.url()).pathname;
 }
+
+/** Opens one part of a loan page: Overview, Repayment, Terms, Updates or History. */
+export async function openPart(page: Page, name: string) {
+  await page.getByRole("navigation", { name: "Parts of this loan" }).getByRole("link", { name }).click();
+}
+
+/** Opens the full form for one step, wherever it sits: next, later or finished. */
+export async function openStep(page: Page, pos: number) {
+  const step = page.getByTestId(`milestone-${pos}`);
+  await expect(step).toBeAttached();
+  const list = step.locator("xpath=ancestor::details[1]");
+  if ((await list.count()) && !(await list.evaluate((d) => (d as HTMLDetailsElement).open))) await list.locator("> summary").click();
+  await step.getByText(/^(Update this step|Dispute it, report a delay or add a note)$/).click();
+  return step;
+}

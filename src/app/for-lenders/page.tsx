@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
 import { BadgeCheck, EyeOff, KeyRound, ScrollText } from "lucide-react";
 import { PublicPage } from "@/components/site-chrome";
-import { AudienceHero, DemoLinks, MilestoneProof, PageH2, PointList } from "@/components/audience";
+import { AudienceHero, MilestoneProof, NextStep, PageH2, PointList } from "@/components/audience";
 import { JourneySteps, LiveVersusDemo } from "@/components/proposition";
-import { PROPOSITION } from "@/lib/proposition";
 
 export const metadata: Metadata = {
   title: "For capital investors",
@@ -11,26 +10,10 @@ export const metadata: Metadata = {
 };
 
 const POINTS = [
-  {
-    icon: BadgeCheck,
-    t: "Check before you talk",
-    d: "Each operator's borrowing and repayments are split into self-reported, confirmed by both sides and independently verified. Nothing is blended.",
-  },
-  {
-    icon: KeyRound,
-    t: "Nothing counts until you confirm it",
-    d: "Once you lend, a milestone is complete only when you and the operator both confirm it. If you disagree, it shows as disputed.",
-  },
-  {
-    icon: ScrollText,
-    t: "A permanent history",
-    d: "Every confirmation, delay and dispute is kept, with who said it and when. Neither side can edit or delete an entry.",
-  },
-  {
-    icon: EyeOff,
-    t: "Your details stay yours",
-    d: "Operators see only that a check passed, never your documents, balances or account details.",
-  },
+  { icon: BadgeCheck, t: "See where each figure comes from", d: "Every figure says whether the operator typed it in or both sides confirmed it. Checking loans against documents is planned." },
+  { icon: KeyRound, t: "Nothing counts without you", d: "Once you lend, a step is complete only when you confirm it too. If you disagree, it shows as disputed." },
+  { icon: ScrollText, t: "Bad news stays", d: "Late payments, defaults and disputes stay on the record. An operator cannot delete them." },
+  { icon: EyeOff, t: "Your details stay private", d: "Operators never see your balances, documents or account details." },
 ];
 
 export default function ForInvestorsPage() {
@@ -38,8 +21,8 @@ export default function ForInvestorsPage() {
     <PublicPage>
       <AudienceHero
         title="Find property operators and check their records."
-        primary={{ href: "/sign-up", label: "Join with an invitation" }}
-        secondary={{ href: "/marketplace", label: "Explore the marketplace" }}
+        primary={{ href: "/demo/investor", label: "Try it as an investor" }}
+        secondary={{ href: "/sign-up", label: "Join with an invitation" }}
         photo="living-window"
         proof={
           <MilestoneProof
@@ -51,52 +34,30 @@ export default function ForInvestorsPage() {
           />
         }
       >
-        <p>{PROPOSITION.short} Free for capital investors.</p>
+        <p>For people who lend their own money to property projects. See what was repaid, what was late and what both sides confirmed. Browsing operators is a demonstration today. Free for investors.</p>
       </AudienceHero>
 
-      <section aria-labelledby="h-how" className="border-y border-line bg-paper py-16 lg:py-24">
+      <section aria-labelledby="h-how" className="border-y border-line bg-paper py-12 lg:py-20">
         <div className="wrap">
           <PageH2 id="h-how">How it works</PageH2>
           <JourneySteps />
         </div>
       </section>
 
-      <section aria-labelledby="points" className="wrap py-16 lg:py-24">
+      <section aria-labelledby="points" className="wrap py-12 lg:py-20">
         <PageH2 id="points">What you get</PageH2>
         <PointList items={POINTS} />
       </section>
 
-      <section aria-labelledby="h-demo" className="wrap pb-16 lg:pb-24">
-        <PageH2 id="h-demo" sub="Every person, company and figure in it is made up.">
-          Look around the demonstration
-        </PageH2>
-        <DemoLinks
-          items={[
-            { href: "/demo/investor", title: "The investor dashboard", text: "Loans, repayment dates, messages and documents in one place." },
-            { href: "/marketplace/operators/fernhollow", title: "An operator's profile", text: "Repayments, a late one, reviews and what each check covered." },
-            { href: "/marketplace", title: "The marketplace", text: "Filter by strategy, location, track record and checks." },
-            { href: "/demo/join", title: "The checks we plan to add", text: "Try joining, with simulated identity and proof of funds. We do not ask for either today." },
-          ]}
-        />
-      </section>
-
-      <section aria-labelledby="h-live" className="wrap pb-16 lg:pb-24">
+      <section aria-labelledby="h-live" className="wrap pb-12 lg:pb-20">
         <PageH2 id="h-live">What works today</PageH2>
         <LiveVersusDemo />
+        <p className="mt-6 max-w-3xl text-ink-600">
+          You can lose some or all of the money you lend, and a good track record does not mean future loans will be repaid. We do not check credit, set interest rates or say whether a loan suits you. Get
+          independent legal and financial advice before lending.
+        </p>
       </section>
-
-      <section className="border-t border-line bg-paper">
-        <div className="wrap py-16 lg:py-24">
-          <h2 className="font-display text-[1.9rem] leading-[1.08] sm:text-[2.4rem]">What we never do</h2>
-          <ul className="mt-5 grid gap-3 text-ink-700 md:grid-cols-2">
-            <li>We never hold or move money, and we do not collect repayments.</li>
-            <li>We do not set interest rates, check credit or say whether a loan is suitable for you.</li>
-            <li>We take no commission and no completion fees, and nobody can pay for a better score.</li>
-            <li>A good track record does not mean future loans will be repaid. You can lose some or all of the money you lend.</li>
-          </ul>
-          <p className="mt-6 text-sm text-ink-500">Get independent legal and financial advice before lending.</p>
-        </div>
-      </section>
+      <NextStep href="/demo/investor" label="Try it as an investor" text="See it with a made-up investor's loans. No account needed." />
     </PublicPage>
   );
 }

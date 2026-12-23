@@ -16,6 +16,8 @@ export type AttentionItem = {
   dealId: string;
   title: string;
   detail: string;
+  /** The part of the loan page to open. */
+  part?: string;
   /** Lower comes first. */
   rank: number;
 };
@@ -50,11 +52,11 @@ export function attentionItems(
     if (d.status !== "active") continue;
     for (const m of states.get(d.id) ?? []) {
       if (m.status === "one_party" && myPosition(m, d.my_side) === null && theirPosition(m, d.my_side) === "confirm") {
-        items.push({ kind: "confirm", dealId: d.id, title: d.title, detail: `The other side confirmed "${m.title}". Confirm or dispute it.`, rank: RANK.confirm });
+        items.push({ kind: "confirm", dealId: d.id, title: d.title, detail: `${d.counterparty_name || "The other side"} says "${m.title}" has happened. Do you agree?`, part: `step-${m.pos}`, rank: RANK.confirm });
       } else if (m.status === "disputed") {
-        items.push({ kind: "disputed", dealId: d.id, title: d.title, detail: `"${m.title}" is disputed. The history shows who said what.`, rank: RANK.disputed });
+        items.push({ kind: "disputed", dealId: d.id, title: d.title, detail: `"${m.title}" is disputed. The history shows who said what.`, part: `step-${m.pos}`, rank: RANK.disputed });
       } else if (m.status === "delayed") {
-        items.push({ kind: "delayed", dealId: d.id, title: d.title, detail: `A delay was reported on "${m.title}".`, rank: RANK.delayed });
+        items.push({ kind: "delayed", dealId: d.id, title: d.title, detail: `A delay was reported on "${m.title}".`, part: `step-${m.pos}`, rank: RANK.delayed });
       }
     }
   }
@@ -64,10 +66,10 @@ export function attentionItems(
     const mine = plans.extensions.filter((x) => x.deal_id === r.deal_id);
     const due = dueDates(r.due_on, mine);
     if (r.my_side === "investor" && due.waiting) {
-      items.push({ kind: "extension", dealId: r.deal_id, title: r.title, detail: `The operator asks for more time, until ${formatDate(mine.find((x) => !x.answer)!.new_due_on)}. Accept or refuse.`, rank: RANK.extension });
+      items.push({ kind: "extension", dealId: r.deal_id, title: r.title, detail: `The operator asks for more time, until ${formatDate(mine.find((x) => !x.answer)!.new_due_on)}. Accept or refuse.`, part: "repayment", rank: RANK.extension });
     }
     if (r.my_side === "operator" && !plans.planned.has(r.deal_id) && r.terms_match && planOpen(due.now, today)) {
-      items.push({ kind: "plan", dealId: r.deal_id, title: r.title, detail: "Tell the lender how you will repay this loan.", rank: RANK.plan });
+      items.push({ kind: "plan", dealId: r.deal_id, title: r.title, detail: "Tell the lender how you will repay this loan.", part: "repayment", rank: RANK.plan });
     }
     if (r.outcome === "overdue") {
       const agreed = due.extended && daysUntil(due.now!, today) >= 0 ? `. The lender accepted a later date here, ${formatDate(due.now)}. The original date still counts` : "";
@@ -80,32 +82,4 @@ export function attentionItems(
     }
   }
   return items.sort((a, b) => a.rank - b.rank || a.title.localeCompare(b.title));
-}
-
-/** The next open repayments, soonest first. */
-export function upcomingRepayments(rows: readonly RepaymentRow[], limit = 5): RepaymentRow[] {
-  return rows
-    .filter((r) => r.deal_status === "active" && (r.outcome === "outstanding" || r.outcome === "overdue"))
-    .sort((a, b) => a.due_on.localeCompare(b.due_on))
-    .slice(0, limit);
-}
-
-/** Share of live steps confirmed by both, across every active loan. */
-export function confirmedShare(states: ReadonlyMap<string, readonly MilestoneStateRow[]>): { both: number; total: number } {
-  let both = 0;
-  let total = 0;
-  for (const rows of states.values()) {
-    for (const m of rows) {
-      if (m.status === "cancelled") continue;
-      total += 1;
-      if (m.status === "both" || m.status === "evidence") both += 1;
-    }
-  }
-  return { both, total };
-}
-
-/** Message previews are cut to one line so a dashboard never shows a whole conversation. */
-export function previewText(body: string, max = 90): string {
-  const flat = body.replace(/\s+/g, " ").trim();
-  return flat.length <= max ? flat : `${flat.slice(0, max - 1).trimEnd()}…`;
 }

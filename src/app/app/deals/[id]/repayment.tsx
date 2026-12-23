@@ -34,7 +34,7 @@ export async function Repayment({ supabase, dealId, me }: { supabase: ServerSupa
   const opened = planOpen(due.now, today);
   const canWrite = me === "operator" && !repaid && due.now !== null;
   return (
-    <Card id="repayment">
+    <Card>
       <SectionTitle>Repayment</SectionTitle>
       {planRes.error || extRes.error || !loan ? (
         <Notice kind="warn">The repayment plan could not be loaded. Please try again.</Notice>

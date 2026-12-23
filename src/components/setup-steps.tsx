@@ -5,7 +5,7 @@ import { START_PATH, type SetupStep } from "@/lib/setup";
 import { buttonClass, cx } from "./ui";
 
 /** Numbered steps. The next one to do stands out; finished ones step back. */
-export function SetupSteps({ steps, nextKey, label, numbered = true }: { steps: readonly SetupStep[]; nextKey?: SetupStep["key"]; label: string; numbered?: boolean }) {
+export function SetupSteps({ steps, nextKey, label, numbered = true, brief = false }: { steps: readonly SetupStep[]; nextKey?: SetupStep["key"]; label: string; numbered?: boolean; /** Explain only the next step. The full list is on the Getting started page. */ brief?: boolean }) {
   return (
     <ol className="divide-y divide-line" aria-label={label}>
       {steps.map((s, i) => {
@@ -29,7 +29,7 @@ export function SetupSteps({ steps, nextKey, label, numbered = true }: { steps: 
                   {s.title}
                   {s.done && <span className="font-normal text-ink-500">, done</span>}
                 </h3>
-                {!s.done && (
+                {!s.done && (isNext || !brief) && (
                   <>
                     <p className="mt-1 max-w-[60ch] text-sm text-ink-700">{s.why}</p>
                     <p className="mt-2 max-w-[60ch] text-sm text-ink-700">

@@ -540,10 +540,10 @@ function Terms({ intro, side, dev }: { intro: Introduction; side: Side; dev: Dev
         <div className="mt-4 border-l-2 border-signal-600 pl-4">
           <p className="font-semibold text-ink-900">Both sides have recorded the same terms.</p>
           <p className="mt-1 max-w-[65ch] text-sm text-ink-700">
-            From here the loan is tracked like any other: every milestone, from funds sent to capital repaid, counts only when both sides confirm it.
+            From here the loan is tracked like any other: every step, from funds sent to capital repaid, counts only when both sides confirm it.
           </p>
-          <Link href="/demo" className={cx(buttonClass("primary"), "mt-3")}>
-            Track the loan with two keys
+          <Link href="/demo/loan" className={cx(buttonClass("primary"), "mt-3")}>
+            See how a loan is tracked
           </Link>
         </div>
       ) : (

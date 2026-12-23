@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowUpRight, type LucideIcon } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
 import { Photo } from "./market/primitives";
 import { TwoKeys } from "./two-keys";
 import { buttonClass } from "./ui";
@@ -60,20 +60,17 @@ export function MilestoneProof({ title, loan, op, inv, status }: { title: string
   );
 }
 
-/** Large linked rows into the demonstration. */
-export function DemoLinks({ items }: { items: { href: string; title: string; text: string }[] }) {
+/** The end of a page: one thing to do next. */
+export function NextStep({ href, label, text }: { href: string; label: string; text: string }) {
   return (
-    <ul className="grid gap-px overflow-hidden rounded-[var(--radius-card)] border border-line bg-line sm:grid-cols-2">
-      {items.map((i) => (
-        <li key={i.href} className="group relative bg-white p-6 transition-colors hover:bg-paper">
-          <Link href={i.href} className="flex items-center justify-between gap-4 font-semibold text-ink-900 after:absolute after:inset-0">
-            {i.title}
-            <ArrowUpRight size={18} aria-hidden="true" className="shrink-0 text-ink-400 transition-colors group-hover:text-ink-900" />
-          </Link>
-          <p className="mt-1.5 max-w-[34rem] text-ink-600">{i.text}</p>
-        </li>
-      ))}
-    </ul>
+    <section aria-label="Next step" className="bg-night text-white">
+      <div className="wrap flex flex-wrap items-center justify-between gap-6 py-10 lg:py-14">
+        <p className="font-display text-2xl">{text}</p>
+        <Link href={href} className="inline-flex h-12 items-center rounded-lg bg-white px-6 font-semibold text-ink-900 transition-colors hover:bg-ink-100">
+          {label}
+        </Link>
+      </div>
+    </section>
   );
 }
 
@@ -93,7 +90,7 @@ export function PointList({ items }: { items: { icon: LucideIcon; t: string; d: 
 
 export function PageH2({ id, children, sub }: { id: string; children: React.ReactNode; sub?: string }) {
   return (
-    <div className="mb-10 max-w-2xl">
+    <div className="mb-8 max-w-2xl">
       <h2 id={id} className="font-display text-[1.9rem] leading-[1.08] text-ink-900 sm:text-[2.4rem]">
         {children}
       </h2>

@@ -95,7 +95,7 @@ export default function TrustPage() {
         </InfoSection>
         <InfoSection id="disputes" title="Disputes and complaints">
           <p>
-            If the two sides disagree about a milestone it shows as disputed, and stays on the record even once settled. Members can send us a
+            If the two sides disagree about a step it shows as disputed, and stays on the record even once settled. Members can send us a
             complaint from Help and complaints in their account. Our staff can open the loan record to help, which is logged, but cannot change it and do
             not decide who is right. We do not have published response times yet.
           </p>

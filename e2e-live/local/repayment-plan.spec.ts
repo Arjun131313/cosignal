@@ -15,11 +15,12 @@ test("the operator writes a repayment plan and asks for more time; the lender an
 
   await rob.goto("/app");
   await expect(rob.getByText("Tell the lender how you will repay this loan.")).toBeVisible();
-  await eve.goto(loan);
+  await eve.goto(`${loan}#repayment`);
+  await eve.reload();
   await expect(eve.getByText("The operator has not said how this will be repaid yet.", { exact: false })).toBeVisible();
   await expect(eve.getByText("Ask for more time")).toHaveCount(0);
 
-  await rob.goto(loan, { waitUntil: "networkidle" });
+  await rob.goto(`${loan}#repayment`, { waitUntil: "networkidle" });
   const plan = rob.getByRole("form", { name: "Repayment plan" });
   await plan.getByLabel("Refinancing").check();
   await plan.getByRole("button", { name: "Save plan" }).click();
@@ -41,7 +42,7 @@ test("the operator writes a repayment plan and asks for more time; the lender an
 
   await eve.goto("/app");
   await expect(eve.getByText("More time asked for")).toBeVisible();
-  await eve.goto(loan, { waitUntil: "networkidle" });
+  await eve.goto(`${loan}#repayment`, { waitUntil: "networkidle" });
   await expect(eve.getByRole("list", { name: "Repayment steps" })).toContainText("Valuation booked");
   await expect(eve.getByText("The new lender's valuer cannot visit until next month.")).toBeVisible();
   await noA11yProblems(eve);
@@ -52,7 +53,7 @@ test("the operator writes a repayment plan and asks for more time; the lender an
   // The summary keeps the original date in front, with the later one beside it.
   await expect(eve.getByTestId("loan-summary")).toContainText("Original due date");
   await expect(eve.getByTestId("loan-summary")).toContainText("Later date accepted:");
-  await eve.getByRole("navigation", { name: "Parts of this record" }).getByRole("link", { name: "History" }).click();
+  await eve.getByRole("navigation", { name: "Parts of this loan" }).getByRole("link", { name: "History" }).click();
   await expect(eve.getByRole("heading", { name: "History" })).toBeInViewport();
   await eve.goto("/app/repayments");
   await expect(eve.getByText("Later date accepted:", { exact: false })).toBeVisible();

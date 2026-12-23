@@ -120,7 +120,7 @@ export const SEEDED_CASES: AdminCase[] = [
     kind: "dispute",
     opened: "2026-12-05",
     subject: "Harbourline Developments Ltd: “Works complete” disputed",
-    summary: "The investor says snagging was still open. The milestone shows as disputed on both records.",
+    summary: "The investor says snagging was still open. The step shows as disputed on both records.",
     evidence: ["Operator confirmed 28 November 2026", "Investor disputed 2 December 2026: “Snagging list still open, see photos”", "Staff cannot read the private messages between them"],
   },
   {
@@ -155,7 +155,7 @@ export function liveCases(input: { disputes: { loanId: string; label: string; re
       kind: "dispute" as const,
       opened: d.at,
       subject: `Your demonstration: “${d.label}” disputed on loan ${d.loanId}`,
-      summary: "Recorded on the investor dashboard in this browser. The milestone shows as disputed on both records.",
+      summary: "Recorded on the investor dashboard in this browser. The step shows as disputed on both records.",
       evidence: [d.reason ? `Investor's reason: “${d.reason}”` : "The investor gave no reason", "Staff cannot read the private messages between them"],
     })),
     ...input.listings.map((l) => ({

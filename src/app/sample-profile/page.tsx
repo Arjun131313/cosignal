@@ -4,7 +4,7 @@ import { Building2, MapPin } from "lucide-react";
 import { EXAMPLE_AS_OF, EXAMPLE_LOANS, EXAMPLE_OPERATOR } from "@/lib/demo-data";
 import { formatDate } from "@/lib/format";
 import { PublicPage } from "@/components/site-chrome";
-import { BasisBar, GapsNotice, LoanHistoryTable, MaturityCalendar, RecordFigures, RepaidChartCard } from "@/components/track-record";
+import { BasisBar, GapsNotice, LoanHistoryTable, RecordFigures, RepaidChartCard } from "@/components/track-record";
 import { Card, Notice, SectionTitle, buttonClass } from "@/components/ui";
 
 export const metadata: Metadata = {
@@ -60,11 +60,10 @@ export default function SampleProfilePage() {
           </div>
         </div>
 
-        <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_1.25fr] [&>*]:min-w-0">
-          <MaturityCalendar loans={EXAMPLE_LOANS} />
+        <div className="mt-6">
           <Card>
             <SectionTitle>What the labels mean</SectionTitle>
-            <dl className="grid gap-3 text-sm">
+            <dl className="grid gap-x-8 gap-y-3 text-sm md:grid-cols-3">
               <div>
                 <dt className="font-semibold text-ink-900">Self-reported</dt>
                 <dd className="text-ink-700">The operator entered it, and the loan does not meet every condition for confirmed by both. Treat it as a claim.</dd>
@@ -96,7 +95,7 @@ export default function SampleProfilePage() {
         <div className="mt-10 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <p className="max-w-xl text-ink-700">Operators can share a link like this with signed-in members they choose. A good track record does not mean future loans will be repaid: anyone lending can lose some or all of their money.</p>
           <div className="flex flex-wrap gap-3">
-            <Link href="/demo" className={buttonClass("secondary")}>
+            <Link href="/demo/loan" className={buttonClass("secondary")}>
               Try the demo
             </Link>
             <Link href="/for-operators" className={buttonClass("primary")}>

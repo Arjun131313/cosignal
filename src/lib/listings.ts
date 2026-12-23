@@ -133,11 +133,25 @@ export function problemsByField(problems: DraftProblem[]): FieldErrors {
 
 export const listingProblems = (r: ListingFields) => draftProblems(rowToDraft(r));
 
+/** The part of a loan page a notification is about. The rest open on its overview. */
+const LOAN_PART: Record<string, string> = {
+  deal_update: "updates",
+  repayment_plan: "repayment",
+  extension_asked: "repayment",
+  extension_withdrawn: "repayment",
+  extension_accepted: "repayment",
+  extension_refused: "repayment",
+  security_recorded: "terms",
+  company_changed: "terms",
+  loan_terms_changed: "terms",
+};
+
 /** Words and link for each in-app notification. Unknown kinds still show, without a link. */
 export function describeNotification(kind: string, targetId: string | null): { text: string; href: string | null } {
   const listing = targetId ? `/app/listings/${targetId}` : null;
   const intro = targetId ? `/app/introductions/${targetId}` : null;
-  const deal = targetId ? `/app/deals/${targetId}` : null;
+  const part = LOAN_PART[kind];
+  const deal = targetId ? `/app/deals/${targetId}${part ? `#${part}` : ""}` : null;
   switch (kind) {
     case "listing_published":
       return { text: "Staff finished checking your listing and published it.", href: listing };
