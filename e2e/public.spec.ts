@@ -362,7 +362,8 @@ test("the Trust Centre separates the operator checks we have built from the plan
 test("the homepage stays short on a phone and links to the common questions", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
-  expect(await page.evaluate(() => document.body.scrollHeight)).toBeLessThan(8500);
+  // About 8,400 here and 8,510 on GitHub, where a newer browser wraps a few lines differently.
+  expect(await page.evaluate(() => document.body.scrollHeight)).toBeLessThan(8700);
   await page.getByRole("link", { name: "common questions" }).click();
   await expect(page).toHaveURL(/\/trust#questions$/);
   await page.getByText("What stops an operator making up a track record?").click();
