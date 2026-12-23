@@ -6,6 +6,11 @@ import { isLocal, noA11yProblems, person, reportCard } from "./people";
 test.skip(!isLocal, "local copy not running");
 test.describe.configure({ mode: "serial" });
 
+const scores = async (page: Page, n: string) => {
+  const selects = page.getByRole("form", { name: "Write a review" }).getByRole("combobox");
+  for (const s of await selects.all()) await s.selectOption(n);
+};
+
 let olly: Page, ines: Page, stan: Page;
 let deal = "";
 
@@ -99,7 +104,7 @@ test("the operator posts an update and corrects it; the investor reads and repor
   await expect(ines.getByText("40% complete")).toBeVisible();
 });
 
-test("reviews open after both confirm repayment; the low rating stays and shows on the profile", async () => {
+test("neither side reads a review until both are in; the low rating stays and shows on the profile", async () => {
   await confirmRepaid(ines);
   await ines.reload({ waitUntil: "networkidle" });
   await expect(ines.getByRole("form", { name: "Write a review" })).toHaveCount(0);
@@ -111,10 +116,26 @@ test("reviews open after both confirm repayment; the low rating stays and shows 
   await expect(form.getByText("Choose a rating from 1 to 5.")).toBeVisible();
   await form.getByLabel("2", { exact: true }).check();
   await form.getByRole("button", { name: "Post review" }).click();
+  await expect(form.getByText("Give each point a score from 1 to 5.")).toBeVisible();
+  await noA11yProblems(ines);
+  await scores(ines, "2");
+  await form.getByRole("button", { name: "Post review" }).click();
+  await expect(ines.getByText("Your review is in")).toBeVisible();
   await expect(ines.getByText("2 out of 5")).toBeVisible();
   await expect(ines.getByRole("form", { name: "Write a review" })).toHaveCount(0);
 
   await olly.goto(deal, { waitUntil: "networkidle" });
+  await expect(olly.getByText("has written a review of you")).toBeVisible();
+  await expect(olly.locator("main").getByText("2 out of 5")).toHaveCount(0);
+  expect(await olly.content()).not.toContain("updates were slow to come");
+  await noA11yProblems(olly);
+  const his = olly.getByRole("form", { name: "Write a review" });
+  await his.getByLabel("How did it go?").fill("Quick to answer and clear about everything.");
+  await scores(olly, "5");
+  await his.getByLabel("5", { exact: true }).check();
+  await his.getByRole("button", { name: "Post review" }).click();
+  await expect(olly.getByText("2 out of 5")).toBeVisible();
+  await expect(olly.getByText("Kept to the agreed terms")).toBeVisible();
   await olly.getByLabel("Your reply").fill("Fair point. We now post monthly.");
   await olly.getByRole("button", { name: "Send reply" }).click();
   await expect(olly.getByText("You replied")).toBeVisible();

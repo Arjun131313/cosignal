@@ -24,6 +24,7 @@ nothing here has been sent to any hosted service yet.
 | `migrations/20261223000440_visitor_track_record.sql` | A track record link a bank can open without an account, chosen link by link. Switched off. |
 | `migrations/20261223000450_invitation_requests.sql` | A visitor can ask for an invitation. Switched off. |
 | `migrations/20261223000460_monthly_updates.sql` | A monthly update for each lender, drafted from the record, checked and sent by the operator. |
+| `migrations/20261223000470_blind_reviews_and_pauses.sql` | Reviews hidden until both are in or 30 days pass, with separate scores. The other side is told of a paused account. Settled disputes stay on the track record. An activity log for administrators. Deletion periods for questions and complaints, off. |
 | `migrations/20261223000430_security_and_company_watch.sql` | What each side says secures a loan, the charges on the operator's Companies House record, and what changed since the last read. Reading on a timer is off. |
 | `migrations/20261223000400_properties.sql` | One page per property: an operator writes one update, with budget and photos, and it becomes an ordinary update on every loan there. No lender is told about another. |
 | `tests/test_*.sql` | The tests, each checking one rule. They run as a two-step session unless a test says otherwise. |

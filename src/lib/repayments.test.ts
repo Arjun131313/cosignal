@@ -78,7 +78,7 @@ describe("repaid without confirmed timing", () => {
     const { trackRecord } = await import("./demo-data");
     const { loansFromOwnRecord } = await import("./track-record");
     const loans = loansFromOwnRecord([
-      { deal_id: "x", title: "X", basis: "both", amount_pounds: 10000, start_on: "2024-01-01", due_on: "2025-01-01", terms_match: true, outcome: "repaid", delay_reported: false, disputed: false, lender_ref: 1 },
+      { deal_id: "x", title: "X", basis: "both", amount_pounds: 10000, start_on: "2024-01-01", due_on: "2025-01-01", terms_match: true, outcome: "repaid", delay_reported: false, disputed: false, dispute_settled: false, lender_ref: 1 },
     ]);
     const t = trackRecord(loans);
     expect(t.onTime).toBe(0);

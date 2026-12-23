@@ -13,6 +13,8 @@ export const RETENTION_KINDS: Record<RetentionKind, { label: string; from: strin
   invitations: { label: "Invitations", from: "after they are used, withdrawn or run out" },
   invitation_requests: { label: "Requests for an invitation", from: "from when they asked, or when we invited them" },
   contact_messages: { label: "Messages from the contact form", from: "after staff answer them" },
+  help_questions: { label: "Questions to our staff, and the answers", from: "after staff answer them" },
+  complaints: { label: "Complaints, and the answers", from: "after staff answer them" },
   pilot_list: { label: "Pilot email list", from: "from joining the list" },
 };
 
