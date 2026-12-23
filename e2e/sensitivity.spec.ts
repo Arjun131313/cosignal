@@ -3,6 +3,8 @@ import { expect, test } from "@playwright/test";
 // Phase 6: every development lets a visitor test their own assumptions.
 test("sensitivity panel recalculates as assumptions change and never shows a rate on the listing", async ({ page }) => {
   await page.goto("/marketplace/developments/sneinton-seven-bed-hmo");
+  // Typing the same value twice changes nothing, so a retry alone cannot recover a value typed before React hydrates.
+  await page.waitForLoadState("networkidle");
   const panel = page.locator("[data-testid=sensitivity]:visible");
   await expect(panel.getByRole("heading", { name: "Test your own assumptions" })).toBeVisible();
 
