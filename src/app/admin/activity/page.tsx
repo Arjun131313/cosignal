@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { PAGE_SIZE, describeAction, readBefore, targetHref } from "@/lib/activity";
+import { PAGE_SIZE, describeAction, describeReason, readBefore, targetHref } from "@/lib/activity";
 import { formatDateTime } from "@/lib/format";
 import { requireMember } from "@/lib/session";
 import { Card, Notice, PageHeader, PageSkeleton, buttonClass } from "@/components/ui";
@@ -59,7 +59,7 @@ async function Content({ searchParams }: { searchParams: PageProps<"/admin/activ
                       </>
                     )}
                   </p>
-                  {r.reason && <p className="mt-1 whitespace-pre-line break-words text-ink-600">{r.reason}</p>}
+                  {describeReason(r.reason) && <p className="mt-1 whitespace-pre-line break-words text-ink-600">{describeReason(r.reason)}</p>}
                 </li>
               );
             })}

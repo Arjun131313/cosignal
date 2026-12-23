@@ -39,8 +39,8 @@ export function Button({ variant = "primary", size = "md", className, ...p }: Bt
 }
 
 /** `flush` leaves the padding to the content, for lists whose rows run edge to edge. */
-export function Card({ children, className, flush }: { children: ReactNode; className?: string; flush?: boolean }) {
-  return <div className={cx("min-w-0 rounded-[var(--radius-card)] border border-line bg-white shadow-[var(--shadow-card)]", !flush && "p-5 sm:p-6", className)}>{children}</div>;
+export function Card({ children, className, flush, id }: { children: ReactNode; className?: string; flush?: boolean; id?: string }) {
+  return <div id={id} className={cx("min-w-0 rounded-[var(--radius-card)] border border-line bg-white shadow-[var(--shadow-card)]", !flush && "p-5 sm:p-6", className)}>{children}</div>;
 }
 
 export function SectionTitle({ children, aside }: { children: ReactNode; aside?: ReactNode }) {
@@ -88,7 +88,7 @@ export function ScopedBadge({ ok, title, detail, limit }: { ok: boolean | "warn"
 
 export function Notice({ kind = "info", children, title }: { kind?: "info" | "gated" | "warn"; children: ReactNode; title?: string }) {
   const map = {
-    info: { cls: "border-sky-700/20 bg-sky-50 text-sky-700", icon: <Info size={18} /> },
+    info: { cls: "border-line bg-paper text-ink-700", icon: <Info size={18} className="text-ink-500" /> },
     gated: { cls: "border-amber-600/30 bg-amber-50 text-amber-700", icon: <Lock size={18} /> },
     warn: { cls: "border-rust-600/30 bg-rust-50 text-rust-700", icon: <AlertTriangle size={18} /> },
   }[kind];
@@ -98,7 +98,7 @@ export function Notice({ kind = "info", children, title }: { kind?: "info" | "ga
         {map.icon}
       </span>
       <div>
-        {title && <p className="font-semibold">{title}</p>}
+        {title && <p className={cx("font-semibold", kind === "info" && "text-ink-900")}>{title}</p>}
         {children}
       </div>
     </div>
@@ -134,20 +134,11 @@ export function Field({
   const errId = `${id}-error`;
   const hintId = `${id}-hint`;
   const describedBy = [hint ? hintId : null, errors?.length ? errId : null].filter(Boolean).join(" ") || undefined;
-  const cls = cx(
-    "rounded-lg border bg-white px-3 py-2 font-normal shadow-[inset_0_1px_1px_rgba(18,25,38,0.04)] hover:border-ink-300",
-    errors?.length ? "border-rust-600" : "border-ink-200",
-  );
   return (
-    <div className="grid gap-1.5 text-sm font-semibold">
+    <div className="grid content-start gap-1.5 text-sm font-semibold">
       <label htmlFor={id}>{label}</label>
-      {hint && (
-        <p id={hintId} className="text-xs font-normal text-ink-500">
-          {hint}
-        </p>
-      )}
       {as === "textarea" ? (
-        <textarea id={id} name={name} defaultValue={defaultValue ?? ""} rows={rows ?? 4} className={cls} aria-invalid={errors?.length ? true : undefined} aria-describedby={describedBy} />
+        <textarea id={id} name={name} defaultValue={defaultValue ?? ""} rows={rows ?? 4} className="control" aria-invalid={errors?.length ? true : undefined} aria-describedby={describedBy} />
       ) : (
         <input
           id={id}
@@ -157,10 +148,15 @@ export function Field({
           autoComplete={autoComplete}
           required={required}
           inputMode={inputMode}
-          className={cls}
+          className="control"
           aria-invalid={errors?.length ? true : undefined}
           aria-describedby={describedBy}
         />
+      )}
+      {hint && (
+        <p id={hintId} className="text-xs font-normal text-ink-500">
+          {hint}
+        </p>
       )}
       {errors?.length ? (
         <p id={errId} className="text-sm font-normal text-rust-700">
@@ -178,18 +174,13 @@ export function Select({ label, name, value, options, placeholder, errors, hint 
   return (
     <div className="grid content-start gap-1.5 text-sm font-semibold">
       <label htmlFor={id}>{label}</label>
-      {hint && (
-        <p id={`${id}-hint`} className="text-xs font-normal text-ink-500">
-          {hint}
-        </p>
-      )}
       <select
         id={id}
         name={name}
         defaultValue={value}
         aria-invalid={errors?.length ? true : undefined}
         aria-describedby={describedBy}
-        className={cx("h-10 w-full rounded-md border bg-white px-3 font-normal", errors?.length ? "border-rust-600" : "border-ink-200")}
+        className="control"
       >
         {placeholder && <option value="">{placeholder}</option>}
         {options.map((o) => {
@@ -201,6 +192,11 @@ export function Select({ label, name, value, options, placeholder, errors, hint 
           );
         })}
       </select>
+      {hint && (
+        <p id={`${id}-hint`} className="text-xs font-normal text-ink-500">
+          {hint}
+        </p>
+      )}
       {errors?.[0] && (
         <p id={`${id}-error`} className="font-normal text-rust-700">
           {errors[0]}

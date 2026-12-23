@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { describeAction, readBefore, targetHref } from "./activity";
+import { describeAction, describeReason, readBefore, targetHref } from "./activity";
 
 const ID = "00000000-0000-4000-8000-000000000001";
 
@@ -9,6 +9,10 @@ describe("activity log", () => {
     // "Staff member opened" would read as if a member of staff had been opened.
     expect(describeAction("staff.member_opened")).toBe("Member opened");
     expect(describeAction("")).toBe("Unknown");
+    expect(describeAction("mfa.enrolled")).toBe("Authenticator app set up");
+    expect(describeAction("mfa.verified")).toBe("Signed in with an authenticator app code");
+    expect(describeReason("totp")).toBeNull();
+    expect(describeReason("Lost phone")).toBe("Lost phone");
   });
   it("links only to members and loans, and only with a proper id", () => {
     expect(targetHref(`member:${ID}`)).toBe(`/admin/members/${ID}`);

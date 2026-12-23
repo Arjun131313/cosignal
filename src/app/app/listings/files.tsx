@@ -86,7 +86,7 @@ export function ListingFiles({ listingId, files, editing }: { listingId: string;
         >
           <label className="grid max-w-xs gap-1.5 text-sm font-semibold">
             Kind of file
-            <select name="kind" className="rounded-md border border-ink-200 bg-white px-3 py-2 font-normal">
+            <select name="kind" className="control">
               {FILE_KINDS.map((k) => (
                 <option key={k}>{k}</option>
               ))}

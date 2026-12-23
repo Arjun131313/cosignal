@@ -49,8 +49,17 @@ test("the operator writes a repayment plan and asks for more time; the lender an
   await expect(eve.getByText("Accepted by the lender")).toBeVisible();
   await expect(eve.getByTestId("due-dates")).toContainText("Original due date");
   await expect(eve.getByTestId("due-dates")).toContainText("Later date, accepted here by the lender");
+  // The summary keeps the original date in front, with the later one beside it.
+  await expect(eve.getByTestId("loan-summary")).toContainText("Original due date");
+  await expect(eve.getByTestId("loan-summary")).toContainText("Later date accepted:");
+  await eve.getByRole("navigation", { name: "Parts of this record" }).getByRole("link", { name: "History" }).click();
+  await expect(eve.getByRole("heading", { name: "History" })).toBeInViewport();
   await eve.goto("/app/repayments");
   await expect(eve.getByText("Later date accepted:", { exact: false })).toBeVisible();
   await rob.goto("/app/notifications");
   await expect(rob.getByText("The lender accepted your request for more time on one of your loans.")).toBeVisible();
+  // Each notification names its loan.
+  await expect(rob.getByRole("main").getByText("Canal Row (fictional)").first()).toBeVisible();
+  await rob.goto("/app/deals");
+  await expect(rob.getByRole("list", { name: "Your loan records" })).toContainText("Later date accepted:");
 });

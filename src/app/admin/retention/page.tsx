@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { Suspense } from "react";
 import { RETENTION_KINDS, describePeriod } from "@/lib/retention";
 import { requireMember } from "@/lib/session";
@@ -51,9 +50,6 @@ async function Content() {
       ) : (
         <Notice kind="warn">The periods could not be loaded, so this page cannot say whether anything is being deleted.</Notice>
       )}
-      <Link href="/admin" className="text-sm underline">
-        Back to the staff console
-      </Link>
     </div>
   );
 }

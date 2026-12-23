@@ -330,7 +330,7 @@ export function InvestorReviews() {
               id="review-loan"
               value={chosen.id}
               onChange={(e) => setLoanId(e.target.value)}
-              className="mt-1 h-10 w-full max-w-md rounded-lg border border-line bg-white px-3 text-sm"
+              className="control mt-1 max-w-md"
             >
               {can.map((l) => (
                 <option key={l.id} value={l.id}>
@@ -488,7 +488,7 @@ export function OperatorUpdates({ operatorSlug }: { operatorSlug: string }) {
             id="upd-dev"
             value={slug}
             onChange={(e) => setSlug(e.target.value)}
-            className="mt-1 h-10 w-full rounded-lg border border-line bg-white px-3 text-sm"
+            className="control mt-1"
           >
             {devs.map((d) => (
               <option key={d.slug} value={d.slug}>
@@ -511,7 +511,7 @@ export function OperatorUpdates({ operatorSlug }: { operatorSlug: string }) {
               max={100}
               value={percent}
               onChange={(e) => setPercent(e.target.value)}
-              className="mt-1 h-10 w-full rounded-lg border border-line px-3 text-sm"
+              className="control mt-1"
             />
           </div>
           <div>
@@ -526,7 +526,7 @@ export function OperatorUpdates({ operatorSlug }: { operatorSlug: string }) {
               max={36}
               value={delay}
               onChange={(e) => setDelay(e.target.value)}
-              className="mt-1 h-10 w-full rounded-lg border border-line px-3 text-sm"
+              className="control mt-1"
             />
           </div>
         </div>

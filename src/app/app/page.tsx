@@ -15,7 +15,7 @@ import { Kpi, KpiStrip, Panel } from "@/components/market/dashboard";
 import { RECORD_ONLY_NOTE } from "@/components/deal-ui";
 import { LoanInvites } from "@/components/loan-invites";
 import { SetupSteps } from "@/components/setup-steps";
-import { Notice, PageSkeleton, buttonClass, cx } from "@/components/ui";
+import { PageSkeleton, buttonClass, cx } from "@/components/ui";
 
 export const metadata: Metadata = { title: "Dashboard" };
 
@@ -76,7 +76,32 @@ async function Dashboard() {
   const left = setup?.progress.left ?? 0;
   // Before the first loan there is nothing to report, so the steps stand alone instead of a page of empty panels.
   const started = keeps && deals.length > 0;
+  // Smaller jobs that are not about one loan. One quiet list, below the figures.
+  const todo: { title: string; text: string; href: string; action: string }[] = [];
+  if (unsent.length) {
+    const one = unsent.length === 1;
+    todo.push({ title: `${one ? "1 monthly update" : `${unsent.length} monthly updates`} to check`, text: `Your ${monthLabel(unsent[0].month)} update${one ? " is" : "s are"} drafted from the loan record.`, href: "/app/monthly-updates", action: "Check and send" });
+  }
+  if (started && setup?.progress.next) {
+    todo.push({ title: "Finish getting set up", text: `${setup.progress.done} of ${setup.progress.needed} steps done. Next: ${setup.progress.next.title.toLowerCase()}.`, href: START_PATH, action: "See the steps" });
+  }
+  if (codesLeft === 0) todo.push({ title: "Make your backup codes", text: "If you lose your phone, a backup code is the quickest way back in.", href: "/app/account/security", action: "Make backup codes" });
   const first = ctx.fullName ? ctx.fullName.split(" ")[0] : null;
+
+  const todoList = todo.length > 0 && (
+        <ul aria-label="Also to do" className="divide-y divide-line rounded-[var(--radius-card)] border border-line bg-paper px-5 text-sm">
+          {todo.map((t) => (
+            <li key={t.href} className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 py-3">
+              <p className="min-w-0 text-ink-700">
+                <span className="font-semibold text-ink-900">{t.title}.</span> {t.text}
+              </p>
+              <Link href={t.href} className={buttonClass("secondary", "sm", "shrink-0")}>
+                {t.action}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      );
 
   return (
     <div className="space-y-6">
@@ -84,7 +109,7 @@ async function Dashboard() {
         <div>
           <h1 className="font-display text-[1.75rem] leading-tight text-ink-900">{`Welcome${deals.length ? " back" : ""}${first ? `, ${first}` : ""}`}</h1>
           <p className="mt-1 text-sm text-ink-600">
-            {attention.length ? `${attention.length} ${attention.length === 1 ? "thing needs" : "things need"} your attention.` : left ? "Finish getting set up below." : keeps ? "Nothing needs your attention right now." : "There is nothing for you to do here yet."}
+            {attention.length ? `${attention.length} ${attention.length === 1 ? "thing needs" : "things need"} your attention.` : left && !started ? "Finish getting set up below." : keeps ? "Nothing needs your attention right now." : "There is nothing for you to do here yet."}
           </p>
         </div>
         {keeps && (started || !left) && (
@@ -101,37 +126,19 @@ async function Dashboard() {
 
       <LoanInvites />
 
-      {setup && left > 0 && (
+      {setup && left > 0 && !started && (
         <Panel
           id="setup"
           title="Getting started"
           sub={`${setup.progress.done} of ${setup.progress.needed} done.`}
           action={
-            <Link href={START_PATH} className="text-sm text-ink-700 underline">
+            <Link href={START_PATH} className="text-sm text-ink-700 underline underline-offset-4">
               What we ask for, and what we do not
             </Link>
           }
         >
           <SetupSteps steps={setup.steps.filter((x) => !x.optional)} nextKey={setup.progress.next?.key} label="Your steps" />
         </Panel>
-      )}
-
-      {codesLeft === 0 && (
-        <Notice title="Make your backup codes">
-          If you lose your phone, a backup code is the quickest way back in.{" "}
-          <Link href="/app/account/security" className="underline">
-            Make backup codes
-          </Link>
-        </Notice>
-      )}
-
-      {unsent.length > 0 && (
-        <Notice title={`${unsent.length === 1 ? "1 monthly update" : `${unsent.length} monthly updates`} to check`}>
-          Your {monthLabel(unsent[0].month)} update{unsent.length === 1 ? " is" : "s are"} drafted from the loan record.{" "}
-          <Link href="/app/monthly-updates" className="underline">
-            Check and send
-          </Link>
-        </Notice>
       )}
 
       {started && (
@@ -148,8 +155,10 @@ async function Dashboard() {
         </KpiStrip>
       )}
 
-      <div className={cx("grid gap-6", started && "xl:grid-cols-[1.5fr_1fr]")}>
-        {started && <div className="space-y-6">
+      {!started && todoList}
+
+      <div className={cx("grid gap-6", started && "xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] [&>*]:min-w-0")}>
+        {started && <div className="min-w-0 space-y-6">
             <Panel id="attention" title="Needs your attention" sub="Ordered by urgency. Every status comes from what both sides recorded." action={<Link href="/app/deals" className="text-sm text-ink-700 underline">All loan records</Link>}>
               {attention.length ? (
                 <ul className="divide-y divide-line">
@@ -180,6 +189,8 @@ async function Dashboard() {
                 </p>
               )}
             </Panel>
+
+            {todoList}
 
             <Panel
               id="repayments"
@@ -222,7 +233,7 @@ async function Dashboard() {
             </Panel>
         </div>}
 
-        <div className="space-y-6">
+        <div className="min-w-0 space-y-6">
           {started && (
             <Panel id="messages" title="Latest messages" sub="From the other side of your loans. Staff see a message only if one of you reports it.">
               {messageRows?.length ? (

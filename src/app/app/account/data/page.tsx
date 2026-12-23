@@ -31,8 +31,8 @@ async function Content() {
             Download for another service (JSON)
           </a>
         </div>
-        <details className="mt-4 text-sm text-ink-700">
-          <summary className="cursor-pointer font-semibold text-sky-700 hover:underline">What is not in the copy</summary>
+        <details className="fold mt-4 text-sm text-ink-700">
+          <summary>What is not in the copy</summary>
           <div className="mt-2">
             <Bullets items={NOT_IN_COPY} />
           </div>

@@ -192,7 +192,7 @@ function NumberField({ label, hint, value, onChange, step }: { label: string; hi
           const n = Number(e.target.value);
           onChange(Number.isFinite(n) && n > 0 ? n : 0);
         }}
-        className="mt-1 h-10 w-40 rounded-md border border-line bg-white px-3 text-sm"
+        className="control mt-1 w-40"
       />
       {hint && <p className="mt-1 text-xs text-ink-600">{hint}</p>}
     </div>

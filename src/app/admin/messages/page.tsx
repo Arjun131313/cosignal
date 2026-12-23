@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { Suspense } from "react";
 import { BRAND } from "@/lib/brand";
 import { formatDateTime } from "@/lib/format";
@@ -40,7 +39,7 @@ async function Content({ searchParams }: { searchParams: PageProps<"/admin/messa
             <label htmlFor={`note-${m.id}`} className="text-sm font-semibold">
               What you did (staff only)
             </label>
-            <textarea id={`note-${m.id}`} name="note" required minLength={5} maxLength={1000} rows={2} className="rounded-md border border-ink-200 px-3 py-2 text-sm" />
+            <textarea id={`note-${m.id}`} name="note" required minLength={5} maxLength={1000} rows={2} className="control" />
             <div>
               <Button type="submit" size="sm">
                 Mark as answered
@@ -59,9 +58,6 @@ async function Content({ searchParams }: { searchParams: PageProps<"/admin/messa
           <p className="mt-1 break-words">{m.staff_note}</p>
         </Card>
       ))}
-      <Link href="/admin" className="text-sm underline">
-        Back to the staff console
-      </Link>
     </div>
   );
 }

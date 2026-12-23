@@ -220,7 +220,7 @@ function StartAsOperator({ investorRef, onDone }: { investorRef: string; onDone:
       <label htmlFor="invite-dev" className="mt-4 block text-sm font-medium text-ink-900">
         Which listing
       </label>
-      <select id="invite-dev" value={slug} onChange={(e) => setSlug(e.target.value)} className="mt-1 h-10 rounded-md border border-line bg-white px-3 text-sm">
+      <select id="invite-dev" value={slug} onChange={(e) => setSlug(e.target.value)} className="control mt-1">
         {mine.map((d) => (
           <option key={d.slug} value={d.slug}>
             {d.title}, {d.place.town}
@@ -552,13 +552,13 @@ function Terms({ intro, side, dev }: { intro: Introduction; side: Side; dev: Dev
             <label htmlFor="t-amount" className="block text-sm font-medium text-ink-900">
               Amount agreed (£)
             </label>
-            <input id="t-amount" inputMode="numeric" value={amount} onChange={(e) => setAmount(e.target.value)} className="mt-1 h-10 w-full rounded-md border border-line px-3 text-sm" />
+            <input id="t-amount" inputMode="numeric" value={amount} onChange={(e) => setAmount(e.target.value)} className="control mt-1" />
           </div>
           <div>
             <label htmlFor="t-months" className="block text-sm font-medium text-ink-900">
               Length (months)
             </label>
-            <input id="t-months" inputMode="numeric" value={months} onChange={(e) => setMonths(e.target.value)} className="mt-1 h-10 w-full rounded-md border border-line px-3 text-sm" />
+            <input id="t-months" inputMode="numeric" value={months} onChange={(e) => setMonths(e.target.value)} className="control mt-1" />
           </div>
           <ExplainButton missing={reason(attempt)} onClick={() => { if (attempt.ok) replaceIntro(attempt.intro); }}>
             Confirm these terms as {side === "investor" ? "the investor" : "the operator"}

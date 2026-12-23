@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { Suspense } from "react";
 import type { ReportTarget } from "@/lib/database.types";
 import { formatDateTime } from "@/lib/format";
@@ -77,7 +76,7 @@ async function Content({ searchParams }: { searchParams: PageProps<"/admin/repor
             <label htmlFor={`note-${r.id}`} className="text-sm font-semibold">
               Your reason (kept; if you remove something, its author sees this)
             </label>
-            <textarea id={`note-${r.id}`} name="note" required minLength={5} maxLength={1000} rows={2} className="rounded-md border border-ink-200 px-3 py-2 text-sm" />
+            <textarea id={`note-${r.id}`} name="note" required minLength={5} maxLength={1000} rows={2} className="control" />
             <div className="flex flex-wrap gap-2">
               <Button type="submit" name="outcome" value="removed" variant="danger" size="sm">
                 Remove it
@@ -98,9 +97,6 @@ async function Content({ searchParams }: { searchParams: PageProps<"/admin/repor
           <p className="break-words">{r.staff_note}</p>
         </Card>
       ))}
-      <Link href="/admin" className="text-sm underline">
-        Back to the staff console
-      </Link>
     </div>
   );
 }

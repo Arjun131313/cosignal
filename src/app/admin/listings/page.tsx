@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { businessLabel } from "@/lib/business";
 import { Suspense } from "react";
 import { formatDateTime, humaniseStatus } from "@/lib/format";
@@ -63,7 +62,7 @@ async function Content({ searchParams }: { searchParams: PageProps<"/admin/listi
               <label htmlFor={`reason-${r.listing.id}`} className="text-sm font-semibold">
                 What you checked, or what needs changing (kept permanently, and the operator sees it)
               </label>
-              <textarea id={`reason-${r.listing.id}`} name="reason" required minLength={5} maxLength={1000} rows={2} className="rounded-md border border-ink-200 px-3 py-2 text-sm" />
+              <textarea id={`reason-${r.listing.id}`} name="reason" required minLength={5} maxLength={1000} rows={2} className="control" />
               <div className="flex flex-wrap gap-2">
                 <Button type="submit" name="outcome" value="published">
                   Checked: publish
@@ -76,9 +75,6 @@ async function Content({ searchParams }: { searchParams: PageProps<"/admin/listi
           </Card>
         </section>
       ))}
-      <Link href="/admin" className="text-sm underline">
-        Back to the staff console
-      </Link>
     </div>
   );
 }

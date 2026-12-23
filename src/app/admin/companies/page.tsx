@@ -46,14 +46,14 @@ async function Content() {
             </div>
           )}
           <LetterToPrint id={r.id} again={r.status === "posted"} member={r.member_name || "A member"} company={r.company_name} number={r.company_number} address={lines(r.address)} today={today} site={siteUrl()} />
-          <details className="mt-4 text-sm">
-            <summary className="cursor-pointer font-semibold text-ink-700">Do not write, or stop waiting</summary>
+          <details className="fold mt-4 text-sm">
+            <summary>Do not write, or stop waiting</summary>
             <ActionForm action={refuseLetterAction} label={`Stop the letter to ${r.company_name}`} className="mt-3 max-w-xl">
               <input type="hidden" name="id" value={r.id} />
               <label htmlFor={`why-${r.id}`} className="font-semibold">
                 Why? The operator sees this.
               </label>
-              <input id={`why-${r.id}`} name="reason" maxLength={500} className="rounded-lg border border-ink-200 bg-white px-3 py-2" />
+              <input id={`why-${r.id}`} name="reason" maxLength={500} className="control" />
               <div>
                 <Button type="submit" variant="danger" size="sm">
                   Stop this letter

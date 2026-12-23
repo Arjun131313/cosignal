@@ -73,7 +73,7 @@ export function ListingForm() {
           </label>
           <label className={label}>
             Short description
-            <textarea rows={3} className="w-full min-w-0 rounded-lg border border-line bg-white px-3 py-2 text-[0.95rem]" value={d.summary} onChange={(e) => upd({ summary: e.target.value })} />
+            <textarea rows={3} className="control" value={d.summary} onChange={(e) => upd({ summary: e.target.value })} />
             <span className="text-xs font-normal text-ink-500">No rates, returns or guarantees: terms are agreed privately between you and each investor.</span>
           </label>
           <div className="grid gap-4 sm:grid-cols-2">

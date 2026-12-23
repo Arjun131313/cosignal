@@ -65,11 +65,13 @@ async function Content({ params, searchParams }: PageProps<"/app/projects/[id]">
           <Card>
             <PastProject
               headingLevel="h2"
+              heading="What your profile says"
               p={{
                 ...p,
                 wording_removed: Boolean(p.wording_removed_at),
                 corrected_at: events?.find((e) => e.kind === "corrected")?.created_at ?? null,
-                pictures: (pictures ?? []).filter((x) => x.ready_at),
+                // The photos have their own part of this page, just below.
+                pictures: [],
               }}
             />
           </Card>
@@ -84,8 +86,8 @@ async function Content({ params, searchParams }: PageProps<"/app/projects/[id]">
         )}
         {added ? (
           <Card>
-            <details>
-              <summary className="cursor-pointer font-semibold">Correct something</summary>
+            <details className="fold">
+              <summary>Correct something</summary>
               <div className="mt-5">{form}</div>
             </details>
           </Card>

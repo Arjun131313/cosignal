@@ -2,7 +2,8 @@ import { LogOut } from "lucide-react";
 import { ROLE_LABELS } from "@/lib/roles";
 import { getSession } from "@/lib/session";
 import { setActiveRoleAction } from "@/app/app/actions";
-import { AppSidebar, type AppNavGroup } from "./app-frame";
+import { memberMenu, staffMenu } from "@/lib/app-menu";
+import { AppSidebar } from "./app-frame";
 import { cx } from "./ui";
 
 /** Side menu for signed-in pages: navigation, role switcher (when several roles) and sign out. */
@@ -15,72 +16,7 @@ export async function AppHeader() {
   const operator = ctx.roles.includes("operator");
   const investor = ctx.roles.includes("investor");
 
-  const groups: AppNavGroup[] = isStaff
-    ? [
-        {
-          items: [
-            { href: "/admin", label: "Staff", icon: "dashboard" },
-            { href: "/admin/members", label: "Members", icon: "profile" },
-            { href: "/admin/companies", label: "Company letters", icon: "company" },
-            { href: "/admin/loans", label: "Disputed loans", icon: "loans" },
-            { href: "/admin/help", label: "Questions and complaints", icon: "help" },
-            { href: "/admin/messages", label: "Contact form messages", icon: "messages" },
-            { href: "/app/account/security", label: "Security", icon: "security" },
-          ],
-        },
-      ]
-    : [
-        {
-          items: [
-            { href: "/app", label: "Dashboard", icon: "dashboard" },
-            { href: "/app/start", label: "Getting started", icon: "start" },
-            ...(operator || investor
-              ? ([
-                  { href: "/app/deals", label: "Loans", icon: "loans" },
-                  ...(investor ? ([{ href: "/app/lending", label: "My lending", icon: "lending" }] as const) : []),
-                  { href: "/app/past-loans", label: "Past loans", icon: "pastLoans" },
-                  { href: "/app/repayments", label: "Repayments", icon: "repayments" },
-                  { href: "/app/introductions", label: "Introductions", icon: "introductions" },
-                ] as const)
-              : []),
-            { href: "/app/notifications", label: "Notifications", icon: "notifications", badge: unread ? (unread > 99 ? "99+" : String(unread)) : undefined },
-          ],
-        },
-        ...(operator || investor
-          ? [
-              {
-                title: "Property",
-                items: [
-                  ...(investor ? ([
-                        { href: "/app/discover", label: "Developments", icon: "developments" },
-                        { href: "/app/questions", label: "About me", icon: "questions" },
-                        { href: "/app/preferences", label: "What I look for", icon: "preferences" },
-                      ] as const) : []),
-                  ...(operator
-                    ? ([
-                        { href: "/app/listings", label: "Listings", icon: "listings" },
-                        { href: "/app/properties", label: "Properties", icon: "properties" },
-                        { href: "/app/monthly-updates", label: "Monthly updates", icon: "monthlyUpdates" },
-                        { href: "/app/track-record", label: "Track record", icon: "trackRecord" },
-                        { href: "/app/projects", label: "Past projects", icon: "projects" },
-                        { href: "/app/company", label: "Business", icon: "company" },
-                      ] as const)
-                    : []),
-                ],
-              },
-            ]
-          : []),
-        {
-          title: "You",
-          items: [
-            { href: "/app/profile", label: "Profile", icon: "profile" },
-            { href: "/app/account/security", label: "Security", icon: "security" },
-            { href: "/app/account/data", label: "Your data", icon: "data" },
-            { href: "/app/help", label: "Help and complaints", icon: "help" },
-            { href: "/marketplace", label: "Marketplace demonstration", icon: "external" },
-          ],
-        },
-      ];
+  const groups = isStaff ? staffMenu(ctx.staffRoles.includes("admin")) : memberMenu({ operator, investor, unread: unread ?? 0 });
 
   return (
     <AppSidebar

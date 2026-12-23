@@ -31,7 +31,7 @@ export async function Security({ supabase, dealId, me, theirName }: { supabase: 
   const changes = changesRes.data ?? [];
   const expectsCharge = [now.operator, now.investor].some((s) => s?.kinds.some((k) => k === "first_charge" || k === "second_charge" || k === "debenture"));
   return (
-    <Card>
+    <Card id="security">
       <SectionTitle aside={now.same === null ? undefined : now.same ? <TonePill tone="signal">Both recorded the same</TonePill> : <TonePill tone="rust">Records differ</TonePill>}>What secures this loan</SectionTitle>
       {rowsRes.error || recordRes.error || changesRes.error ? (
         <Notice kind="warn">This could not be loaded. Please try again.</Notice>
@@ -47,8 +47,8 @@ export async function Security({ supabase, dealId, me, theirName }: { supabase: 
               ))}
             </dl>
             <p className="mt-2 text-ink-500">This is what each of you says. We do not see or check the documents, or whether the security would cover the loan.</p>
-            <details className="mt-3">
-              <summary className="cursor-pointer text-ink-700 underline">{mine ? "Change your record" : "Record what secures it"}</summary>
+            <details className="fold mt-3">
+              <summary>{mine ? "Change your record" : "Record what secures it"}</summary>
               <ActionForm action={recordSecurityAction} label="What secures this loan" className="mt-3 max-w-xl">
                 <input type="hidden" name="dealId" value={dealId} />
                 <fieldset>
@@ -74,8 +74,8 @@ export async function Security({ supabase, dealId, me, theirName }: { supabase: 
               </ActionForm>
             </details>
             {rows.length > 0 && (
-              <details className="mt-3">
-                <summary className="cursor-pointer text-ink-700 underline">Every version ({rows.length})</summary>
+              <details className="fold mt-3">
+                <summary>Every version ({rows.length})</summary>
                 <ol className="mt-2 grid gap-1 border-l-2 border-line pl-3" aria-label="Every version of what secures this loan">
                   {[...rows].reverse().map((r) => (
                     <li key={r.id}>
