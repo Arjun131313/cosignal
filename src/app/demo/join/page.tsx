@@ -2,7 +2,10 @@ import type { Metadata } from "next";
 import { PublicHero, PublicPage } from "@/components/site-chrome";
 import { JoinWizard } from "@/components/onboarding/wizard";
 
-export const metadata: Metadata = { title: "Join the demonstration" };
+export const metadata: Metadata = {
+  title: "Join the demonstration",
+  description: "Walk through joining as a fictional member. Nothing you type is sent to us.",
+};
 
 export default function JoinDemoPage() {
   return (

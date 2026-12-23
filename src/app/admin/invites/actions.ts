@@ -25,3 +25,16 @@ export async function withdrawInviteAction(formData: FormData): Promise<void> {
   revalidatePath("/admin/invites");
   redirect(`/admin/invites${error ? "?error=1" : ""}`);
 }
+
+export type RequestAnswerState = { code?: string; message?: string };
+
+/** Yes makes a code; no deletes the request. The code is shown only once, so an answered request stays on the page until the person joins. */
+export async function answerRequestAction(_prev: RequestAnswerState, formData: FormData): Promise<RequestAnswerState> {
+  const { supabase } = await requireMember("/admin/invites");
+  const invite = formData.get("answer") === "yes";
+  const { data, error } = await supabase.rpc("answer_invitation_request", { p_request_id: String(formData.get("requestId") ?? ""), p_invite: invite });
+  if (error || (invite && !data)) return { message: dbErrorMessage(error) };
+  if (invite) return { code: data! };
+  revalidatePath("/admin/invites");
+  return {};
+}

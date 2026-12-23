@@ -57,6 +57,34 @@ export function loansFromShared(rows: readonly SharedTrackRecordRow[]): ExampleL
   }));
 }
 
+const toMonth = (date: string) => `${date.slice(0, 7)}-01`;
+
+/** The operator's own rows, rounded the way the database rounds a shared record, so a printed copy shows no more than a link. */
+export function sharedFromOwn(rows: readonly MyTrackRecordRow[]): SharedTrackRecordRow[] {
+  const lenders = new Map<number, { all: number; both: number }>();
+  for (const r of rows) {
+    if (r.lender_ref === null) continue;
+    const n = lenders.get(r.lender_ref) ?? { all: 0, both: 0 };
+    lenders.set(r.lender_ref, { all: n.all + 1, both: n.both + (r.basis === "both" ? 1 : 0) });
+  }
+  const counts = [...lenders.values()];
+  return [...rows]
+    .sort((a, b) => b.start_on.localeCompare(a.start_on))
+    .map((r) => ({
+      operator_id: "",
+      basis: r.basis,
+      amount_pounds: Math.max(5000, Math.round(r.amount_pounds / 5000) * 5000),
+      start_month: toMonth(r.start_on),
+      due_month: toMonth(r.due_on),
+      outcome: r.outcome,
+      delay_reported: r.delay_reported,
+      disputed: r.disputed,
+      repeat_lenders: counts.filter((c) => c.all > 1).length,
+      repeat_lenders_confirmed: counts.filter((c) => c.both > 1).length,
+      terms_differ: rows.filter((x) => x.terms_match === false).length,
+    }));
+}
+
 /** Totals the database sends with a shared record (the same on every row). */
 export function sharedTotals(rows: readonly SharedTrackRecordRow[]) {
   const first = rows[0];
@@ -81,8 +109,8 @@ export function recordGaps(rows: readonly GapInput[], termsDiffer?: number): str
   const disputed = rows.filter((r) => r.disputed).length;
   const delayed = rows.filter((r) => r.delay_reported).length;
   const of = (k: number) => `${k} of ${n} ${n === 1 ? "loan" : "loans"}`;
-  if (self) gaps.push(`${of(self)} ${self === 1 ? "counts" : "count"} as self-reported: no lender has joined, the two sides recorded different terms, or a staff review is not finished.`);
-  if (differ) gaps.push(`On ${of(differ)}, the operator and the lender recorded different terms. The operator's figures are shown and these loans count as self-reported.`);
+  if (self) gaps.push(`${of(self)} ${self === 1 ? "counts" : "count"} as self-reported: no investor has joined, the two sides recorded different terms or have not both confirmed the funds were transferred, or a staff review is not finished.`);
+  if (differ) gaps.push(`On ${of(differ)}, the operator and the investor recorded different terms. The operator's figures are shown and these loans count as self-reported.`);
   if (disputed) gaps.push(`${of(disputed)} ${disputed === 1 ? "has" : "have"} a step that one side currently disputes.`);
   if (delayed) gaps.push(`A delay was reported on ${of(delayed)}. Delays stay on the record for good.`);
   gaps.push("Loans the operator chose not to record cannot appear. A record shows what was recorded, not everything that happened.");

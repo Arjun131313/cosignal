@@ -31,12 +31,12 @@ async function Content() {
       <>
         <PageHeader title="Repayments" />
         <Notice kind="warn">
-          Repayments are for lenders and operators. Add one of those roles from <Link className="underline" href="/app/onboarding">your roles</Link>.
+          Repayments are for investors and operators. Add one of those roles from <Link className="underline" href="/app/onboarding">your roles</Link>.
         </Notice>
       </>
     );
   }
-  const { data } = await supabase.rpc("my_repayments");
+  const [{ data }, { data: extensions }] = await Promise.all([supabase.rpc("my_repayments"), supabase.from("loan_extensions").select("*")]);
   const rows = data ?? [];
   const today = new Date().toISOString().slice(0, 10);
   const s = summarise(rows, today);
@@ -89,7 +89,7 @@ async function Content() {
             </Card>
             <Card>
               <SectionTitle>Every loan</SectionTitle>
-              <RepaymentTable rows={rows} />
+              <RepaymentTable rows={rows} extensions={extensions ?? []} />
             </Card>
           </div>
           <Notice>{RECORD_ONLY_NOTE}</Notice>

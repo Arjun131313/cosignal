@@ -3,7 +3,10 @@ import { isSupabaseConfigured } from "@/lib/env";
 import { SetupNotice } from "@/components/setup-notice";
 import { ResetRequestForm } from "../forms";
 
-export const metadata: Metadata = { title: "Reset your password" };
+export const metadata: Metadata = {
+  title: "Reset your password",
+  description: "Ask for a link to choose a new password.",
+};
 
 export default function ForgotPasswordPage() {
   return (

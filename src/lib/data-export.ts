@@ -7,12 +7,25 @@ import { formatDate, formatDateTime } from "./format";
 /** Every section of the copy, in reading order, with its heading. */
 export const EXPORT_SECTIONS: readonly [key: string, heading: string][] = [
   ["account", "Your account"],
+  ["earlier_names", "Earlier names on your account"],
   ["roles", "Your roles"],
   ["business", "Your business"],
   ["companies", "Your companies"],
+  ["company_letters", "Letters to your company's registered office"],
   ["unlinked_companies", "Companies you unlinked that we still hold on file"],
   ["checks", "Results of checks"],
   ["loan_records", "Loan records"],
+  ["past_loans", "Past loans"],
+  ["properties", "Your properties"],
+  ["budget_figures_and_photos", "Budget figures and photos sent with loan updates"],
+  ["monthly_updates", "Monthly updates, and what the record said"],
+  ["repayment_plans", "Repayment plans on your loans"],
+  ["requests_for_more_time", "Requests for more time on your loans"],
+  ["loan_security", "What secures your loans"],
+  ["company_charges", "Charges on your companies, from Companies House"],
+  ["company_changes", "Changes to your companies' public record"],
+  ["payments_received", "Payments you noted as received"],
+  ["who_you_lent_to", "Your notes of who you lent to"],
   ["loan_invitations_waiting", "Loans waiting for you to join"],
   ["accounts_opened_by_your_invitations", "When people opened accounts with your loan invitations"],
   ["track_record_links", "Track record links you made"],
@@ -35,7 +48,7 @@ export const EXPORT_SECTIONS: readonly [key: string, heading: string][] = [
 
 /** Said in both files and on the page, so nobody takes the copy for more than it is. */
 export const NOT_IN_COPY = [
-  "The PDF files on your listings and the photos on your past projects. You can open those from each listing or project.",
+  "The PDF files on your listings and the photos on your past projects and loan updates. You can open those from each listing, project or loan.",
   "Reports other members sent us about you, and our staff's notes when they review a report, a loan or an account, or answer a message.",
   "Messages sent through the contact form without signing in, because we cannot be sure who wrote them.",
   "The words of anything you reported. The copy shows your reason and whether staff have answered.",

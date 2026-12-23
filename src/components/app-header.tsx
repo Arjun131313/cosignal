@@ -21,6 +21,7 @@ export async function AppHeader() {
           items: [
             { href: "/admin", label: "Staff", icon: "dashboard" },
             { href: "/admin/members", label: "Members", icon: "profile" },
+            { href: "/admin/companies", label: "Company letters", icon: "company" },
             { href: "/admin/loans", label: "Disputed loans", icon: "loans" },
             { href: "/admin/help", label: "Questions and complaints", icon: "help" },
             { href: "/admin/messages", label: "Contact form messages", icon: "messages" },
@@ -36,6 +37,8 @@ export async function AppHeader() {
             ...(operator || investor
               ? ([
                   { href: "/app/deals", label: "Loans", icon: "loans" },
+                  ...(investor ? ([{ href: "/app/lending", label: "My lending", icon: "lending" }] as const) : []),
+                  { href: "/app/past-loans", label: "Past loans", icon: "pastLoans" },
                   { href: "/app/repayments", label: "Repayments", icon: "repayments" },
                   { href: "/app/introductions", label: "Introductions", icon: "introductions" },
                 ] as const)
@@ -56,6 +59,8 @@ export async function AppHeader() {
                   ...(operator
                     ? ([
                         { href: "/app/listings", label: "Listings", icon: "listings" },
+                        { href: "/app/properties", label: "Properties", icon: "properties" },
+                        { href: "/app/monthly-updates", label: "Monthly updates", icon: "monthlyUpdates" },
                         { href: "/app/track-record", label: "Track record", icon: "trackRecord" },
                         { href: "/app/projects", label: "Past projects", icon: "projects" },
                         { href: "/app/company", label: "Business", icon: "company" },

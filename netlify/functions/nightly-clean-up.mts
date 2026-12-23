@@ -21,7 +21,12 @@ export default async function nightlyCleanUp() {
   const admin = createClient<Database>(url, key, { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } });
   const { data: deleted, error } = await admin.rpc("run_retention");
   const { files, logins, problems } = await cleanUp(admin);
-  console.log("nightly clean-up:", JSON.stringify({ deleted, files, logins }));
+  // Once a month, an alert on the site for each operator with monthly updates to send. No email.
+  const { data: reminded, error: reminderError } = await admin.rpc("remind_monthly_updates");
+  if (reminderError) problems.push(`monthly reminders: ${reminderError.message}`);
+  console.log("nightly clean-up:", JSON.stringify({ deleted, files, logins, reminded }));
+  // Staff see when it last worked on /admin/problems.
+  await admin.rpc("record_job_run", { p_job: "nightly clean-up", p_worked: !error && !problems.length });
   // Shown as a failed run in Netlify. Everything left over is tried again tomorrow.
   if (error || problems.length) throw new Error(`nightly clean-up had problems: ${[error?.message, ...problems].filter(Boolean).join("; ")}`);
 }

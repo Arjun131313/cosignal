@@ -103,8 +103,8 @@ test("the demo works without an account and follows the two-key rule", async ({ 
   await expect(page.getByRole("heading", { level: 1, name: "Try a loan record, no account needed" })).toBeVisible();
   const step3 = page.getByTestId("demo-milestone-3");
   await expect(step3.locator("[data-status]")).toHaveAttribute("data-status", "one_party");
-  // Acting as the lender, confirm step 3: now both keys are turned.
-  await step3.getByRole("button", { name: /^Confirm: Funds transferred independently, as the lender$/ }).click();
+  // Acting as the investor, confirm step 3: now both keys are turned.
+  await step3.getByRole("button", { name: /^Confirm: Funds transferred independently, as the investor$/ }).click();
   await expect(step3.locator("[data-status]")).toHaveAttribute("data-status", "both");
   await expect(page.getByText("3 of 6 confirmed by both")).toBeVisible();
   // Switch sides and dispute it: a dispute overrides.
@@ -190,7 +190,7 @@ test("a shared link carries a preview picture", async ({ page, request }) => {
 
 test("the sample profile separates confirmed from self-reported and shows its gaps", async ({ page }) => {
   await page.goto("/sample-profile");
-  await expect(page.getByText("Sample profile: fictional business, planned feature")).toBeVisible();
+  await expect(page.getByText("Sample profile: fictional business")).toBeVisible();
   await expect(page.getByRole("columnheader", { name: "Confirmed by both" }).first()).toBeVisible();
   await expect(page.getByRole("heading", { name: "What this record does not show" })).toBeVisible();
   await expect(page.getByText("3 of 22 loans were entered by the operator only")).toBeVisible();
@@ -316,7 +316,7 @@ test("the HMO downside models refinance proceeds against principal", async ({ pa
   await expect(page.locator("body")).not.toContainText("above all borrowing");
 });
 
-const ALL_PUBLIC = ["/", "/marketplace", "/marketplace?view=map", "/marketplace/operators/fernhollow", "/marketplace/developments/sneinton-seven-bed-hmo", "/for-lenders", "/for-operators", "/pricing", "/demo", "/demo/investor", "/demo/operator", "/sample-profile", "/about", "/trust", "/support", "/account-closed", "/contact", "/sign-up", "/invitation", "/demo/join", "/demo/list", "/marketplace/investors", "/demo/introductions", "/demo/admin"];
+const ALL_PUBLIC = ["/", "/marketplace", "/marketplace?view=map", "/marketplace/operators/fernhollow", "/marketplace/developments/sneinton-seven-bed-hmo", "/for-lenders", "/for-operators", "/pricing", "/demo", "/demo/investor", "/demo/operator", "/sample-profile", "/about", "/trust", "/support", "/account-closed", "/contact", "/sign-up", "/request-invitation", "/invitation", "/invitation/past-loans", "/demo/join", "/demo/list", "/marketplace/investors", "/demo/introductions", "/demo/admin"];
 
 test("no public page scrolls sideways", async ({ page }) => {
   for (const path of ALL_PUBLIC) {
@@ -344,8 +344,10 @@ test("development cards show security, smallest share and exit", async ({ page }
   for (const t of ["Security offered", "Smallest loan", "Exit", "Capital at risk"]) await expect(card).toContainText(t);
 });
 
-test("the homepage separates the operator checks we have built from the planned ones", async ({ page }) => {
+test("the Trust Centre separates the operator checks we have built from the planned ones", async ({ page }) => {
   await page.goto("/");
+  await page.getByRole("link", { name: "what we check, and what each check doesn\u2019t tell you" }).click();
+  await expect(page).toHaveURL(/\/trust#checks$/);
   const list = (title: string) => page.locator("#checks div", { has: page.getByRole("heading", { name: title, exact: true }) }).last();
   const built = list("Operators, from Companies House");
   await expect(built).toContainText("Insolvency history");
@@ -355,4 +357,25 @@ test("the homepage separates the operator checks we have built from the planned 
     await expect(list("Operators, planned").getByText(planned, { exact: true })).toBeVisible();
   }
   await expect(list("Operators, planned")).toContainText("We do not do these checks today");
+});
+
+test("the homepage stays short on a phone and links to the common questions", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  expect(await page.evaluate(() => document.body.scrollHeight)).toBeLessThan(8500);
+  await page.getByRole("link", { name: "common questions" }).click();
+  await expect(page).toHaveURL(/\/trust#questions$/);
+  await page.getByText("What stops an operator making up a track record?").click();
+  await expect(page.getByText("reviews come only from the other side of a loan")).toBeVisible();
+});
+
+test("the draft privacy notice and terms cannot be seen or found by visitors", async ({ page }) => {
+  for (const path of ["/privacy", "/terms"]) {
+    await page.goto(path);
+    await expect(page.getByRole("heading", { name: "Page not found" })).toBeVisible();
+  }
+  await page.goto("/");
+  await expect(page.locator('a[href="/privacy"], a[href="/terms"]')).toHaveCount(0);
+  await page.goto("/admin/legal/privacy");
+  await expect(page).toHaveURL(/\/sign-in/);
 });

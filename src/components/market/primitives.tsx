@@ -1,6 +1,7 @@
 import { BadgeCheck, CircleDashed, Handshake, Star } from "lucide-react";
 import type { Evidence, Operator } from "@/lib/marketplace";
 import { cx } from "../ui";
+import { EagerPhoto } from "./eager-photo";
 
 /** A self-hosted photo. Uses the small crop on cards and the large file where it fills the screen. */
 export function Photo({
@@ -19,20 +20,18 @@ export function Photo({
   sizes?: string;
 }) {
   const src = size === "sm" ? `/photos/${stem}-sm.webp` : `/photos/${stem}.webp`;
-  return (
-    // Plain <img>: the files are already resized WebP, so no image service (and no extra cost) is needed.
-    // eslint-disable-next-line @next/next/no-img-element
-    <img
-      src={src}
-      srcSet={size === "lg" ? `/photos/${stem}-sm.webp 720w, /photos/${stem}.webp 1400w` : undefined}
-      sizes={size === "lg" ? (sizes ?? "(min-width: 1024px) 60vw, 100vw") : undefined}
-      alt={alt}
-      loading={priority ? "eager" : "lazy"}
-      fetchPriority={priority ? "high" : undefined}
-      decoding="async"
-      className={cx("h-full w-full object-cover", className)}
-    />
-  );
+  const img = {
+    src,
+    srcSet: size === "lg" ? `/photos/${stem}-sm.webp 720w, /photos/${stem}.webp 1400w` : undefined,
+    sizes: size === "lg" ? (sizes ?? "(min-width: 1024px) 60vw, 100vw") : undefined,
+    alt,
+    decoding: "async" as const,
+    className: cx("h-full w-full object-cover", className),
+  };
+  if (priority) return <EagerPhoto {...img} />;
+  // Plain <img>: the files are already resized WebP, so no image service (and no extra cost) is needed.
+  // eslint-disable-next-line @next/next/no-img-element
+  return <img {...img} alt={alt} loading="lazy" />;
 }
 
 /** A person's photo, or the company's mark when there is none. */

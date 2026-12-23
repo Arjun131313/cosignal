@@ -21,7 +21,7 @@ async function Content() {
       <Card>
         <SectionTitle>Download a copy</SectionTitle>
         <p className="text-sm text-ink-700">
-          Your profile, loan records, messages, past projects, listings, introductions and the log of your actions. The file has private details about you and the people you deal with, so keep it somewhere private.
+          Your profile, loan records, past loans, properties, budget figures, messages, past projects, listings, introductions and the log of your actions. The file has private details about you and the people you deal with, so keep it somewhere private.
         </p>
         <div className="mt-4 flex flex-wrap gap-2">
           <a href={`${DATA_PATH}/download`} download className={buttonClass("secondary")}>
@@ -53,10 +53,13 @@ async function Content() {
               <p className="mb-1.5 font-semibold text-ink-900">Deleted</p>
               <Bullets
                 items={[
-                  "Your name, country, town, bio, email address, password, two-step sign-in and backup codes.",
+                  "Your name, any earlier names we kept for your loans, country, town, bio, email address, password, two-step sign-in and backup codes.",
                   "Questions you sent our staff, and the answers.",
                   "Your company link, business details, check results, preferences, answers about yourself as an investor, notifications, track record links and any loan invitation still waiting for you.",
+                  "Your private list of payments received and your notes of who you lent to.",
                   "Your past projects and their photos.",
+                  "The names and towns of your properties, and the lists of loans on them.",
+                  "Past loans you added for a lender who has not answered any of them, and your private notes of who each lender is.",
                   "Messages you sent us through the contact form, answered or not.",
                   ...(s.unaccepted_records ? [`${count(s.unaccepted_records, "loan record")} nobody else joined.`] : []),
                   ...(s.listings ? [`Your ${count(s.listings, "listing")} and ${count(s.files, "file")}. If someone has an introduction about a listing, its title, town, property details, figures and history are kept for them, without your name.`] : []),
@@ -68,14 +71,16 @@ async function Content() {
               <Bullets
                 items={[
                   s.loan_records
-                    ? `${count(s.loan_records, "loan record")} you share with someone else, with the terms, milestones, delays, disputes, updates, reviews and messages. It is their record too. It shows “Former member” in place of your name, though anything typed into a note or message stays as written.`
+                    ? `${count(s.loan_records, "loan record")} you share with someone else, with the terms, milestones, delays, disputes, updates, monthly updates, repayment plans, requests for more time, what secures them, reviews and messages. It is their record too. It shows “Former member” in place of your name, though anything typed into a note or message stays as written.`
                     : "Loan records you share with someone else. You have none.",
+                  "Past loans you added or were asked about, if the lender answered at least one: that whole group, with every answer. Your name is not shown, but loan names stay as typed.",
+                  "Budget figures and photos you sent with a loan update, on the loans they were sent to, and our record of which loans were sent the same update. Lenders are not shown that record.",
                   ...(s.introductions ? [`Messages in your ${count(s.introductions, "introduction")}, for the other person. Open introductions end.`] : []),
                   `The log of actions on your account, so ${BRAND} can answer questions about what happened. It does not show your name, but it keeps the number of any company you checked and any reason staff typed.`,
                   "Reports you made or that were made about you, including words quoted in them, and our staff's notes on reports and loan checks. Your name is taken off the reports you made, but anything typed stays as written.",
                   "Any complaint you made and our answer, with your name taken off. Anything typed stays as written.",
                   "The security log of the service that runs our sign-in, which can include your name and email address.",
-                  ...(s.loan_records && ctx.roles.includes("operator") ? ["The number of any company you linked, so another account cannot link it without a staff check."] : []),
+                  ...(s.loan_records && ctx.roles.includes("operator") ? ["The name and number of any company you linked, and whether it had insolvency history, so another account cannot link it without a staff check.", "Changes we noticed on your company's Companies House record, for the people who lent to you. They hold the company number but no names."] : []),
                 ]}
               />
             </div>

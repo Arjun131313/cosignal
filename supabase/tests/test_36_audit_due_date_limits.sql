@@ -12,16 +12,16 @@ select public.log_event('profile.updated', 'user:x', 'ok');
 select set_config('t.code', (select invite_code from public.create_deal('Loan D', 'operator', 50000, 8, 6, (current_date - interval '8 months')::date)), true);
 set local request.jwt.claim.sub = '00000000-0000-0000-0000-0000000000a1';
 select set_config('t.deal', public.accept_deal_invite(current_setting('t.code'), 50000, 8, 6, (current_date - interval '8 months')::date)::text, true);
+select tests.confirm_funds(current_setting('t.deal')::uuid);
 set local request.jwt.claim.sub = '00000000-0000-0000-0000-0000000000c3';
 select tests.ok((select outcome = 'overdue' and basis = 'both' from public.my_track_record()), 'overdue to start with');
--- The operator alone records a longer term: still overdue, and no longer confirmed by both.
-select public.record_deal_terms(current_setting('t.deal')::uuid, 50000, 8, 24, (current_date - interval '8 months')::date);
-select tests.ok((select outcome = 'overdue' and basis = 'self_reported' from public.my_track_record()), 'one side cannot hide an overdue loan');
--- The investor records the same extension: agreed, so the new date counts.
+-- Once the date has passed, neither side can move it by correcting the terms. Other corrections still work.
+select tests.throws(format('select public.record_deal_terms(%L, 50000, 8, 24, (current_date - interval ''8 months'')::date)', current_setting('t.deal')), 'the operator cannot move a date that has passed', '22023');
 set local request.jwt.claim.sub = '00000000-0000-0000-0000-0000000000a1';
-select public.record_deal_terms(current_setting('t.deal')::uuid, 50000, 8, 24, (current_date - interval '8 months')::date);
+select tests.throws(format('select public.record_deal_terms(%L, 50000, 8, 24, (current_date - interval ''8 months'')::date)', current_setting('t.deal')), 'nor can the lender', '22023');
+select public.record_deal_terms(current_setting('t.deal')::uuid, 50000, 9, 6, (current_date - interval '8 months')::date);
 set local request.jwt.claim.sub = '00000000-0000-0000-0000-0000000000c3';
-select tests.ok((select outcome = 'outstanding' and basis = 'both' from public.my_track_record()), 'an extension both sides record counts');
+select tests.ok((select outcome = 'overdue' from public.my_track_record()), 'still overdue');
 
 -- Messages: 100 an hour.
 insert into public.deal_messages (deal_id, sender_id, body)

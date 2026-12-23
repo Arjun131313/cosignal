@@ -3,9 +3,13 @@ import Link from "next/link";
 import { isSupabaseConfigured } from "@/lib/env";
 import { SetupNotice } from "@/components/setup-notice";
 import { BETA_NOTE, PROPOSITION } from "@/lib/proposition";
+import { RequestInvitationLink } from "@/components/request-invitation-link";
 import { SignUpForm } from "../forms";
 
-export const metadata: Metadata = { title: "Create an account" };
+export const metadata: Metadata = {
+  title: "Create an account",
+  description: "Create an account with the invitation code you were given, as a private investor, a property operator or a builder.",
+};
 
 export default function SignUpPage() {
   return (
@@ -19,6 +23,7 @@ export default function SignUpPage() {
       <div className="rounded-[var(--radius-card)] border border-line bg-white p-5">
         <SignUpForm />
       </div>
+      <RequestInvitationLink />
       <section aria-labelledby="need-title" className="text-sm text-ink-700">
         <h2 id="need-title" className="font-semibold text-ink-900">
           What we ask for after you sign up

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { FlaskConical } from "lucide-react";
 import { BRAND } from "@/lib/brand";
 import { FOOTER_NAV } from "@/lib/site-nav";
-import { Logo, buttonClass } from "./ui";
+import { Logo, buttonClass, cx } from "./ui";
 import { PublicNav } from "./public-nav";
 import { MobileMenu } from "./mobile-menu";
 import { QuickSearch } from "./quick-search";
@@ -102,7 +102,7 @@ export function Disclaimer() {
 export function SiteFooter() {
   return (
     <footer className="mt-auto border-t border-line bg-paper text-ink-600">
-      <div className="wrap grid gap-10 py-14 lg:grid-cols-[1.2fr_2fr]">
+      <div className="wrap grid gap-8 py-10 sm:gap-10 sm:py-14 lg:grid-cols-[1.2fr_2fr]">
         <div>
           <Link href="/" className="inline-flex items-center gap-2 text-ink-900">
             <Logo />
@@ -115,9 +115,9 @@ export function SiteFooter() {
         </div>
         <nav aria-label="Footer" className="grid grid-cols-2 gap-8 text-sm sm:grid-cols-3">
           {FOOTER_NAV.map((g) => (
-            <div key={g.title}>
+            <div key={g.title} className="max-sm:last:col-span-2">
               <p className="mb-3 font-semibold text-ink-900">{g.title}</p>
-              <ul className="space-y-2.5">
+              <ul className={cx("gap-x-8 space-y-2.5", g.title === "Company" && "max-sm:grid max-sm:grid-cols-2 max-sm:gap-y-2.5 max-sm:space-y-0")}>
                 {g.links.map((l) => (
                   <li key={l.href}>
                     <Link href={l.href} className="transition-colors hover:text-ink-900">

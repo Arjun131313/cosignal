@@ -2,7 +2,10 @@ import type { Metadata } from "next";
 import { PublicHero, PublicPage } from "@/components/site-chrome";
 import { ListingForm } from "@/components/market/listing-form";
 
-export const metadata: Metadata = { title: "List a development (demonstration)" };
+export const metadata: Metadata = {
+  title: "List a development (demonstration)",
+  description: "Try writing a listing for a fictional development. Nothing is published or sent.",
+};
 
 export default function ListDevelopmentPage() {
   return (

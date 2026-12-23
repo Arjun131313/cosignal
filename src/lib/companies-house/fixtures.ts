@@ -95,6 +95,45 @@ export const FIXTURE_COMPANIES: Record<string, ChBundle> = {
     insolvency: null,
     charges: null,
   },
+  ZZ000005: {
+    profile: {
+      company_name: "FICTIONAL ORCHARD LETTINGS LTD",
+      company_number: "ZZ000005",
+      company_status: "active",
+      date_of_creation: "2018-05-14",
+      registered_office_address: { address_line_1: "5 Invented Row", locality: "Pretendham", postal_code: "ZZ5 5ZZ", country: "England" },
+      sic_codes: ["68209"],
+      has_insolvency_history: false,
+      has_charges: false,
+      accounts: { overdue: false, last_accounts: { made_up_to: "2026-05-31" }, next_accounts: { overdue: false, due_on: "2028-02-29" } },
+    },
+    officers: { active_count: 1, items: [{ name: "PROOF, Pat", officer_role: "director", appointed_on: "2018-05-14" }] },
+    insolvency: null,
+    charges: null,
+  },
+  ZZ000006: {
+    profile: {
+      company_name: "MAKE BELIEVE CONVERSIONS LTD",
+      company_number: "ZZ000006",
+      company_status: "active",
+      date_of_creation: "2018-05-14",
+      registered_office_address: { address_line_1: "6 Invented Row", locality: "Pretendham", postal_code: "ZZ6 6ZZ", country: "England" },
+      sic_codes: ["41100"],
+      has_insolvency_history: false,
+      has_charges: true,
+      accounts: { overdue: false, last_accounts: { made_up_to: "2026-05-31" }, next_accounts: { overdue: false, due_on: "2028-02-29" } },
+    },
+    officers: { active_count: 1, items: [{ name: "EXAMPLE, Frankie", officer_role: "director", appointed_on: "2018-05-14" }] },
+    insolvency: null,
+    charges: {
+      total_count: 2,
+      satisfied_count: 0,
+      items: [
+        { charge_code: "ZZ0000060002", charge_number: 2, status: "outstanding", created_on: "2026-06-12", delivered_on: "2026-06-19", persons_entitled: [{ name: "Una Made-Up Lender" }] },
+        { charge_code: "ZZ0000060001", charge_number: 1, status: "outstanding", created_on: "2020-01-15", delivered_on: "2020-01-22", persons_entitled: [{ name: "Entirely Fictional Lending Ltd" }] },
+      ],
+    },
+  },
 };
 
 export function getFixtureBundle(companyNumber: string): ChBundle | null {

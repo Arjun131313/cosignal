@@ -95,7 +95,7 @@ test("the operator posts an update and corrects it; the investor reads and repor
   await card.getByRole("button", { name: "Remove it" }).click();
   await expect(stan.getByText("Saved.")).toBeVisible();
   await ines.goto(deal);
-  await expect(ines.getByText("Our staff removed the wording after a report.")).toBeVisible();
+  await expect(ines.getByText("Our staff removed this wording.")).toBeVisible();
   await expect(ines.getByText("40% complete")).toBeVisible();
 });
 

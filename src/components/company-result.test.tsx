@@ -6,7 +6,7 @@ import { CompanyResult } from "./company-result";
 
 function rows(num: string, ownerName: string) {
   const m = mapCompaniesHouse(getFixtureBundle(num)!, { ownerId: "u1", ownerName, source: "fixture", checkedAt: "2027-03-03T10:00:00.000Z" });
-  return { company: { id: "c1", ...m.company }, officers: m.officers.map((o, i) => ({ id: `o${i}`, company_id: "c1", ...o })) };
+  return { company: { id: "c1", charges_read_at: null, watch_tried_at: null, proven_at: null, ...m.company }, officers: m.officers.map((o, i) => ({ id: `o${i}`, company_id: "c1", ...o })) };
 }
 
 describe("CompanyResult", () => {

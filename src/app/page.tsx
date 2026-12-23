@@ -1,6 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, Check, Plus } from "lucide-react";
-import { BRAND } from "@/lib/brand";
+import { ArrowRight, Check } from "lucide-react";
 import { isSupabaseConfigured } from "@/lib/env";
 import { FOUNDING_PLACES, PLANS } from "@/lib/pricing";
 import { PROPOSITION } from "@/lib/proposition";
@@ -13,57 +12,19 @@ import { MarketplaceTeaser } from "@/components/market/home-teaser";
 import { RecordWindow } from "@/components/market/record-window";
 import { TwoKeys } from "@/components/two-keys";
 import { buttonClass, cx } from "@/components/ui";
+import { RequestInvitationLink } from "@/components/request-invitation-link";
 import { DiscoveryWaitlistForm } from "./discover/forms";
 
 /** Clean records and difficult ones, side by side. Phones show the three in PHONE_OPERATORS, still a mix of both. */
 const FEATURED_OPERATORS = ["fernhollow", "larchmere", "ashgrove-vale", "harbourline", "brackenwold"];
 const PHONE_OPERATORS = ["fernhollow", "harbourline", "brackenwold"];
 
-/** Built in the signed-in product. It runs on made-up companies until the site is connected to live Companies House data. */
-const OPERATOR_CHECKS = ["Company status", "Current officers", "Insolvency history", "Whether any charges are registered"];
-/** Not built. Shown only under a "planned" heading. */
-const PLANNED_OPERATOR_CHECKS = ["Identity", "Other directorships", "Project evidence", "Repayment evidence", "References", "Charges compared with recorded loans"];
-const INVESTOR_CHECKS = ["Identity", "Email and phone", "Country of residence", "Declared capital", "Proof of funds", "Preferences", "Investor category (self-declared)"];
-
-const PROTECTIONS = [
-  "Two-step sign-in for operators and staff",
-  "Members see only their own records, enforced in the database",
-  "An audit log of every significant action that cannot be edited",
-  "Reviews only from the other side of a confirmed loan",
-  "We never hold or move money",
-];
+const TEXT_LINK = "font-medium text-ink-900 underline decoration-ink-300 underline-offset-4 hover:decoration-ink-900";
 
 const TIERS = [
   { op: true, inv: false, dot: "bg-ink-400", title: "Self-reported", text: "The operator entered it. Nobody else has confirmed it, so it never counts towards a repayment record." },
   { op: true, inv: true, dot: "bg-signal-600", title: "Confirmed by both sides", text: "The operator and the investor each confirmed it on their own account. If they disagree, it shows as disputed." },
-  { op: true, inv: true, dot: "bg-sky-600", title: "Independently verified", text: "Checked against a separate source, and we say which one and when. Today only company details are checked this way. Checking loans against documents is planned." },
-];
-
-const FAQ = [
-  {
-    q: "Is this live?",
-    a: "Not yet. The marketplace runs in demonstration mode with fictional operators, developments and figures. Introductions and investment are switched off for real users until specialist regulatory advice says how they can be offered lawfully.",
-  },
-  {
-    q: `Does ${BRAND} lend, hold money or set rates?`,
-    a: "No. We never hold or move money, set or show interest rates, or sign agreements. Investors and operators agree terms privately with their own advisers.",
-  },
-  {
-    q: "What stops an operator making up a track record?",
-    a: "Figures are split by how we know them. Loans count as confirmed only when the investor confirms them on their own account. Loans where the two sides may be connected go to a staff review, and reviews come only from the other side of a loan both confirmed as repaid. Comparing registered charges with recorded loans is planned.",
-  },
-  {
-    q: "Can operators see my financial documents?",
-    a: "No. Before any live introduction, proof of funds and identity documents would go to a specialist provider; today those checks are simulated. Operators see only that a check passed, never the documents, balances or account details.",
-  },
-  {
-    q: "Who can invest?",
-    a: "Before anything goes live we will take legal advice on who can be shown opportunities, which is likely to involve eligibility checks such as high net worth or sophisticated investor status. Lending to property projects can lose some or all of your money.",
-  },
-  {
-    q: "How much does it cost?",
-    a: `Free for capital investors. Operators pay a flat monthly fee from £40 for the first ${FOUNDING_PLACES}. No commission and no completion fees.`,
-  },
+  { op: true, inv: true, dot: "bg-sky-600", title: "Independently verified", text: "Checked against a separate source, and we say which one and when. The only check built so far reads company details, and it has been tested with made-up companies. Checking loans against documents is planned." },
 ];
 
 export default function Home() {
@@ -75,9 +36,9 @@ export default function Home() {
     <PublicPage>
       {/* Hero: the promise, then the product itself over a British street. */}
       <section className="relative overflow-hidden">
-        <div className="wrap grid gap-x-16 pb-12 pt-12 sm:pt-16 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)] lg:pb-14 lg:pt-20">
+        <div className="wrap grid gap-x-16 pb-8 pt-9 sm:pb-12 sm:pt-16 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)] lg:pb-14 lg:pt-20">
           <h1 className="font-display text-[2.6rem] leading-[1] text-ink-900 sm:text-[3.6rem] lg:row-span-2 lg:text-[4.4rem]">{PROPOSITION.headline}</h1>
-          <p className="mt-6 max-w-xl text-lg leading-relaxed text-ink-600 lg:mt-0 lg:self-end">{PROPOSITION.lede}</p>
+          <p className="mt-5 max-w-xl text-lg leading-relaxed text-ink-600 sm:mt-6 lg:mt-0 lg:self-end">{PROPOSITION.lede}</p>
           <div className="mt-7 flex flex-wrap gap-3">
             <Link href="/marketplace" className={buttonClass("primary", "lg")}>
               Explore the marketplace
@@ -97,7 +58,7 @@ export default function Home() {
           <div className="absolute inset-x-0 bottom-0 top-16 [mask-image:linear-gradient(to_bottom,transparent,black_45%)]" aria-hidden="true">
             <Photo stem="hero-roofs" alt="" size="lg" priority sizes="100vw" className="object-[50%_70%]" />
           </div>
-          <div className="wrap relative pb-14 sm:pb-20 lg:pb-28">
+          <div className="wrap relative pb-8 sm:pb-20 lg:pb-28">
             <RecordWindow />
           </div>
         </div>
@@ -111,7 +72,7 @@ export default function Home() {
 
       {/* The demonstration in numbers, each with how it is counted. */}
       <section aria-label="The demonstration in numbers" className="border-b border-line">
-        <dl className="wrap grid grid-cols-2 gap-x-8 gap-y-8 py-10 sm:py-12 lg:grid-cols-[1fr_1fr_1.4fr_1.6fr]">
+        <dl className="wrap grid grid-cols-2 gap-x-8 gap-y-6 py-8 sm:gap-y-8 sm:py-12 lg:grid-cols-[1fr_1fr_1.4fr_1.6fr]">
           <Stat label="Operators" value={String(OPERATORS.length)} note="Every one fictional" />
           <Stat label="Developments" value={String(DEVELOPMENTS.length)} note="Every one fictional" />
           <Stat label="Repaid, confirmed by both" value={compactPounds(repaidBoth)} note="The operator and the investor each confirmed it" />
@@ -119,12 +80,12 @@ export default function Home() {
         </dl>
       </section>
 
-      <section aria-labelledby="h-try" className="wrap py-12 sm:py-16 lg:py-28">
+      <section aria-labelledby="h-try" className="wrap py-10 sm:py-16 lg:py-28">
         <SectionHead id="h-try" title="Browse the marketplace" sub="Each listing shows the costs, the funding sought, loan to value, what happens if values fall, and the risks. Never a rate." />
         <MarketplaceTeaser />
       </section>
 
-      <section aria-labelledby="h-ops" className="border-y border-line bg-paper py-12 sm:py-16 lg:py-28">
+      <section aria-labelledby="h-ops" className="border-y border-line bg-paper py-10 sm:py-16 lg:py-28">
         <div className="wrap">
           <SectionHead
             id="h-ops"
@@ -136,16 +97,16 @@ export default function Home() {
         </div>
       </section>
 
-      <section id="how" aria-labelledby="h-how" className="wrap py-12 sm:py-16 lg:py-28">
+      <section id="how" aria-labelledby="h-how" className="wrap py-10 sm:py-16 lg:py-28">
         <SectionHead id="h-how" title="How it works" sub="From a first look to the final repayment, on one record." />
-        <JourneySteps />
+        <JourneySteps briefOnPhones />
       </section>
 
-      <section aria-labelledby="h-paths" className="wrap pb-12 sm:pb-16 lg:pb-28">
+      <section aria-labelledby="h-paths" className="wrap pb-10 sm:pb-16 lg:pb-28">
         <h2 id="h-paths" className="sr-only">
           Two ways in
         </h2>
-        <div className="grid gap-6 md:grid-cols-2">
+        <div className="grid gap-4 sm:gap-6 md:grid-cols-2">
           <Pathway
             photo="living-window"
             who="For capital investors"
@@ -165,14 +126,14 @@ export default function Home() {
         </div>
       </section>
 
-      <section id="checks" aria-labelledby="h-checks" className="border-y border-line bg-paper py-12 sm:py-16 lg:py-28">
+      <section id="checks" aria-labelledby="h-checks" className="border-y border-line bg-paper py-10 sm:py-16 lg:py-28">
         <div className="wrap">
           <SectionHead id="h-checks" title="Every figure says how we know it" sub="Three kinds of figure, shown beside every number and never blended into one total." />
           <ul className="grid gap-px overflow-hidden rounded-[var(--radius-card)] border border-line bg-line lg:grid-cols-3">
             {TIERS.map((t) => (
-              <li key={t.title} className="bg-white p-6 sm:p-8">
-                {t.inv ? <TwoKeys op inv size="lg" verified={t.dot === "bg-sky-600"} /> : <SelfKey />}
-                <h3 className="mt-6 flex items-center gap-2 text-lg font-semibold text-ink-900">
+              <li key={t.title} className="bg-white p-5 sm:p-8">
+                <div className="mb-6 max-sm:hidden">{t.inv ? <TwoKeys op inv size="lg" verified={t.dot === "bg-sky-600"} /> : <SelfKey />}</div>
+                <h3 className="flex items-center gap-2 text-lg font-semibold text-ink-900">
                   <span className={cx("h-2.5 w-2.5 rounded-full", t.dot)} aria-hidden="true" />
                   {t.title}
                 </h3>
@@ -180,25 +141,27 @@ export default function Home() {
               </li>
             ))}
           </ul>
-
-          <h3 className="font-display mt-16 max-w-2xl text-2xl text-ink-900">What we check, and what each check doesn&rsquo;t tell you</h3>
-          <p className="mt-2 max-w-2xl text-ink-600">No check is a credit check, a guarantee or an audit. Nobody can pay for a better result.</p>
-          <div className="mt-8 grid gap-x-12 gap-y-10 sm:grid-cols-2">
-            <CheckList title="Operators, from Companies House" items={OPERATOR_CHECKS} note="Tested with made-up companies so far, not yet connected to live Companies House data. It does not confirm who someone is or how good their projects are." />
-            <CheckList title="Operators, planned" items={PLANNED_OPERATOR_CHECKS} planned note="Simulated in the demonstration. We do not do these checks today." />
-            <CheckList title="Investors, before any introduction" items={INVESTOR_CHECKS} planned note="Planned, and simulated today. A specialist provider would hold the documents. Operators only ever see that a check passed." />
-            <CheckList title="The record itself" items={PROTECTIONS} wide />
-          </div>
+          <p className="mt-6 text-ink-600">
+            Read{" "}
+            <Link href="/trust#checks" className={TEXT_LINK}>
+              what we check, and what each check doesn&rsquo;t tell you
+            </Link>
+            , or the{" "}
+            <Link href="/trust#questions" className={TEXT_LINK}>
+              common questions
+            </Link>
+            .
+          </p>
         </div>
       </section>
 
-      <section aria-labelledby="h-price" className="wrap py-12 sm:py-16 lg:py-28">
+      <section aria-labelledby="h-price" className="wrap py-10 sm:py-16 lg:py-28">
         <SectionHead id="h-price" title="Free for investors. A flat fee for operators." sub="No commission. No completion fees. No paying for a better score." link={{ href: "/pricing", label: "Full pricing" }} />
-        <ul className="grid gap-px overflow-hidden rounded-[var(--radius-card)] border border-line bg-line sm:grid-cols-2">
+        <ul className="grid gap-px overflow-hidden rounded-[var(--radius-card)] border border-line bg-line grid-cols-2">
           {PLANS.filter((p) => p.available === "now").map((p) => (
-            <li key={p.id} className={cx("p-6", p.id === "founding" ? "bg-ink-900 text-white" : "bg-white")}>
+            <li key={p.id} className={cx("p-4 sm:p-6", p.id === "founding" ? "bg-ink-900 text-white" : "bg-white")}>
               <p className="text-sm font-medium">{p.name}</p>
-              <p className="num font-display mt-6 text-[2rem] leading-none">
+              <p className="num font-display mt-3 text-[2rem] sm:mt-6 leading-none">
                 {p.monthlyPounds === 0 ? "Free" : `£${p.monthlyPounds}`}
                 {p.monthlyPounds > 0 && <span className={cx("text-sm font-normal tracking-normal", p.id === "founding" ? "text-white/75" : "text-ink-600")}> a month</span>}
               </p>
@@ -208,45 +171,17 @@ export default function Home() {
         </ul>
       </section>
 
-      <section aria-labelledby="h-faq" className="border-t border-line py-12 sm:py-16 lg:py-28">
-        <div className="wrap grid gap-x-16 gap-y-8 lg:grid-cols-[1fr_2fr]">
-          <div className="self-start">
-            <h2 id="h-faq" className="font-display text-[2rem] leading-[1.08] text-ink-900 sm:text-[2.6rem]">
-              Questions
-            </h2>
-            <p className="mt-3 text-ink-600">
-              More answers are in the{" "}
-              <Link href="/trust" className="font-medium text-ink-900 underline decoration-ink-300 underline-offset-4 hover:decoration-ink-900">
-                Trust Centre
-              </Link>
-              .
-            </p>
-          </div>
-          <div className="divide-y divide-line border-y border-line">
-            {FAQ.map((f) => (
-              <details key={f.q} className="group">
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-5 text-lg font-medium text-ink-900 [&::-webkit-details-marker]:hidden">
-                  {f.q}
-                  <Plus size={20} aria-hidden="true" className="shrink-0 text-ink-500 transition-transform duration-200 group-open:rotate-45" />
-                </summary>
-                <p className="max-w-2xl pb-6 leading-relaxed text-ink-600">{f.a}</p>
-              </details>
-            ))}
-          </div>
-        </div>
-      </section>
-
       <section id="regulation" aria-labelledby="h-reg" className="relative overflow-hidden bg-night text-white">
         <div className="absolute inset-0" aria-hidden="true">
           <Photo stem="dusk-valley" size="lg" sizes="100vw" alt="" className="opacity-70" />
           <div className="absolute inset-0 bg-gradient-to-t from-night via-night/75 to-night/25" />
         </div>
-        <div className="wrap relative grid gap-12 py-20 lg:grid-cols-[1.4fr_1fr] lg:items-end lg:py-28">
+        <div className="wrap relative grid gap-8 py-12 sm:gap-12 sm:py-20 lg:grid-cols-[1.4fr_1fr] lg:items-end lg:py-28">
           <div>
             <h2 id="h-reg" className="font-display text-[2.1rem] leading-[1.05] sm:text-[3rem]">
               Built in the open. Introductions are switched off for real users.
             </h2>
-            <p className="mt-6 max-w-xl text-lg leading-relaxed text-white/85">
+            <p className="mt-4 max-w-xl leading-relaxed text-white/85 sm:mt-6 sm:text-lg">
               Introducing investors to property borrowers can be a regulated activity in the UK. Until a specialist solicitor has advised in writing, every
               operator, development and figure in the marketplace is fictional. Loan records, two-key milestones and messages already work for
               loans you have arranged yourselves.
@@ -266,7 +201,7 @@ export default function Home() {
               Loan records and two-key milestones work today. {FOUNDING_PLACES} founding operator places at £40 a month.
             </p>
             <div className="mt-3 border-t border-line pt-3">
-              <DiscoveryWaitlistForm />
+              <RequestInvitationLink closed={<DiscoveryWaitlistForm />} />
             </div>
           </div>
         </div>
@@ -329,8 +264,8 @@ function OperatorTable() {
               </span>
             );
             return (
-              <tr key={slug} className={cx("relative border-b border-line/70 transition-colors last:border-b-0 hover:bg-paper max-md:grid-cols-3 max-md:gap-x-3 max-md:gap-y-3 max-md:p-5", PHONE_OPERATORS.includes(slug) ? "max-md:grid" : "max-md:hidden")}>
-                <th scope="row" className="py-4 pl-6 pr-4 text-left font-normal max-md:col-span-3 max-md:p-0">
+              <tr key={slug} className={cx("relative border-b border-line/70 transition-colors last:border-b-0 hover:bg-paper max-md:grid-cols-4 max-md:gap-x-3 max-md:gap-y-3 max-md:p-4", PHONE_OPERATORS.includes(slug) ? "max-md:grid" : "max-md:hidden")}>
+                <th scope="row" className="py-4 pl-6 pr-4 text-left font-normal max-md:col-span-4 max-md:p-0">
                   <span className="flex items-center gap-3">
                     <Avatar operator={o} size={38} />
                     <span className="min-w-0">
@@ -343,7 +278,7 @@ function OperatorTable() {
                     </span>
                   </span>
                 </th>
-                <td className={cell}>
+                <td className={cx(cell, "max-md:hidden")}>
                   {name("Completed")}
                   {o.completed}
                 </td>
@@ -363,11 +298,11 @@ function OperatorTable() {
                   {name("Open disputes")}
                   {o.disputes.open}
                 </td>
-                <td className={cx(cell, "md:whitespace-nowrap")}>
+                <td className={cx(cell, "max-md:hidden md:whitespace-nowrap")}>
                   {name("Checks")}
                   {level}
                 </td>
-                <td className={cx(cell, "whitespace-nowrap md:pr-6")}>
+                <td className={cx(cell, "whitespace-nowrap max-md:hidden md:pr-6")}>
                   {name("Reviews")}
                   <Stars value={averageRating(o)} count={o.reviews.length} size={12} />
                 </td>
@@ -386,10 +321,10 @@ function Pathway({ photo, who, title, points, href, cta }: { photo: string; who:
       <div className="aspect-[16/8] overflow-hidden bg-paper-2 max-md:hidden">
         <Photo stem={photo} size="lg" sizes="(min-width: 768px) 50vw, 100vw" alt="" />
       </div>
-      <div className="flex flex-1 flex-col p-6 sm:p-8">
+      <div className="flex flex-1 flex-col p-5 sm:p-8">
         <p className="text-sm text-ink-600">{who}</p>
         <h3 className="font-display mt-1.5 text-[1.6rem] leading-[1.12] text-ink-900">{title}</h3>
-        <ul className="mt-5 flex-1 space-y-2.5 text-ink-700">
+        <ul className="mt-5 flex-1 space-y-2.5 text-ink-700 max-sm:hidden">
           {points.map((p) => (
             <li key={p} className="flex gap-2.5">
               <Check size={18} className="mt-0.5 shrink-0 text-ink-500" aria-hidden="true" />
@@ -397,32 +332,11 @@ function Pathway({ photo, who, title, points, href, cta }: { photo: string; who:
             </li>
           ))}
         </ul>
-        <Link href={href} className="mt-7 inline-flex items-center gap-1.5 self-start font-semibold text-ink-900 after:absolute after:inset-0">
+        <Link href={href} className="mt-3 inline-flex items-center gap-1.5 self-start sm:mt-7 font-semibold text-ink-900 after:absolute after:inset-0">
           {cta} <ArrowRight size={16} aria-hidden="true" className="transition-transform group-hover:translate-x-0.5" />
         </Link>
       </div>
     </article>
-  );
-}
-
-function CheckList({ title, items, note, wide, planned }: { title: string; items: string[]; note?: string; wide?: boolean; planned?: boolean }) {
-  return (
-    <div className="border-t border-ink-900 pt-5">
-      <h4 className="font-semibold text-ink-900">{title}</h4>
-      <ul className={cx("mt-4 grid gap-x-4 gap-y-2 text-sm text-ink-700", !wide && "grid-cols-2")}>
-        {items.map((i) => (
-          <li key={i} className="flex gap-2">
-            {planned ? (
-              <span className="mt-1 h-3 w-3 shrink-0 rounded-full border border-dashed border-ink-400" aria-hidden="true" />
-            ) : (
-              <Check size={15} className="mt-0.5 shrink-0 text-ink-500" aria-hidden="true" />
-            )}
-            {i}
-          </li>
-        ))}
-      </ul>
-      {note && <p className="mt-4 text-sm leading-relaxed text-ink-600">{note}</p>}
-    </div>
   );
 }
 

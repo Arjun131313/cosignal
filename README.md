@@ -37,10 +37,10 @@ It never touches a hosted project, and the people in it are made up.
 1. Apply the migrations in supabase/.
 2. Set the variables in .env.local (see .env.example).
 3. In Supabase Auth settings: add `<site>/auth/confirm` to the redirect URL allow list and keep TOTP MFA enabled.
-4. Optional: change the "Confirm signup" and "Reset password" email templates to
+4. Required: change the "Confirm signup" and "Reset password" email templates to
    `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email&next=/app/onboarding` (signup) and
    `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=recovery` (reset) so links work in any browser.
-   Without this, the default PKCE links work only in the browser that requested them.
+   Without this, a link opened on another device or in another browser fails, for example an email read on a phone after signing up on a laptop.
 
 See [docs/ROADMAP.md](docs/ROADMAP.md) for what comes next.
 
@@ -86,6 +86,8 @@ See [docs/ROADMAP.md](docs/ROADMAP.md) for what comes next.
 | `/admin/retention` | staff (AAL2) | How long each kind of data is kept and what is past its period (read only) |
 | `/admin/members`, `/admin/members/[id]` | staff (AAL2) | Find a member. Administrators can suspend, lift a suspension and reset two-step sign-in, always with a reason |
 | `/admin/loans`, `/admin/loans/[id]` | staff (AAL2) | Loans with a disputed step, read only and logged, without private messages |
+| `/admin/problems` | staff (AAL2) | Server failures by page and reference, and when the nightly job last worked |
+| `/admin/companies` | staff (AAL2) | Write a letter with a one-time code to a company's registered office, or refuse one. The code is shown once and only its hash is kept |
 | `/admin/help` | staff (AAL2) | Answer questions and complaints |
 | `/admin/listings`, `/admin/reports` | staff (AAL2) | Check listings before publishing; answer reports from members |
 | `/app/deals` | investors, operators | Your loan records and their progress |

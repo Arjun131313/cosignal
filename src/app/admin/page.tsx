@@ -11,6 +11,8 @@ async function Content() {
   // Staff only, and only after two-step sign-in (see memberRedirect).
   const { ctx, supabase } = await requireMember("/admin");
   const { count: waiting } = await supabase.from("contact_messages").select("id", { count: "exact", head: true }).eq("status", "open");
+  const { count: problems } = await supabase.from("site_problems").select("route", { count: "exact", head: true }).gte("last_at", new Date(new Date().getTime() - 86_400_000).toISOString());
+  const { count: asked } = await supabase.from("invitation_requests").select("id", { count: "exact", head: true }).is("invited_at", null);
   return (
     <Card>
       <p className="text-ink-700">Signed in as staff ({ctx.staffRoles.join(", ")}) with two-step sign-in.</p>
@@ -21,11 +23,14 @@ async function Content() {
             ["/admin/help", "Questions and complaints", "What members have asked us, oldest first."],
             ["/admin/loans", "Disputed loans", "Loans where the two sides disagree about a step."],
             ["/admin/members", "Members", "Find a member, suspend an account or help with a lost phone."],
+            ["/admin/companies", "Company letters", "Print and post a code to a company's registered office, so an operator can show they run it."],
             ["/admin/listings", "Listings waiting for checks", "Check wording and completeness before a listing is published."],
             ["/admin/reports", "Reports from members", "Updates, reviews, past projects and messages that a member has reported."],
             ["/admin/messages", `Contact form messages${waiting ? ` (${waiting} to answer)` : ""}`, "Sent through the contact form. Reply by email, then mark them as answered."],
             ["/admin/integrity", "Track record reviews", "Possible connections between the two sides, or unusually fast repayments."],
-            ["/admin/invites", "Invitations to the private beta", "Make an invitation code and see which have been used."],
+            ["/admin/invites", `Invitations to the private beta${asked ? ` (${asked} asking for one)` : ""}`, "Answer requests, make an invitation code and see which have been used."],
+            ["/admin/legal/privacy", "Privacy notice and member terms", "Drafts for the solicitor. Visitors cannot see them yet."],
+            ["/admin/problems", `Site problems${problems ? ` (${problems} in the last day)` : ""}`, "Pages and automatic jobs that failed, with the reference people were shown."],
             ["/admin/retention", "Deleting old data", "How long each kind of data is kept, and what is past its period."],
           ].map(([href, title, text]) => (
             <li key={href}>

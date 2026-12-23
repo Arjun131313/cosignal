@@ -1,13 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { formatDate } from "@/lib/format";
+import { siteUrl } from "@/lib/env";
+import { formatDate, formatDateTime } from "@/lib/format";
 import { inviteStatus } from "@/lib/invites";
 import { ROLE_LABELS } from "@/lib/roles";
 import { requireMember } from "@/lib/session";
 import { Button, Card, Notice, PageHeader, PageSkeleton } from "@/components/ui";
 import { withdrawInviteAction } from "./actions";
 import { InviteForm } from "./form";
+import { RequestAnswer } from "./request";
 
 export const metadata: Metadata = { title: "Invitations" };
 
@@ -18,6 +20,7 @@ async function Content({ searchParams }: { searchParams: PageProps<"/admin/invit
     .from("beta_invites")
     .select("id, label, side, created_at, expires_at, used_at, used_by, revoked_at, invited_by")
     .order("created_at", { ascending: false });
+  const { data: requests, error: requestsError } = await supabase.from("invitation_requests").select("*").order("created_at").limit(200);
   const inviters = [...new Set((data ?? []).flatMap((i) => i.invited_by ?? []))];
   const { data: names } = inviters.length ? await supabase.from("profiles").select("id, full_name").in("id", inviters) : { data: [] };
   const nameOf = new Map((names ?? []).map((n) => [n.id, n.full_name]));
@@ -25,6 +28,20 @@ async function Content({ searchParams }: { searchParams: PageProps<"/admin/invit
   return (
     <div className="grid gap-5">
       {sp.error && <Notice kind="warn">Not withdrawn. The code may already have been used.</Notice>}
+      {requests?.length ? (
+        <section aria-labelledby="h-asked" className="grid gap-3">
+          <h2 id="h-asked" className="font-semibold">
+            Asking for an invitation ({requests.filter((r) => !r.invited_at).length})
+          </h2>
+          <p className="text-sm text-ink-600">Oldest first. Nobody has confirmed these addresses, so the person may not be who they say. Send the code from your work email.</p>
+          {requests.map((r) => (
+            <Card key={r.id}>
+              <RequestAnswer id={r.id} email={r.email} about={r.about} detail={`${ROLE_LABELS[r.side].label}, asked ${formatDateTime(r.created_at)}`} site={siteUrl("")} invited={r.invited_at ? formatDate(r.invited_at) : null} />
+            </Card>
+          ))}
+        </section>
+      ) : null}
+      {requestsError && <Notice kind="warn">Requests for an invitation could not be loaded.</Notice>}
       <Card>
         <InviteForm />
       </Card>
@@ -70,7 +87,7 @@ async function Content({ searchParams }: { searchParams: PageProps<"/admin/invit
 export default function InvitesPage({ searchParams }: PageProps<"/admin/invites">) {
   return (
     <>
-      <PageHeader title="Invitations" sub="Accounts can only be created with a one-time code. An operator's loan invitation also opens an account for that one lender, and those are listed here too." />
+      <PageHeader title="Invitations" sub="Accounts can only be created with a one-time code. An operator's loan invitation also opens an account for that one investor, and those are listed here too." />
       <Suspense fallback={<PageSkeleton />}>
         <Content searchParams={searchParams} />
       </Suspense>

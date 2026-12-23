@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { AlertTriangle, ArrowRight, CalendarClock, Clock, KeyRound, MailOpen, MessageSquare, Search, ShieldAlert } from "lucide-react";
-import type { MilestoneStateRow, RepaymentRow } from "@/lib/database.types";
+import { AlertTriangle, ArrowRight, CalendarClock, Clock, Hourglass, KeyRound, ListChecks, MailOpen, MessageSquare, Search, ShieldAlert } from "lucide-react";
+import type { RepaymentRow } from "@/lib/database.types";
 import { formatDate, formatPounds } from "@/lib/format";
+import { statesByDeal } from "@/lib/milestones";
 import { attentionItems, confirmedShare, previewText, upcomingRepayments, type AttentionKind } from "@/lib/member-dashboard";
 import { daysUntil, summarise } from "@/lib/repayments";
 import { requireMember } from "@/lib/session";
+import { monthLabel } from "@/lib/track-record";
 import { START_PATH } from "@/lib/setup";
 import { loadSetup } from "@/lib/setup-facts";
 import { Kpi, KpiStrip, Panel } from "@/components/market/dashboard";
@@ -22,6 +24,8 @@ const ATTENTION_STYLE: Record<AttentionKind, { icon: typeof Clock; tone: string;
   disputed: { icon: ShieldAlert, tone: "text-rust-700 bg-rust-50", label: "Disputed" },
   confirm: { icon: KeyRound, tone: "text-amber-700 bg-amber-100", label: "Your key needed" },
   delayed: { icon: Clock, tone: "text-amber-700 bg-amber-100", label: "Delay reported" },
+  extension: { icon: Hourglass, tone: "text-amber-700 bg-amber-100", label: "More time asked for" },
+  plan: { icon: ListChecks, tone: "text-ink-700 bg-ink-100", label: "Repayment plan needed" },
   due_soon: { icon: CalendarClock, tone: "text-ink-700 bg-ink-100", label: "Due soon" },
   invite: { icon: MailOpen, tone: "text-ink-700 bg-ink-100", label: "Invite sent" },
 };
@@ -32,19 +36,23 @@ async function Dashboard() {
   const keeps = isOperator || ctx.roles.includes("investor");
   const today = new Date().toISOString().slice(0, 10);
 
-  const [setup, { data: dealRows }, { data: repaymentRows }, { data: codesLeft }] = await Promise.all([
+  const [setup, { data: dealRows }, { data: repaymentRows }, { data: codesLeft }, { data: extensions }, { data: routes }, { data: drafts }] = await Promise.all([
     loadSetup(),
     keeps ? supabase.from("my_deals").select("*").order("created_at", { ascending: false }) : Promise.resolve({ data: [] }),
     keeps ? supabase.rpc("my_repayments") : Promise.resolve({ data: [] as RepaymentRow[] }),
     ctx.currentLevel === "aal2" ? supabase.rpc("two_step_backup_codes_left") : Promise.resolve({ data: null }),
+    supabase.from("loan_extensions").select("*"),
+    supabase.from("repayment_plan_events").select("deal_id").eq("kind", "route"),
+    isOperator && ctx.currentLevel === "aal2" ? supabase.rpc("my_monthly_drafts") : Promise.resolve({ data: null }),
   ]);
+  const unsent = (drafts ?? []).filter((d) => !d.sent_at);
   const deals = dealRows ?? [];
   const repayments = repaymentRows ?? [];
   const active = deals.filter((d) => d.status === "active");
 
   // Milestone statuses for each active loan come from the database, as on the loan pages.
-  const stateResults = await Promise.all(active.map((d) => supabase.rpc("deal_milestone_states", { p_deal_id: d.id })));
-  const states = new Map<string, MilestoneStateRow[]>(active.map((d, i) => [d.id, stateResults[i].data ?? []]));
+  const { data: stateRows } = active.length ? await supabase.rpc("my_milestone_states") : { data: [] };
+  const states = statesByDeal(active, stateRows ?? []);
 
   // Latest messages from the other side. Only the two parties can read them (database rules).
   const { data: messageRows } = active.length
@@ -59,7 +67,7 @@ async function Dashboard() {
   const titleById = new Map(deals.map((d) => [d.id, d.title]));
   const nameById = new Map(deals.map((d) => [d.id, d.counterparty_name]));
 
-  const attention = attentionItems(deals, states, repayments, today);
+  const attention = attentionItems(deals, states, repayments, today, { extensions: extensions ?? [], planned: new Set(routes?.map((r) => r.deal_id)) });
   const summary = summarise(repayments, today);
   const share = confirmedShare(states);
   const upcoming = upcomingRepayments(repayments);
@@ -113,6 +121,15 @@ async function Dashboard() {
           If you lose your phone, a backup code is the quickest way back in.{" "}
           <Link href="/app/account/security" className="underline">
             Make backup codes
+          </Link>
+        </Notice>
+      )}
+
+      {unsent.length > 0 && (
+        <Notice title={`${unsent.length === 1 ? "1 monthly update" : `${unsent.length} monthly updates`} to check`}>
+          Your {monthLabel(unsent[0].month)} update{unsent.length === 1 ? " is" : "s are"} drafted from the loan record.{" "}
+          <Link href="/app/monthly-updates" className="underline">
+            Check and send
           </Link>
         </Notice>
       )}

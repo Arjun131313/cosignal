@@ -102,3 +102,15 @@ describe("previewText", () => {
     expect(long.endsWith("…")).toBe(true);
   });
 });
+
+describe("repayment plans and requests for more time", () => {
+  const ask = { id: "x", deal_id: "d", was_due_on: "2027-01-10", new_due_on: "2027-04-10", reason: "", removed_at: null, asked_at: "2026-12-10", answer: null, answered_at: null };
+  const soon = (over: Partial<RepaymentRow>) => repay({ deal_id: "d", due_on: "2027-01-10", terms_match: true, ...over });
+  const kinds = (rows: RepaymentRow[], extensions: (typeof ask)[], planned: string[] = []) => attentionItems([], new Map(), rows, TODAY, { extensions, planned: new Set(planned) }).map((i) => i.kind);
+  it("asks the lender to answer, and the operator for a plan, each only on their own side", () => {
+    expect(kinds([soon({ my_side: "investor" })], [ask])).toContain("extension");
+    expect(kinds([soon({ my_side: "operator" })], [ask])).toContain("plan");
+    expect(kinds([soon({ my_side: "operator" })], [ask])).not.toContain("extension");
+    expect(kinds([soon({ my_side: "operator" })], [], ["d"])).not.toContain("plan");
+  });
+});

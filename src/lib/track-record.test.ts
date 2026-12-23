@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { MyTrackRecordRow, SharedTrackRecordRow } from "./database.types";
 import { trackRecord } from "./demo-data";
-import { isShareToken, loansFromOwnRecord, loansFromShared, monthLabel, recordGaps, sharedTotals } from "./track-record";
+import { isShareToken, loansFromOwnRecord, loansFromShared, monthLabel, recordGaps, sharedTotals, sharedFromOwn } from "./track-record";
 
 const own: MyTrackRecordRow[] = [
   { deal_id: "d1", title: "Loan 1", basis: "both", amount_pounds: 60000, start_on: "2024-01-15", due_on: "2025-01-15", terms_match: true, outcome: "repaid_late", delay_reported: true, disputed: false, lender_ref: 1 },
@@ -47,7 +47,7 @@ describe("loansFromShared", () => {
   it("takes repeat lenders and differing terms from the database totals", () => {
     const t = sharedTotals(shared);
     expect(t.repeatLenders).toEqual({ all: 1, confirmed: 1 });
-    expect(recordGaps(shared, t.termsDiffer).join(" ")).toContain("On 2 of 2 loans, the operator and the lender recorded different terms");
+    expect(recordGaps(shared, t.termsDiffer).join(" ")).toContain("On 2 of 2 loans, the operator and the investor recorded different terms");
     expect(sharedTotals([]).termsDiffer).toBe(0);
   });
 });
@@ -55,7 +55,7 @@ describe("loansFromShared", () => {
 describe("recordGaps", () => {
   it("names each gap and always ends with the unrecorded-loans caveat", () => {
     const gaps = recordGaps(own);
-    expect(gaps[0]).toBe("2 of 4 loans count as self-reported: no lender has joined, the two sides recorded different terms, or a staff review is not finished.");
+    expect(gaps[0]).toBe("2 of 4 loans count as self-reported: no investor has joined, the two sides recorded different terms or have not both confirmed the funds were transferred, or a staff review is not finished.");
     expect(gaps.join(" ")).toContain("recorded different terms");
     expect(gaps.join(" ")).toContain("currently disputes");
     expect(gaps.join(" ")).toContain("A delay was reported on 1 of 4 loans");
@@ -73,5 +73,15 @@ describe("helpers", () => {
     expect(isShareToken("0123456789ABCDEF0123456789abcdef")).toBe(true);
     expect(isShareToken("../../etc")).toBe(false);
     expect(isShareToken("0123")).toBe(false);
+  });
+});
+
+describe("a printed copy of the operator's own record", () => {
+  it("rounds and hides the same things as a shared link", () => {
+    const row = (over: object) => ({ deal_id: "d", title: "Secret Street", lender_ref: 1, start_on: "2025-02-14", due_on: "2026-02-14", amount_pounds: 52_000, outcome: "outstanding", basis: "both", disputed: false, delay_reported: false, terms_match: true, ...over }) as never;
+    const out = sharedFromOwn([row({}), row({ start_on: "2025-05-20", amount_pounds: 1200, basis: "self_reported", terms_match: false }), row({ lender_ref: null })]);
+    expect(out[0]).toMatchObject({ start_month: "2025-05-01", amount_pounds: 5000, repeat_lenders: 1, repeat_lenders_confirmed: 0, terms_differ: 1 });
+    expect(out[1].amount_pounds).toBe(50_000);
+    expect(JSON.stringify(out)).not.toMatch(/Secret|52000|-14/);
   });
 });

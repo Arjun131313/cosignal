@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Suspense, type ReactNode } from "react";
+import { LEGAL_PUBLISHED } from "@/lib/legal/published";
 import { BRAND } from "@/lib/brand";
 import { AppHeader } from "./app-header";
 
@@ -25,6 +26,7 @@ export function MemberShell({ children }: { children: ReactNode }) {
                 ["/trust", "Trust Centre"],
                 ["/support", "Support"],
                 ["/contact", "Contact"],
+                ...(LEGAL_PUBLISHED ? [["/privacy", "Privacy"], ["/terms", "Terms"]] : []),
               ].map(([href, label]) => (
                 <Link key={href} href={href} className="font-medium text-ink-700 underline-offset-4 hover:text-ink-900 hover:underline">
                   {label}

@@ -1,12 +1,9 @@
-import { businessStatement } from "@/lib/business";
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { Building2, MapPin } from "lucide-react";
-import { formatDate } from "@/lib/format";
 import { requireMember } from "@/lib/session";
-import { isShareToken, loansFromShared, recordGaps, sharedTotals } from "@/lib/track-record";
-import { BasisBar, GapsNotice, LoanHistoryTable, RecordFigures, RepaidChartCard } from "@/components/track-record";
-import { Card, Notice, PageSkeleton, SectionTitle } from "@/components/ui";
+import { isShareToken } from "@/lib/track-record";
+import { SHARED_RECORD_NOTE, SharedRecord } from "@/components/shared-record";
+import { Notice, PageSkeleton } from "@/components/ui";
 
 export const metadata: Metadata = { title: "Shared track record", robots: { index: false, follow: false } };
 
@@ -24,74 +21,19 @@ async function Content({ params }: { params: PageProps<"/app/shared/[token]">["p
   if (!isShareToken(token)) return <NotFound />;
   const { data: rows, error } = await supabase.rpc("track_record_for_share", { p_token: token });
   if (error || !rows) return <NotFound />;
-  const operatorId = rows[0]?.operator_id;
-  const { data: op } = operatorId
-    ? await supabase.from("operator_public_profiles").select("*").eq("id", operatorId).maybeSingle()
-    : { data: null };
-  const statement = op && businessStatement(op);
-  const loans = loansFromShared(rows);
-  const totals = sharedTotals(rows);
+  const { data: past } = await supabase.rpc("past_loans_for_share", { p_token: token });
+  const operatorId = rows[0]?.operator_id ?? past?.[0]?.operator_id;
+  const [{ data: op }, { data: facts }] = operatorId
+    ? await Promise.all([
+        supabase.from("operator_public_profiles").select("*").eq("id", operatorId).order("company_checked_at", { ascending: false }).limit(1).maybeSingle(),
+        supabase.rpc("operator_company_facts", { p_operator_id: operatorId }),
+      ])
+    : [{ data: null }, { data: null }];
 
   return (
     <>
-      <Notice title="Shared with you by the operator">
-        Built only from loan records on this site. We never hold or move money, and this is not an offer or a recommendation. A good track record does
-        not mean future loans will be repaid: anyone lending can lose some or all of their money. Get independent advice.
-      </Notice>
-      <header className="mt-8 border-b border-line pb-6">
-        <p className="text-sm text-ink-500">Operator track record</p>
-        <h1 className="mt-1 font-display text-[2rem] leading-tight text-ink-900 sm:text-[2.44rem]">{(statement ? op?.full_name : (op?.company_name ?? op?.full_name)) ?? "Operator"}</h1>
-        <p className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-ink-700">
-          {op?.full_name && op.company_name && !statement && (
-            <span className="inline-flex items-center gap-1.5">
-              <Building2 size={16} aria-hidden="true" className="text-ink-400" />
-              {op.full_name}
-            </span>
-          )}
-          {op?.location && (
-            <span className="inline-flex items-center gap-1.5">
-              <MapPin size={16} aria-hidden="true" className="text-ink-400" />
-              {op.location}
-            </span>
-          )}
-        </p>
-        {statement && (
-          <p className="mt-1 text-sm text-ink-600">
-            {statement.title}. {statement.detail} {statement.limit}
-          </p>
-        )}
-        {op?.company_number && (
-          <p className="mt-1 text-sm text-ink-500">
-            {statement ? "Also linked: company number" : "Company number"} {op.company_number}
-            {op.company_checked_at ? `, details read from ${op.company_source === "companies_house" ? "Companies House" : "fictional test data"} on ${formatDate(op.company_checked_at)}. This does not show that this person runs or owns the company, or how it is doing financially. It is not a credit check` : ""}.
-          </p>
-        )}
-      </header>
-      {loans.length === 0 ? (
-        <p className="mt-8 text-ink-700">This operator has not recorded any loans yet.</p>
-      ) : (
-        <div className="mt-8 grid gap-6">
-          <Card>
-            <SectionTitle>How we know about each loan</SectionTitle>
-            <BasisBar loans={loans} />
-          </Card>
-          <div className="grid gap-6 lg:grid-cols-[1.25fr_1fr] [&>*]:min-w-0">
-            <Card>
-              <SectionTitle>Repayment record</SectionTitle>
-              <RecordFigures loans={loans} repeatLenders={totals.repeatLenders} />
-            </Card>
-            <div className="grid content-start gap-6">
-              <GapsNotice loans={loans} gaps={recordGaps(rows, totals.termsDiffer)} />
-              <RepaidChartCard loans={loans} />
-            </div>
-          </div>
-          <Card>
-            <SectionTitle>Every recorded loan</SectionTitle>
-            <LoanHistoryTable loans={loans} monthOnly />
-            <p className="mt-4 text-xs text-ink-500">Amounts are rounded to the nearest £5,000 (never below £5,000) and dates to the month. Lenders and interest rates are never shown.</p>
-          </Card>
-        </div>
-      )}
+      <Notice title="Shared with you by the operator">{SHARED_RECORD_NOTE}</Notice>
+      <SharedRecord op={op} facts={facts ?? []} rows={rows} past={past ?? []} />
     </>
   );
 }
