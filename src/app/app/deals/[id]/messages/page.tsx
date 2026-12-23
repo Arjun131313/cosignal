@@ -25,6 +25,7 @@ async function Content({ params, searchParams }: PageProps<"/app/deals/[id]/mess
   // Newest 200 messages, shown oldest first.
   const { data } = deal.status === "active" ? await supabase.from("deal_messages").select("*").eq("deal_id", id).order("id", { ascending: false }).limit(200) : { data: [] };
   const { data: closedAt } = await supabase.rpc("other_side_closed_at", { p_deal_id: id });
+  const { data: paused } = await supabase.rpc("other_side_paused", { p_deal_id: id });
   const messages = (data ?? []).slice().reverse();
 
   return (
@@ -47,6 +48,7 @@ async function Content({ params, searchParams }: PageProps<"/app/deals/[id]/mess
         <Notice title="Keep it safe">
           Only you and {theirName} can see these messages here. Our staff cannot open them in the app. If one of you reports a message, staff see a copy of that one and can remove it. Neither of you can edit or delete a message. Never send bank details, passwords or sign-in codes here: we will never ask for them.
         </Notice>
+        {paused && !closedAt && <Notice kind="warn">Our staff have paused their account, so they cannot read messages for now. They will see what you send if it opens again.</Notice>}
         {deal.status !== "active" ? (
           <Notice kind="warn">Messages open once both of you have joined the record.</Notice>
         ) : (

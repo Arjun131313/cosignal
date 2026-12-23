@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 import { dbErrorMessage } from "@/lib/db-errors";
 import { isUuid } from "@/lib/ids";
+import { readScores } from "@/lib/reviews";
 import { requireMember } from "@/lib/session";
 import type { FormState } from "@/lib/validation";
 
@@ -40,7 +41,10 @@ export async function writeReviewAction(_prev: FormState, f: FormData): Promise<
   const { supabase } = await requireMember(`/app/deals/${id}`);
   const rating = whole(text(f, "rating"));
   if (Number.isNaN(rating)) return { ok: false, message: "Choose a rating from 1 to 5." };
-  const { error } = await supabase.rpc("write_deal_review", { p_deal_id: id, p_rating: rating, p_body: text(f, "body") });
+  const side = text(f, "side");
+  const scores = side === "investor" || side === "operator" ? readScores(side, (n) => text(f, n)) : null; // the database checks the side
+  if (!scores) return { ok: false, message: "Give each point a score from 1 to 5." };
+  const { error } = await supabase.rpc("write_deal_review", { p_deal_id: id, p_rating: rating, p_body: text(f, "body"), p_scores: scores });
   return error ? { ok: false, message: dbErrorMessage(error) } : { ok: true };
 }
 

@@ -42,7 +42,7 @@ select tests.ok((select body = '' and removed_at is not null and delay_months = 
 
 -- Reviews: only after both confirm repayment, once each.
 select tests.ok(not public.can_review_deal(current_setting('t.d')::uuid), 'not before repayment');
-select tests.throws(format('select public.write_deal_review(%L, 5, ''Everything went well and was on time.'')', current_setting('t.d')), 'too early', '22023');
+select tests.throws(format('select public.write_deal_review(%L, 5, ''Everything went well and was on time.'', ''{"communication":2,"transparency":3,"professionalism":3,"accurate_reporting":2,"kept_to_terms":4,"repaid_on_time":4}'')', current_setting('t.d')), 'too early', '22023');
 select set_config('t.m', (select id::text from public.deal_milestones where deal_id = current_setting('t.d')::uuid and pos = 9), true);
 select public.record_milestone_event(current_setting('t.m')::uuid, 'confirm');
 select tests.ok(not public.can_review_deal(current_setting('t.d')::uuid), 'not on one key');
@@ -50,14 +50,15 @@ select pg_temp.act('c3');
 select public.record_milestone_event(current_setting('t.m')::uuid, 'confirm');
 select pg_temp.act('a1', 'aal1');
 select tests.ok(public.can_review_deal(current_setting('t.d')::uuid), 'open to both now');
-select public.write_deal_review(current_setting('t.d')::uuid, 2, 'Repaid in the end, but updates were slow to come.');
-select tests.throws(format('select public.write_deal_review(%L, 5, ''Changing my mind about all of this.'')', current_setting('t.d')), 'one review each', '22023');
+select public.write_deal_review(current_setting('t.d')::uuid, 2, 'Repaid in the end, but updates were slow to come.', '{"communication":2,"transparency":3,"professionalism":3,"accurate_reporting":2,"kept_to_terms":4,"repaid_on_time":4}');
+select tests.throws(format('select public.write_deal_review(%L, 5, ''Changing my mind about all of this.'', ''{"communication":2,"transparency":3,"professionalism":3,"accurate_reporting":2,"kept_to_terms":4,"repaid_on_time":4}'')', current_setting('t.d')), 'one review each', '22023');
 select set_config('t.r', (select id::text from public.deal_reviews), true);
 select tests.throws(format('select public.reply_to_review(%L, ''Replying to my own review'')', current_setting('t.r')), 'cannot reply to yourself', '42501');
 select pg_temp.act('b2');
 select tests.throws(format('select public.reply_to_review(%L, ''A stranger replying here'')', current_setting('t.r')), 'strangers cannot reply', '42501');
 select tests.ok((select count(*) from public.operator_reviews('00000000-0000-0000-0000-0000000000c3')) = 0, 'not shown to others while listings are off');
 select pg_temp.act('c3');
+select public.write_deal_review(current_setting('t.d')::uuid, 5, 'Quick to answer and clear about everything.', '{"reliability":5,"communication":5,"professionalism":5,"timeliness":5,"kept_commitments":5}'); -- opens both
 select public.reply_to_review(current_setting('t.r')::uuid, 'Fair point. We now post monthly.');
 select tests.throws(format('select public.reply_to_review(%L, ''And another thing to add'')', current_setting('t.r')), 'one reply', '22023');
 select tests.throws('delete from public.deal_reviews', 'operator cannot delete a review', '42501');

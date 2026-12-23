@@ -31,6 +31,7 @@ async function Content() {
             ["/admin/invites", `Invitations to the private beta${asked ? ` (${asked} asking for one)` : ""}`, "Answer requests, make an invitation code and see which have been used."],
             ["/admin/legal/privacy", "Privacy notice and member terms", "Drafts for the solicitor. Visitors cannot see them yet."],
             ["/admin/problems", `Site problems${problems ? ` (${problems} in the last day)` : ""}`, "Pages and automatic jobs that failed, with the reference people were shown."],
+            ...(ctx.staffRoles.includes("admin") ? [["/admin/activity", "Activity log", "Who did what, and when. Administrators only."]] : []),
             ["/admin/retention", "Deleting old data", "How long each kind of data is kept, and what is past its period."],
           ].map(([href, title, text]) => (
             <li key={href}>

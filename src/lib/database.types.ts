@@ -38,7 +38,7 @@ export type ProfileRow = {
   updated_at: string;
 };
 
-export type RetentionKind = "loan_records" | "loan_records_negative" | "introductions" | "checks" | "reports" | "audit_log" | "notifications" | "invitations" | "pilot_list" | "contact_messages" | "past_loans" | "invitation_requests";
+export type RetentionKind = "loan_records" | "loan_records_negative" | "introductions" | "checks" | "reports" | "audit_log" | "notifications" | "invitations" | "pilot_list" | "contact_messages" | "past_loans" | "invitation_requests" | "help_questions" | "complaints";
 export type RetentionPreviewRow = { kind: RetentionKind; keep_for: string | null; enabled: boolean; due: number | null };
 export type ClosingSummaryRow = { loan_records: number; open_loans: number; unaccepted_records: number; introductions: number; listings: number; files: number };
 
@@ -189,6 +189,8 @@ export type MyTrackRecordRow = {
   delay_reported: boolean;
   disputed: boolean;
   lender_ref: number | null;
+  /** A step was disputed once and no longer is. */
+  dispute_settled: boolean;
 };
 
 export type SharedTrackRecordRow = {
@@ -200,6 +202,7 @@ export type SharedTrackRecordRow = {
   outcome: TrackRecordOutcome;
   delay_reported: boolean;
   disputed: boolean;
+  dispute_settled: boolean;
   /** Totals for the whole record, repeated on every row. */
   repeat_lenders: number;
   repeat_lenders_confirmed: number;
@@ -488,8 +491,13 @@ export type DealReviewRow = {
   reply: string | null;
   replied_at: string | null;
   reply_removed_at: string | null;
+  /** Null for reviews written before there were separate points. */
+  scores: Record<string, number> | null;
+  written_after_opening: boolean;
 };
-export type OperatorReviewRow = { id: string; rating: number; body: string; written_at: string; wording_removed: boolean; reply: string | null; reply_removed: boolean };
+/** Administrators only. Members are never named. */
+export type StaffActivityRow = { id: number; happened_at: string; actor_id: string | null; staff_name: string | null; by_staff: boolean; action: string; target: string | null; reason: string | null };
+export type OperatorReviewRow = { id: string; rating: number; body: string; written_at: string; wording_removed: boolean; reply: string | null; reply_removed: boolean; scores: Record<string, number> | null; written_after_opening: boolean };
 export type SiteProblemKind = "page" | "action" | "link" | "job";
 export type SiteProblemRow = { day: string; route: string; reference: string; kind: SiteProblemKind; times: number; first_at: string; last_at: string };
 export type JobRunRow = { job: string; last_worked_at: string | null; last_failed_at: string | null };
@@ -783,7 +791,10 @@ export type Database = {
       post_deal_update: { Args: { p_deal_id: string; p_percent: number; p_delay_months: number; p_body: string }; Returns: string };
       correct_deal_update: { Args: { p_update_id: string; p_body: string }; Returns: undefined };
       can_review_deal: { Args: { p_deal_id: string }; Returns: boolean };
-      write_deal_review: { Args: { p_deal_id: string; p_rating: number; p_body: string }; Returns: undefined };
+      write_deal_review: { Args: { p_deal_id: string; p_rating: number; p_body: string; p_scores: Record<string, number> }; Returns: undefined };
+      review_waiting: { Args: { p_deal_id: string }; Returns: { written_by: DealParty; opens_at: string }[] };
+      other_side_paused: { Args: { p_deal_id: string }; Returns: boolean };
+      staff_activity: { Args: { p_before: number | null; p_staff_only: boolean }; Returns: StaffActivityRow[] };
       reply_to_review: { Args: { p_review_id: string; p_body: string }; Returns: undefined };
       operator_reviews: { Args: { p_operator_id: string }; Returns: OperatorReviewRow[] };
       report_update_or_review: { Args: { p_kind: "update" | "review"; p_id: string; p_reason: string }; Returns: undefined };

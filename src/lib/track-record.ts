@@ -79,6 +79,7 @@ export function sharedFromOwn(rows: readonly MyTrackRecordRow[]): SharedTrackRec
       outcome: r.outcome,
       delay_reported: r.delay_reported,
       disputed: r.disputed,
+      dispute_settled: r.dispute_settled,
       repeat_lenders: counts.filter((c) => c.all > 1).length,
       repeat_lenders_confirmed: counts.filter((c) => c.both > 1).length,
       terms_differ: rows.filter((x) => x.terms_match === false).length,
@@ -94,7 +95,7 @@ export function sharedTotals(rows: readonly SharedTrackRecordRow[]) {
   };
 }
 
-type GapInput = Pick<MyTrackRecordRow, "basis" | "disputed" | "delay_reported"> & { terms_match?: boolean | null };
+type GapInput = Pick<MyTrackRecordRow, "basis" | "disputed" | "dispute_settled" | "delay_reported"> & { terms_match?: boolean | null };
 
 /**
  * Plain-English gaps for a real record. Always ends with the "unrecorded loans"
@@ -107,11 +108,13 @@ export function recordGaps(rows: readonly GapInput[], termsDiffer?: number): str
   const self = rows.filter((r) => r.basis === "self_reported").length;
   const differ = termsDiffer ?? rows.filter((r) => r.terms_match === false).length;
   const disputed = rows.filter((r) => r.disputed).length;
+  const settled = rows.filter((r) => r.dispute_settled).length;
   const delayed = rows.filter((r) => r.delay_reported).length;
   const of = (k: number) => `${k} of ${n} ${n === 1 ? "loan" : "loans"}`;
   if (self) gaps.push(`${of(self)} ${self === 1 ? "counts" : "count"} as self-reported: no investor has joined, the two sides recorded different terms or have not both confirmed the funds were transferred, or a staff review is not finished.`);
   if (differ) gaps.push(`On ${of(differ)}, the operator and the investor recorded different terms. The operator's figures are shown and these loans count as self-reported.`);
   if (disputed) gaps.push(`${of(disputed)} ${disputed === 1 ? "has" : "have"} a step that one side currently disputes.`);
+  if (settled) gaps.push(`${of(settled)} had a step that was disputed and later settled. That stays on the record for good.`);
   if (delayed) gaps.push(`A delay was reported on ${of(delayed)}. Delays stay on the record for good.`);
   gaps.push("Loans the operator chose not to record cannot appear. A record shows what was recorded, not everything that happened.");
   return gaps;

@@ -9,6 +9,7 @@ import { BudgetSummary } from "@/components/budget";
 import { ReportForm } from "@/components/report-form";
 import { ReviewText } from "@/components/review-text";
 import { MonthlyFactsList } from "@/components/monthly-facts";
+import { REVIEW_POINTS } from "@/lib/reviews";
 import { monthLabel } from "@/lib/track-record";
 import { Button, Card, Field, Notice, SectionTitle } from "@/components/ui";
 import { correctUpdateAction, postUpdateAction, replyToReviewAction, reportUpdateOrReviewAction, writeReviewAction } from "../update-actions";
@@ -140,11 +141,25 @@ export async function ProgressUpdates({ supabase, dealId, me }: { supabase: Serv
 
 /** One review each, only once both sides have confirmed repayment. */
 export async function LoanReviews({ supabase, dealId, me, theirName }: { supabase: ServerSupabase; dealId: string; me: DealParty; theirName: string }) {
-  const [{ data: reviews, error }, { data: canReview }] = await Promise.all([supabase.from("deal_reviews").select("*").eq("deal_id", dealId).order("created_at"), supabase.rpc("can_review_deal", { p_deal_id: dealId })]);
+  const [{ data: reviews, error }, { data: canReview }, { data: waiting }] = await Promise.all([supabase.from("deal_reviews").select("*").eq("deal_id", dealId).order("created_at"), supabase.rpc("can_review_deal", { p_deal_id: dealId }), supabase.rpc("review_waiting", { p_deal_id: dealId })]);
+  const hidden = waiting?.[0];
   return (
     <Card>
       <SectionTitle>Reviews</SectionTitle>
       {error && <Notice kind="warn">Reviews could not be loaded. Please try again.</Notice>}
+      {hidden && (
+        <div className="mb-5">
+          {hidden.written_by === me ? (
+            <Notice title="Your review is in">
+              {theirName} knows you have written one, but cannot read it yet. It opens to them when they write theirs, or on {formatDate(hidden.opens_at)}.
+            </Notice>
+          ) : (
+            <Notice title={`${theirName} has written a review of you`}>
+              You can read it as soon as you write yours, or on {formatDate(hidden.opens_at)}. After that you can still write one, but it will say it was written after theirs could be read.
+            </Notice>
+          )}
+        </div>
+      )}
       {reviews?.length ? (
         <ul className="grid gap-5" aria-label="Reviews">
           {reviews.map((r) => {
@@ -152,7 +167,7 @@ export async function LoanReviews({ supabase, dealId, me, theirName }: { supabas
             return (
               <li key={r.id}>
                 <p className="text-sm font-semibold">{mine ? "Your review" : `${theirName}'s review of you`}</p>
-                <ReviewText rating={r.rating} body={r.body} removed={Boolean(r.removed_at)} when={formatDate(r.created_at)} reply={r.reply} replyRemoved={Boolean(r.reply_removed_at)} replyFrom={mine ? theirName : "You"} />
+                <ReviewText writtenBy={r.written_by} scores={r.scores} afterOpening={r.written_after_opening} rating={r.rating} body={r.body} removed={Boolean(r.removed_at)} when={formatDate(r.created_at)} reply={r.reply} replyRemoved={Boolean(r.reply_removed_at)} replyFrom={mine ? theirName : "You"} />
                 {!mine && !r.replied_at && (
                   <ActionForm action={replyToReviewAction} label="Reply to this review" className="mt-3 max-w-xl">
                     <input type="hidden" name="dealId" value={dealId} />
@@ -180,8 +195,27 @@ export async function LoanReviews({ supabase, dealId, me, theirName }: { supabas
       {canReview && (
         <ActionForm action={writeReviewAction} label="Write a review" className={reviews?.length ? "mt-5 border-t border-line pt-5" : undefined}>
           <input type="hidden" name="dealId" value={dealId} />
+          <input type="hidden" name="side" value={me} />
           <fieldset>
-            <legend className="text-sm font-semibold">Your rating, 5 is best</legend>
+            <legend className="text-sm font-semibold">Score each point, 5 is best</legend>
+            <div className="mt-2 grid gap-x-8 gap-y-2 sm:grid-cols-2">
+              {REVIEW_POINTS[me].map(([key, label]) => (
+                <label key={key} className="flex items-center justify-between gap-3 text-sm">
+                  {label}
+                  <select name={`score_${key}`} defaultValue="" className="h-10 rounded-md border border-ink-200 bg-white px-2">
+                    <option value="">Choose</option>
+                    {[1, 2, 3, 4, 5].map((n) => (
+                      <option key={n} value={n}>
+                        {n}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend className="text-sm font-semibold">Overall, 5 is best</legend>
             <div className="mt-2 flex flex-wrap gap-4">
               {[1, 2, 3, 4, 5].map((n) => (
                 <label key={n} className="flex items-center gap-1.5 text-sm">
@@ -196,7 +230,7 @@ export async function LoanReviews({ supabase, dealId, me, theirName }: { supabas
             <textarea name="body" rows={3} maxLength={1000} className="rounded-md border border-ink-200 px-3 py-2 font-normal" />
           </label>
           <p className="text-sm text-ink-500">
-            {me === "investor" ? "Other investors may see this on the operator's profile, without your name or the loan." : "Only the two of you see this."} It cannot be changed or deleted, so leave out names, addresses and anything private.
+            {me === "investor" ? "Other investors may see this on the operator's profile, without your name or the loan." : "Only the two of you see this."} It cannot be changed or deleted, so leave out names, addresses and anything private. Neither of you can read the other&apos;s review until both are written, or 30 days after the first.
           </p>
           <div>
             <Button type="submit">Post review</Button>

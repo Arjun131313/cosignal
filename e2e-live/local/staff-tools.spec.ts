@@ -136,6 +136,12 @@ test("staff suspend the operator, who is locked out at once, then open the accou
   expect((await new AxeBuilder({ page: opal }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze()).violations).toEqual([]);
   await ivor.goto(deal);
   await expect(ivor.getByRole("heading", { name: "Loan with a dispute (fictional)" })).toBeVisible();
+  // The lender is told of the pause, never the reason.
+  await expect(ivor.getByText("Our staff have paused the operator's account")).toBeVisible();
+  expect(await ivor.content()).not.toContain("Testing a suspension");
+  await noA11yProblems(ivor);
+  await ivor.goto(`${deal}/messages`);
+  await expect(ivor.getByText("so they cannot read messages for now")).toBeVisible();
 
   await sue.goto(member, { waitUntil: "networkidle" });
   await sue.getByLabel("Why are you lifting it?").fill("Finished testing (fictional).");
@@ -143,6 +149,25 @@ test("staff suspend the operator, who is locked out at once, then open the accou
   await expect(sue.getByText("Account open")).toBeVisible();
   await opal.goto(deal);
   await expect(opal.getByRole("heading", { name: "Loan with a dispute (fictional)" })).toBeVisible();
+});
+
+test("the lender hears that the account is open again, and an administrator can read the log", async () => {
+  await ivor.goto(deal);
+  await expect(ivor.locator("main").getByText("Our staff have paused")).toHaveCount(0);
+  await ivor.goto("/app/notifications");
+  await expect(ivor.getByText("Our staff paused the account of the other side of one of your loans.", { exact: false })).toBeVisible();
+  await expect(ivor.getByText("The other side of one of your loans can use their account again.")).toBeVisible();
+
+  const page = await sue.context().newPage();
+  await page.goto("/admin/activity");
+  const log = page.getByRole("list", { name: "Activity, newest first" });
+  await expect(log.getByText("Testing a suspension (fictional).")).toBeVisible();
+  await expect(log.getByText("(staff)", { exact: false }).first()).toBeVisible();
+  await noA11yProblems(page);
+  await page.getByRole("link", { name: "Everyone" }).click();
+  await expect(log.getByRole("link", { name: "a member" }).first()).toBeVisible();
+  await expect(log.getByText("Opal Operator")).toHaveCount(0);
+  await page.close();
 });
 
 test("staff can reset a lost phone when there are no codes", async () => {

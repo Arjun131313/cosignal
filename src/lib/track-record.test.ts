@@ -4,10 +4,10 @@ import { trackRecord } from "./demo-data";
 import { isShareToken, loansFromOwnRecord, loansFromShared, monthLabel, recordGaps, sharedTotals, sharedFromOwn } from "./track-record";
 
 const own: MyTrackRecordRow[] = [
-  { deal_id: "d1", title: "Loan 1", basis: "both", amount_pounds: 60000, start_on: "2024-01-15", due_on: "2025-01-15", terms_match: true, outcome: "repaid_late", delay_reported: true, disputed: false, lender_ref: 1 },
-  { deal_id: "d2", title: "Loan 2", basis: "self_reported", amount_pounds: 42000, start_on: "2026-06-01", due_on: "2028-06-01", terms_match: false, outcome: "outstanding", delay_reported: false, disputed: true, lender_ref: 2 },
-  { deal_id: "d3", title: "Loan 3", basis: "self_reported", amount_pounds: 30000, start_on: "2026-01-01", due_on: "2026-07-01", terms_match: null, outcome: "overdue", delay_reported: false, disputed: false, lender_ref: null },
-  { deal_id: "d4", title: "Loan 4", basis: "both", amount_pounds: 50000, start_on: "2025-01-01", due_on: "2026-01-01", terms_match: true, outcome: "repaid_on_time", delay_reported: false, disputed: false, lender_ref: 1 },
+  { deal_id: "d1", title: "Loan 1", basis: "both", amount_pounds: 60000, start_on: "2024-01-15", due_on: "2025-01-15", terms_match: true, outcome: "repaid_late", delay_reported: true, disputed: false, dispute_settled: false, lender_ref: 1 },
+  { deal_id: "d2", title: "Loan 2", basis: "self_reported", amount_pounds: 42000, start_on: "2026-06-01", due_on: "2028-06-01", terms_match: false, outcome: "outstanding", delay_reported: false, disputed: true, dispute_settled: false, lender_ref: 2 },
+  { deal_id: "d3", title: "Loan 3", basis: "self_reported", amount_pounds: 30000, start_on: "2026-01-01", due_on: "2026-07-01", terms_match: null, outcome: "overdue", delay_reported: false, disputed: false, dispute_settled: false, lender_ref: null },
+  { deal_id: "d4", title: "Loan 4", basis: "both", amount_pounds: 50000, start_on: "2025-01-01", due_on: "2026-01-01", terms_match: true, outcome: "repaid_on_time", delay_reported: false, disputed: false, dispute_settled: false, lender_ref: 1 },
 ];
 
 describe("loansFromOwnRecord", () => {
@@ -28,8 +28,8 @@ describe("loansFromOwnRecord", () => {
 
 describe("loansFromShared", () => {
   const shared: SharedTrackRecordRow[] = [
-    { operator_id: "o", basis: "both", amount_pounds: 60000, start_month: "2026-03-01", due_month: "2027-03-01", outcome: "outstanding", delay_reported: false, disputed: false, repeat_lenders: 1, repeat_lenders_confirmed: 1, terms_differ: 2 },
-    { operator_id: "o", basis: "both", amount_pounds: 45000, start_month: "2025-03-01", due_month: "2026-03-01", outcome: "repaid_on_time", delay_reported: false, disputed: false, repeat_lenders: 1, repeat_lenders_confirmed: 1, terms_differ: 2 },
+    { operator_id: "o", basis: "both", amount_pounds: 60000, start_month: "2026-03-01", due_month: "2027-03-01", outcome: "outstanding", delay_reported: false, disputed: false, dispute_settled: false, repeat_lenders: 1, repeat_lenders_confirmed: 1, terms_differ: 2 },
+    { operator_id: "o", basis: "both", amount_pounds: 45000, start_month: "2025-03-01", due_month: "2026-03-01", outcome: "repaid_on_time", delay_reported: false, disputed: false, dispute_settled: false, repeat_lenders: 1, repeat_lenders_confirmed: 1, terms_differ: 2 },
   ];
 
   it("never shows a title or a lender, only the start month", () => {
@@ -62,6 +62,13 @@ describe("recordGaps", () => {
     expect(gaps.at(-1)).toMatch(/chose not to record/);
   });
 
+  it("keeps a settled dispute in view, for the operator and for anyone with the link", () => {
+    const settled = own.map((r, i) => (i === 0 ? { ...r, dispute_settled: true } : r));
+    expect(recordGaps(settled).join(" ")).toContain("1 of 4 loans had a step that was disputed and later settled.");
+    expect(recordGaps(sharedFromOwn(settled)).join(" ")).toContain("later settled");
+    expect(recordGaps(own).join(" ")).not.toContain("later settled");
+  });
+
   it("still warns when there are no other gaps", () => {
     expect(recordGaps([])).toHaveLength(1);
   });
@@ -78,7 +85,7 @@ describe("helpers", () => {
 
 describe("a printed copy of the operator's own record", () => {
   it("rounds and hides the same things as a shared link", () => {
-    const row = (over: object) => ({ deal_id: "d", title: "Secret Street", lender_ref: 1, start_on: "2025-02-14", due_on: "2026-02-14", amount_pounds: 52_000, outcome: "outstanding", basis: "both", disputed: false, delay_reported: false, terms_match: true, ...over }) as never;
+    const row = (over: object) => ({ deal_id: "d", title: "Secret Street", lender_ref: 1, start_on: "2025-02-14", due_on: "2026-02-14", amount_pounds: 52_000, outcome: "outstanding", basis: "both", disputed: false, dispute_settled: false, delay_reported: false, terms_match: true, ...over }) as never;
     const out = sharedFromOwn([row({}), row({ start_on: "2025-05-20", amount_pounds: 1200, basis: "self_reported", terms_match: false }), row({ lender_ref: null })]);
     expect(out[0]).toMatchObject({ start_month: "2025-05-01", amount_pounds: 5000, repeat_lenders: 1, repeat_lenders_confirmed: 0, terms_differ: 1 });
     expect(out[1].amount_pounds).toBe(50_000);

@@ -27,7 +27,7 @@ async function Content({ params, searchParams }: PageProps<"/app/deals/[id]">) {
   const { data: deal } = await supabase.from("my_deals").select("*").eq("id", id).maybeSingle();
   if (!deal) notFound();
 
-  const [termsRes, statesRes, eventsRes, messagesRes, integrityRes, closedRes, namesRes] = await Promise.all([
+  const [termsRes, statesRes, eventsRes, messagesRes, integrityRes, closedRes, namesRes, pausedRes] = await Promise.all([
     supabase.from("deal_terms").select("*").eq("deal_id", id).order("id"),
     supabase.rpc("deal_milestone_states", { p_deal_id: id }),
     supabase.from("milestone_events").select("*").eq("deal_id", id).order("id"),
@@ -35,6 +35,7 @@ async function Content({ params, searchParams }: PageProps<"/app/deals/[id]">) {
     deal.status === "active" ? supabase.rpc("deal_integrity_status", { p_deal_id: id }) : Promise.resolve({ data: "clear" as const }),
     supabase.rpc("other_side_closed_at", { p_deal_id: id }),
     supabase.rpc("deal_name_changes", { p_deal_id: id }),
+    supabase.rpc("other_side_paused", { p_deal_id: id }),
   ]);
   const integrity = integrityRes.data ?? "clear";
   const terms = termsRes.data ?? [];
@@ -77,6 +78,11 @@ async function Content({ params, searchParams }: PageProps<"/app/deals/[id]">) {
         {closedRes.data && (
           <Notice title={`The ${PARTY_LABELS[them].toLowerCase()} closed their account on ${formatDate(closedRes.data)}`}>
             They can no longer confirm steps or read messages. This record and its history stay, except any earlier names, which are deleted. Closing an account does not change what either of you owes.
+          </Notice>
+        )}
+        {pausedRes.data && !closedRes.data && (
+          <Notice kind="warn" title={`Our staff have paused the ${PARTY_LABELS[them].toLowerCase()}'s account`}>
+            For now they cannot confirm steps, read messages or do anything else on the site. We cannot tell you why, and a pause does not mean they did something wrong. Your record stays, and a pause does not change what either of you owes.
           </Notice>
         )}
         {lastName && (

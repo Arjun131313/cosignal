@@ -181,8 +181,14 @@ export function describeNotification(kind: string, targetId: string | null): { t
       return { text: "Something changed with a company linked to the operator on one of your loans. It may not be the borrower. See what changed.", href: deal };
     case "my_company_changed":
       return { text: "Your company's Companies House record changed. People who have lent to you can see this too.", href: "/app/company" };
+    case "review_waiting":
+      return { text: "The other side reviewed a loan you both confirmed as repaid. You can read it once you have written yours, or after 30 days.", href: deal };
     case "review_received":
-      return { text: "Someone reviewed a loan you both confirmed as repaid. You can reply once.", href: deal };
+      return { text: "The other side reviewed one of your loans. You can read it now, and reply once.", href: deal };
+    case "other_side_paused":
+      return { text: "Our staff paused the account of the other side of one of your loans. Your record stays.", href: deal };
+    case "other_side_back":
+      return { text: "The other side of one of your loans can use their account again.", href: deal };
     case "wording_removed":
       return { text: "Staff removed some wording on one of your loans after a report.", href: deal };
     case "loan_joined":

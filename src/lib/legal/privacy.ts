@@ -49,7 +49,7 @@ export const PRIVACY: LegalDocument = {
         {
           bullets: [
             "Other members can see an operator's name, town, bio and business facts. They do not see an investor's profile.",
-            "The other side of a loan sees your name, any earlier name you used while the loan was on record, the record you share and your messages to them.",
+            "The other side of a loan sees your name, any earlier name you used while the loan was on record, the record you share and your messages to them. If we suspend your account, they are told that it is paused, but not why.",
             "A signed-in member who has a track record link from an operator sees rounded amounts and dates. Lenders are never named.",
             "Our staff can see profiles, loan records, checks, and what you send to us, when they need to. Opening a member or a loan is logged. They cannot open your private messages, except one that somebody in the conversation reports.",
             "Companies that work for us: Supabase (database and sign-in, stored in London), Netlify (website hosting) and [email provider].",
@@ -75,8 +75,8 @@ export const PRIVACY: LegalDocument = {
             ["Letters to your company's registered office", "Until you close your account"],
             ["Messages about a loan", "[Six years, to be confirmed] after the loan ends"],
             ["Your request for an invitation", "Until you join with that address or we say no, and no longer than [6 months, to be confirmed] after you ask or, if we invite you, after we invite you. We may keep the email we send you for [period to be decided]"],
-            ["Questions and contact form messages", "[12 months, to be confirmed], or until you close your account"],
-            ["Complaints", "[Period to be decided]. If you close your account we keep the complaint without your name"],
+            ["Questions and contact form messages", "[12 months, to be confirmed] after we answer, or until you close your account"],
+            ["Complaints", "[Six years, to be confirmed] after we answer. If you close your account we keep the complaint without your name"],
             ["Results of checks", "[12 months, to be confirmed] after the check runs out"],
             ["Security log", "[Two years, to be confirmed]"],
             ["Our sign-in supplier's own log, which can include your name and email address", "[Period to be decided]"],

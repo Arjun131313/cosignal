@@ -75,7 +75,7 @@ async function Content({ params, searchParams }: PageProps<"/operators/[id]">) {
             <ul className="grid gap-4" aria-label="Reviews">
               {reviews!.map((r) => (
                 <li key={r.id}>
-                  <ReviewText rating={r.rating} body={r.body} removed={r.wording_removed} when={formatMonth(r.written_at)} reply={r.reply} replyRemoved={r.reply_removed} replyFrom="The operator" />
+                  <ReviewText writtenBy="investor" scores={r.scores} afterOpening={r.written_after_opening} rating={r.rating} body={r.body} removed={r.wording_removed} when={formatMonth(r.written_at)} reply={r.reply} replyRemoved={r.reply_removed} replyFrom="The operator" />
                 </li>
               ))}
             </ul>
