@@ -10,7 +10,7 @@ import { askForHelpAction } from "./actions";
 
 export const metadata: Metadata = { title: "Help and complaints" };
 
-const SELECT = "h-10 rounded-md border border-ink-200 bg-white px-3 font-normal";
+const SELECT = "control";
 
 async function Content({ searchParams }: PageProps<"/app/help">) {
   const { supabase } = await requireMember("/app/help");

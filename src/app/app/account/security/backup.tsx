@@ -50,8 +50,8 @@ export function BackupCodes({ left }: { left: number | null }) {
 export function LostPhone() {
   const [state, action, pending] = useActionState(replaceLostPhoneAction, initial);
   return (
-    <details className="border-t border-line pt-4 text-sm" open={Boolean(state.message)}>
-      <summary className="cursor-pointer font-semibold text-sky-700 hover:underline">Lost your phone?</summary>
+    <details className="fold border-t border-line pt-4 text-sm" open={Boolean(state.message)}>
+      <summary>Lost your phone?</summary>
       <form action={action} noValidate className="mt-3 grid gap-3" aria-label="Use a backup code">
         <p className="text-ink-700">Enter one of your backup codes. It removes the old authenticator app, then you set up a new one straight away.</p>
         <Field label="Backup code" name="backupCode" autoComplete="off" errors={state.fieldErrors?.backupCode} />

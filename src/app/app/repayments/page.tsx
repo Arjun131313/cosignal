@@ -77,7 +77,10 @@ async function Content() {
             <Tile label="Past due, repayment not confirmed" value={formatPounds(s.overduePounds)} sub={loans(s.overdue)} tone={s.overdue ? "rust" : undefined} />
             <Tile label="Repaid, confirmed by both" value={String(s.repaid)} sub={s.awaitingOtherSide ? `${loans(s.awaitingOtherSide)} waiting for the other side to join` : loans(s.repaid)} />
           </KpiStrip>
-          <div className="grid gap-6 xl:grid-cols-[1fr_1.9fr] [&>*]:min-w-0">
+            <Card>
+              <SectionTitle>Every loan</SectionTitle>
+              <RepaymentTable rows={rows} extensions={extensions ?? []} />
+            </Card>
             <Card>
               <SectionTitle>Maturity calendar</SectionTitle>
               <RepaymentCalendar rows={rows} today={today} />
@@ -87,12 +90,7 @@ async function Content() {
                 </p>
               )}
             </Card>
-            <Card>
-              <SectionTitle>Every loan</SectionTitle>
-              <RepaymentTable rows={rows} extensions={extensions ?? []} />
-            </Card>
-          </div>
-          <Notice>{RECORD_ONLY_NOTE}</Notice>
+          <p className="text-xs text-ink-600">{RECORD_ONLY_NOTE}</p>
         </div>
       )}
     </>

@@ -61,13 +61,13 @@ async function Content() {
                   </div>
                 </dl>
                 {Boolean(listings?.length) && (
-                  <details className="mt-4">
-                    <summary className="cursor-pointer text-sm font-semibold underline">Ask for an introduction</summary>
+                  <details className="fold mt-4">
+                    <summary>Ask for an introduction</summary>
                     <ActionForm action={inviteInvestorAction} label={`Ask ${v.ref} for an introduction`} className="mt-3 max-w-xl">
                       <input type="hidden" name="ref" value={v.ref} />
                       <label className="grid gap-1.5 text-sm font-semibold">
                         About which listing
-                        <select name="listingId" className="rounded-md border border-ink-200 bg-white px-3 py-2 font-normal">
+                        <select name="listingId" className="control">
                           {listings!.map((l) => (
                             <option key={l.id} value={l.id}>
                               {l.title}
@@ -77,7 +77,7 @@ async function Content() {
                       </label>
                       <label className="grid gap-1.5 text-sm font-semibold">
                         Your note
-                        <textarea name="note" required minLength={10} maxLength={1000} rows={3} className="rounded-md border border-ink-200 px-3 py-2 font-normal" />
+                        <textarea name="note" required minLength={10} maxLength={1000} rows={3} className="control" />
                       </label>
                       <p className="text-sm text-ink-500">Do not promise a rate or a return. If they decline, you cannot ask again about this listing.</p>
                       <div>

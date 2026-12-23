@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { Suspense } from "react";
 import { formatDateTime } from "@/lib/format";
 import { FLAG_LABELS } from "@/lib/integrity";
@@ -58,7 +57,7 @@ async function Content({ searchParams }: { searchParams: Promise<Record<string, 
               <label className="text-sm font-medium text-ink-800" htmlFor={`reason-${r.flag_id}`}>
                 Reason (kept permanently)
               </label>
-              <textarea id={`reason-${r.flag_id}`} name="reason" required minLength={5} maxLength={1000} rows={2} className="rounded-lg border border-line bg-white px-3 py-2 text-sm" />
+              <textarea id={`reason-${r.flag_id}`} name="reason" required minLength={5} maxLength={1000} rows={2} className="control" />
               <div className="flex flex-wrap gap-2">
                 <Button type="submit" name="outcome" value="cleared" size="sm">
                   Clear: no concern after review
@@ -114,7 +113,7 @@ async function Content({ searchParams }: { searchParams: Promise<Record<string, 
                   <label className="font-medium text-ink-800" htmlFor={`past-${l.flag_id}`}>
                     Reason (kept permanently)
                   </label>
-                  <textarea id={`past-${l.flag_id}`} name="reason" required minLength={5} maxLength={1000} rows={2} className="rounded-lg border border-line bg-white px-3 py-2" />
+                  <textarea id={`past-${l.flag_id}`} name="reason" required minLength={5} maxLength={1000} rows={2} className="control" />
                   <div className="flex flex-wrap gap-2">
                     <Button type="submit" name="outcome" value="cleared" size="sm">
                       Clear: no concern after review
@@ -129,11 +128,6 @@ async function Content({ searchParams }: { searchParams: Promise<Record<string, 
           ))}
         </section>
       )}
-      <p className="text-sm">
-        <Link href="/admin" className="underline">
-          Back to the staff console
-        </Link>
-      </p>
     </div>
   );
 }

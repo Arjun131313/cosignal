@@ -100,14 +100,14 @@ async function Content() {
                     {g.nextDue ? (g.nextDue < today ? `, repayment due ${formatDate(g.nextDue)} is not confirmed` : `, next due ${formatDate(g.nextDue)}`) : ", all confirmed as repaid"}
                   </p>
                   {!g.joined && (
-                    <details className="mt-2">
-                      <summary className="cursor-pointer text-ink-700 underline">{g.name ? "Change the name" : "Say who you lent to"}</summary>
+                    <details className="fold mt-2">
+                      <summary>{g.name ? "Change the name" : "Say who you lent to"}</summary>
                       {g.dealIds.map((id) => (
                         <ActionForm key={id} action={nameOperatorAction} label={`Who you lent to: ${about(id).title}`} className="mt-3 max-w-md">
                           <input type="hidden" name="loan" value={id} />
                           <label className="grid gap-1.5 font-semibold">
                             Operator for {about(id).title}
-                            <input name="operatorName" defaultValue={typed.get(id) ?? ""} maxLength={120} autoComplete="off" className="rounded-lg border border-ink-200 px-3 py-2 font-normal" />
+                            <input name="operatorName" defaultValue={typed.get(id) ?? ""} maxLength={120} autoComplete="off" className="control" />
                           </label>
                           <p className="text-ink-500">Only you see this. Leave it empty to take it off. It is deleted once they join, and their own name shows instead.</p>
                           <div>
@@ -128,11 +128,6 @@ async function Content() {
           </ul>
         </Card>
 
-        <div className="grid gap-6 xl:grid-cols-[1fr_1.9fr] [&>*]:min-w-0">
-          <Card>
-            <SectionTitle>Due by month</SectionTitle>
-            <RepaymentCalendar rows={mine} today={today} />
-          </Card>
           <Card>
             <SectionTitle>Every loan</SectionTitle>
             <RepaymentTable rows={rows} extensions={extensions} />
@@ -140,7 +135,10 @@ async function Content() {
               Loans that ended before you joined are kept apart, in <Link href="/app/past-loans" className="underline">Past loans</Link>.
             </p>
           </Card>
-        </div>
+          <Card>
+            <SectionTitle>Due by month</SectionTitle>
+            <RepaymentCalendar rows={mine} today={today} />
+          </Card>
 
         <Card>
           <SectionTitle aside={<span className="text-sm text-ink-500">Private to you</span>}>Payments you received</SectionTitle>
@@ -149,7 +147,7 @@ async function Content() {
             <div className="grid items-end gap-3 sm:grid-cols-2 lg:grid-cols-4 [&>*]:min-w-0 [&_input]:w-full [&_select]:w-full">
               <label className="grid gap-1.5 text-sm font-semibold">
                 Loan
-                <select name="loan" defaultValue={rows.length === 1 ? rows[0].deal_id : ""} className="h-10 min-w-0 rounded-lg border border-ink-200 bg-white px-3 font-normal">
+                <select name="loan" defaultValue={rows.length === 1 ? rows[0].deal_id : ""} className="control">
                   <option value="" disabled>
                     Choose a loan
                   </option>
@@ -183,7 +181,7 @@ async function Content() {
                   </span>
                   <ActionForm action={removeReceiptAction} label={`Remove the payment of ${formatDate(r.received_on)}`}>
                     <input type="hidden" name="receiptId" value={r.id} />
-                    <Button type="submit" variant="ghost" size="sm">
+                    <Button type="submit" variant="ghost" size="sm" className="max-sm:-ml-3">
                       Remove<span className="sr-only"> the payment of {formatDate(r.received_on)}</span>
                     </Button>
                   </ActionForm>
@@ -197,7 +195,7 @@ async function Content() {
             </Link>
           </p>
         </Card>
-        <Notice>We never hold or move money, set rates or sign anything. Loans the operator has not joined, and your payment notes, are your own record only.</Notice>
+        <p className="text-xs text-ink-600">We never hold or move money, set rates or sign anything. Loans the operator has not joined, and your payment notes, are your own record only.</p>
       </div>
     </>
   );

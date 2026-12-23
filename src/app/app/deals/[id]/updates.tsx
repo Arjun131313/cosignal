@@ -49,7 +49,7 @@ export async function ProgressUpdates({ supabase, dealId, me }: { supabase: Serv
   const correctionsOf = (id: string) => (data ?? []).filter((c) => c.corrects === id).reverse();
   const removed = "Our staff removed this wording.";
   return (
-    <Card>
+    <Card id="updates">
       <SectionTitle>Progress updates</SectionTitle>
       <p className="mb-4 text-sm text-ink-700">Written by the operator and not checked by us. The operator can correct an update, but cannot change or delete its words or figures. Photos can be added for 7 days, or removed later.
         {me === "investor" && " This record covers your loan only: ask the operator about any other borrowing on the property."}
@@ -97,14 +97,14 @@ export async function ProgressUpdates({ supabase, dealId, me }: { supabase: Serv
                 </div>
               ))}
               {me === "operator" ? (
-                <details className="mt-2">
-                  <summary className="cursor-pointer text-ink-700 underline">Correct this update</summary>
+                <details className="fold mt-2">
+                  <summary>Correct this update</summary>
                   <ActionForm action={correctUpdateAction} label={`Correct the update of ${formatDate(u.created_at)}`} className="mt-3 max-w-xl">
                     <input type="hidden" name="dealId" value={dealId} />
                     <input type="hidden" name="updateId" value={u.id} />
                     <label className="grid gap-1.5 font-semibold">
                       What should it have said?
-                      <textarea name="body" rows={2} maxLength={1000} className="rounded-md border border-ink-200 px-3 py-2 font-normal" />
+                      <textarea name="body" rows={2} maxLength={1000} className="control" />
                     </label>
                     <div>
                       <Button type="submit" variant="secondary" size="sm">
@@ -144,7 +144,7 @@ export async function LoanReviews({ supabase, dealId, me, theirName }: { supabas
   const [{ data: reviews, error }, { data: canReview }, { data: waiting }] = await Promise.all([supabase.from("deal_reviews").select("*").eq("deal_id", dealId).order("created_at"), supabase.rpc("can_review_deal", { p_deal_id: dealId }), supabase.rpc("review_waiting", { p_deal_id: dealId })]);
   const hidden = waiting?.[0];
   return (
-    <Card>
+    <Card id="reviews">
       <SectionTitle>Reviews</SectionTitle>
       {error && <Notice kind="warn">Reviews could not be loaded. Please try again.</Notice>}
       {hidden && (
@@ -174,7 +174,7 @@ export async function LoanReviews({ supabase, dealId, me, theirName }: { supabas
                     <input type="hidden" name="reviewId" value={r.id} />
                     <label className="grid gap-1.5 text-sm font-semibold">
                       Your reply
-                      <textarea name="body" rows={2} maxLength={500} className="rounded-md border border-ink-200 px-3 py-2 font-normal" />
+                      <textarea name="body" rows={2} maxLength={500} className="control" />
                     </label>
                     <p className="text-sm text-ink-500">You can reply once, and it cannot be changed.</p>
                     <div>
@@ -202,7 +202,7 @@ export async function LoanReviews({ supabase, dealId, me, theirName }: { supabas
               {REVIEW_POINTS[me].map(([key, label]) => (
                 <label key={key} className="flex items-center justify-between gap-3 text-sm">
                   {label}
-                  <select name={`score_${key}`} defaultValue="" className="h-10 rounded-md border border-ink-200 bg-white px-2">
+                  <select name={`score_${key}`} defaultValue="" className="control w-28">
                     <option value="">Choose</option>
                     {[1, 2, 3, 4, 5].map((n) => (
                       <option key={n} value={n}>
@@ -227,7 +227,7 @@ export async function LoanReviews({ supabase, dealId, me, theirName }: { supabas
           </fieldset>
           <label className="grid gap-1.5 text-sm font-semibold">
             How did it go?
-            <textarea name="body" rows={3} maxLength={1000} className="rounded-md border border-ink-200 px-3 py-2 font-normal" />
+            <textarea name="body" rows={3} maxLength={1000} className="control" />
           </label>
           <p className="text-sm text-ink-500">
             {me === "investor" ? "Other investors may see this on the operator's profile, without your name or the loan." : "Only the two of you see this."} It cannot be changed or deleted, so leave out names, addresses and anything private. Neither of you can read the other&apos;s review until both are written, or 30 days after the first.

@@ -94,7 +94,7 @@ async function Content({ params }: PageProps<"/app/properties/[id]">) {
               <input type="hidden" name="propertyId" value={id} />
               <label className="grid max-w-md gap-1.5 text-sm font-semibold">
                 Add a loan you have already recorded
-                <select name="dealId" className="h-10 rounded-lg border border-ink-200 bg-white px-3 font-normal">
+                <select name="dealId" className="control">
                   {free.map((d) => (
                     <option key={d.id} value={d.id}>
                       {d.title}
@@ -172,20 +172,20 @@ async function Content({ params }: PageProps<"/app/properties/[id]">) {
                         </div>
                       ))}
                     {(pictures.length > 0 || recent) && (
-                      <details className="mt-2" open={pictures.length > 0}>
-                        <summary className="cursor-pointer text-ink-700 underline">Photos{pictures.length ? ` (${pictures.length})` : ""}</summary>
+                      <details className="fold mt-2" open={pictures.length > 0}>
+                        <summary>Photos{pictures.length ? ` (${pictures.length})` : ""}</summary>
                         <div className="mt-3">
                           <UpdatePhotos updateId={u.id} pictures={pictures} closed={!recent} />
                         </div>
                       </details>
                     )}
-                    <details className="mt-2">
-                      <summary className="cursor-pointer text-ink-700 underline">Correct this update</summary>
+                    <details className="fold mt-2">
+                      <summary>Correct this update</summary>
                       <ActionForm action={correctPropertyUpdateAction} label={`Correct the update of ${formatDateTime(u.created_at)}`} className="mt-3 max-w-xl">
                         <input type="hidden" name="updateId" value={u.id} />
                         <label className="grid gap-1.5 font-semibold">
                           What should it have said?
-                          <textarea name="body" rows={2} maxLength={1000} className="rounded-md border border-ink-200 px-3 py-2 font-normal" />
+                          <textarea name="body" rows={2} maxLength={1000} className="control" />
                         </label>
                         <div>
                           <Button type="submit" variant="secondary" size="sm">
@@ -202,8 +202,8 @@ async function Content({ params }: PageProps<"/app/properties/[id]">) {
         )}
 
         <Card>
-          <details>
-            <summary className="cursor-pointer font-semibold text-ink-900">Change the name or town</summary>
+          <details className="fold">
+            <summary>Change the name or town</summary>
             <ActionForm action={savePropertyAction} label="Change the name or town" className="mt-4 max-w-xl" keepValues>
               <input type="hidden" name="propertyId" value={id} />
               <Field label="Name" name="name" defaultValue={property.name} />

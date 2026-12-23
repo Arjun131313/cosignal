@@ -15,9 +15,9 @@ export function CreateShareForm({ visitors }: { visitors: boolean }) {
   const url = state.shareToken ? `${window.location.origin}${forVisitors ? "" : "/app"}/shared/${state.shareToken.toLowerCase()}` : null;
   return (
     <div className="grid gap-4">
-      <form action={action} className="grid gap-3 sm:grid-cols-[1fr_auto] sm:items-end">
+      <form action={action} className="grid gap-3 sm:grid-cols-[1fr_auto] sm:items-start">
         <Field label="Who is this link for?" name="label" defaultValue={state.values?.label} errors={state.fieldErrors?.label} hint="Only you see this name. It helps you know which link to turn off later." />
-        <Button type="submit" disabled={pending}>
+        <Button type="submit" disabled={pending} className="sm:mt-[1.625rem]">
           {pending ? "Making link…" : "Make a link"}
         </Button>
         {visitors && (

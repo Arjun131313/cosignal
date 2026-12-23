@@ -35,6 +35,11 @@ export function formatDateTime(value: string | Date | null | undefined): string 
   return DATE_TIME.format(d).replace(", ", " at ");
 }
 
+/** "14:05" (UK time) */
+export function formatTime(value: string): string {
+  return formatDateTime(value).split(" at ")[1] ?? "";
+}
+
 /** "£1,250,000" */
 export function formatPounds(amount: number): string {
   return new Intl.NumberFormat("en-GB", { style: "currency", currency: "GBP", maximumFractionDigits: 0 }).format(amount);

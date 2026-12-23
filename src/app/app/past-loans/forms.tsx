@@ -123,7 +123,7 @@ export function AnswerForm({ loanId, title, outcome, repaidOn, lender }: { loanI
         />
         <div className="grid content-start gap-1.5 text-sm font-semibold">
           <label htmlFor={id}>Date it was repaid</label>
-          <input id={id} name="repaidOn" type="date" defaultValue={state.values?.repaidOn ?? repaidOn ?? ""} className="rounded-lg border border-ink-200 bg-white px-3 py-2 font-normal" />
+          <input id={id} name="repaidOn" type="date" defaultValue={state.values?.repaidOn ?? repaidOn ?? ""} className="control" />
         </div>
       </div>
       <div>

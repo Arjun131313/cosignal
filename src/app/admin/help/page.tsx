@@ -61,7 +61,7 @@ async function Content() {
               <label htmlFor={`a-${r.id}`} className="text-sm font-semibold">
                 Your answer
               </label>
-              <textarea id={`a-${r.id}`} name="answer" required minLength={5} maxLength={2000} rows={3} className="rounded-md border border-ink-200 px-3 py-2 text-sm" />
+              <textarea id={`a-${r.id}`} name="answer" required minLength={5} maxLength={2000} rows={3} className="control" />
               <div>
                 <Button type="submit" size="sm">
                   Send answer

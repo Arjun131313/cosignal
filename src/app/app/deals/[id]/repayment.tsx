@@ -34,7 +34,7 @@ export async function Repayment({ supabase, dealId, me }: { supabase: ServerSupa
   const opened = planOpen(due.now, today);
   const canWrite = me === "operator" && !repaid && due.now !== null;
   return (
-    <Card>
+    <Card id="repayment">
       <SectionTitle>Repayment</SectionTitle>
       {planRes.error || extRes.error || !loan ? (
         <Notice kind="warn">The repayment plan could not be loaded. Please try again.</Notice>
@@ -100,8 +100,8 @@ export async function Repayment({ supabase, dealId, me }: { supabase: ServerSupa
               </p>
             )}
             {canWrite && (plan || opened) && (
-              <details className="mt-3" open={!plan}>
-                <summary className="cursor-pointer text-ink-700 underline">{plan ? "Change the plan" : "Write the plan"}</summary>
+              <details className="fold mt-3" open={!plan}>
+                <summary>{plan ? "Change the plan" : "Write the plan"}</summary>
                 <ActionForm action={setRouteAction} label="Repayment plan" className="mt-3 max-w-xl">
                   <input type="hidden" name="dealId" value={dealId} />
                   <fieldset>
@@ -125,8 +125,8 @@ export async function Repayment({ supabase, dealId, me }: { supabase: ServerSupa
               </details>
             )}
             {lines.length > 0 && (
-              <details className="mt-3">
-                <summary className="cursor-pointer text-ink-700 underline">Every change to the plan ({lines.length})</summary>
+              <details className="fold mt-3">
+                <summary>Every change to the plan ({lines.length})</summary>
                 <ol className="mt-2 grid gap-1 border-l-2 border-line pl-3" aria-label="Every change to the plan">
                   {[...lines].reverse().map((l) => (
                     <li key={l.id}>
@@ -189,8 +189,8 @@ export async function Repayment({ supabase, dealId, me }: { supabase: ServerSupa
                 </ol>
               )}
               {canWrite && !due.waiting && (
-                <details className="mt-3">
-                  <summary className="cursor-pointer text-ink-700 underline">Ask for more time</summary>
+                <details className="fold mt-3">
+                  <summary>Ask for more time</summary>
                   <ActionForm action={askExtensionAction} label="Ask for more time" className="mt-3 max-w-xl">
                     <input type="hidden" name="dealId" value={dealId} />
                     <Field label="New date" name="newDue" type="date" />

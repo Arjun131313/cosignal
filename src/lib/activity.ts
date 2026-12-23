@@ -1,5 +1,18 @@
+/** Codes whose own words would mean nothing to a reader. */
+const SAID: Record<string, string> = {
+  "mfa.enrolled": "Authenticator app set up",
+  "mfa.verified": "Signed in with an authenticator app code",
+  "mfa.removed": "Authenticator app removed",
+  "roles.updated": "Roles changed",
+  "profile.updated": "Profile changed",
+};
+
+/** Why something was done, in words. Null when the stored note says nothing the entry does not. */
+export const describeReason = (reason: string | null): string | null => (reason && reason !== "totp" ? reason : null);
+
 /** Plain words for the activity log. The database keeps short codes such as "member.suspended". */
 export function describeAction(action: string): string {
+  if (SAID[action]) return SAID[action];
   const words = action.replace(/^staff\./, "").replace(/[._]+/g, " ").trim();
   return words ? words.charAt(0).toUpperCase() + words.slice(1) : "Unknown";
 }

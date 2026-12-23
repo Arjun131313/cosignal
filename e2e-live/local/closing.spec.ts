@@ -159,7 +159,7 @@ test("someone with no loan records leaves nothing behind", async () => {
 
 test("staff see the periods, all off, and the nightly job runs cleanly", async () => {
   await sid.goto("/admin");
-  await sid.getByRole("link", { name: /Deleting old data/ }).click();
+  await sid.getByRole("navigation", { name: "Account" }).getByRole("link", { name: "Deleting old data" }).click();
   await expect(sid.getByText("Nothing is being deleted.")).toBeVisible();
   await expect(sid.getByRole("cell", { name: "Off", exact: true })).toHaveCount(14);
   await expect(sid.getByRole("cell", { name: "Not decided" })).toHaveCount(2);

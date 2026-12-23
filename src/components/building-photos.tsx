@@ -111,7 +111,7 @@ export function BuildingPhotos({ ownerId, pictures, actions, closed, photoPath =
           </label>
           <label className="grid max-w-md gap-1.5 text-sm font-semibold">
             What it shows
-            <input name="caption" maxLength={120} placeholder="For example: kitchen before the works" className="rounded-lg border border-ink-200 bg-white px-3 py-2 font-normal" />
+            <input name="caption" maxLength={120} placeholder="For example: kitchen before the works" className="control" />
           </label>
           <p className="text-sm text-ink-600">The building only. No people, number plates, house numbers or paperwork. We remove the location your phone hides in a photo before it is sent.</p>
           <FormMessage ok={result.ok} message={result.message} />

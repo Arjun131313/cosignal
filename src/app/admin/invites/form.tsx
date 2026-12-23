@@ -25,7 +25,7 @@ export function InviteForm() {
         <Field label="Label" name="label" defaultValue={state.values?.label} errors={state.fieldErrors?.label} hint="So you can tell invitations apart, for example Operator 3. Avoid full names." />
         <div className="grid gap-1.5 text-sm font-semibold">
           <label htmlFor="f-side">Role</label>
-          <select id="f-side" name="side" defaultValue={state.values?.side || "operator"} className="h-10 rounded-md border border-ink-200 bg-white px-3 font-normal">
+          <select id="f-side" name="side" defaultValue={state.values?.side || "operator"} className="control">
             {MEMBER_ROLES.map((r) => (
               <option key={r} value={r}>
                 {ROLE_LABELS[r].label}

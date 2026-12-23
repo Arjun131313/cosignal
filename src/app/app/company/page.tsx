@@ -29,6 +29,15 @@ async function Content() {
     ? await Promise.all([supabase.from("company_officers").select("*").eq("company_id", company.id), supabase.rpc("my_company_letters")])
     : [{ data: [] }, { data: [] }];
 
+  // Once something is saved, what we found comes first and the form to change it comes last.
+  const known = Boolean(company || statement);
+  const form = (
+    <Card>
+      {known && <SectionTitle>Check again or change it</SectionTitle>}
+      <BusinessPanel fixtureMode={fixtureMode} saved={business} />
+    </Card>
+  );
+
   return (
     <div className="grid gap-6">
       {fixtureMode && (
@@ -36,10 +45,9 @@ async function Content() {
           Company checks use fictional test companies, not Companies House. Results are labelled as test data.
         </Notice>
       )}
-      <Card>
-        <BusinessPanel fixtureMode={fixtureMode} saved={business} />
-      </Card>
+      {!known && form}
       <NextSetupStep after="company" />
+      {company && <CompanyResult company={company} officers={officers ?? []} />}
       {company && <CompanyLetter company={company} letter={letters?.find((l) => l.company_id === company.id) ?? null} />}
       {statement && (
         <Card>
@@ -47,7 +55,6 @@ async function Content() {
           <ScopedBadge ok={false} {...statement} />
         </Card>
       )}
-      {company ? <CompanyResult company={company} officers={officers ?? []} /> : !statement && <p className="text-sm text-ink-500">No company checked yet.</p>}
       {changes && changes.length > 0 && (
         <Card>
           <SectionTitle>What has changed on your company&rsquo;s record</SectionTitle>
@@ -61,6 +68,7 @@ async function Content() {
           <p className="mt-3 text-sm text-ink-500">Investors with a loan record with you see these too. They are differences we noticed between two reads of its record. If Companies House has it wrong, correct it with them. If we show it wrongly, tell us.</p>
         </Card>
       )}
+      {known && form}
     </div>
   );
 }

@@ -192,7 +192,7 @@ export function MilestoneActionForm({ dealId, milestoneId, title, actions, warni
           name="note"
           rows={2}
           maxLength={1000}
-          className="rounded-md border border-ink-200 bg-white px-3 py-2"
+          className="control"
           placeholder={chosen?.kind === "evidence" ? "Describe what you hold, for example 'solicitor's completion statement dated 3 March 2027'. Do not upload or paste the document." : undefined}
         />
       </div>
@@ -231,7 +231,7 @@ export function MessageForm({ dealId }: { dealId: string }) {
         maxLength={2000}
         defaultValue={state.ok ? "" : state.values?.body}
         aria-invalid={error ? true : undefined}
-        className="rounded-md border border-ink-200 bg-white px-3 py-2"
+        className="control"
       />
       {error && <p className="text-sm text-rust-700">{error}</p>}
       <div>

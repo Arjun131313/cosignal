@@ -100,7 +100,7 @@ async function Content({ params }: { params: PageProps<"/admin/members/[id]">["p
                   <input type="hidden" name="id" value={id} />
                   <div className="grid gap-1.5 text-sm font-semibold">
                     <label htmlFor="unlink-number">Company</label>
-                    <select id="unlink-number" name="number" className="h-10 rounded-md border border-ink-200 bg-white px-3 font-normal">
+                    <select id="unlink-number" name="number" className="control">
                       {[...m.companies, ...m.old_companies.filter((o) => !m.companies.some((c) => c.number === o.number))].map((c) => (
                         <option key={c.number} value={c.number}>
                           {c.name ?? "Name not kept"} ({c.number}){"unlinked_at" in c ? ", unlinked by the member" : ""}
@@ -110,7 +110,7 @@ async function Content({ params }: { params: PageProps<"/admin/members/[id]">["p
                   </div>
                   <div className="grid gap-1.5 text-sm font-semibold">
                     <label htmlFor="unlink-reason">Why are you removing it?</label>
-                    <input id="unlink-reason" name="reason" className="rounded-lg border border-ink-200 bg-white px-3 py-2 font-normal" />
+                    <input id="unlink-reason" name="reason" className="control" />
                   </div>
                   <div>
                     <Button type="submit" variant="danger">
@@ -128,7 +128,7 @@ async function Content({ params }: { params: PageProps<"/admin/members/[id]">["p
                   <input type="hidden" name="id" value={id} />
                   <div className="grid gap-1.5 text-sm font-semibold">
                     <label htmlFor="reset-reason">How did you check who they are?</label>
-                    <input id="reset-reason" name="reason" className="rounded-lg border border-ink-200 bg-white px-3 py-2 font-normal" />
+                    <input id="reset-reason" name="reason" className="control" />
                   </div>
                   <div>
                     <Button type="submit" variant="danger">

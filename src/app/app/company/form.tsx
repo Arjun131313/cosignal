@@ -23,7 +23,7 @@ function CompanyCheckForm({ fixtureMode }: { fixtureMode: boolean }) {
         errors={state.fieldErrors?.companyNumber}
         hint={fixtureMode ? "Test mode: try ZZ000001, ZZ000002, ZZ000003, ZZ000004 or ZZ000005 (all fictional)." : "8 characters, as shown on Companies House. An LLP has one too, starting OC, SO or NC."}
       />
-      <Button type="submit" disabled={pending}>
+      <Button type="submit" disabled={pending} className="justify-self-start">
         {pending ? "Checking…" : "Check company"}
       </Button>
     </form>

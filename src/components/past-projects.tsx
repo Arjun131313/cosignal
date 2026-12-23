@@ -6,7 +6,7 @@ import { ReportForm } from "./report-form";
 import { Card, SectionTitle } from "./ui";
 
 /** One project as a reader sees it. Facts as typed by the operator: no gain, margin or return is worked out. */
-export function PastProject({ p, headingLevel: H = "h3" }: { p: Omit<OperatorPastProjectRow, "added_at">; headingLevel?: "h2" | "h3" }) {
+export function PastProject({ p, heading, headingLevel: H = "h3" }: { p: Omit<OperatorPastProjectRow, "added_at">; heading?: string; headingLevel?: "h2" | "h3" }) {
   const problems = problemLabels(p.problems);
   const figures: [string, string][] = [
     ["Bought for", formatPounds(p.purchase_price)],
@@ -18,7 +18,7 @@ export function PastProject({ p, headingLevel: H = "h3" }: { p: Omit<OperatorPas
   return (
     <div className="min-w-0">
       <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-        <H className="break-words font-semibold text-ink-900">{p.title}</H>
+        <H className="break-words font-semibold text-ink-900">{heading ?? p.title}</H>
         <span className="rounded-full bg-ink-100 px-2.5 py-0.5 text-xs font-medium text-ink-700">Self-reported</span>
       </div>
       <p className="mt-0.5 text-sm text-ink-600">

@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { Suspense } from "react";
 import { siteUrl } from "@/lib/env";
 import { formatDate, formatDateTime } from "@/lib/format";
@@ -77,9 +76,6 @@ async function Content({ searchParams }: { searchParams: PageProps<"/admin/invit
           </ul>
         </Card>
       ) : null}
-      <Link href="/admin" className="text-sm underline">
-        Back to the staff console
-      </Link>
     </div>
   );
 }
