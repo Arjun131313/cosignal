@@ -1,5 +1,4 @@
 import Link from "next/link";
-import type { LucideIcon } from "lucide-react";
 import { Photo } from "./market/primitives";
 import { TwoKeys } from "./two-keys";
 import { buttonClass } from "./ui";
@@ -57,34 +56,6 @@ export function MilestoneProof({ title, loan, op, inv, status }: { title: string
       </dl>
       <p className="mt-4 text-sm text-ink-600">{status}</p>
     </div>
-  );
-}
-
-/** The end of a page: one thing to do next. */
-export function NextStep({ href, label, text }: { href: string; label: string; text: string }) {
-  return (
-    <section aria-label="Next step" className="bg-night text-white">
-      <div className="wrap flex flex-wrap items-center justify-between gap-6 py-10 lg:py-14">
-        <p className="font-display text-2xl">{text}</p>
-        <Link href={href} className="inline-flex h-12 items-center rounded-lg bg-white px-6 font-semibold text-ink-900 transition-colors hover:bg-ink-100">
-          {label}
-        </Link>
-      </div>
-    </section>
-  );
-}
-
-export function PointList({ items }: { items: { icon: LucideIcon; t: string; d: string }[] }) {
-  return (
-    <ul className="grid gap-x-14 gap-y-10 md:grid-cols-2">
-      {items.map((b) => (
-        <li key={b.t} className="border-t border-line pt-6">
-          <b.icon size={22} aria-hidden="true" className="text-ink-900" />
-          <h3 className="font-display mt-4 text-xl text-ink-900">{b.t}</h3>
-          <p className="mt-2 max-w-[34rem] leading-relaxed text-ink-600">{b.d}</p>
-        </li>
-      ))}
-    </ul>
   );
 }
 

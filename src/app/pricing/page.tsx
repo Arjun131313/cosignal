@@ -8,13 +8,13 @@ import { cx } from "@/components/ui";
 
 export const metadata: Metadata = {
   title: "Pricing",
-  description: "What membership costs for operators and investors. No commission and no completion fees.",
+  description: "What membership costs for operators and investors. The fee does not change with the size of a loan.",
 };
 
 const FAQ = [
   {
     q: "Do you take a cut of the money raised?",
-    a: "No. Operators pay a flat monthly fee and nothing else: no commission, no completion fee and nothing linked to the size of a loan. We never arrange, hold or move money.",
+    a: "No. The monthly fee is all an operator pays us, however large the loan is. We never arrange, hold or move money.",
   },
   {
     q: "Why are capital investors free?",
@@ -45,7 +45,7 @@ export default function PricingPage() {
   return (
     <PublicPage>
       <PublicHero eyebrow="Pricing" title="One flat monthly fee for operators. Free for capital investors.">
-        <p>No commission, no completion fees and nothing linked to the size of a loan. Prices are before VAT where it applies.</p>
+        <p>The fee is the same whether an operator borrows £20,000 or £2 million. Prices are before VAT where it applies.</p>
       </PublicHero>
 
       <section aria-labelledby="plans" className="wrap">

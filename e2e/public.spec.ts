@@ -294,7 +294,8 @@ test("one proposition on the homepage, investor, operator and sign-up pages", as
   const lede = await page.locator("h1 + p").first().innerText();
   for (const path of ["/for-lenders", "/for-operators"]) {
     await page.goto(path);
-    await expect(page.getByRole("heading", { name: "How it works" })).toBeVisible();
+    // Explained once, on the homepage.
+    await expect(page.getByRole("main").getByRole("heading", { name: "How it works" })).toHaveCount(0);
     await expect(page.getByTestId("live-vs-demo")).toContainText("Demonstration, with fictional data");
     await expect(page.getByTestId("live-vs-demo")).toContainText("Introductions stay switched off for real users");
   }
@@ -355,7 +356,37 @@ test("about, trust centre, support and contact pages exist and are linked from t
 test("development cards show security, smallest share and exit", async ({ page }) => {
   await page.goto("/marketplace");
   const card = page.locator("article").first();
-  for (const t of ["Security offered", "Smallest loan", "Plans to repay by", "Capital at risk"]) await expect(card).toContainText(t);
+  for (const t of ["Security offered", "Smallest loan", "Plans to repay by", "Self-reported", "Capital at risk"]) await expect(card).toContainText(t);
+});
+
+test("nothing on a project card is cut off, at any screen width", async ({ page }) => {
+  for (const width of [320, 390, 768, 1024, 1280, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const path of ["/marketplace", "/demo/investor#discover", "/marketplace/operators/fernhollow"]) {
+      await page.goto(path);
+      await expect(page.locator("article dl").first()).toBeAttached();
+      const cut = await page.locator("article").evaluateAll((cards) =>
+        cards.flatMap((card) => {
+          const edge = card.getBoundingClientRect();
+          return [...card.querySelectorAll("dt, dd, p, h3")]
+            .filter((e) => {
+              const text = document.createRange();
+              text.selectNodeContents(e);
+              return text.getBoundingClientRect().right > edge.right - 8 && edge.width > 0;
+            })
+            .map((e) => e.textContent);
+        }),
+      );
+      expect(cut, `${path} at ${width}`).toEqual([]);
+    }
+  }
+});
+
+test("the investor page shows a late loan next to the ones repaid on time", async ({ page }) => {
+  await page.goto("/for-lenders");
+  const late = page.getByRole("row", { name: /Four-bed HMO, Bulwell/ });
+  await expect(late).toContainText("Repaid late, by about a month");
+  await expect(page.getByRole("row", { name: /Two flats above a shop/ })).toContainText("Self-reported by the operator");
 });
 
 test("the Trust Centre separates the operator checks we have built from the planned ones", async ({ page }) => {

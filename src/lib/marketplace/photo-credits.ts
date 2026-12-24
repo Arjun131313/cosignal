@@ -32,12 +32,4 @@ export const PHOTO_CREDITS: { file: string; unsplashId: string; photographer: st
   { file: "living-grey", unsplashId: "1631510390389-c1e4fb20ff31", photographer: "Spacejoy" },
   { file: "living-green", unsplashId: "1606654810659-8d4282752758", photographer: "Kyoshi Reyes" },
   { file: "living-art", unsplashId: "1721045028639-6456efcdab01", photographer: "Lisa Anna" },
-  { file: "p-man-1", unsplashId: "1718209881007-c0ecdfc00f9d", photographer: "Filip Rankovic Grobgaard" },
-  { file: "p-man-2", unsplashId: "1765486599857-610a91ea1459", photographer: "Chirayu Trivedi" },
-  { file: "p-man-3", unsplashId: "1765366574945-e2f1b4b1a5b3", photographer: "abdullah ali" },
-  { file: "p-man-4", unsplashId: "1770452603217-89b4f03e8271", photographer: "Muhamed Alaa" },
-  { file: "p-woman-1", unsplashId: "1699899657675-1003c7d28f2d", photographer: "Giorgio Trovato" },
-  { file: "p-woman-2", unsplashId: "1681500920181-0aff411f8cab", photographer: "Daniel Stiel" },
-  { file: "p-woman-3", unsplashId: "1650381473833-3e2c74a40fbf", photographer: "Alexander Krivitskiy" },
-  { file: "p-woman-4", unsplashId: "1739391313544-b8ad62509770", photographer: "Alexandra Tudor" },
 ];

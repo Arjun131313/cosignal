@@ -40,12 +40,12 @@ export default function TrustPage() {
           <Bullets
             items={[
               "Money goes directly between investor and operator, under agreements their own solicitors prepare.",
-              "We do not set, show or recommend interest rates, and we do not collect repayments.",
+              "We do not set or recommend interest rates, or show yours to anyone but the two sides and our staff, and we do not collect repayments.",
               "You could lose some or all of the money you lend. A good record does not mean future loans will be repaid.",
             ]}
           />
         </InfoSection>
-        <InfoSection id="evidence" title="Three kinds of evidence, never blended">
+        <InfoSection id="evidence" title="Three kinds of evidence">
           <Bullets
             items={[
               "Self-reported: entered by the operator only, or the two sides recorded different terms or have not both confirmed the funds were transferred, or under staff review.",

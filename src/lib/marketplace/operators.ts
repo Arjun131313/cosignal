@@ -4,10 +4,8 @@ import type { DirectorRecord, Operator, Person, Review, VerificationCheck, YearP
 /**
  * FICTIONAL property operators for the marketplace demonstration. None of
  * these people or companies is real. Company numbers use the ZZ prefix, which
- * Companies House does not issue. Portraits are licensed stock photographs of
- * models (Unsplash licence) and are only used for operators with a clean
- * fictional record; operators shown with a default or dispute use a company
- * mark so a real person's face is never attached to a negative record.
+ * Companies House does not issue. They have no portraits,
+ * because a stock photograph would show a real stranger.
  */
 
 const k = 1000;
@@ -110,12 +108,11 @@ export const OPERATORS: Operator[] = [
     lead: {
       name: "Hannah Fernley",
       role: "Founder and managing director",
-      photo: "p-woman-4",
       years: 9,
       bio: "Former building surveyor who started converting family homes into well-managed shared houses in 2017. Hands-on with every scheme from purchase to letting.",
     },
     team: team({ name: "Marcus Oyelaran", role: "Projects lead", years: 12 }, { name: "Ruth Calder", role: "Lettings and compliance", years: 7 }, { name: "Dev Patel", role: "Finance manager", years: 10 }),
-    headline: "Licensed HMOs across Nottingham, with every lender repaid in full.",
+    headline: "Licensed HMOs in Nottingham, let mostly to hospital and university staff.",
     bio: "Fernhollow buys tired terraced houses near Nottingham's universities and hospitals and turns them into licensed, en-suite shared homes for young professionals. We hold the finished houses for rental income and refinance at the end of each project.",
     background: "Nine years in residential property, including six as a chartered building surveyor. Fourteen projects completed, most of them licensed HMOs that we still manage.",
     base: { town: "Nottingham", region: "East Midlands", lat: 52.954, lng: -1.158 },
@@ -135,9 +132,11 @@ export const OPERATORS: Operator[] = [
     chargesRegistered: FERNHOLLOW_LOANS.length,
     chargesRecorded: FERNHOLLOW_LOANS.length,
     reviews: [
-      review("fh1", "Investor in Derby, member since 2023", 5, "2026-10-02", "Monthly photo updates without having to chase, and the repayment landed two weeks before the due date. The milestone record matched what I saw on site.", "beeston-five-bed-hmo"),
-      review("fh2", "Investor in London, member since 2024", 5, "2026-06-18", "Second loan with Hannah. Clear about the licence timeline from the start and honest when the electrician slipped by three weeks.", "beeston-five-bed-hmo"),
-      review("fh3", "Investor in Leicester, member since 2023", 4, "2025-11-30", "Repaid in full, about five weeks late because the refinance valuation was delayed. I was told early and offered weekly updates.", undefined, "Thank you. We now book the refinance valuation at the start of the final month so this does not happen again."),
+      review("fh1", "Investor in Derby, member since 2023", 5, "2026-10-02", "Photos most months without me having to chase. Money came back two weeks early.", "beeston-five-bed-hmo"),
+      review("fh2", "Investor in London, member since 2023", 4, "2026-06-18", "Second loan with Hannah. The electrician slipped by three weeks and I heard about it from her, not from the photos.", "beeston-five-bed-hmo"),
+      review("fh3", "Investor in Leicester, member since 2023", 3, "2025-11-30", "Repaid in full but about five weeks late, because the refinance valuation was booked too close to the end. I was told early.", undefined, "Thank you. We now book the refinance valuation at the start of the final month so this does not happen again."),
+      review("fh4", "Investor in Leicester, member since 2023", 5, "2025-02-20", "Paid back on the day it was due."),
+      review("fh5", "Investor in London, member since 2023", 4, "2024-04-02", "House looks good. Updates were thin over Christmas."),
     ],
     fictional: true,
   },
@@ -151,7 +150,6 @@ export const OPERATORS: Operator[] = [
     lead: {
       name: "Daniel Okafor",
       role: "Co-founder",
-      photo: "p-man-2",
       years: 8,
       bio: "Ex-mortgage adviser who now buys, refurbishes and refinances family homes in Leeds. Focuses on numbers that still work at today's refinance rates.",
     },
@@ -172,8 +170,8 @@ export const OPERATORS: Operator[] = [
     repaid: { verified: 820 * k, both: 1_010 * k, self: 180 * k },
     outstanding: 290 * k,
     loansDue: 26,
-    repaidOnTime: 26,
-    lateRepayments: 0,
+    repaidOnTime: 24,
+    lateRepayments: 2,
     defaults: 0,
     disputes: { open: 0, resolved: 0 },
     repeatInvestors: 14,
@@ -192,9 +190,9 @@ export const OPERATORS: Operator[] = [
     chargesRegistered: 24,
     chargesRecorded: 24,
     reviews: [
-      review("av1", "Investor in York, member since 2023", 5, "2026-11-04", "Third project together. The refinance completed on the date in the plan and the redemption statement was uploaded the same day.", "armley-brrr-terrace"),
-      review("av2", "Investor in Dubai, member since 2025", 5, "2026-07-21", "Very structured. Every milestone was ticked off by both of us and I could see the valuation report before I agreed to anything."),
-      review("av3", "Investor in Harrogate, member since 2024", 4, "2026-02-12", "Good communication. Would have liked more photos during the kitchen fit-out, but the finished house was excellent."),
+      review("av1", "Investor in York, member since 2023", 5, "2026-11-04", "Third project together. Refinanced on the date they said."),
+      review("av2", "Investor in Dubai, member since 2025", 4, "2026-07-21", "Sent me the valuation report before I agreed to anything. The time difference made calls awkward."),
+      review("av3", "Investor in Harrogate, member since 2024", 3, "2026-02-12", "Nine days late, and I had to ask twice for photos of the kitchen. The finished house is good."),
     ],
     fictional: true,
   },
@@ -208,7 +206,6 @@ export const OPERATORS: Operator[] = [
     lead: {
       name: "James Whitfield",
       role: "Managing director",
-      photo: "p-man-1",
       years: 14,
       bio: "Fourteen years converting redundant commercial buildings on Tyneside into apartments. RICS-qualified project manager.",
     },
@@ -258,7 +255,7 @@ export const OPERATORS: Operator[] = [
     chargesRegistered: 21,
     chargesRecorded: 20,
     reviews: [
-      review("hd1", "Investor in Durham, member since 2023", 5, "2026-09-14", "Professional from start to finish. Monthly reports with drone photos and cost-to-complete figures.", "ouseburn-riverside-apartments"),
+      review("hd1", "Investor in Durham, member since 2023", 5, "2026-09-14", "Monthly reports with drone photos. A bit heavy on the jargon.", "ouseburn-riverside-apartments"),
       review("hd2", "Investor in Singapore, member since 2024", 4, "2026-04-03", "Repaid two months late after sales slowed, with the delay recorded and agreed on the platform before the due date."),
     ],
     fictional: true,
@@ -273,7 +270,6 @@ export const OPERATORS: Operator[] = [
     lead: {
       name: "Amelia Grant",
       role: "Founder",
-      photo: "p-woman-1",
       years: 6,
       bio: "Former NHS operations manager who builds professional shared housing close to Birmingham's hospitals and universities.",
     },
@@ -294,8 +290,8 @@ export const OPERATORS: Operator[] = [
     repaid: { verified: 380 * k, both: 520 * k, self: 150 * k },
     outstanding: 270 * k,
     loansDue: 14,
-    repaidOnTime: 14,
-    lateRepayments: 0,
+    repaidOnTime: 13,
+    lateRepayments: 1,
     defaults: 0,
     disputes: { open: 0, resolved: 0 },
     repeatInvestors: 6,
@@ -313,8 +309,8 @@ export const OPERATORS: Operator[] = [
     chargesRegistered: 14,
     chargesRecorded: 14,
     reviews: [
-      review("ce1", "Investor in Solihull, member since 2024", 5, "2026-08-09", "Clear numbers, realistic timeline and repaid early. Amelia shared the HMO licence as soon as it was issued."),
-      review("ce2", "Investor in Manchester, member since 2025", 5, "2026-03-27", "Good first experience lending privately. Every milestone was confirmed by both of us so I always knew where things stood."),
+      review("ce1", "Investor in Solihull, member since 2024", 5, "2026-08-09", "Repaid early. Amelia sent the HMO licence over as soon as she had it."),
+      review("ce2", "Investor in Manchester, member since 2025", 4, "2026-03-27", "My first private loan. It went fine, though I would have liked a clearer schedule at the start."),
     ],
     fictional: true,
   },
@@ -328,7 +324,6 @@ export const OPERATORS: Operator[] = [
     lead: {
       name: "Grace Adeyemi",
       role: "Director",
-      photo: "p-woman-2",
       years: 11,
       bio: "Architect turned developer, specialising in carefully designed flat refurbishments and small apartment schemes in east and south-east London.",
     },
@@ -370,9 +365,9 @@ export const OPERATORS: Operator[] = [
     chargesRegistered: 26,
     chargesRecorded: 26,
     reviews: [
-      review("ll1", "Investor in Kent, member since 2023", 5, "2026-10-21", "Beautifully finished scheme and a sale agreed before practical completion. Repayment was on the agreed day."),
-      review("ll2", "Investor in Hong Kong, member since 2024", 4, "2026-01-09", "Six weeks late because a buyer's chain collapsed. Grace logged the delay and both of us confirmed the new date the same week."),
-      review("ll3", "Investor in Surrey, member since 2023", 5, "2025-08-30", "Excellent reporting, especially the monthly cost-to-complete summary."),
+      review("ll1", "Investor in Kent, member since 2023", 5, "2026-10-21", "Lovely finish, and a buyer lined up before the builders had left. Repaid on the day."),
+      review("ll2", "Investor in Hong Kong, member since 2024", 3, "2026-01-09", "Six weeks late because a buyer's chain collapsed. Grace logged the delay and both of us confirmed the new date the same week."),
+      review("ll3", "Investor in Surrey, member since 2023", 5, "2025-08-30", "The monthly cost-to-complete sheet is the best I have had from a developer."),
     ],
     fictional: true,
   },
@@ -386,7 +381,6 @@ export const OPERATORS: Operator[] = [
     lead: {
       name: "Rhys Morgan",
       role: "Managing director",
-      photo: "p-man-3",
       years: 10,
       bio: "Builds small schemes of energy-efficient homes on infill plots around Cardiff and the Vale of Glamorgan.",
     },
@@ -426,7 +420,7 @@ export const OPERATORS: Operator[] = [
     checks: checks({ since: "2024-04-22", charges: [11, 11] }),
     chargesRegistered: 11,
     chargesRecorded: 11,
-    reviews: [review("qd1", "Investor in Bristol, member since 2024", 5, "2026-05-15", "Sold all four homes off-plan and repaid a month early. Very transparent about build costs.")],
+    reviews: [review("qd1", "Investor in Bristol, member since 2024", 5, "2026-05-15", "Sold all four homes off-plan and repaid a month early. Showed me the build costs when I asked.")],
     fictional: true,
   },
   {
@@ -439,7 +433,6 @@ export const OPERATORS: Operator[] = [
     lead: {
       name: "Oliver Pryce",
       role: "Founder",
-      photo: "p-man-4",
       years: 5,
       bio: "Second-generation builder building small groups of family homes in Cambridgeshire villages.",
     },
@@ -490,7 +483,6 @@ export const OPERATORS: Operator[] = [
     lead: {
       name: "Isla Hartley",
       role: "Co-founder",
-      photo: "p-woman-3",
       years: 12,
       bio: "Converts coastal commercial buildings into homes along the Sussex and Hampshire coast and the Isle of Wight.",
     },
@@ -532,7 +524,7 @@ export const OPERATORS: Operator[] = [
     chargesRecorded: 16,
     reviews: [
       review("wh1", "Investor in Southampton, member since 2023", 5, "2026-07-30", "The Cowes maisonette was finished on budget and repaid on the day.", "cowes-seafront-maisonette"),
-      review("wh2", "Investor in Geneva, member since 2024", 5, "2026-02-05", "Thoughtful operator with a clear plan B if planning slipped."),
+      review("wh2", "Investor in Geneva, member since 2024", 5, "2026-02-05", "Had a plan B ready in case planning slipped. We needed it."),
     ],
     fictional: true,
   },

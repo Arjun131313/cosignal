@@ -11,7 +11,7 @@ const INVESTOR_CHECKS = ["Identity", "Email and phone", "Country of residence", 
 
 const PROTECTIONS = [
   "Two-step sign-in for operators and staff",
-  "Loan records and private messages open only to the members on them, enforced in the database",
+  "Other members can open a loan record or its messages only if they are on it",
   "An audit log of every significant action that cannot be edited",
   "Reviews only from the other side of a loan both confirmed as repaid",
   "We never hold or move money",
@@ -24,11 +24,11 @@ const FAQ = [
   },
   {
     q: `Does ${BRAND} lend, hold money or set rates?`,
-    a: "No. We never hold or move money, set or show interest rates, or sign agreements. Investors and operators agree terms privately with their own advisers.",
+    a: "No. We never hold or move money, and you agree the terms and the rate privately with your own advisers. The rate you agreed is recorded for the two of you and is not shown on a profile, a listing or a shared track record.",
   },
   {
     q: "What stops an operator making up a track record?",
-    a: "Figures are split by how we know them. Loans count as confirmed only when the investor confirms them on their own account. Loans where the two sides may be connected go to a staff review, and reviews come only from the other side of a loan both confirmed as repaid. Comparing registered charges with recorded loans is planned.",
+    a: "Figures are split by how we know them. Loans count as confirmed only when the investor confirms them on their own account. Loans where the two sides may be connected go to a staff review, and reviews come only from the other side of a loan both confirmed as repaid. This makes a false record harder, not impossible, and loans an operator leaves out do not appear. Comparing registered charges with recorded loans is planned.",
   },
   {
     q: "Can operators see my financial documents?",
@@ -40,7 +40,7 @@ const FAQ = [
   },
   {
     q: "How much does it cost?",
-    a: `Free for capital investors. Operators pay a flat monthly fee from £40 for the first ${FOUNDING_PLACES}. No commission and no completion fees.`,
+    a: `Free for capital investors. Operators pay a flat monthly fee from £40 for the first ${FOUNDING_PLACES}. We do not take a share of any loan.`,
   },
 ];
 

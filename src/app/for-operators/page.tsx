@@ -1,20 +1,19 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { CalendarClock, FileText, Link2, ShieldCheck } from "lucide-react";
 import { PublicPage } from "@/components/site-chrome";
-import { AudienceHero, MilestoneProof, NextStep, PageH2, PointList } from "@/components/audience";
-import { JourneySteps, LiveVersusDemo } from "@/components/proposition";
+import { AudienceHero, MilestoneProof, PageH2 } from "@/components/audience";
+import { LiveVersusDemo, Rows } from "@/components/proposition";
 
 export const metadata: Metadata = {
   title: "For property operators",
   description: "Record the loans you have agreed privately and build a track record where every figure says how it is known. We never hold or move money.",
 };
 
-const BENEFITS = [
-  { icon: ShieldCheck, t: "A record your lenders confirm", d: "A loan counts as confirmed only when your investor agrees. Delays and disputes stay on it, which is what makes the good parts believable." },
-  { icon: Link2, t: "One link to share", d: "Send your track record to a signed-in member instead of a pile of PDFs." },
-  { icon: CalendarClock, t: "Every repayment date in one place", d: "See what is due next, and add the dates to your own calendar." },
-  { icon: FileText, t: "Updates your lenders can follow", d: "Post progress and photos on each project. You can correct an update, but not delete it." },
+const MOMENTS = [
+  { t: "A new lender asks what you have done before", d: "Send a link to your track record. Another member can open it and see which loans your past lenders confirmed. Delays and disputes are on it too." },
+  { t: "Your lenders want to know how the job is going", d: "Post progress and photos on the project. If you get something wrong, add a correction and your first wording stays above it." },
+  { t: "You have three repayments due in the spring", d: "They are in one list, soonest first, and you can add them to your own calendar." },
+  { t: "The refinance is running late", d: "Ask for more time on the record. Your lender accepts or refuses, and the original date stays where it was. This does not change your loan agreement, so put any new date in writing between you." },
 ];
 
 export default function ForOperatorsPage() {
@@ -38,30 +37,24 @@ export default function ForOperatorsPage() {
         <p>For developers, landlords and renovators who borrow privately. Keep one record of each loan that you and your lender both confirm.</p>
       </AudienceHero>
 
-      <section aria-labelledby="h-how" className="border-y border-line bg-paper py-12 lg:py-20">
-        <div className="wrap">
-          <PageH2 id="h-how">How it works</PageH2>
-          <JourneySteps />
+      <section aria-labelledby="moments" className="border-t border-line">
+        <div className="wrap py-12 lg:py-20">
+          <PageH2 id="moments">When you would use it</PageH2>
+          <Rows items={MOMENTS} />
         </div>
       </section>
 
-      <section aria-labelledby="benefits" className="wrap py-12 lg:py-20">
-        <PageH2 id="benefits">What you get</PageH2>
-        <PointList items={BENEFITS} />
-      </section>
-
-      <section id="today" aria-labelledby="h-live" className="wrap scroll-mt-20 pb-12 lg:pb-20">
+      <section id="today" aria-labelledby="h-live" className="wrap scroll-mt-20 pb-14 lg:pb-24">
         <PageH2 id="h-live">What works today</PageH2>
         <LiveVersusDemo />
-        <p className="mt-6 max-w-3xl text-ink-600">
-          £40 a month for the first 50 operators, for as long as they stay. No commission.{" "}
+        <p className="mt-8 max-w-3xl text-ink-700">
+          £40 a month before any VAT for the first 50 operators, for as long as they stay subscribed. Nobody is charged during the test version.{" "}
           <Link href="/pricing" className="font-semibold text-ink-900 underline underline-offset-4">
             See pricing
           </Link>
           . We never hold or move money: you agree each loan privately, with your own solicitors. Investors&rsquo; capital is at risk, and they should take independent advice before lending.
         </p>
       </section>
-      <NextStep href="/demo/operator" label="Try it as an operator" text="See it with a made-up developer's projects. No account needed." />
     </PublicPage>
   );
 }

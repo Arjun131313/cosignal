@@ -55,7 +55,7 @@ export type VerificationCheck = {
   limit: string;
 };
 
-export type Person = { name: string; role: string; photo?: string; bio?: string; years?: number };
+export type Person = { name: string; role: string; bio?: string; years?: number };
 
 export type Review = {
   id: string;

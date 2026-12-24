@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 };
 
 const SIDES = [
-  { href: "/demo/investor", photo: "living-window", title: "Try it as an investor", text: "You are Sam, who has lent to a few property projects. Two steps are waiting for you to confirm." },
+  { href: "/demo/investor", photo: "terrace-red", title: "Try it as an investor", text: "You are Sam, who has lent to a few property projects. Two steps are waiting for you to confirm." },
   { href: "/demo/operator", photo: "reno-scaffold", title: "Try it as an operator", text: "You run Fernhollow Homes, a small developer. See your projects, your lenders and what is due next." },
 ];
 

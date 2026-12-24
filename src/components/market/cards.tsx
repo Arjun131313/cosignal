@@ -48,40 +48,32 @@ export function DevelopmentCard({ d, layout = "grid", priority }: { d: Developme
             {d.title}
           </Link>
         </h3>
-        <dl className="mb-3 mt-auto grid grid-cols-[auto_auto_auto] justify-between gap-x-3 gap-y-3 border-y border-line py-3 text-sm">
-          <div>
-            <dt className="whitespace-nowrap text-xs text-ink-500">Needs</dt>
-            <dd className="num font-semibold text-ink-900">{compactPounds(d.fundingRequired)}</dd>
-          </div>
-          <div>
-            <dt className="whitespace-nowrap text-xs text-ink-500">For</dt>
-            <dd className="num font-semibold text-ink-900">{d.durationMonths} months</dd>
-          </div>
-          <div>
-            <dt className="whitespace-nowrap text-xs text-ink-500">Loan to end value</dt>
-            <dd className="num font-semibold text-ink-900">{percent(loanToGdv(d))}</dd>
-          </div>
-          <div>
-            <dt className="whitespace-nowrap text-xs text-ink-500">Security offered</dt>
-            <dd className="font-semibold text-ink-900">{securityShort(d.security)}</dd>
-          </div>
-          <div>
-            <dt className="whitespace-nowrap text-xs text-ink-500">Smallest loan</dt>
-            <dd className="num font-semibold text-ink-900">{compactPounds(d.minimumParticipation)}</dd>
-          </div>
-          <div>
-            <dt className="whitespace-nowrap text-xs text-ink-500">Plans to repay by</dt>
-            <dd className="font-semibold text-ink-900">{d.exit.route}</dd>
-          </div>
-        </dl>
-        <div className="flex items-center justify-between gap-2">
-          <span className="flex min-w-0 items-center gap-2 text-sm">
-            <Avatar operator={o} size={26} />
-            <span className="truncate text-ink-700">{o.company}</span>
+        <p className="mb-3 mt-auto flex flex-wrap items-baseline justify-between gap-x-3 text-sm text-ink-600">
+          <span>
+            Needs <span className="num text-lg font-semibold text-ink-900">{compactPounds(d.fundingRequired)}</span> for {d.durationMonths} months
           </span>
-          <Tag tone={statusTone(d.status)}>{d.status}</Tag>
-        </div>
-        <p className="mt-2 text-xs text-ink-500">Figures self-reported by the operator. Fictional. Capital at risk.</p>
+          {d.status !== "Seeking capital" && <Tag tone={statusTone(d.status)}>{d.status}</Tag>}
+        </p>
+        <dl className="mb-3 divide-y divide-line border-y border-line text-sm">
+          {(
+            [
+              ["Loan to end value", percent(loanToGdv(d))],
+              ["Security offered", securityShort(d.security)],
+              ["Smallest loan", compactPounds(d.minimumParticipation)],
+              ["Plans to repay by", d.exit.route],
+            ] as const
+          ).map(([label, value]) => (
+            <div key={label} className="flex justify-between gap-3 py-1.5">
+              <dt className="text-ink-600">{label}</dt>
+              <dd className="num text-right font-semibold text-ink-900">{value}</dd>
+            </div>
+          ))}
+        </dl>
+        <p className="flex items-center gap-2 text-sm text-ink-700">
+          <Avatar operator={o} size={26} />
+          {o.company}
+        </p>
+        <p className="mt-2 text-xs text-ink-500">Self-reported by the operator. Capital at risk.</p>
         {list && <p className="mt-3 line-clamp-2 text-sm text-ink-600">{d.summary}</p>}
       </div>
     </article>
@@ -152,12 +144,13 @@ export function OperatorCard({ o, layout = "grid" }: { o: Operator; layout?: "gr
             <dd className="num font-semibold">{rate === null ? "None due" : `${o.repaidOnTime} of ${o.loansDue}`}</dd>
           </div>
         </dl>
+        <p className="mt-2 text-xs text-ink-500">Repayments confirmed by both sides. The rest is self-reported.</p>
         <div className="mt-3 space-y-2">
           <OperatorFlags o={o} />
           <div className="relative z-10 flex items-center justify-between gap-2">
             <span className={cx("inline-flex items-center gap-1 text-xs font-medium", level === "All checks passed" ? "text-sky-700" : "text-amber-700")}>
               <ShieldCheck size={14} aria-hidden="true" />
-              {level}
+              {level} <span className="font-normal text-ink-500">(simulated)</span>
             </span>
             <CompareButton slug={o.slug} name={o.company} />
           </div>

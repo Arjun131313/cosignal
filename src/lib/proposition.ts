@@ -14,12 +14,12 @@ export const PROPOSITION = {
   short: "One shared record of each private property loan, confirmed by both the operator who borrows and the investor who lends.",
 } as const;
 
-/** Four steps, in the same words on every page. One short sentence each. */
+/** How a loan goes, from first look to repayment. Shown once, on the homepage. */
 export const JOURNEY = [
-  { key: "discover", title: "Look", text: "Browse operators and their projects. This part is a demonstration with made-up people today." },
-  { key: "check", title: "Check", text: "See the loans an operator has recorded here, and anything late or disputed. It may not be everything they have borrowed." },
-  { key: "agree", title: "Agree", text: "Agree the loan between yourselves, with your own solicitors. We never hold or move money." },
-  { key: "track", title: "Track", text: "Tick off each step together, from money sent to money repaid. It counts when you both confirm." },
+  { t: "Before you lend", d: "Ask the operator for a link to their record. It lists the loans they have put on here, including any repaid late, and whether the lender confirmed each one. It may not be everything they have borrowed, so ask." },
+  { t: "When you agree a loan", d: "Settle the terms between you, with your own solicitors. The money goes straight from the investor to the operator. One of you writes the loan down here and the other checks it." },
+  { t: "While the work goes on", d: "The operator posts updates and photos. Each step waits until you have both confirmed it." },
+  { t: "When repayment is due", d: "You each confirm whether the money came back. The due date, any delay and any disagreement stay on the record." },
 ] as const;
 
 /** What a member can do for real today, on their own loans. */
