@@ -24,6 +24,7 @@ import {
   operatorShare,
   percent,
   placeLabel,
+  ratioPercent,
   totalCost,
   type Development,
   type Evidence,
@@ -81,7 +82,7 @@ async function Content({ params }: { params: PageProps<"/marketplace/development
           </p>
           <h1 className="mt-3 font-display text-[2rem] leading-tight text-ink-900 sm:text-[2.6rem]">{d.title}</h1>
           <p className="mt-1 flex items-center gap-1 text-ink-600">
-            <MapPin size={15} aria-hidden="true" /> {placeLabel(d.place, true)}
+            <MapPin size={15} aria-hidden="true" /> {placeLabel(d.place, true)}, {d.place.district}
           </p>
         </div>
         <SaveButton kind="developments" slug={d.slug} name={d.title} variant="full" />
@@ -271,8 +272,8 @@ function Figures({ d }: { d: Development }) {
       </div>
       <dl className="mt-4 grid grid-cols-2 gap-px overflow-hidden rounded-[var(--radius-card)] border border-line bg-line sm:grid-cols-4">
         <Fig label="Finished value (GDV)" value={compactPounds(d.gdv)} note="Independent valuer" />
-        <Fig label="Loan to GDV" value={percent(loanToGdv(d))} note="All borrowing ÷ finished value" />
-        <Fig label="Loan to cost" value={percent(loanToCost(d))} note="All borrowing ÷ total cost" />
+        <Fig label="Loan to GDV" value={ratioPercent(loanToGdv(d))} note="All borrowing ÷ finished value" />
+        <Fig label="Loan to cost" value={ratioPercent(loanToCost(d))} note="All borrowing ÷ total cost" />
         <Fig label="Operator's share" value={percent(operatorShare(d))} note="Own money ÷ total cost" />
       </dl>
     </section>

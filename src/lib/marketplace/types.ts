@@ -39,7 +39,8 @@ export type Region = (typeof REGIONS)[number];
  */
 export type Evidence = "self" | "both" | "verified";
 
-export type Place = { town: string; region: Region; lat: number; lng: number };
+/** `district` is the first half of a postcode ("NG2"). A full postcode is never stored: it can point to one street. */
+export type Place = { town: string; region: Region; district: string; lat: number; lng: number };
 
 export type CheckState = "passed" | "attention" | "pending" | "not-started";
 

@@ -20,6 +20,8 @@ import {
   totalCost,
   compactPounds,
   disclosureScore,
+  postcodeDistrict,
+  ratioPercent,
 } from "./index";
 
 const photo = (stem: string) => join(process.cwd(), "public", "photos", `${stem}.webp`);
@@ -137,5 +139,38 @@ describe("filters and sorting", () => {
     expect(compactPounds(850_000)).toBe("£850k");
     expect(compactPounds(1_200_000)).toBe("£1.2m");
     expect(compactPounds(2_000_000)).toBe("£2m");
+  });
+});
+
+describe("searching by postcode", () => {
+  const found = (q: string) => filterDevelopments({ ...EMPTY_FILTERS, q }).map((d) => d.slug);
+  it("finds a project from its district, a full postcode or one still being typed, in any spacing or case", () => {
+    for (const q of ["NG2", "ng2", "NG2 4AB", "ng24ab", " NG2 4", "NG2 4A"]) expect(found(q), q).toEqual(["sneinton-seven-bed-hmo"]);
+    expect(found("SE10 8XX")).toEqual(["greenwich-twelve-apartments"]);
+  });
+  it("never confuses a district with a longer or shorter one", () => {
+    for (const q of ["NG24", "NG24 1AA", "NG1 5FT", "E1 6AN"]) expect(found(q), q).toEqual([]);
+  });
+  it("finds operators by the district of their base or of a project", () => {
+    const ops = (q: string) => filterOperators({ ...EMPTY_FILTERS, q }).map((o) => o.slug);
+    expect(ops("NG2 4AB")).toEqual(["fernhollow"]);
+    expect(ops("PR1 2AA")).toEqual(["brackenwold"]);
+  });
+  it("still finds places by name", () => {
+    expect(found("sneinton")).toEqual(["sneinton-seven-bed-hmo"]);
+  });
+  it("gives every place a district, never a full postcode", () => {
+    for (const p of [...DEVELOPMENTS.map((d) => d.place), ...OPERATORS.map((o) => o.base)]) expect(postcodeDistrict(p.district)).toBe(p.district);
+  });
+});
+
+describe("loan to value figures", () => {
+  it("are shown to one decimal place, so 60.19% never reads as 60%", () => {
+    expect(ratioPercent(0.6019)).toBe("60.2%");
+    expect(ratioPercent(0.6)).toBe("60.0%");
+  });
+  it("never read as a round number they are above", () => {
+    expect(ratioPercent(0.60001)).toBe("60.1%");
+    expect(ratioPercent(0.29 * 1)).toBe("29.0%");
   });
 });

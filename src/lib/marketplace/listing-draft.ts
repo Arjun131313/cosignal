@@ -114,7 +114,7 @@ export function draftAsDevelopment(d: ListingDraft): Development {
     strategy: (d.strategy || "HMO") as Strategy,
     propertyType: (d.propertyType || "Terraced house") as PropertyType,
     stage: d.stage,
-    place: { town: d.town, region: (d.region || "London") as Region, lat: 0, lng: 0, area: "" },
+    place: { town: d.town, region: (d.region || "London") as Region, district: "", lat: 0, lng: 0, area: "" },
     photos: [],
     summary: d.summary,
     description: d.summary,

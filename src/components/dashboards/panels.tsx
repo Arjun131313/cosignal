@@ -1,5 +1,6 @@
 "use client";
 
+import { AboutProject } from "@/components/market/about-project";
 import Link from "next/link";
 import { useState } from "react";
 import { CheckCircle2, CircleAlert, MessageSquareReply } from "lucide-react";
@@ -413,6 +414,7 @@ function Enquiry({ id }: { id: string }) {
         <span className="text-xs text-ink-500">{formatDate(e.date)}</span>
       </p>
       <p className="text-xs text-ink-500">{e.checks[0].toUpperCase() + e.checks.slice(1)} (simulated)</p>
+      <AboutProject slug={e.developmentSlug} />
       <p className="mt-1 text-ink-700">{e.note}</p>
       {done ? (
         <p className="mt-2 text-xs text-ink-700" role="status">

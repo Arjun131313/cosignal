@@ -7,7 +7,7 @@ import { buttonClass, cx } from "@/components/ui";
 import { formatDate, formatPounds } from "@/lib/format";
 import { investorsMatching } from "@/lib/marketplace/investors";
 import { draftDownside, draftFunding, draftProblems, draftTotalCost, EMPTY_DRAFT, EXAMPLE_DRAFT, type ListingDraft } from "@/lib/marketplace/listing-draft";
-import { percent } from "@/lib/marketplace/filters";
+import { percent, ratioPercent } from "@/lib/marketplace/filters";
 import { PROPERTY_TYPES, REGIONS, SECURITY, STAGES, STRATEGIES, type Region, type Strategy } from "@/lib/marketplace/types";
 import { resetListings, setListings, useListings } from "./listing-store";
 
@@ -161,7 +161,7 @@ export function ListingForm() {
               {formatPounds(funding)}
             </dd>
             <dt className="text-ink-500">Loan to finished value</dt>
-            <dd className="num text-right">{d.gdv > 0 ? percent((d.existingBorrowing + funding) / d.gdv) : "–"}</dd>
+            <dd className="num text-right">{d.gdv > 0 ? ratioPercent((d.existingBorrowing + funding) / d.gdv) : "–"}</dd>
             <dt className="text-ink-500">Your own money</dt>
             <dd className="num text-right">{draftTotalCost(d) > 0 ? percent(d.operatorContribution / draftTotalCost(d)) : "–"}</dd>
           </dl>

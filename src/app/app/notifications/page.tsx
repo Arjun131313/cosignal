@@ -33,7 +33,9 @@ async function Content() {
   // Which loan each one is about. The database returns a member's own loans only.
   const loanIds = [...new Set(rows.filter((n) => n.href?.startsWith("/app/deals/")).map((n) => n.target_id!))];
   const { data: deals } = loanIds.length ? await supabase.from("my_deals").select("id, title").in("id", loanIds) : { data: [] };
-  const titles = new Map((deals ?? []).map((d) => [d.id, d.title]));
+  // The same for introductions, by the project they are about. Only the two sides of one can see it.
+  const { data: intros } = rows.some((n) => n.href?.startsWith("/app/introductions/")) ? await supabase.rpc("my_introductions") : { data: [] };
+  const titles = new Map([...(deals ?? []).map((d) => [d.id, d.title] as const), ...(intros ?? []).map((i) => [i.id, i.listing_title] as const)]);
   const unread = rows.filter((n) => !n.read_at).length;
   return (
     <>

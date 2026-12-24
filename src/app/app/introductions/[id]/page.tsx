@@ -147,7 +147,7 @@ async function Content({ params, searchParams }: PageProps<"/app/introductions/[
             <p className="text-sm text-ink-700">
               Agree the terms between yourselves, with your own solicitors. We never set terms and never hold or move money. Then one of you starts a loan record and sends the other the code, and you both confirm each step.
             </p>
-            <Link href="/app/deals/new" className={buttonClass("secondary", "md", "mt-4")}>
+            <Link href={`/app/deals/new?introduction=${id}`} className={buttonClass("secondary", "md", "mt-4")}>
               Start a loan record
             </Link>
           </Card>

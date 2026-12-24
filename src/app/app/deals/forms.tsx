@@ -27,7 +27,8 @@ function TermsFields({ v, e }: { v: TermDefaults; e: Record<string, string[] | u
   );
 }
 
-export function NewDealForm({ sides }: { sides: DealParty[] }) {
+/** `about` is the introduction the loan came from, so the record keeps the name of its project. */
+export function NewDealForm({ sides, about }: { sides: DealParty[]; about?: { title: string; side: DealParty } }) {
   const [state, action, pending] = useActionState(createDealAction, initial);
   const v = state.values ?? {};
   const e = state.fieldErrors ?? {};
@@ -52,12 +53,12 @@ export function NewDealForm({ sides }: { sides: DealParty[] }) {
   return (
     <form action={action} onSubmit={keepTyped(action)} noValidate className="grid gap-5" aria-label="Start a loan record">
       <FormMessage ok={state.ok} message={state.message} />
-      <Field label="Name for this loan" name="title" defaultValue={v.title} errors={e.title} hint="Something you will both recognise, for example 'Bridging loan, Leeds terrace'. Do not include personal or bank details." />
+      <Field label="Name for this loan" name="title" defaultValue={v.title ?? about?.title} errors={e.title} hint="Something you will both recognise, for example 'Bridging loan, Leeds terrace'. Do not include personal or bank details." />
       <fieldset className="grid gap-2">
         <legend className="mb-1 text-sm font-medium">In this loan I am the</legend>
         {sides.map((s) => (
           <label key={s} className="flex items-center gap-2 text-sm">
-            <input type="radio" name="side" value={s} defaultChecked={v.side ? v.side === s : sides.length === 1} />
+            <input type="radio" name="side" value={s} defaultChecked={(v.side || about?.side) ? (v.side || about?.side) === s : sides.length === 1} />
             {s === "operator" ? "Operator (I borrowed the money)" : "Investor (I lent the money)"}
           </label>
         ))}
