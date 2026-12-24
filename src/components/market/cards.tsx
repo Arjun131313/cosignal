@@ -8,7 +8,7 @@ import {
   loanToGdv,
   onTimeRate,
   operatorBySlug,
-  percent,
+  ratioPercent,
   placeLabel,
   securityShort,
   verificationLevel,
@@ -57,7 +57,7 @@ export function DevelopmentCard({ d, layout = "grid", priority }: { d: Developme
         <dl className="mb-3 divide-y divide-line border-y border-line text-sm">
           {(
             [
-              ["Loan to end value", percent(loanToGdv(d))],
+              ["Loan to end value", ratioPercent(loanToGdv(d))],
               ["Security offered", securityShort(d.security)],
               ["Smallest loan", compactPounds(d.minimumParticipation)],
               ["Plans to repay by", d.exit.route],

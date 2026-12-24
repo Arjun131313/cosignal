@@ -18,6 +18,9 @@ describe("quick search", () => {
     expect(quickSearch("nottingham hmo").map((i) => i.href)).toContain("/marketplace/developments/sneinton-seven-bed-hmo");
     expect(quickSearch("nottingham zebra")).toEqual([]);
   });
+  it("finds a development by full postcode or district", () => {
+    for (const q of ["NG2 4AB", "ng2"]) expect(quickSearch(q).map((i) => i.href)).toEqual(["/marketplace/developments/sneinton-seven-bed-hmo"]);
+  });
   it("has one entry per address", () => {
     expect(new Set(SEARCH_ITEMS.map((i) => i.href)).size).toBe(SEARCH_ITEMS.length);
   });

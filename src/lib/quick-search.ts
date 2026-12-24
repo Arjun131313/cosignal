@@ -1,4 +1,4 @@
-import { DEVELOPMENTS, OPERATORS, compactPounds, placeLabel } from "./marketplace";
+import { DEVELOPMENTS, OPERATORS, compactPounds, placeLabel, postcodeDistrict } from "./marketplace";
 
 /**
  * The index behind the quick search (Ctrl K or ⌘ K). Everything here is
@@ -40,14 +40,14 @@ export const SEARCH_ITEMS: SearchItem[] = [
     label: o.company,
     hint: `${o.lead.name}, ${o.base.town}`,
     href: `/marketplace/operators/${o.slug}`,
-    words: `${o.company} ${o.lead.name} ${o.base.town} ${o.companyNumber} ${o.headline}`.toLowerCase(),
+    words: `${o.company} ${o.lead.name} ${o.base.town} ${o.companyNumber} ${o.base.district} ${o.headline}`.toLowerCase(),
   })),
   ...DEVELOPMENTS.map((d) => ({
     group: "Developments" as const,
     label: d.title,
     hint: `${placeLabel(d.place)}, ${compactPounds(d.fundingRequired)} funding need`,
     href: `/marketplace/developments/${d.slug}`,
-    words: `${d.title} ${placeLabel(d.place, true)} ${d.strategy} ${d.stage} ${d.status}`.toLowerCase(),
+    words: `${d.title} ${placeLabel(d.place, true)} ${d.place.district} ${d.strategy} ${d.stage} ${d.status}`.toLowerCase(),
   })),
 ];
 
@@ -58,8 +58,10 @@ const SUGGESTED = ["/marketplace", "/marketplace?tab=operators", "/marketplace?v
 export function quickSearch(query: string, limitPerGroup = 5): SearchItem[] {
   const q = query.trim().toLowerCase();
   if (!q) return SUGGESTED.map((h) => SEARCH_ITEMS.find((i) => i.href === h)!);
+  const district = postcodeDistrict(q)?.toLowerCase();
   const terms = q.split(/\s+/);
-  const hits = SEARCH_ITEMS.filter((i) => terms.every((t) => i.words.includes(t)));
+  // A postcode must match a whole district, so NG2 never finds NG24.
+  const hits = SEARCH_ITEMS.filter((i) => (district ? i.words.split(" ").includes(district) : terms.every((t) => i.words.includes(t))));
   const rank = (i: SearchItem) => (i.label.toLowerCase().startsWith(q) ? 0 : i.label.toLowerCase().includes(q) ? 1 : 2);
   return (["Pages", "Operators", "Developments"] as const)
     .map((g) => hits.filter((i) => i.group === g).sort((a, b) => rank(a) - rank(b)))

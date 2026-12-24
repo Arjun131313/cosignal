@@ -88,3 +88,15 @@ test("an operator answers a waiting request and invites an investor from the dir
   await page.getByRole("button", { name: "Withdraw the request" }).click();
   await expect(status(page)).toHaveText("Withdrawn");
 });
+
+test("a request from an operator's profile is about a project the visitor chose", async ({ page }) => {
+  await fresh(page, "/marketplace/operators/larchmere");
+  await page.getByRole("button", { name: "Request an introduction" }).click();
+  await page.getByRole("link", { name: "Try it in the simulation" }).click();
+  const note = page.getByLabel("Your note to the operator");
+  await expect(note).toHaveValue(/Walthamstow|London/);
+  await page.getByLabel("Which project").selectOption("greenwich-twelve-apartments");
+  await expect(note).toHaveValue(/twelve/i);
+  await page.getByRole("button", { name: "Send the request (simulated)" }).click();
+  await expect(page.locator("#h-room")).toContainText(/twelve/i);
+});

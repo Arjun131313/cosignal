@@ -425,3 +425,26 @@ test("the draft privacy notice and terms cannot be seen or found by visitors", a
   await page.goto("/admin/legal/privacy");
   await expect(page).toHaveURL(/\/sign-in/);
 });
+
+test("the demo loan asks before a repayment is confirmed ahead of earlier steps", async ({ page }) => {
+  await page.goto("/demo/loan");
+  const repaid = page.getByTestId("demo-milestone-6");
+  const confirm = repaid.getByRole("button", { name: /^Confirm: Capital and interest repaid/ });
+  await confirm.click();
+  await expect(repaid.getByRole("alert")).toContainText("You have not confirmed steps 3, 4 and 5.");
+  await expect(repaid.locator("[data-status]")).toHaveAttribute("data-status", "pending");
+  await repaid.getByRole("button", { name: "Go back" }).click();
+  await expect(repaid.getByRole("alert")).toHaveCount(0);
+  await confirm.click();
+  await repaid.getByRole("button", { name: "Yes, confirm it" }).click();
+  await expect(repaid.locator("[data-status]")).toHaveAttribute("data-status", "one_party");
+});
+
+test("a full postcode finds the project in that district, and a miss says why", async ({ page }) => {
+  await page.goto("/marketplace?q=NG2%204AB");
+  await expect(page.getByTestId("result-count")).toHaveText("1 development");
+  await expect(page.getByRole("region", { name: "Results" }).getByRole("link", { name: "Seven-bed HMO conversion" })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Results" })).toContainText("61.6%");
+  await page.goto("/marketplace?q=NG24%201AA");
+  await expect(page.getByText("Nothing here is in NG24. Try the town instead, or remove a filter.")).toBeVisible();
+});

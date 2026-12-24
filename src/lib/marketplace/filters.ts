@@ -129,6 +129,25 @@ export function hasAttention(o: Operator): boolean {
 }
 
 /* ------------------------------------------------------------------ */
+/* Postcodes                                                            */
+/* ------------------------------------------------------------------ */
+
+const OUTWARD = "[A-Z]{1,2}\\d[A-Z\\d]?";
+const DISTRICT_ONLY = new RegExp(`^${OUTWARD}$`);
+const TYPING_REST = new RegExp(`^(${OUTWARD})\\s+\\d[A-Z]{0,2}$`);
+const FULL_POSTCODE = new RegExp(`^(${OUTWARD})\\d[A-Z]{2}$`);
+
+/**
+ * The district in a search such as "NG2", "NG2 4AB" or "ng24ab" (all NG2), or
+ * null when it is not a postcode. Listings hold the district only, so a full
+ * postcode has to be shortened before it can match.
+ */
+export function postcodeDistrict(q: string): string | null {
+  const s = q.trim().toUpperCase();
+  return (s.match(TYPING_REST) ?? s.replace(/\s+/g, "").match(FULL_POSTCODE))?.[1] ?? (DISTRICT_ONLY.test(s) ? s : null);
+}
+
+/* ------------------------------------------------------------------ */
 /* Filters                                                              */
 /* ------------------------------------------------------------------ */
 
@@ -205,10 +224,11 @@ const text = (...parts: string[]) => parts.join(" ").toLowerCase();
 
 export function filterDevelopments(f: Filters, list: Development[] = DEVELOPMENTS): Development[] {
   const q = f.q.trim().toLowerCase();
+  const district = postcodeDistrict(q);
   return list.filter((d) => {
     const o = operatorBySlug(d.operatorSlug);
     if (!o) return false;
-    if (q && !text(d.title, d.place.town, d.place.area, d.place.region, d.strategy, o.company).includes(q)) return false;
+    if (q && d.place.district !== district && !text(d.title, d.place.town, d.place.area, d.place.region, d.strategy, o.company).includes(q)) return false;
     if (!has(f.regions, d.place.region)) return false;
     if (!has(f.strategies, d.strategy)) return false;
     if (!has(f.propertyTypes, d.propertyType)) return false;
@@ -223,8 +243,10 @@ export function filterDevelopments(f: Filters, list: Development[] = DEVELOPMENT
 
 export function filterOperators(f: Filters, list: Operator[] = OPERATORS): Operator[] {
   const q = f.q.trim().toLowerCase();
+  const district = postcodeDistrict(q);
+  const near = (o: Operator) => o.base.district === district || DEVELOPMENTS.some((d) => d.operatorSlug === o.slug && d.place.district === district);
   return list.filter((o) => {
-    if (q && !text(o.company, o.lead.name, o.base.town, o.base.region, o.strategies.join(" ")).includes(q)) return false;
+    if (q && !near(o) && !text(o.company, o.lead.name, o.base.town, o.base.region, o.strategies.join(" ")).includes(q)) return false;
     if (f.regions.length && !f.regions.some((r) => o.areas.includes(r) || o.base.region === r)) return false;
     if (f.strategies.length && !f.strategies.some((s) => o.strategies.includes(s))) return false;
     if (f.propertyTypes.length && !f.propertyTypes.some((p) => o.propertyTypes.includes(p))) return false;
@@ -289,6 +311,11 @@ export function compactPounds(n: number): string {
 
 export function percent(n: number, digits = 0): string {
   return `${(n * 100).toFixed(digits)}%`;
+}
+
+/** A loan as a share of a value or cost, to one decimal place. Rounded up, so 60.19% never reads as 60%. */
+export function ratioPercent(n: number): string {
+  return `${(Math.ceil(n * 1000 - 1e-9) / 10).toFixed(1)}%`;
 }
 
 /** "Sneinton, Nottingham", without saying the same name twice ("Hove", not "Hove, Hove"). */

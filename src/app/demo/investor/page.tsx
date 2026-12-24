@@ -1,3 +1,4 @@
+import { AboutProject } from "@/components/market/about-project";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { CheckCircle2, Clock, Compass, FileLock2, History, LayoutDashboard, MessageSquare, ShieldCheck, Star } from "lucide-react";
@@ -220,7 +221,8 @@ export default function InvestorDashboard() {
                         <span className={cx("text-sm", m.unread ? "font-semibold text-ink-900" : "text-ink-800")}>{m.from}</span>
                         <span className="text-xs text-ink-500">{formatDate(m.date)}</span>
                       </span>
-                      <span className="block truncate text-sm text-ink-600">{m.preview}</span>
+                      <AboutProject slug={m.developmentSlug} />
+                      <span className="mt-0.5 block truncate text-sm text-ink-600">{m.preview}</span>
                     </span>
                   </li>
                 );

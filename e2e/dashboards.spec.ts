@@ -108,6 +108,7 @@ test("an investor reviews a repaid loan, the operator replies once, and enquirie
   await expect(page.locator("#overview")).toContainText("Open enquiries3");
   await view(page, "enquiries");
   const first = page.getByTestId("enquiry-ENQ-3");
+  await expect(first.getByRole("link", { name: "Seven-bed HMO conversion, Nottingham" })).toBeVisible();
   await first.getByRole("button", { name: "Reply" }).click();
   await first.getByLabel("Your reply").fill("The licence application went in on 1 December.");
   await first.getByRole("button", { name: "Send the reply" }).click();
@@ -121,4 +122,11 @@ test("an investor reviews a repaid loan, the operator replies once, and enquirie
 
   await open(page, "/demo/investor");
   await expect(page.locator("#reviews")).toContainText("Reply from Fernhollow Homes Ltd");
+});
+
+test("each investor message says which project it is about", async ({ page }) => {
+  await page.goto("/demo/investor");
+  await view(page, "messages");
+  for (const m of await page.locator("#messages li").all()) await expect(m.locator('a[href^="/marketplace/developments/"]')).toHaveCount(1);
+  expect(await page.locator("#messages li").count()).toBe(3);
 });

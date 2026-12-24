@@ -46,9 +46,9 @@ export const INVESTOR_ACTIVITY: DemoEvent[] = [
 ];
 
 export const INVESTOR_MESSAGES = [
-  { from: "Daniel Okafor", company: "Ashgrove & Vale Living Ltd", operatorSlug: "ashgrove-vale", preview: "The valuer is booked for 8 January. I'll share the report as soon as it lands.", date: "2026-12-09", unread: true },
-  { from: "Hannah Fernley", company: "Fernhollow Homes Ltd", operatorSlug: "fernhollow", preview: "Photos from this week's building control visit are on the update.", date: "2026-12-12", unread: true },
-  { from: "Grace Adeyemi", company: "Larchmere Living Ltd", operatorSlug: "larchmere", preview: "Thanks for confirming. Lettings photos go up next week.", date: "2026-11-29", unread: false },
+  { from: "Daniel Okafor", company: "Ashgrove & Vale Living Ltd", operatorSlug: "ashgrove-vale", developmentSlug: "armley-brrr-terrace", preview: "The valuer is booked for 8 January. I'll share the report as soon as it lands.", date: "2026-12-09", unread: true },
+  { from: "Hannah Fernley", company: "Fernhollow Homes Ltd", operatorSlug: "fernhollow", developmentSlug: "sneinton-seven-bed-hmo", preview: "Photos from this week's building control visit are on the update.", date: "2026-12-12", unread: true },
+  { from: "Grace Adeyemi", company: "Larchmere Living Ltd", operatorSlug: "larchmere", developmentSlug: "walthamstow-garden-flat", preview: "Thanks for confirming. Lettings photos go up next week.", date: "2026-11-29", unread: false },
 ];
 
 export type InvestorCheck = { label: string; state: "passed" | "pending" | "waiting"; detail: string };

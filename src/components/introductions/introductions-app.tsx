@@ -70,8 +70,8 @@ export function IntroductionsApp() {
     <div className="grid gap-8">
       <SideSwitch side={side} />
 
-      {start && <StartAsInvestor slug={start} onDone={go} />}
-      {invite && <StartAsOperator investorRef={invite} onDone={go} />}
+      {start && <StartAsInvestor key={start} slug={start} onDone={go} />}
+      {invite && <StartAsOperator key={invite} investorRef={invite} onDone={go} />}
 
       <div className="grid gap-8 lg:grid-cols-[18rem_minmax(0,1fr)]">
         <nav aria-label="Introductions" className="min-w-0">
@@ -156,8 +156,14 @@ function SideSwitch({ side }: { side: Side }) {
   );
 }
 
-function StartAsInvestor({ slug, onDone }: { slug: string; onDone: (id: string) => void }) {
+/** The note names a project, so choosing another one rewrites it, unless the visitor has written their own. */
+const noteFor = (note: string, side: Side, from: Development | undefined, to: Development | undefined) => (to && (!from || note === openingNote(side, from)) ? openingNote(side, to) : note);
+
+function StartAsInvestor({ slug: first, onDone }: { slug: string; onDone: (id: string) => void }) {
+  const [slug, setSlug] = useState(first);
   const dev = DEVELOPMENTS.find((d) => d.slug === slug);
+  // An operator can have several projects open. The request must be about one of them.
+  const open = DEVELOPMENTS.filter((d) => d.operatorSlug === dev?.operatorSlug && d.status === "Seeking capital");
   const { intros, next } = useIntros();
   const [note, setNote] = useState(() => (dev ? openingNote("investor", dev) : ""));
   if (!dev) return <p className="text-sm text-rust-700">We could not find that development.</p>;
@@ -173,6 +179,28 @@ function StartAsInvestor({ slug, onDone }: { slug: string; onDone: (id: string) 
         About <Link href={`/marketplace/developments/${dev.slug}`} className="font-semibold underline underline-offset-2">{dev.title}</Link>, {dev.place.town}. Seeking{" "}
         {compactPounds(dev.fundingRequired)}, {securityShort(dev.security)}.
       </p>
+      {open.length > 1 && open.some((d) => d.slug === slug) && (
+        <>
+          <label htmlFor="intro-dev" className="mt-4 block text-sm font-medium text-ink-900">
+            Which project
+          </label>
+          <select
+            id="intro-dev"
+            value={slug}
+            onChange={(e) => {
+              setNote(noteFor(note, "investor", dev, open.find((d) => d.slug === e.target.value)));
+              setSlug(e.target.value);
+            }}
+            className="control mt-1"
+          >
+            {open.map((d) => (
+              <option key={d.slug} value={d.slug}>
+                {d.title}, {d.place.town}
+              </option>
+            ))}
+          </select>
+        </>
+      )}
       <label htmlFor="intro-note" className="mt-4 block text-sm font-medium text-ink-900">
         Your note to the operator
       </label>
@@ -220,7 +248,10 @@ function StartAsOperator({ investorRef, onDone }: { investorRef: string; onDone:
       <label htmlFor="invite-dev" className="mt-4 block text-sm font-medium text-ink-900">
         Which listing
       </label>
-      <select id="invite-dev" value={slug} onChange={(e) => setSlug(e.target.value)} className="control mt-1">
+      <select id="invite-dev" value={slug} onChange={(e) => {
+        setNote(noteFor(note, "operator", dev, mine.find((d) => d.slug === e.target.value)));
+        setSlug(e.target.value);
+      }} className="control mt-1">
         {mine.map((d) => (
           <option key={d.slug} value={d.slug}>
             {d.title}, {d.place.town}

@@ -65,6 +65,7 @@ test("the investor asks without showing a name; only the operator can accept", a
   await expect(ian.getByRole("button", { name: "Withdraw" })).toBeVisible();
 
   await olga.goto("/app/notifications");
+  await expect(olga.getByText(TITLE)).toBeVisible();
   await olga.getByRole("link", { name: /asked for an introduction/ }).click();
   await expect(olga.getByRole("heading", { level: 1, name: /^Investor INV-/ })).toBeVisible();
   await expect(olga.getByText("Ian Investor")).toHaveCount(0);
@@ -85,6 +86,17 @@ test("messages reach the other side, and nobody else", async () => {
     await p.goto(introUrl);
     await expect(p.getByText("The valuation is in the document room.")).toHaveCount(0);
   }
+});
+
+test("a loan record started from an introduction keeps the project's name and the right side", async () => {
+  await ian.goto(introUrl);
+  await ian.getByRole("link", { name: "Start a loan record" }).click();
+  await expect(ian.getByLabel("Name for this loan")).toHaveValue(TITLE);
+  await expect(ian.getByLabel("Investor (I lent the money)")).toBeChecked();
+  // Someone else's introduction gives nothing away.
+  await rob.goto(`/app/deals/new?introduction=${introUrl.split("/").pop()}`);
+  await expect(rob.getByLabel("Name for this loan")).toHaveValue("");
+  await ian.goto(introUrl);
 });
 
 test("the document room opens for the investor, is logged for the operator, and is closed to others", async () => {

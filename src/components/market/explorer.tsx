@@ -20,6 +20,7 @@ import {
   sortDevelopments,
   sortOperators,
   filtersFromParams,
+  postcodeDistrict,
   MULTI_FILTERS as MULTI,
   NUM_FILTERS as NUMS,
   type DevelopmentSort,
@@ -88,6 +89,7 @@ export function MarketplaceExplorer({ initialTab, initialView, initialSort, init
   const devs = useMemo(() => sortDevelopments(filterDevelopments(f), devSort), [f, devSort]);
   const ops = useMemo(() => sortOperators(filterOperators(f), opSort), [f, opSort]);
   const mapDevs = useMemo(() => (tab === "developments" ? devs : DEVELOPMENTS.filter((d) => ops.some((o) => o.slug === d.operatorSlug))), [tab, devs, ops]);
+  const district = postcodeDistrict(f.q);
   const n = activeFilterCount(f);
   const count = tab === "developments" ? devs.length : ops.length;
   const phoneHidden = (i: number) => (i >= PHONE_FIRST && !allOnPhone ? "max-sm:hidden" : undefined);
@@ -190,14 +192,14 @@ export function MarketplaceExplorer({ initialTab, initialView, initialSort, init
             <div className="relative">
               <Search size={15} aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink-400" />
               <label htmlFor="q" className="sr-only">
-                Search by town, operator or strategy
+                Search by town, postcode, operator or strategy
               </label>
               <input
                 id="q"
                 type="search"
                 value={f.q}
                 onChange={(e) => set("q", e.target.value)}
-                placeholder="Town, operator or strategy"
+                placeholder="Town, postcode or operator"
                 className="h-10 w-full rounded-md border-0 bg-white pl-9 pr-3 text-sm ring-1 ring-inset ring-line focus:ring-ink-400"
               />
             </div>
@@ -320,7 +322,7 @@ export function MarketplaceExplorer({ initialTab, initialView, initialSort, init
           {count === 0 ? (
             <div className="rounded-[var(--radius-card)] border border-dashed border-ink-300 bg-white p-10 text-center">
               <p className="font-semibold text-ink-900">Nothing matches those filters</p>
-              <p className="mt-1 text-sm text-ink-600">Try removing a filter or two.</p>
+              <p className="mt-1 text-sm text-ink-600">{district ? `Nothing here is in ${district}. Try the town instead, or remove a filter.` : "Try removing a filter or two."}</p>
               <button type="button" onClick={() => setF(EMPTY_FILTERS)} className="mt-4 rounded-md bg-ink-900 px-4 py-2 text-sm font-semibold text-white">
                 Clear all filters
               </button>

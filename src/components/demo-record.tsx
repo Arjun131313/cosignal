@@ -4,7 +4,7 @@ import { useId, useState } from "react";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
 import { RotateCcw } from "lucide-react";
 import type { DealParty, MilestoneEventKind } from "@/lib/database.types";
-import { EVENT_LABELS, PARTY_LABELS, STATUS_LABELS, availableActions, milestoneStatus, partyPosition, progress } from "@/lib/milestones";
+import { EVENT_LABELS, PARTY_LABELS, STATUS_LABELS, availableActions, milestoneStatus, outOfOrderWarning, partyPosition, progress } from "@/lib/milestones";
 import { KeyState, StatusPill, TwoKeys } from "./deal-ui";
 import { Button, cx } from "./ui";
 
@@ -43,13 +43,29 @@ const OFFERED: MilestoneEventKind[] = ["confirm", "dispute", "delay"];
 export function DemoRecord() {
   const [events, setEvents] = useState<DemoEvent[]>(START);
   const [me, setMe] = useState<DealParty>("investor");
+  /** A step pressed out of order, waiting for a second press. */
+  const [asking, setAsking] = useState<{ milestone: number; party: DealParty } | null>(null);
   const groupId = useId();
 
   const byMilestone = MILESTONES.map((_, i) => events.filter((e) => e.milestone === i));
   const statuses = byMilestone.map((ev) => milestoneStatus(ev));
   const p = progress(statuses);
 
+  const steps = MILESTONES.map((title, i) => ({
+    pos: i + 1,
+    title,
+    status: statuses[i],
+    operator_position: partyPosition(byMilestone[i], "operator"),
+    investor_position: partyPosition(byMilestone[i], "investor"),
+  }));
+
+  function press(milestone: number, kind: MilestoneEventKind) {
+    if (kind === "confirm" && outOfOrderWarning(steps, milestone + 1, me)) setAsking({ milestone, party: me });
+    else act(milestone, kind);
+  }
+
   function act(milestone: number, kind: MilestoneEventKind) {
+    setAsking(null);
     setEvents((prev) => [...prev, { id: prev.length ? prev[prev.length - 1].id + 1 : 1, milestone, party: me, kind, note: DEMO_NOTES[kind] }]);
   }
 
@@ -138,7 +154,7 @@ export function DemoRecord() {
                             key={a.kind}
                             size="sm"
                             variant={a.kind === "confirm" ? "secondary" : "ghost"}
-                            onClick={() => act(i, a.kind)}
+                            onClick={() => press(i, a.kind)}
                             aria-label={`${a.label}: ${title}, as the ${me === "investor" ? "investor" : "operator"}`}
                           >
                             {a.label}
@@ -147,6 +163,19 @@ export function DemoRecord() {
                       </span>
                     )}
                   </div>
+                  {asking?.milestone === i && asking.party === me && (
+                    <div role="alert" className="ml-8 mt-3 grid justify-items-start gap-2 rounded-lg bg-amber-100 px-3 py-2 text-sm text-amber-700">
+                      <p>{outOfOrderWarning(steps, i + 1, me)}</p>
+                      <span className="flex flex-wrap gap-1.5">
+                        <Button size="sm" variant="secondary" onClick={() => act(i, "confirm")}>
+                          Yes, confirm it
+                        </Button>
+                        <Button size="sm" variant="ghost" onClick={() => setAsking(null)}>
+                          Go back
+                        </Button>
+                      </span>
+                    </div>
+                  )}
                 </li>
               );
             })}
@@ -158,7 +187,10 @@ export function DemoRecord() {
             <h2 id="demo-history-title" className="font-semibold text-ink-900">
               History
             </h2>
-            <Button variant="ghost" size="sm" onClick={() => setEvents(START)}>
+            <Button variant="ghost" size="sm" onClick={() => {
+              setEvents(START);
+              setAsking(null);
+            }}>
               <RotateCcw size={14} aria-hidden="true" /> Start again
             </Button>
           </header>
