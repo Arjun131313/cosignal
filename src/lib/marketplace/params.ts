@@ -1,8 +1,8 @@
 import { EMPTY_FILTERS, type Filters } from "./filters";
-import { PROPERTY_TYPES, REGIONS, SECURITY, STAGES, STRATEGIES } from "./types";
+import { EXIT_ROUTES, PROPERTY_TYPES, REGIONS, SECURITY, STAGES, STRATEGIES } from "./types";
 
-export const MULTI_FILTERS = ["regions", "strategies", "propertyTypes", "stages", "security"] as const;
-export const NUM_FILTERS = ["maxMinimum", "maxDuration", "minDuration", "minCompleted", "minYears", "minRating"] as const;
+export const MULTI_FILTERS = ["regions", "strategies", "propertyTypes", "stages", "security", "exits"] as const;
+export const NUM_FILTERS = ["maxMinimum", "maxDuration", "minDuration", "minCompleted", "minYears", "minRating", "maxLtgdv"] as const;
 
 type Params = Record<string, string | string[] | undefined>;
 
@@ -11,7 +11,7 @@ export function filtersFromParams(p: Params): Filters {
   const one = (k: string) => (Array.isArray(p[k]) ? p[k]![0] : (p[k] as string | undefined));
   const f: Filters = { ...EMPTY_FILTERS };
   f.q = (one("q") ?? "").slice(0, 80);
-  const allowed = { regions: REGIONS, strategies: STRATEGIES, propertyTypes: PROPERTY_TYPES, stages: STAGES, security: SECURITY } as const;
+  const allowed = { regions: REGIONS, strategies: STRATEGIES, propertyTypes: PROPERTY_TYPES, stages: STAGES, security: SECURITY, exits: EXIT_ROUTES } as const;
   for (const k of MULTI_FILTERS) {
     const v = one(k);
     const list = (v ? v.split(",") : []).filter((x) => (allowed[k] as readonly string[]).includes(x));

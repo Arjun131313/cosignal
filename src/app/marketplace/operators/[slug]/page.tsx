@@ -7,6 +7,7 @@ import { PublicPage } from "@/components/site-chrome";
 import { PageSkeleton, cx } from "@/components/ui";
 import { formatDate } from "@/lib/format";
 import {
+  FERNHOLLOW_LOANS,
   OPERATORS,
   averageRating,
   compactPounds,
@@ -24,6 +25,9 @@ import {
 import { Avatar, EVIDENCE, EvidenceBadge, EvidenceLegend, Stars, Tag } from "@/components/market/primitives";
 import { DevelopmentCard, OperatorFlags } from "@/components/market/cards";
 import { CompareButton, CompareTray, DemoActionButton, SaveButton } from "@/components/market/actions";
+import { LoanBreakdown } from "@/components/market/loan-breakdown";
+import { ShareButton } from "@/components/market/share-button";
+import { TrackView } from "@/components/market/track-view";
 import { RaisedRepaidChart } from "@/components/market/charts";
 
 export function generateStaticParams() {
@@ -61,9 +65,11 @@ async function Content({ params }: { params: PageProps<"/marketplace/operators/[
   const devs = developmentsFor(o.slug);
   const rating = averageRating(o);
   const level = verificationLevel(o);
+  const lastChecked = o.checks.map((c) => c.checkedOn ?? "").sort().at(-1);
 
   return (
     <>
+      <TrackView kind="operators" slug={o.slug} />
       {/* Header */}
       <section className="border-b border-line bg-white">
         <div className="wrap pb-8 pt-5">
@@ -82,6 +88,7 @@ async function Content({ params }: { params: PageProps<"/marketplace/operators/[
                   <div>
                     <dt className="text-ink-500">Checks</dt>
                     <dd className="font-medium text-ink-900">{level}</dd>
+                    {lastChecked && <dd className="text-ink-600">Latest {formatDate(lastChecked)}</dd>}
                   </div>
                   <div>
                     <dt className="text-ink-500">Reviews</dt>
@@ -111,6 +118,7 @@ async function Content({ params }: { params: PageProps<"/marketplace/operators/[
               </DemoActionButton>
               <SaveButton kind="operators" slug={o.slug} name={o.company} variant="full" />
               <CompareButton slug={o.slug} name={o.company} variant="full" />
+              <ShareButton path={`/marketplace/operators/${o.slug}`} />
             </div>
           </div>
         </div>
@@ -280,6 +288,18 @@ function TrackRecord({ o }: { o: Operator }) {
         <Stat label="Live now" value={String(o.current)} note="developments" />
       </dl>
       <p className="mt-2 text-xs text-ink-500">Repayment counts include only loans both parties confirmed on the platform. Delays, defaults and disputes can never be deleted or hidden by the operator.</p>
+
+      {o.slug === "fernhollow" ? (
+        <LoanBreakdown loans={FERNHOLLOW_LOANS} />
+      ) : (
+        <p className="mt-6 text-sm text-ink-700">
+          Loan by loan detail is filled in for one example operator,{" "}
+          <Link href="/marketplace/operators/fernhollow#loans" className="font-medium text-ink-900 underline underline-offset-2">
+            Fernhollow Homes
+          </Link>
+          .
+        </p>
+      )}
 
       <div className="mt-6 rounded-[var(--radius-card)] border border-line bg-white p-5 sm:p-6">
         <div className="flex flex-wrap items-baseline justify-between gap-2">

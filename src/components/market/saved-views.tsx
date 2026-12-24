@@ -1,151 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { X } from "lucide-react";
-import {
-  DEVELOPMENTS,
-  OPERATORS,
-  averageRating,
-  compactPounds,
-  developmentsFor,
-  disclosureScore,
-  onTimeRate,
-  operatorBySlug,
-  percent,
-  sumEvidence,
-  verificationLevel,
-  type Operator,
-} from "@/lib/marketplace";
-import { COMPARE_LIMIT, clearSaved, toggleSaved, useSaved } from "./saved-store";
+import { DEVELOPMENTS, developmentsFor, operatorBySlug, readSearch, type Operator } from "@/lib/marketplace";
+import { toggleSaved, useSaved } from "./saved-store";
 import { DevelopmentCard, OperatorCard } from "./cards";
-import { Avatar, Stars } from "./primitives";
-
-import { cx } from "../ui";
-
-/** `best` only on plain counts. A share such as 13 of 14 is not clearly better than 24 of 26, so shares are never highlighted. */
-type Row = { label: string; get: (o: Operator) => React.ReactNode; best?: (o: Operator) => number };
-
-const ROWS: { group: string; rows: Row[] }[] = [
-  {
-    group: "Experience",
-    rows: [
-      { label: "Years in property", get: (o) => o.yearsExperience, best: (o) => o.yearsExperience },
-      { label: "Developments completed", get: (o) => o.completed, best: (o) => o.completed },
-      { label: "Live developments", get: (o) => o.current },
-      { label: "Strategies", get: (o) => o.strategies.join(", ") },
-      { label: "Based in", get: (o) => `${o.base.town}, ${o.base.region}` },
-    ],
-  },
-  {
-    group: "Track record",
-    rows: [
-      { label: "Repaid, confirmed by both", get: (o) => compactPounds(o.repaid.both), best: (o) => o.repaid.both },
-      { label: "Repaid, independently verified", get: (o) => compactPounds(o.repaid.verified), best: (o) => o.repaid.verified },
-      { label: "Repaid, self-reported", get: (o) => compactPounds(o.repaid.self) },
-      { label: "Total borrowed", get: (o) => compactPounds(sumEvidence(o.raised)) },
-      { label: "Repaid on time", get: (o) => (o.loansDue ? `${o.repaidOnTime} of ${o.loansDue} (${percent(onTimeRate(o)!)})` : "None due yet") },
-      { label: "Late repayments", get: (o) => o.lateRepayments, best: (o) => -o.lateRepayments },
-      { label: "Defaults", get: (o) => o.defaults, best: (o) => -o.defaults },
-      { label: "Open disputes", get: (o) => o.disputes.open, best: (o) => -o.disputes.open },
-      { label: "Repeat investors", get: (o) => `${o.repeatInvestors} of ${o.totalInvestors}` },
-    ],
-  },
-  {
-    group: "Checks and reviews",
-    rows: [
-      { label: "Verification", get: (o) => verificationLevel(o) },
-      { label: "Charges shown here", get: (o) => `${o.chargesRecorded} of ${o.chargesRegistered}`, best: (o) => disclosureScore(o) ?? 0 },
-      { label: "Average review", get: (o) => <Stars value={averageRating(o)} count={o.reviews.length} size={12} /> },
-    ],
-  },
-];
-
-export function CompareView() {
-  const slugs = useSaved().compare;
-  const ops = slugs.map(operatorBySlug).filter(Boolean) as Operator[];
-  const others = OPERATORS.filter((o) => !slugs.includes(o.slug));
-  const slots = Math.min(COMPARE_LIMIT - ops.length, 1 + (ops.length === 0 ? 1 : 0));
-  return (
-    <div className="relative overflow-x-auto rounded-[var(--radius-card)] border border-line bg-white" role="region" aria-label="Comparison table" tabIndex={0}>
-      <table className="w-full min-w-[40rem] text-sm">
-        <caption className="sr-only">Operators compared side by side. The highest count in a row is in bold.</caption>
-        <thead>
-          <tr className="border-b border-line">
-            <th className="w-56 p-4 text-left align-bottom">
-              {ops.length > 0 ? (
-                <button type="button" onClick={() => clearSaved("compare")} className="text-sm font-medium text-brick-600 hover:underline">
-                  Clear comparison
-                </button>
-              ) : (
-                <span className="text-sm font-normal text-ink-600">Choose up to {COMPARE_LIMIT}</span>
-              )}
-            </th>
-            {ops.map((o) => (
-              <th key={o.slug} scope="col" className="p-4 text-left align-bottom font-normal">
-                <div className="flex items-start justify-between gap-2">
-                  <Avatar operator={o} size={48} />
-                  <button type="button" onClick={() => toggleSaved("compare", o.slug)} aria-label={`Remove ${o.company}`} className="rounded-full p-1 text-ink-500 hover:bg-ink-100">
-                    <X size={16} aria-hidden="true" />
-                  </button>
-                </div>
-                <Link href={`/marketplace/operators/${o.slug}`} className="mt-2 block font-semibold text-ink-900 hover:underline">
-                  {o.company}
-                </Link>
-                <span className="text-ink-600">{o.lead.name}</span>
-              </th>
-            ))}
-            {Array.from({ length: slots }, (_, n) => (
-              <th key={`slot-${ops.length + n}`} scope="col" className="w-52 p-4 text-left align-bottom font-normal">
-                <label className="block text-sm font-medium text-ink-900">
-                  Add operator
-                  <select className="control mt-1" value="" onChange={(e) => e.target.value && toggleSaved("compare", e.target.value)}>
-                    <option value="">Choose one</option>
-                    {others.map((o) => (
-                      <option key={o.slug} value={o.slug}>
-                        {o.company}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-              </th>
-            ))}
-          </tr>
-        </thead>
-        {ops.length > 0 && ROWS.map((g) => (
-          <tbody key={g.group}>
-            <tr className="bg-paper">
-              <th colSpan={ops.length + slots + 1} scope="colgroup" className="px-4 py-2 text-left text-xs font-semibold text-ink-500">
-                {g.group}
-              </th>
-            </tr>
-            {g.rows.map((r) => {
-              const top = r.best && ops.length > 1 ? Math.max(...ops.map(r.best)) : null;
-              const ties = top !== null ? ops.filter((o) => r.best!(o) === top).length : 0;
-              return (
-                <tr key={r.label} className="border-t border-line">
-                  <th scope="row" className="px-4 py-3 text-left font-normal text-ink-600">
-                    {r.label}
-                  </th>
-                  {ops.map((o) => {
-                    const best = top !== null && ties < ops.length && r.best!(o) === top;
-                    return (
-                      <td key={o.slug} className={cx("num px-4 py-3 text-ink-900", best && "bg-paper font-bold")}>
-                        {r.get(o)}
-                      </td>
-                    );
-                  })}
-                  {Array.from({ length: slots }, (_, n) => (
-                    <td key={n} />
-                  ))}
-                </tr>
-              );
-            })}
-          </tbody>
-        ))}
-      </table>
-    </div>
-  );
-}
+import { RecentlyViewed } from "./recently-viewed";
 
 export function SavedView() {
   const s = useSaved();
@@ -153,6 +12,36 @@ export function SavedView() {
   const devs = DEVELOPMENTS.filter((d) => s.developments.includes(d.slug));
   return (
     <div className="space-y-12">
+      <section aria-labelledby="h-searches">
+        <h2 id="h-searches" className="mb-4 font-display text-2xl text-ink-900">
+          Saved searches <span className="num text-ink-400">{s.searches.length}</span>
+        </h2>
+        {s.searches.length === 0 ? (
+          <Empty text="Choose some filters, then press “Save this search”." href="/marketplace" cta="Browse developments" />
+        ) : (
+          <>
+            <ul className="divide-y divide-line border-y border-line">
+              {s.searches.map((q) => {
+                const x = readSearch(q);
+                return (
+                  <li key={q} className="flex items-center justify-between gap-4 py-3">
+                    <Link href={x.href} className="min-w-0 hover:underline">
+                      <span className="block font-medium text-ink-900">{x.name}</span>
+                      <span className="text-sm text-ink-600">
+                        {x.count} {x.count === 1 ? x.tab.slice(0, -1) : x.tab} now
+                      </span>
+                    </Link>
+                    <button type="button" onClick={() => toggleSaved("searches", q)} className="min-h-9 shrink-0 text-sm text-ink-600 underline underline-offset-2 hover:text-ink-900">
+                      Remove<span className="sr-only"> search: {x.name}</span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+            <p className="mt-2 text-sm text-ink-600">We do not send alerts for these yet. That needs an email service and legal advice first.</p>
+          </>
+        )}
+      </section>
       <section aria-labelledby="h-saved-ops">
         <h2 id="h-saved-ops" className="mb-4 font-display text-2xl text-ink-900">
           Saved operators <span className="num text-ink-400">{ops.length}</span>
@@ -186,6 +75,7 @@ export function SavedView() {
           </ul>
         )}
       </section>
+      <RecentlyViewed limit={12} />
       <p className="text-xs text-ink-500">Saved items are kept in this browser only and are never sent to us.</p>
     </div>
   );

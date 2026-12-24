@@ -5,14 +5,12 @@ import { CheckCircle2, Compass, FileLock2, History, LayoutDashboard, MessageSqua
 import { PublicPage } from "@/components/site-chrome";
 import { Kpi, KpiStrip, LoanTimeline, Panel } from "@/components/market/dashboard";
 import { DashboardShell, type DashboardView } from "@/components/market/dashboard-shell";
-import { DevelopmentCard } from "@/components/market/cards";
 import { Avatar, Tag } from "@/components/market/primitives";
 import { ActionList, ActivityAnswer, AwaitingKpi, InvestorPortfolio, InvestorReviews, InvestorUpdates, ResetDemo } from "@/components/dashboards/panels";
+import { MatchesPanel, PreferencesText } from "@/components/dashboards/matches";
 import { cx } from "@/components/ui";
 import { formatDate, formatPounds } from "@/lib/format";
 import {
-  DEMO_PREFERENCES,
-  DEMO_PREFERENCES_TEXT,
   INVESTOR_ACTIVITY,
   INVESTOR_CHECKS,
   INVESTOR_CHECK_STATES,
@@ -20,10 +18,7 @@ import {
   INVESTOR_MESSAGES,
   compactPounds,
   developmentBySlug,
-  matchesFor,
-  matchesHref,
   operatorBySlug,
-  whyShown,
   type InvestorCheck,
 } from "@/lib/marketplace";
 
@@ -49,7 +44,6 @@ export default function InvestorDashboard() {
   const lent = live.reduce((s, l) => s + l.capital, 0);
   const back = repaid.reduce((s, l) => s + l.capital, 0);
   const operators = Array.from(new Set(INVESTOR_LOANS.map((l) => l.operatorSlug))).map((s) => operatorBySlug(s)!);
-  const matches = matchesFor(DEMO_PREFERENCES);
   const upcoming = [...live].sort((a, b) => a.due.localeCompare(b.due));
 
   const views: DashboardView[] = [
@@ -177,40 +171,7 @@ export default function InvestorDashboard() {
       holds: ["saved"],
       content: (
         <>
-          <Panel
-            id="discover"
-            title="Developments that match"
-            sub={`${DEMO_PREFERENCES_TEXT} This compares facts with what you asked for. It is not a recommendation.`}
-            action={
-              <span className="flex gap-4">
-                <Link href="/marketplace/saved" className="text-sm font-semibold text-brick-600 hover:underline">
-                  Saved
-                </Link>
-                <Link href={matchesHref(DEMO_PREFERENCES)} className="text-sm font-semibold text-brick-600 hover:underline">
-                  See all {matches.length} in the marketplace
-                </Link>
-              </span>
-            }
-          >
-            <ul className="grid items-start gap-x-5 gap-y-8 sm:grid-cols-2 xl:grid-cols-3">
-              {matches.map((m) => (
-                <li key={m.development.slug} className="flex flex-col gap-2" data-testid={`match-${m.kind}`}>
-                  <div>
-                    <DevelopmentCard d={m.development} />
-                  </div>
-                  <p className="text-sm text-ink-700">
-                    {whyShown(m)}
-                    {INVESTOR_LOANS.some((l) => l.developmentSlug === m.development.slug) && " You already have a loan on it."}
-                  </p>
-                  {m.unmet.map((u) => (
-                    <p key={u} className="text-sm text-amber-700">
-                      Not a full match. {u}
-                    </p>
-                  ))}
-                </li>
-              ))}
-            </ul>
-          </Panel>
+          <MatchesPanel />
         </>
       ),
     },
@@ -306,7 +267,7 @@ export default function InvestorDashboard() {
                     {INVESTOR_CHECKS.filter((c) => c.group === group).map((c) => (
                       <li key={c.label} className="grid gap-1 py-3 text-sm sm:grid-cols-[11rem_minmax(0,1fr)_auto] sm:gap-4">
                         <p className="font-medium text-ink-900">{c.label}</p>
-                        <p className="text-ink-700">{c.detail}</p>
+                        <p className="text-ink-700">{c.label === "What you are looking for" ? <PreferencesText /> : c.detail}</p>
                         <p className={cx("font-semibold", c.state === "verified" ? "text-sky-700" : c.state === "under_review" ? "text-amber-700" : "text-ink-600")}>
                           {INVESTOR_CHECK_STATES[c.state]}
                         </p>
