@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { FlaskConical } from "lucide-react";
 import { BRAND } from "@/lib/brand";
-import { FOOTER_NAV } from "@/lib/site-nav";
-import { Logo, buttonClass, cx } from "./ui";
+import { FOOTER_NAV, TRY_DEMO } from "@/lib/site-nav";
+import { Logo, buttonClass } from "./ui";
 import { PublicNav } from "./public-nav";
 import { MobileMenu } from "./mobile-menu";
 import { QuickSearch } from "./quick-search";
@@ -50,8 +50,8 @@ export function PublicHeader() {
           <Link href="/sign-in" className="hidden rounded-lg px-3 py-1.5 text-ink-700 transition-colors hover:bg-ink-100 hover:text-ink-900 sm:inline-block">
             Sign in
           </Link>
-          <Link href="/marketplace" className={buttonClass("primary", "sm", "h-9 px-3.5")}>
-            Explore
+          <Link href={TRY_DEMO.href} className={buttonClass("primary", "sm", "h-9 px-3.5")}>
+            {TRY_DEMO.label}
           </Link>
           <MobileMenu />
         </div>
@@ -109,15 +109,12 @@ export function SiteFooter() {
             <span className="font-display text-[1.2rem]">{BRAND}</span>
           </Link>
           <p className="mt-3 max-w-xs text-sm leading-relaxed">Connecting property expertise with private capital, on a record both sides confirm.</p>
-          <Link href="/marketplace" className={buttonClass("secondary", "sm", "mt-5")}>
-            Explore the marketplace
-          </Link>
         </div>
-        <nav aria-label="Footer" className="grid grid-cols-2 gap-8 text-sm sm:grid-cols-3">
+        <nav aria-label="Footer" className="grid grid-cols-2 gap-8 text-sm">
           {FOOTER_NAV.map((g) => (
-            <div key={g.title} className="max-sm:last:col-span-2">
+            <div key={g.title}>
               <p className="mb-3 font-semibold text-ink-900">{g.title}</p>
-              <ul className={cx("gap-x-8 space-y-2.5", g.title === "Company" && "max-sm:grid max-sm:grid-cols-2 max-sm:gap-y-2.5 max-sm:space-y-0")}>
+              <ul className="space-y-2.5">
                 {g.links.map((l) => (
                   <li key={l.href}>
                     <Link href={l.href} className="transition-colors hover:text-ink-900">

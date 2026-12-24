@@ -140,10 +140,11 @@ test("an operator completes the checks, and a troubled company goes to staff rev
   await noAxeIssues(page);
 });
 
-test("the sign-up checks demo is linked from the sign-up page and the footer", async ({ page }) => {
+test("the sign-up checks demo is linked from the sign-up page and the demo page", async ({ page }) => {
   await page.goto("/sign-up");
+  await page.getByText("What we ask for after you sign up").click();
   await expect(page.getByText("We do not ask for passports, bank statements or card details.")).toBeVisible();
   await expect(page.getByRole("link", { name: "see how they would work" })).toHaveAttribute("href", "/demo/join");
-  await page.goto("/");
-  await expect(page.getByRole("contentinfo").getByRole("link", { name: "Sign-up checks" })).toHaveAttribute("href", "/demo/join");
+  await page.goto("/demo");
+  await expect(page.getByRole("link", { name: "Joining, with checks" })).toHaveAttribute("href", "/demo/join");
 });

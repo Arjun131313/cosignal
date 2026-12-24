@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { sharedLoan } from "./loan";
+import { openPart, sharedLoan } from "./loan";
 import { isLocal, noA11yProblems, person } from "./people";
 
 test.skip(!isLocal, "local copy not running");
@@ -16,6 +16,7 @@ test("both sides record the security, and see whether a charge from that date is
   test.setTimeout(180_000);
   const [frankie, una] = await Promise.all([person(browser, "Frankie Example", { roles: ["operator"] }), person(browser, "Una Lender", { roles: ["investor"] })]);
   const loan = await sharedLoan(frankie, una, "Mill Yard (fictional)", "2026-06-10");
+  await openPart(una, "Terms");
   await expect(una.getByTestId("company-record")).toContainText("no company linked here");
 
   await frankie.goto("/app/company", { waitUntil: "networkidle" });
@@ -24,12 +25,13 @@ test("both sides record the security, and see whether a charge from that date is
   await expect(frankie.getByTestId("company-result")).toContainText("MAKE BELIEVE CONVERSIONS LTD");
   await expect(frankie.getByText("The operator linked this company")).toBeVisible();
 
-  await una.goto(loan, { waitUntil: "networkidle" });
+  await una.goto(`${loan}#terms`);
+  await una.reload({ waitUntil: "networkidle" });
   await record(una, "2026-06-10");
   await expect(una.getByTestId("security-records")).toContainText("First charge; charge or debenture signed 10 June 2026");
   await expect(una.getByTestId("company-record")).toContainText("Once you have both recorded the same date");
 
-  await frankie.goto(loan, { waitUntil: "networkidle" });
+  await frankie.goto(`${loan}#terms`, { waitUntil: "networkidle" });
   await record(frankie, "2026-06-10");
   await expect(frankie.getByText("Both recorded the same", { exact: true })).toBeVisible();
   await noA11yProblems(frankie);

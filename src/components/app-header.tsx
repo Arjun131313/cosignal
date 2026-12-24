@@ -2,8 +2,8 @@ import { LogOut } from "lucide-react";
 import { ROLE_LABELS } from "@/lib/roles";
 import { getSession } from "@/lib/session";
 import { setActiveRoleAction } from "@/app/app/actions";
-import { memberMenu, staffMenu } from "@/lib/app-menu";
-import { AppSidebar } from "./app-frame";
+import { memberMenu, memberSections, staffMenu } from "@/lib/app-menu";
+import { AppSidebar, SectionTabs } from "./app-frame";
 import { cx } from "./ui";
 
 /** Side menu for signed-in pages: navigation, role switcher (when several roles) and sign out. */
@@ -12,11 +12,13 @@ export async function AppHeader() {
   if (!session) return <AppSidebar groups={[]} />;
   const { ctx, supabase } = session;
   const isStaff = ctx.staffRoles.length > 0;
-  const { count: unread } = isStaff ? { count: 0 } : await supabase.from("notifications").select("id", { count: "exact", head: true }).is("read_at", null);
+  const [{ count: unread }, { data: access }] = isStaff
+    ? [{ count: 0 }, { data: null }]
+    : await Promise.all([supabase.from("notifications").select("id", { count: "exact", head: true }).is("read_at", null), supabase.rpc("my_feature_access")]);
   const operator = ctx.roles.includes("operator");
   const investor = ctx.roles.includes("investor");
 
-  const groups = isStaff ? staffMenu(ctx.staffRoles.includes("admin")) : memberMenu({ operator, investor, unread: unread ?? 0 });
+  const groups = isStaff ? staffMenu(ctx.staffRoles.includes("admin")) : memberMenu({ operator, investor, finding: Boolean(access?.[0]?.listings || access?.[0]?.introductions), unread: unread ?? 0 });
 
   return (
     <AppSidebar
@@ -57,4 +59,12 @@ export async function AppHeader() {
       }
     />
   );
+}
+
+/** Tabs for the section a member is in. Staff pages have none. */
+export async function MemberTabs() {
+  const session = await getSession();
+  if (!session || session.ctx.staffRoles.length > 0) return null;
+  const { roles } = session.ctx;
+  return <SectionTabs sections={memberSections({ operator: roles.includes("operator"), investor: roles.includes("investor") }).map(({ pages }) => ({ pages }))} />;
 }

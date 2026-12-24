@@ -33,32 +33,30 @@ async function Content() {
             ? "Builder accounts are open, but there is nothing for you to do here yet."
             : progress.left
               ? `You joined as an ${side}. ${progress.left === 1 ? "There is one thing" : `There are ${progress.left} things`} to do, and you can stop and come back at any time.`
-              : "Everything we need from you is done. Your dashboard shows anything that needs an answer."
+              : "Everything we need from you is done. Home shows anything that needs an answer."
         }
-        actions={progress.left ? undefined : <Link href="/app" className={buttonClass("primary")}>Go to your dashboard</Link>}
+        actions={progress.left ? undefined : <Link href="/app" className={buttonClass("primary")}>Go to Home</Link>}
       />
       <LoanInvites />
-      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
-        <div className="grid gap-6">
-          {progress.needed > 0 && (
-            <Card>
-              <SectionTitle aside={<span className="num text-sm text-ink-600">{`${progress.done} of ${progress.needed} done`}</span>}>Your steps</SectionTitle>
-              <SetupSteps steps={steps.filter((s) => !s.optional)} nextKey={progress.next?.key} label="Your steps" />
-              <p className="mt-6 border-t border-line pt-4 text-xs text-ink-600">{RECORD_ONLY_NOTE} Lending puts your money at risk. Take independent legal advice before you agree a loan.</p>
-            </Card>
-          )}
-          {optional.length > 0 && (
-            <Card>
-              <SectionTitle aside={<span className="text-sm text-ink-600">Only if you want to</span>}>Optional</SectionTitle>
-              <SetupSteps steps={optional} label="Optional steps" numbered={false} />
-            </Card>
-          )}
-        </div>
-        <div className="grid gap-6">
+      <div className="grid max-w-3xl gap-6">
+        {progress.needed > 0 && (
           <Card>
-            <h2 className="text-lg font-semibold tracking-[-0.01em] text-ink-900">What do I upload?</h2>
+            <SectionTitle aside={<span className="num text-sm text-ink-600">{`${progress.done} of ${progress.needed} done`}</span>}>Your steps</SectionTitle>
+            <SetupSteps steps={steps.filter((s) => !s.optional)} nextKey={progress.next?.key} label="Your steps" />
+            <p className="mt-6 border-t border-line pt-4 text-xs text-ink-600">{RECORD_ONLY_NOTE} Lending puts your money at risk. Take independent legal advice before you agree a loan.</p>
+          </Card>
+        )}
+        {optional.length > 0 && (
+          <Card>
+            <SectionTitle aside={<span className="text-sm text-ink-600">Only if you want to</span>}>Optional</SectionTitle>
+            <SetupSteps steps={optional} label="Optional steps" numbered={false} />
+          </Card>
+        )}
+        <Card>
+          <details className="fold">
+            <summary>What do I upload?</summary>
             <p className="mt-2 text-sm text-ink-700">{uploads}</p>
-            <p className="mt-5 text-sm font-semibold text-ink-900">We do not ask for</p>
+            <p className="mt-4 text-sm font-semibold text-ink-900">We do not ask for</p>
             <ul className="mt-2 grid gap-1.5 text-sm text-ink-700">
               {NOT_ASKED.map((x) => (
                 <li key={x} className="flex gap-2">
@@ -66,26 +64,28 @@ async function Content() {
                 </li>
               ))}
             </ul>
-            <p className="mt-4 text-xs text-ink-600">{NOT_ASKED_NOTE}</p>
-          </Card>
-          <Card>
-            <h2 className="text-lg font-semibold tracking-[-0.01em] text-ink-900">What is not open yet</h2>
+            <p className="mt-4 text-sm text-ink-600">{NOT_ASKED_NOTE}</p>
+          </details>
+          <details className="fold mt-3 border-t border-line pt-3">
+            <summary>What is not open yet?</summary>
             <p className="mt-2 text-sm text-ink-700">
-              Finding new people to lend to or borrow from. Real listings and introductions stay off until we have written specialist regulatory advice. You can explore the marketplace now with fictional people and
-              projects.
+              Finding new people to lend to or borrow from. Real listings and introductions stay off until we have written specialist regulatory advice. You can{" "}
+              <Link href="/marketplace" className="underline underline-offset-4">
+                look round the demonstration
+              </Link>{" "}
+              with made-up people and projects.
             </p>
-            <Link href="/marketplace" className={buttonClass("secondary", "sm", "mt-4")}>
-              Explore the demonstration
-            </Link>
-          </Card>
-          <p className="text-sm text-ink-600">
-            Joined on the wrong side?{" "}
-            <Link href="/app/onboarding" className="underline underline-offset-4">
-              Change your role
-            </Link>
-            .
-          </p>
-        </div>
+          </details>
+          <details className="fold mt-3 border-t border-line pt-3">
+            <summary>Joined on the wrong side?</summary>
+            <p className="mt-2 text-sm text-ink-700">
+              <Link href="/app/onboarding" className="underline underline-offset-4">
+                Change your role
+              </Link>
+              .
+            </p>
+          </details>
+        </Card>
       </div>
     </>
   );

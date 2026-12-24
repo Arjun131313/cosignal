@@ -376,7 +376,7 @@ function Scenarios({ d }: { d: Development }) {
 function Timeline({ d }: { d: Development }) {
   return (
     <section aria-labelledby="h-time">
-      <H2 id="h-time" sub={`Planned duration ${d.durationMonths} months. A milestone counts only when both sides confirm it.`}>
+      <H2 id="h-time" sub={`Planned duration ${d.durationMonths} months. A step counts only when both sides confirm it.`}>
         Timeline
       </H2>
       <ol className="relative ml-3 border-l-2 border-line">

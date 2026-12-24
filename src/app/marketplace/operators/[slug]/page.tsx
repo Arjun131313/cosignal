@@ -351,7 +351,7 @@ function Reviews({ o }: { o: Operator }) {
   const dist = [5, 4, 3, 2, 1].map((s) => ({ s, n: o.reviews.filter((r) => r.rating === s).length }));
   return (
     <section id="reviews" aria-labelledby="h-reviews" className="scroll-mt-12">
-      <H2 id="h-reviews" sub="Only the other side of a loan both parties confirmed can leave a review. Operators can reply but cannot remove a review.">
+      <H2 id="h-reviews" sub="These reviews are made up for the demonstration. Only the other side of a loan both parties confirmed can leave a review. Operators can reply but cannot remove a review.">
         Reviews
       </H2>
       {o.reviews.length === 0 ? (

@@ -1,101 +1,109 @@
 import type { Metadata } from "next";
-import { BadgeCheck, EyeOff, KeyRound, ScrollText } from "lucide-react";
+import Link from "next/link";
 import { PublicPage } from "@/components/site-chrome";
-import { AudienceHero, DemoLinks, MilestoneProof, PageH2, PointList } from "@/components/audience";
-import { JourneySteps, LiveVersusDemo } from "@/components/proposition";
-import { PROPOSITION } from "@/lib/proposition";
+import { PageH2 } from "@/components/audience";
+import { LiveVersusDemo, Rows } from "@/components/proposition";
+import { TwoKeys } from "@/components/two-keys";
+import { buttonClass } from "@/components/ui";
+import { EXAMPLE_LOANS, EXAMPLE_OPERATOR, OUTCOME_LABELS } from "@/lib/demo-data";
+import { formatDate, formatPounds } from "@/lib/format";
+import { BETA_NOTE } from "@/lib/proposition";
 
 export const metadata: Metadata = {
   title: "For capital investors",
   description: "Look into property operators and their developments, and see how each part of a track record is known. Capital lent is at risk.",
 };
 
-const POINTS = [
-  {
-    icon: BadgeCheck,
-    t: "Check before you talk",
-    d: "Each operator's borrowing and repayments are split into self-reported, confirmed by both sides and independently verified. Nothing is blended.",
-  },
-  {
-    icon: KeyRound,
-    t: "Nothing counts until you confirm it",
-    d: "Once you lend, a milestone is complete only when you and the operator both confirm it. If you disagree, it shows as disputed.",
-  },
-  {
-    icon: ScrollText,
-    t: "A permanent history",
-    d: "Every confirmation, delay and dispute is kept, with who said it and when. Neither side can edit or delete an entry.",
-  },
-  {
-    icon: EyeOff,
-    t: "Your details stay yours",
-    d: "Operators see only that a check passed, never your documents, balances or account details.",
-  },
+/** One of each kind: repaid on time, repaid late, self-reported and not yet due. */
+const SHOWN = ["L12", "L11", "L09", "L20"].map((ref) => EXAMPLE_LOANS.find((l) => l.ref === ref)!);
+
+const QUESTIONS = [
+  { t: "Who says the last loan was repaid?", d: "Each figure tells you whether the operator typed it in or the other side confirmed it too. We plan to check loans against documents, but do not yet." },
+  { t: "What if the operator says something I disagree with?", d: "Say so on the step. It shows as disputed for both of you, and it cannot be marked complete until you confirm it." },
+  { t: "Can they take a late payment off?", d: "Not on a loan you have both joined. A missed due date, a reported delay or a dispute stays there, even if the operator closes their account." },
+  { t: "What can they see about me?", d: "Your name, the loan you share and the messages you send them. If your name changes or we pause your account, they are told that too. They never see your bank balances or your answers about yourself as an investor." },
 ];
 
 export default function ForInvestorsPage() {
   return (
     <PublicPage>
-      <AudienceHero
-        title="Find property operators and check their records."
-        primary={{ href: "/sign-up", label: "Join with an invitation" }}
-        secondary={{ href: "/marketplace", label: "Explore the marketplace" }}
-        photo="living-window"
-        proof={
-          <MilestoneProof
-            title="Capital repaid"
-            loan="Loan L-0987, Fernhollow Homes Ltd (fictional)"
-            op="Confirmed, 26 June 2026"
-            inv="Confirmed, 26 June 2026"
-            status="Both sides confirmed it, so it counts towards the operator's record."
-          />
-        }
-      >
-        <p>{PROPOSITION.short} Free for capital investors.</p>
-      </AudienceHero>
+      <section className="wrap pb-12 pt-10 lg:pb-16 lg:pt-16">
+        <h1 className="max-w-[18ch] font-display text-[2.4rem] leading-[1.03] text-ink-900 sm:text-[3.4rem]">Find property operators and check their records.</h1>
+        <p className="mt-6 max-w-[38rem] text-lg leading-relaxed text-ink-600">
+          For people who lend their own money to property projects. See what was repaid, what was late and what both sides confirmed. Browsing operators is a demonstration today. Free for investors.
+        </p>
+        <div className="mt-8 flex flex-wrap gap-3">
+          <Link href="/demo/investor" className={buttonClass("primary", "lg")}>
+            Try it as an investor
+          </Link>
+          <Link href="/sign-up" className={buttonClass("secondary", "lg")}>
+            Join with an invitation
+          </Link>
+        </div>
+        <p className="mt-4 text-sm text-ink-600">{BETA_NOTE}</p>
+      </section>
 
-      <section aria-labelledby="h-how" className="border-y border-line bg-paper py-16 lg:py-24">
+      <section aria-labelledby="h-record" className="border-y border-line bg-paper py-12 lg:py-20">
         <div className="wrap">
-          <PageH2 id="h-how">How it works</PageH2>
-          <JourneySteps />
+          <PageH2 id="h-record" sub={`Four of the ${EXAMPLE_LOANS.length} loans on the record of ${EXAMPLE_OPERATOR.name}, a made-up operator.`}>
+            The late one stays on the list
+          </PageH2>
+          <table className="stack w-full text-left">
+            <thead className="text-sm text-ink-600">
+              <tr>
+                {["Loan", "Amount", "Due", "What happened", "Who confirmed it"].map((h) => (
+                  <th key={h} scope="col" className="pb-3 pr-6 font-medium">
+                    {h}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-line border-y border-line">
+              {SHOWN.map((l) => (
+                <tr key={l.ref}>
+                  <th scope="row" className="py-4 pr-6 font-semibold text-ink-900">
+                    {l.project}
+                  </th>
+                  <td data-label="Amount" className="num py-4 pr-6">
+                    {formatPounds(l.amountPounds)}
+                  </td>
+                  <td data-label="Due" className="num whitespace-nowrap py-4 pr-6">
+                    {formatDate(l.due)}
+                  </td>
+                  <td data-label="What happened" className={l.outcome === "repaid_late" ? "py-4 pr-6 font-semibold text-amber-700" : "py-4 pr-6"}>
+                    {OUTCOME_LABELS[l.outcome]}
+                    {l.monthsLate ? `, by about ${l.monthsLate === 1 ? "a month" : `${l.monthsLate} months`}` : ""}
+                  </td>
+                  <td data-label="Who confirmed it" className="py-4">
+                    <span className="inline-flex items-center gap-2.5">
+                      {l.basis === "self_reported" ? <span aria-hidden="true" className="h-2 w-2 rounded-full bg-ink-400" /> : <TwoKeys op inv />}
+                      {l.basis === "self_reported" ? "Self-reported by the operator" : "Both sides"}
+                    </span>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <p className="mt-5">
+            <Link href="/sample-profile" className="font-semibold text-ink-900 underline decoration-ink-300 underline-offset-4 hover:decoration-ink-900">
+              See the whole record
+            </Link>
+          </p>
         </div>
       </section>
 
-      <section aria-labelledby="points" className="wrap py-16 lg:py-24">
-        <PageH2 id="points">What you get</PageH2>
-        <PointList items={POINTS} />
+      <section aria-labelledby="questions" className="wrap py-12 lg:py-20">
+        <PageH2 id="questions">What investors ask</PageH2>
+        <Rows items={QUESTIONS} />
       </section>
 
-      <section aria-labelledby="h-demo" className="wrap pb-16 lg:pb-24">
-        <PageH2 id="h-demo" sub="Every person, company and figure in it is made up.">
-          Look around the demonstration
-        </PageH2>
-        <DemoLinks
-          items={[
-            { href: "/demo/investor", title: "The investor dashboard", text: "Loans, repayment dates, messages and documents in one place." },
-            { href: "/marketplace/operators/fernhollow", title: "An operator's profile", text: "Repayments, a late one, reviews and what each check covered." },
-            { href: "/marketplace", title: "The marketplace", text: "Filter by strategy, location, track record and checks." },
-            { href: "/demo/join", title: "The checks we plan to add", text: "Try joining, with simulated identity and proof of funds. We do not ask for either today." },
-          ]}
-        />
-      </section>
-
-      <section aria-labelledby="h-live" className="wrap pb-16 lg:pb-24">
+      <section aria-labelledby="h-live" className="wrap pb-14 lg:pb-24">
         <PageH2 id="h-live">What works today</PageH2>
         <LiveVersusDemo />
-      </section>
-
-      <section className="border-t border-line bg-paper">
-        <div className="wrap py-16 lg:py-24">
-          <h2 className="font-display text-[1.9rem] leading-[1.08] sm:text-[2.4rem]">What we never do</h2>
-          <ul className="mt-5 grid gap-3 text-ink-700 md:grid-cols-2">
-            <li>We never hold or move money, and we do not collect repayments.</li>
-            <li>We do not set interest rates, check credit or say whether a loan is suitable for you.</li>
-            <li>We take no commission and no completion fees, and nobody can pay for a better score.</li>
-            <li>A good track record does not mean future loans will be repaid. You can lose some or all of the money you lend.</li>
-          </ul>
-          <p className="mt-6 text-sm text-ink-500">Get independent legal and financial advice before lending.</p>
-        </div>
+        <p className="mt-8 max-w-3xl text-ink-700">
+          You can lose some or all of the money you lend, and a good track record does not mean future loans will be repaid. We do not check credit, set interest rates or say whether a loan suits you. Get
+          independent legal and financial advice before lending.
+        </p>
       </section>
     </PublicPage>
   );

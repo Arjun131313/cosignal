@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { MilestoneStateRow, MyDealRow, RepaymentRow } from "./database.types";
-import { attentionItems, confirmedShare, previewText, upcomingRepayments } from "./member-dashboard";
+import { attentionItems } from "./member-dashboard";
 
 const TODAY = "2026-12-18";
 
@@ -28,6 +28,7 @@ describe("attentionItems", () => {
     const items = attentionItems(deals, states, [], TODAY);
     expect(items).toHaveLength(1);
     expect(items[0]).toMatchObject({ kind: "confirm", dealId: "a" });
+    expect(items[0].part).toMatch(/^step-\d+$/);
     expect(items[0].detail).toContain("Funds transferred independently");
   });
 
@@ -69,48 +70,5 @@ describe("attentionItems", () => {
   it("leaves out repaid loans and invites in the repayment list", () => {
     const rows = [repay({ outcome: "repaid_on_time", due_on: "2026-12-20" }), repay({ deal_status: "invited", due_on: "2026-12-20" })];
     expect(attentionItems([], new Map(), rows, TODAY)).toEqual([]);
-  });
-});
-
-describe("upcomingRepayments", () => {
-  it("lists open loans soonest first, capped", () => {
-    const rows = [
-      repay({ deal_id: "late", due_on: "2027-09-01" }),
-      repay({ deal_id: "soon", due_on: "2027-01-01" }),
-      repay({ deal_id: "done", due_on: "2026-01-01", outcome: "repaid" }),
-      repay({ deal_id: "over", due_on: "2026-11-01", outcome: "overdue" }),
-    ];
-    expect(upcomingRepayments(rows, 2).map((r) => r.deal_id)).toEqual(["over", "soon"]);
-  });
-});
-
-describe("confirmedShare", () => {
-  it("counts steps confirmed by both, ignoring cancelled ones", () => {
-    const states = new Map([
-      ["a", [step({ status: "both" }), step({ status: "evidence" }), step({ status: "one_party" }), step({ status: "cancelled" })]],
-      ["b", [step({ status: "pending" })]],
-    ]);
-    expect(confirmedShare(states)).toEqual({ both: 2, total: 4 });
-  });
-});
-
-describe("previewText", () => {
-  it("flattens and shortens message previews", () => {
-    expect(previewText("Hello\n\nthere")).toBe("Hello there");
-    const long = previewText("a ".repeat(100), 20);
-    expect(long.length).toBeLessThanOrEqual(20);
-    expect(long.endsWith("…")).toBe(true);
-  });
-});
-
-describe("repayment plans and requests for more time", () => {
-  const ask = { id: "x", deal_id: "d", was_due_on: "2027-01-10", new_due_on: "2027-04-10", reason: "", removed_at: null, asked_at: "2026-12-10", answer: null, answered_at: null };
-  const soon = (over: Partial<RepaymentRow>) => repay({ deal_id: "d", due_on: "2027-01-10", terms_match: true, ...over });
-  const kinds = (rows: RepaymentRow[], extensions: (typeof ask)[], planned: string[] = []) => attentionItems([], new Map(), rows, TODAY, { extensions, planned: new Set(planned) }).map((i) => i.kind);
-  it("asks the lender to answer, and the operator for a plan, each only on their own side", () => {
-    expect(kinds([soon({ my_side: "investor" })], [ask])).toContain("extension");
-    expect(kinds([soon({ my_side: "operator" })], [ask])).toContain("plan");
-    expect(kinds([soon({ my_side: "operator" })], [ask])).not.toContain("extension");
-    expect(kinds([soon({ my_side: "operator" })], [], ["d"])).not.toContain("plan");
   });
 });

@@ -34,27 +34,8 @@ export function Photo({
   return <img {...img} alt={alt} loading="lazy" />;
 }
 
-/** A person's photo, or the company's mark when there is none. */
+/** The company's mark. Made-up people have no photo: a stock portrait would be a real stranger. */
 export function Avatar({ operator, size = 44, ring }: { operator: Operator; size?: number; ring?: boolean }) {
-  const p = operator.lead.photo;
-  const style = { width: size, height: size };
-  if (p)
-    return (
-      // eslint-disable-next-line @next/next/no-img-element
-      <img
-        src={`/photos/${p}.webp`}
-        alt=""
-        width={size}
-        height={size}
-        loading="lazy"
-        style={style}
-        className={cx("shrink-0 rounded-full object-cover", ring && "ring-2 ring-white")}
-      />
-    );
-  return <CompanyMark operator={operator} size={size} ring={ring} />;
-}
-
-export function CompanyMark({ operator, size = 44, ring }: { operator: Operator; size?: number; ring?: boolean }) {
   return (
     <span
       aria-hidden="true"

@@ -36,7 +36,7 @@ async function Content() {
 export default function NewDealPage() {
   return (
     <>
-      <PageHeader title="Record a loan" sub="You record the terms as you understand them. You then get a one-time code to send to the other party, who records their own view." />
+      <PageHeader title="Record a loan" sub="Fill in what you agreed. We then give you a code to send to the other person, so they can confirm it." />
       <Suspense fallback={<PageSkeleton />}>
         <Content />
       </Suspense>

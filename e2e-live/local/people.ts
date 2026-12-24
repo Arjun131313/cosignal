@@ -75,6 +75,8 @@ export const reportCard = (staff: Page, reason: string) => staff.getByText(reaso
 /** No accessibility problems. Next.js swaps the title while a page refreshes, so wait for one first; a page that never gets one still fails. */
 export async function noA11yProblems(page: Page, exclude?: string) {
   await expect(page).toHaveTitle(/\S/);
+  // Pages arrive in pieces: wait for the real one, not its placeholder.
+  await expect(page.locator("h1").filter({ visible: true }).first()).toBeVisible();
   const axe = new AxeBuilder({ page });
   const { violations } = await (exclude ? axe.exclude(exclude) : axe).analyze();
   expect(violations.map((v) => `${v.id}: ${v.nodes[0]?.html}`)).toEqual([]);

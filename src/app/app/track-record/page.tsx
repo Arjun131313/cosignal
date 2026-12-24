@@ -5,7 +5,7 @@ import { formatDate } from "@/lib/format";
 import { requireMember } from "@/lib/session";
 import { loansFromOwnRecord, recordGaps } from "@/lib/track-record";
 import { PastLoansCard } from "@/components/past-loans";
-import { BasisBar, GapsNotice, LoanHistoryTable, MaturityCalendar, RecordFigures, RepaidChartCard } from "@/components/track-record";
+import { BasisBar, GapsNotice, LoanHistoryTable, RecordFigures } from "@/components/track-record";
 import { Card, Notice, PageHeader, PageSkeleton, SectionTitle, buttonClass } from "@/components/ui";
 import { CreateShareForm, RevokeShareButton } from "./forms";
 
@@ -31,18 +31,22 @@ async function Content() {
   const loans = loansFromOwnRecord(rows ?? []);
   const viewsById = new Map((views ?? []).map((v) => [v.share_id, v]));
   const past = (pastRows ?? []).filter((l) => l.my_side === "operator");
-  const today = new Date().toISOString().slice(0, 10);
 
   return (
     <>
       <PageHeader
         title="Your track record"
-        sub="The main figures come only from your loan records: a loan counts as confirmed by both only when the investor has joined, recorded the same terms, and you have both confirmed the funds were transferred. Delays and disputes stay on it for good. Past loans you typed in are shown separately below."
+        sub="Lenders see a version with rounded amounts and no loan names when you share it. Delays and disputes stay on it for good. Past loans you typed in are kept apart."
         actions={
           loans.length || past.length ? (
-            <Link href="/app/track-record/print" className={buttonClass("secondary")}>
-              Print or save as PDF
-            </Link>
+            <>
+              <Link href="/app/track-record/print" className={buttonClass("secondary")}>
+                Print or save as PDF
+              </Link>
+              <a href="#share" className={buttonClass("primary")}>
+                Share it
+              </a>
+            </>
           ) : undefined
         }
       />
@@ -55,35 +59,33 @@ async function Content() {
           </Link>
         </Card>
       ) : (
-        <div className="grid gap-6">
+        <div className="grid items-start gap-6 lg:grid-cols-[1.5fr_1fr] [&>*]:min-w-0">
           <Card>
-            <SectionTitle>How we know about each loan</SectionTitle>
-            <BasisBar loans={loans} />
+            <SectionTitle>Repayment record</SectionTitle>
+            <RecordFigures loans={loans} />
           </Card>
-          <div className="grid gap-6 lg:grid-cols-[1.25fr_1fr] [&>*]:min-w-0">
+          <div className="grid gap-6">
+            <GapsNotice loans={loans} gaps={recordGaps(rows ?? [])} />
             <Card>
-              <SectionTitle>Repayment record</SectionTitle>
-              <RecordFigures loans={loans} />
+              <SectionTitle>How we know about each loan</SectionTitle>
+              <BasisBar loans={loans} />
+              <p className="mt-4 text-sm text-ink-600">A loan is confirmed by both only when the investor has joined, recorded the same terms, and you have both confirmed the funds were transferred.</p>
             </Card>
-            <div className="grid content-start gap-6">
-              <GapsNotice loans={loans} gaps={recordGaps(rows ?? [])} />
-              <RepaidChartCard loans={loans} />
-            </div>
           </div>
-          <MaturityCalendar loans={loans} asOf={today} />
-          <Card>
-            <SectionTitle>Every recorded loan</SectionTitle>
-            <LoanHistoryTable loans={loans} />
-            <p className="mt-4 text-xs text-ink-500">
-              People you share this with see amounts rounded to the nearest £5,000, months instead of exact dates, and no loan names, investors or
-              interest rates.
-            </p>
-          </Card>
         </div>
       )}
-
-      <div className="mt-6">
-        {past.length > 0 ? (
+      <div className="mt-6 grid gap-6">
+          {loans.length > 0 && (
+            <Card>
+              <details className="fold">
+                <summary>{`See every recorded loan (${loans.length})`}</summary>
+                <div className="mt-4">
+                  <LoanHistoryTable loans={loans} />
+                </div>
+              </details>
+            </Card>
+          )}
+          {past.length > 0 ? (
           <PastLoansCard
             loans={past.map((l) => ({ amount: Number(l.amount_pounds), start: l.start_on, due: l.due_on, state: l.state, result: l.result }))}
             aside={
@@ -101,15 +103,14 @@ async function Content() {
             </Link>
           </Card>
         )}
-      </div>
-
-      <section aria-labelledby="share-title" className="mt-10">
+        </div>
+      <section id="share" aria-labelledby="share-title" className="mt-6 scroll-mt-24" >
         <Card>
           <h2 id="share-title" className="text-lg font-semibold text-ink-900">
             Share your track record
           </h2>
           <p className="mb-4 mt-1 max-w-2xl text-sm text-ink-700">
-            Make a separate link for each person or group, so you can turn one off without affecting the others. {visitors ? "People need an account to open a link, unless you tick the box." : "For now, only signed-in members can open a link. You can also print or save a copy."} A good record does not promise future repayment, and sharing it is not an offer to borrow.
+            Make a separate link for each person or group, so you can turn one off without affecting the others. {visitors ? "People need an account to open a link, unless you tick the box." : "For now, only signed-in members can open a link. You can also print or save a copy."} They see amounts rounded to the nearest £5,000, months instead of exact dates, and no loan names, investors or interest rates. A good record does not promise future repayment, and sharing it is not an offer to borrow.
           </p>
           <CreateShareForm visitors={visitors === true} />
           {shares && shares.length > 0 && (

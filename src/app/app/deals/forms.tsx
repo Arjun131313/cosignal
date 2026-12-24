@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useRef, useState } from "react";
+import { createContext, useActionState, useContext, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { DealParty } from "@/lib/database.types";
 import type { ActionChoice } from "@/lib/milestones";
@@ -156,8 +156,33 @@ export function TermsCorrectionForm({ dealId, defaults }: { dealId: string; defa
   );
 }
 
+const Recorded = createContext<(words: string) => void>(() => {});
+
+/**
+ * Recording a step moves it to another list, which takes its form off the page.
+ * The "it worked" message is shown here, above the lists, so it stays.
+ */
+export function StepMessages({ children }: { children: React.ReactNode }) {
+  const [words, setWords] = useState("");
+  return (
+    <Recorded.Provider value={setWords}>
+      <div role="status"><FormMessage ok message={words} /></div>
+      {children}
+    </Recorded.Provider>
+  );
+}
+
+function useRecordStep(title: string) {
+  const tell = useContext(Recorded);
+  return useActionState(async (prev: FormState, form: FormData) => {
+    const result = await recordMilestoneAction(prev, form);
+    tell(result.ok ? `Recorded: ${title}. The other side can see it now.` : "");
+    return result;
+  }, initial);
+}
+
 export function MilestoneActionForm({ dealId, milestoneId, title, actions, warning }: { dealId: string; milestoneId: string; title: string; actions: ActionChoice[]; warning?: string | null }) {
-  const [state, action, pending] = useActionState(recordMilestoneAction, initial);
+  const [state, action, pending] = useRecordStep(title);
   const [kind, setKind] = useState<string>(actions[0]?.kind ?? "confirm");
   // After recording, the choice just made may no longer be offered.
   const chosen = actions.find((a) => a.kind === kind) ?? actions[0];
@@ -171,7 +196,7 @@ export function MilestoneActionForm({ dealId, milestoneId, title, actions, warni
     <form action={action} onSubmit={keepTyped(action)} className="mt-3 grid gap-3 rounded-lg border border-line bg-paper p-4" aria-label={`Update: ${title}`}>
       <input type="hidden" name="dealId" value={dealId} />
       <input type="hidden" name="milestoneId" value={milestoneId} />
-      <FormMessage ok={state.ok} message={state.message} />
+      {!state.ok && <FormMessage ok={false} message={state.message} />}
       <fieldset className="flex flex-wrap gap-x-4 gap-y-2 text-sm">
         <legend className="sr-only">What do you want to record?</legend>
         {actions.map((a) => (
@@ -201,6 +226,23 @@ export function MilestoneActionForm({ dealId, milestoneId, title, actions, warni
           {pending ? "Recording…" : "Record"}
         </Button>
       </div>
+    </form>
+  );
+}
+
+/** The usual answer to the next step, in one press. Everything else is in the full form below it. */
+export function ConfirmStepForm({ dealId, milestoneId, title, warning }: { dealId: string; milestoneId: string; title: string; warning?: string | null }) {
+  const [state, action, pending] = useRecordStep(title);
+  return (
+    <form action={action} className="mt-3 grid justify-items-start gap-3" aria-label={`Confirm: ${title}`}>
+      <input type="hidden" name="dealId" value={dealId} />
+      <input type="hidden" name="milestoneId" value={milestoneId} />
+      <input type="hidden" name="kind" value="confirm" />
+      {!state.ok && <FormMessage ok={false} message={state.message} />}
+      {warning && <p className="rounded-lg bg-amber-100 px-3 py-2 text-sm text-amber-700">{warning}</p>}
+      <Button type="submit" disabled={pending}>
+        {pending ? "Recording…" : "Yes, this has happened"}
+      </Button>
     </form>
   );
 }

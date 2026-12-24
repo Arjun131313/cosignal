@@ -24,6 +24,8 @@ const emailOf = async (page: Page) => {
 const loginExists = async (email: string) => ((await api("/auth/v1/admin/users?per_page=1000", undefined, "GET")).users as { email: string }[]).some((u) => u.email === email);
 
 async function closeAccount(page: Page, password: string) {
+  const all = page.getByText("See what is deleted, what is kept, and close it");
+  if (!(await page.getByLabel("Your password").isVisible())) await all.click();
   await page.getByLabel("Your password").fill(password);
   await page.getByLabel(/I understand this cannot be undone/).check();
   await page.getByRole("button", { name: "Close my account" }).click();
@@ -85,6 +87,7 @@ test("a member downloads a copy to read and one for another service", async () =
 
 test("closing needs the password and the tick, and says what is kept", async () => {
   await cleo.goto("/app/account/data", { waitUntil: "networkidle" });
+  await cleo.getByText("See what is deleted, what is kept, and close it").click();
   await expect(cleo.getByText("1 loan not yet confirmed as repaid by both of you")).toBeVisible();
   await expect(cleo.getByText(/^1 loan record you share with someone else/)).toBeVisible();
   await cleo.getByRole("button", { name: "Close my account" }).click();
@@ -150,6 +153,7 @@ test("the same company cannot start again on a new account without staff", async
 test("someone with no loan records leaves nothing behind", async () => {
   const email = await emailOf(nell);
   await nell.goto("/app/account/data", { waitUntil: "networkidle" });
+  await nell.getByText("See what is deleted, what is kept, and close it").click();
   await expect(nell.getByText("You have none.")).toBeVisible();
   await closeAccount(nell, PASSWORD);
   await expect(nell).toHaveURL(/\/account-closed$/);

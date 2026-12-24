@@ -1,354 +1,166 @@
 import Link from "next/link";
-import { ArrowRight, Check } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { isSupabaseConfigured } from "@/lib/env";
-import { FOUNDING_PLACES, PLANS } from "@/lib/pricing";
-import { PROPOSITION } from "@/lib/proposition";
-import { JourneySteps } from "@/components/proposition";
-import { DEVELOPMENTS, OPERATORS, averageRating, compactPounds, operatorBySlug, verificationLevel } from "@/lib/marketplace";
+import { formatPounds } from "@/lib/format";
+import { DEVELOPMENTS, developmentBySlug, operatorBySlug, placeLabel } from "@/lib/marketplace";
+import { FOUNDING_PLACES } from "@/lib/pricing";
+import { JOURNEY, PROPOSITION } from "@/lib/proposition";
+import { TRY_DEMO } from "@/lib/site-nav";
+import { Rows } from "@/components/proposition";
+import { Photo } from "@/components/market/primitives";
+import { TryStep } from "@/components/market/try-step";
 import { PublicPage } from "@/components/site-chrome";
 import { SetupNotice } from "@/components/setup-notice";
-import { Avatar, Photo, Stars } from "@/components/market/primitives";
-import { MarketplaceTeaser } from "@/components/market/home-teaser";
-import { RecordWindow } from "@/components/market/record-window";
-import { TwoKeys } from "@/components/two-keys";
-import { buttonClass, cx } from "@/components/ui";
 import { RequestInvitationLink } from "@/components/request-invitation-link";
+import { buttonClass } from "@/components/ui";
 import { DiscoveryWaitlistForm } from "./discover/forms";
 
-/** Clean records and difficult ones, side by side. Phones show the three in PHONE_OPERATORS, still a mix of both. */
-const FEATURED_OPERATORS = ["fernhollow", "larchmere", "ashgrove-vale", "harbourline", "brackenwold"];
-const PHONE_OPERATORS = ["fernhollow", "harbourline", "brackenwold"];
+const SIDES = [
+  { href: "/for-lenders", title: "I lend money", text: "I want to check who I am lending to." },
+  { href: "/for-operators", title: "I run property projects", text: "I want to show lenders my record." },
+];
 
 const TEXT_LINK = "font-medium text-ink-900 underline decoration-ink-300 underline-offset-4 hover:decoration-ink-900";
 
-const TIERS = [
-  { op: true, inv: false, dot: "bg-ink-400", title: "Self-reported", text: "The operator entered it. Nobody else has confirmed it, so it never counts towards a repayment record." },
-  { op: true, inv: true, dot: "bg-signal-600", title: "Confirmed by both sides", text: "The operator and the investor each confirmed it on their own account. If they disagree, it shows as disputed." },
-  { op: true, inv: true, dot: "bg-sky-600", title: "Independently verified", text: "Checked against a separate source, and we say which one and when. The only check built so far reads company details, and it has been tested with made-up companies. Checking loans against documents is planned." },
-];
+const H2 = "font-display text-[1.9rem] leading-[1.08] text-ink-900 sm:text-[2.4rem]";
+
+const EXAMPLE = developmentBySlug("sneinton-seven-bed-hmo")!;
+const COSTS = [
+  ["Buying the house", EXAMPLE.purchasePrice],
+  ["Building work", EXAMPLE.refurbBudget],
+  ["Fees, finance and contingency", EXAMPLE.otherCosts],
+  ["Paid by the operator", -EXAMPLE.operatorContribution],
+] as const;
 
 export default function Home() {
-  const configured = isSupabaseConfigured();
-  const repaidBoth = OPERATORS.reduce((s, o) => s + o.repaid.both, 0);
-  const repaidVerified = OPERATORS.reduce((s, o) => s + o.repaid.verified, 0);
-
+  const operator = operatorBySlug(EXAMPLE.operatorSlug)!;
+  const update = EXAMPLE.updates[0];
   return (
     <PublicPage>
-      {/* Hero: the promise, then the product itself over a British street. */}
-      <section className="relative overflow-hidden">
-        <div className="wrap grid gap-x-16 pb-8 pt-9 sm:pb-12 sm:pt-16 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)] lg:pb-14 lg:pt-20">
-          <h1 className="font-display text-[2.6rem] leading-[1] text-ink-900 sm:text-[3.6rem] lg:row-span-2 lg:text-[4.4rem]">{PROPOSITION.headline}</h1>
-          <p className="mt-5 max-w-xl text-lg leading-relaxed text-ink-600 sm:mt-6 lg:mt-0 lg:self-end">{PROPOSITION.lede}</p>
-          <div className="mt-7 flex flex-wrap gap-3">
-            <Link href="/marketplace" className={buttonClass("primary", "lg")}>
-              Explore the marketplace
-            </Link>
-            <Link href="/for-operators" className={buttonClass("secondary", "lg")}>
-              I&rsquo;m an operator
-            </Link>
-            <p className="w-full text-ink-600">
-              Already have private lenders?{" "}
-              <Link href="/for-operators#today" className="font-semibold text-ink-900 underline decoration-ink-300 underline-offset-4 hover:decoration-ink-900">
-                See what works for your own loans today
-              </Link>
-            </p>
-          </div>
+      <section className="wrap grid gap-10 pb-12 pt-9 sm:pt-14 lg:grid-cols-[1.1fr_1fr] lg:items-center lg:gap-16 lg:pb-24 lg:pt-20">
+        <div>
+          <h1 className="font-display text-[2.4rem] leading-[1.03] text-ink-900 sm:text-[3.4rem]">{PROPOSITION.headline}</h1>
+          <p className="mt-5 max-w-xl text-lg leading-relaxed text-ink-600">{PROPOSITION.lede}</p>
+          <h2 className="mt-8 font-semibold text-ink-900">Which are you?</h2>
+          <ul className="mt-3 grid max-w-xl gap-3 sm:grid-cols-2">
+            {SIDES.map((s) => (
+              <li key={s.href} className="group relative rounded-xl bg-white p-4 ring-1 ring-inset ring-ink-300 transition hover:ring-2 hover:ring-ink-900">
+                <Link href={s.href} className="flex items-center justify-between gap-3 text-lg font-semibold text-ink-900 after:absolute after:inset-0">
+                  {s.title}
+                  <ArrowRight size={18} aria-hidden="true" className="shrink-0 transition-transform group-hover:translate-x-0.5" />
+                </Link>
+                <p className="mt-0.5 text-ink-600">{s.text}</p>
+              </li>
+            ))}
+          </ul>
         </div>
-        <div className="relative">
-          <div className="absolute inset-x-0 bottom-0 top-16 [mask-image:linear-gradient(to_bottom,transparent,black_45%)]" aria-hidden="true">
-            <Photo stem="hero-roofs" alt="" size="lg" priority sizes="100vw" className="object-[50%_70%]" />
-          </div>
-          <div className="wrap relative pb-8 sm:pb-20 lg:pb-28">
-            <RecordWindow />
-          </div>
-        </div>
+        <TryStep />
       </section>
 
-      {!configured && (
-        <div className="wrap pt-8">
+      {!isSupabaseConfigured() && (
+        <div className="wrap pb-8">
           <SetupNotice />
         </div>
       )}
 
-      {/* The demonstration in numbers, each with how it is counted. */}
-      <section aria-label="The demonstration in numbers" className="border-b border-line">
-        <dl className="wrap grid grid-cols-2 gap-x-8 gap-y-6 py-8 sm:gap-y-8 sm:py-12 lg:grid-cols-[1fr_1fr_1.4fr_1.6fr]">
-          <Stat label="Operators" value={String(OPERATORS.length)} note="Every one fictional" />
-          <Stat label="Developments" value={String(DEVELOPMENTS.length)} note="Every one fictional" />
-          <Stat label="Repaid, confirmed by both" value={compactPounds(repaidBoth)} note="The operator and the investor each confirmed it" />
-          <Stat label="Repaid, independently verified" value={compactPounds(repaidVerified)} note="Counted separately, and never added to the figure beside it" />
-        </dl>
-      </section>
-
-      <section aria-labelledby="h-try" className="wrap py-10 sm:py-16 lg:py-28">
-        <SectionHead id="h-try" title="Browse the marketplace" sub="Each listing shows the costs, the funding sought, loan to value, what happens if values fall, and the risks. Never a rate." />
-        <MarketplaceTeaser />
-      </section>
-
-      <section aria-labelledby="h-ops" className="border-y border-line bg-paper py-10 sm:py-16 lg:py-28">
-        <div className="wrap">
-          <SectionHead
-            id="h-ops"
-            title="Compare operators on what happened"
-            sub="Repayments, delays, defaults and disputes in one place. Nobody can delete the difficult ones."
-            link={{ href: "/marketplace?tab=operators", label: "All operators" }}
-          />
-          <OperatorTable />
+      <section id="how" aria-labelledby="h-how" className="border-t border-line">
+        <div className="wrap grid gap-x-16 gap-y-6 py-10 lg:grid-cols-[1fr_2.4fr] lg:py-20">
+          <h2 id="h-how" className={H2}>
+            How it works
+          </h2>
+          <Rows items={JOURNEY} />
         </div>
       </section>
 
-      <section id="how" aria-labelledby="h-how" className="wrap py-10 sm:py-16 lg:py-28">
-        <SectionHead id="h-how" title="How it works" sub="From a first look to the final repayment, on one record." />
-        <JourneySteps briefOnPhones />
-      </section>
-
-      <section aria-labelledby="h-paths" className="wrap pb-10 sm:pb-16 lg:pb-28">
-        <h2 id="h-paths" className="sr-only">
-          Two ways in
-        </h2>
-        <div className="grid gap-4 sm:gap-6 md:grid-cols-2">
-          <Pathway
-            photo="living-window"
-            who="For capital investors"
-            title="Check an operator before you talk to them"
-            points={["See which figures are claims and which are confirmed", "Every figure labelled self-reported, confirmed or verified", "Your documents and balances are never shown to operators"]}
-            href="/for-lenders"
-            cta="How it works for investors"
-          />
-          <Pathway
-            photo="reno-scaffold"
-            who="For operators and developers"
-            title="Turn your track record into your strongest pitch"
-            points={["A profile that shows how each figure is known, with before-and-after photos", "Show live developments and monthly updates", "Flat monthly fee. No commission, ever"]}
-            href="/for-operators"
-            cta="How it works for operators"
-          />
-        </div>
-      </section>
-
-      <section id="checks" aria-labelledby="h-checks" className="border-y border-line bg-paper py-10 sm:py-16 lg:py-28">
-        <div className="wrap">
-          <SectionHead id="h-checks" title="Every figure says how we know it" sub="Three kinds of figure, shown beside every number and never blended into one total." />
-          <ul className="grid gap-px overflow-hidden rounded-[var(--radius-card)] border border-line bg-line lg:grid-cols-3">
-            {TIERS.map((t) => (
-              <li key={t.title} className="bg-white p-5 sm:p-8">
-                <div className="mb-6 max-sm:hidden">{t.inv ? <TwoKeys op inv size="lg" verified={t.dot === "bg-sky-600"} /> : <SelfKey />}</div>
-                <h3 className="flex items-center gap-2 text-lg font-semibold text-ink-900">
-                  <span className={cx("h-2.5 w-2.5 rounded-full", t.dot)} aria-hidden="true" />
-                  {t.title}
-                </h3>
-                <p className="mt-2 leading-relaxed text-ink-600">{t.text}</p>
-              </li>
-            ))}
-          </ul>
-          <p className="mt-6 text-ink-600">
-            Read{" "}
-            <Link href="/trust#checks" className={TEXT_LINK}>
-              what we check, and what each check doesn&rsquo;t tell you
-            </Link>
-            , or the{" "}
-            <Link href="/trust#questions" className={TEXT_LINK}>
-              common questions
-            </Link>
-            .
+      <section aria-labelledby="h-look" className="bg-paper">
+        <div className="wrap py-10 lg:py-20">
+          <h2 id="h-look" className={H2}>
+            A project, costs and all
+          </h2>
+          <p className="mt-2 max-w-2xl text-lg text-ink-600">
+            {EXAMPLE.title} in {placeLabel(EXAMPLE.place)}, by {operator.company}. It is made up, like everything in the marketplace.
           </p>
-        </div>
-      </section>
-
-      <section aria-labelledby="h-price" className="wrap py-10 sm:py-16 lg:py-28">
-        <SectionHead id="h-price" title="Free for investors. A flat fee for operators." sub="No commission. No completion fees. No paying for a better score." link={{ href: "/pricing", label: "Full pricing" }} />
-        <ul className="grid gap-px overflow-hidden rounded-[var(--radius-card)] border border-line bg-line grid-cols-2">
-          {PLANS.filter((p) => p.available === "now").map((p) => (
-            <li key={p.id} className={cx("p-4 sm:p-6", p.id === "founding" ? "bg-ink-900 text-white" : "bg-white")}>
-              <p className="text-sm font-medium">{p.name}</p>
-              <p className="num font-display mt-3 text-[2rem] sm:mt-6 leading-none">
-                {p.monthlyPounds === 0 ? "Free" : `£${p.monthlyPounds}`}
-                {p.monthlyPounds > 0 && <span className={cx("text-sm font-normal tracking-normal", p.id === "founding" ? "text-white/75" : "text-ink-600")}> a month</span>}
+          <div className="mt-6 grid gap-6 lg:mt-8 lg:grid-cols-[1.35fr_1fr] lg:gap-14">
+            <div>
+              <div className="aspect-[3/2] overflow-hidden max-sm:aspect-[16/9] rounded-[var(--radius-card)] bg-paper-2">
+                <Photo stem={EXAMPLE.photos[0]} alt="" size="lg" />
+              </div>
+              <p className="mt-4 max-w-[38rem] leading-relaxed text-ink-700">
+                <span className="font-semibold text-ink-900">{update.month}:</span> {update.text}
               </p>
-              <p className={cx("mt-3 text-sm leading-snug", p.id === "founding" ? "text-white/80" : "text-ink-600")}>{p.id === "founding" ? `First ${FOUNDING_PLACES} operators. Your price stays at £40 while you stay subscribed.` : p.who}</p>
-            </li>
-          ))}
-        </ul>
+            </div>
+            <div>
+              <table className="w-full text-left">
+                <caption className="sr-only">What the project costs and who pays</caption>
+                <tbody className="divide-y divide-line border-y border-line">
+                  {COSTS.map(([label, amount]) => (
+                    <tr key={label}>
+                      <th scope="row" className="py-3 pr-4 font-normal text-ink-700">
+                        {label}
+                      </th>
+                      <td className="num py-3 text-right text-ink-900">{amount < 0 ? `\u2212${formatPounds(-amount)}` : formatPounds(amount)}</td>
+                    </tr>
+                  ))}
+                  <tr className="font-semibold text-ink-900">
+                    <th scope="row" className="py-3 pr-4">
+                      Needed from private investors
+                    </th>
+                    <td className="num py-3 text-right">{formatPounds(EXAMPLE.fundingRequired)}</td>
+                  </tr>
+                </tbody>
+              </table>
+              <p className="mt-3 text-sm text-ink-600">Figures self-reported by the operator. Capital at risk.</p>
+              <div className="mt-6 flex flex-wrap gap-3">
+                <Link href={`/marketplace/developments/${EXAMPLE.slug}`} className={buttonClass("secondary", "lg")}>
+                  See the whole project
+                </Link>
+                <Link href="/marketplace" className="inline-flex h-12 items-center px-2 font-semibold text-ink-900 underline decoration-ink-300 underline-offset-4 hover:decoration-ink-900">
+                  Browse all {DEVELOPMENTS.length}
+                </Link>
+              </div>
+            </div>
+          </div>
+        </div>
       </section>
 
-      <section id="regulation" aria-labelledby="h-reg" className="relative overflow-hidden bg-night text-white">
-        <div className="absolute inset-0" aria-hidden="true">
-          <Photo stem="dusk-valley" size="lg" sizes="100vw" alt="" className="opacity-70" />
-          <div className="absolute inset-0 bg-gradient-to-t from-night via-night/75 to-night/25" />
+      <section id="pilot" aria-labelledby="h-today" className="wrap grid gap-x-16 gap-y-8 py-10 lg:grid-cols-2 lg:py-20">
+        <div>
+          <h2 id="h-today" className={H2}>
+            What you can do today
+          </h2>
+          <p className="mt-4 max-w-xl text-lg leading-relaxed text-ink-600">
+            Try everything with made-up people. With an invitation, you can also record real loans you have already agreed. We do not introduce people to each other yet: that waits for a solicitor&rsquo;s written
+            advice.
+          </p>
+          <Link href={TRY_DEMO.href} className={buttonClass("primary", "lg", "mt-6")}>
+            {TRY_DEMO.label}
+          </Link>
         </div>
-        <div className="wrap relative grid gap-8 py-12 sm:gap-12 sm:py-20 lg:grid-cols-[1.4fr_1fr] lg:items-end lg:py-28">
-          <div>
-            <h2 id="h-reg" className="font-display text-[2.1rem] leading-[1.05] sm:text-[3rem]">
-              Built in the open. Introductions are switched off for real users.
-            </h2>
-            <p className="mt-4 max-w-xl leading-relaxed text-white/85 sm:mt-6 sm:text-lg">
-              Introducing investors to property borrowers can be a regulated activity in the UK. Until a specialist solicitor has advised in writing, every
-              operator, development and figure in the marketplace is fictional. Loan records, two-key milestones and messages already work for
-              loans you have arranged yourselves.
-            </p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <Link href="/demo/investor" className="inline-flex h-12 items-center rounded-lg bg-white px-6 font-semibold text-ink-900 transition-colors hover:bg-ink-100">
-                See the investor dashboard
-              </Link>
-              <Link href="/demo/operator" className="inline-flex h-12 items-center rounded-lg px-6 font-semibold ring-1 ring-inset ring-white/50 transition-colors hover:bg-white/10">
-                See the operator dashboard
-              </Link>
-            </div>
-          </div>
-          <div id="pilot" className="rounded-xl bg-white p-6 text-ink-900 sm:p-7">
-            <h3 className="font-display text-xl">The founding pilot</h3>
-            <p className="mt-2 text-sm leading-relaxed text-ink-700">
-              Loan records and two-key milestones work today. {FOUNDING_PLACES} founding operator places at £40 a month.
-            </p>
-            <div className="mt-3 border-t border-line pt-3">
-              <RequestInvitationLink closed={<DiscoveryWaitlistForm />} />
-            </div>
+        <div className="border-line max-lg:border-t max-lg:pt-8 lg:border-l lg:pl-16">
+          <p className="text-lg font-semibold text-ink-900">Free for investors. £40 a month before any VAT for the first {FOUNDING_PLACES} operators.</p>
+          <p className="mt-1.5 text-ink-600">
+            The fee stays the same however much an operator borrows, and nobody is charged during the test version.{" "}
+            <Link href="/pricing" className={TEXT_LINK}>
+              See pricing
+            </Link>
+          </p>
+          <div className="mt-6">
+            <RequestInvitationLink closed={<DiscoveryWaitlistForm />} />
           </div>
         </div>
       </section>
+
+      <p className="wrap border-t border-line py-6 text-ink-600">
+        Questions? Read{" "}
+        <Link href="/trust#checks" className={TEXT_LINK}>
+          what we check, and what each check doesn&rsquo;t tell you
+        </Link>
+        , or the{" "}
+        <Link href="/trust#questions" className={TEXT_LINK}>
+          common questions
+        </Link>
+        .
+      </p>
     </PublicPage>
-  );
-}
-
-function SectionHead({ id, title, sub, link }: { id: string; title: string; sub?: string; link?: { href: string; label: string } }) {
-  return (
-    <div className="mb-7 flex flex-wrap sm:mb-10 items-end justify-between gap-4">
-      <div className="max-w-2xl">
-        <h2 id={id} className="font-display text-[2rem] leading-[1.08] text-ink-900 sm:text-[2.6rem]">
-          {title}
-        </h2>
-        {sub && <p className="mt-3 text-lg leading-relaxed text-ink-600">{sub}</p>}
-      </div>
-      {link && (
-        <Link href={link.href} className={buttonClass("secondary", "sm")}>
-          {link.label} <ArrowRight size={14} aria-hidden="true" />
-        </Link>
-      )}
-    </div>
-  );
-}
-
-function Stat({ label, value, note }: { label: string; value: string; note: string }) {
-  return (
-    <div className="flex flex-col">
-      <dt className="text-sm font-medium text-ink-900">{label}</dt>
-      <dd className="num font-display order-first mb-2 text-[2.2rem] leading-none text-ink-900 sm:text-[2.75rem]">{value}</dd>
-      <dd className="mt-1 text-sm text-ink-600">{note}</dd>
-    </div>
-  );
-}
-
-/** One table on large screens; the same rows stack on phones. */
-function OperatorTable() {
-  return (
-    <div className="overflow-hidden rounded-[var(--radius-card)] border border-line bg-white shadow-[var(--shadow-card)]">
-      <table className="w-full text-sm">
-        <caption className="sr-only">Fictional operators and their repayment records</caption>
-        <thead className="max-md:sr-only">
-          <tr className="border-b border-line text-left text-xs text-ink-600">
-            {["Operator", "Completed", "Repaid on time", "Late", "Defaults", "Open disputes", "Checks", "Reviews"].map((h, i) => (
-              <th key={h} scope="col" className={cx("px-4 py-3 font-medium", i === 0 && "pl-6", i === 7 && "pr-6")}>
-                {h}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {FEATURED_OPERATORS.map((slug) => {
-            const o = operatorBySlug(slug)!;
-            const level = verificationLevel(o);
-            const cell = "num align-middle md:table-cell md:px-4 md:py-4 max-md:flex max-md:flex-col";
-            const name = (t: string) => (
-              <span className="text-xs font-normal text-ink-600 md:hidden" aria-hidden="true">
-                {t}
-              </span>
-            );
-            return (
-              <tr key={slug} className={cx("relative border-b border-line/70 transition-colors last:border-b-0 hover:bg-paper max-md:grid-cols-4 max-md:gap-x-3 max-md:gap-y-3 max-md:p-4", PHONE_OPERATORS.includes(slug) ? "max-md:grid" : "max-md:hidden")}>
-                <th scope="row" className="py-4 pl-6 pr-4 text-left font-normal max-md:col-span-4 max-md:p-0">
-                  <span className="flex items-center gap-3">
-                    <Avatar operator={o} size={38} />
-                    <span className="min-w-0">
-                      <Link href={`/marketplace/operators/${slug}`} className="font-semibold text-ink-900 after:absolute after:inset-0">
-                        {o.company}
-                      </Link>
-                      <span className="block text-ink-600">
-                        {o.base.town}, {o.yearsExperience} years
-                      </span>
-                    </span>
-                  </span>
-                </th>
-                <td className={cx(cell, "max-md:hidden")}>
-                  {name("Completed")}
-                  {o.completed}
-                </td>
-                <td className={cell}>
-                  {name("Repaid on time")}
-                  {o.loansDue === 0 ? "None due" : `${o.repaidOnTime} of ${o.loansDue}`}
-                </td>
-                <td className={cx(cell, o.lateRepayments > 0 && "font-semibold text-amber-700")}>
-                  {name("Late")}
-                  {o.lateRepayments}
-                </td>
-                <td className={cx(cell, o.defaults > 0 && "font-semibold text-rust-700")}>
-                  {name("Defaults")}
-                  {o.defaults}
-                </td>
-                <td className={cx(cell, o.disputes.open > 0 && "font-semibold text-rust-700")}>
-                  {name("Open disputes")}
-                  {o.disputes.open}
-                </td>
-                <td className={cx(cell, "max-md:hidden md:whitespace-nowrap")}>
-                  {name("Checks")}
-                  {level}
-                </td>
-                <td className={cx(cell, "whitespace-nowrap max-md:hidden md:pr-6")}>
-                  {name("Reviews")}
-                  <Stars value={averageRating(o)} count={o.reviews.length} size={12} />
-                </td>
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
-    </div>
-  );
-}
-
-function Pathway({ photo, who, title, points, href, cta }: { photo: string; who: string; title: string; points: string[]; href: string; cta: string }) {
-  return (
-    <article className="lift group relative flex flex-col overflow-hidden rounded-xl border border-line bg-white">
-      <div className="aspect-[16/8] overflow-hidden bg-paper-2 max-md:hidden">
-        <Photo stem={photo} size="lg" sizes="(min-width: 768px) 50vw, 100vw" alt="" />
-      </div>
-      <div className="flex flex-1 flex-col p-5 sm:p-8">
-        <p className="text-sm text-ink-600">{who}</p>
-        <h3 className="font-display mt-1.5 text-[1.6rem] leading-[1.12] text-ink-900">{title}</h3>
-        <ul className="mt-5 flex-1 space-y-2.5 text-ink-700 max-sm:hidden">
-          {points.map((p) => (
-            <li key={p} className="flex gap-2.5">
-              <Check size={18} className="mt-0.5 shrink-0 text-ink-500" aria-hidden="true" />
-              {p}
-            </li>
-          ))}
-        </ul>
-        <Link href={href} className="mt-3 inline-flex items-center gap-1.5 self-start sm:mt-7 font-semibold text-ink-900 after:absolute after:inset-0">
-          {cta} <ArrowRight size={16} aria-hidden="true" className="transition-transform group-hover:translate-x-0.5" />
-        </Link>
-      </div>
-    </article>
-  );
-}
-
-/** One grey key: only one side has spoken. */
-function SelfKey() {
-  return (
-    <span className="inline-flex items-center" aria-hidden="true">
-      <span className="grid h-11 w-11 place-items-center rounded-full bg-ink-400 text-white">
-        <Check size={20} strokeWidth={2.5} />
-      </span>
-      <span className="-mx-0.5 h-1.5 w-12 bg-ink-100" />
-      <span className="h-11 w-11 rounded-full border-2 border-dashed border-ink-300 bg-white" />
-    </span>
   );
 }

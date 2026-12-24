@@ -40,12 +40,12 @@ export default function TrustPage() {
           <Bullets
             items={[
               "Money goes directly between investor and operator, under agreements their own solicitors prepare.",
-              "We do not set, show or recommend interest rates, and we do not collect repayments.",
+              "We do not set or recommend interest rates, or show yours to anyone but the two sides and our staff, and we do not collect repayments.",
               "You could lose some or all of the money you lend. A good record does not mean future loans will be repaid.",
             ]}
           />
         </InfoSection>
-        <InfoSection id="evidence" title="Three kinds of evidence, never blended">
+        <InfoSection id="evidence" title="Three kinds of evidence">
           <Bullets
             items={[
               "Self-reported: entered by the operator only, or the two sides recorded different terms or have not both confirmed the funds were transferred, or under staff review.",
@@ -95,7 +95,7 @@ export default function TrustPage() {
         </InfoSection>
         <InfoSection id="disputes" title="Disputes and complaints">
           <p>
-            If the two sides disagree about a milestone it shows as disputed, and stays on the record even once settled. Members can send us a
+            If the two sides disagree about a step it shows as disputed, and stays on the record even once settled. Members can send us a
             complaint from Help and complaints in their account. Our staff can open the loan record to help, which is logged, but cannot change it and do
             not decide who is right. We do not have published response times yet.
           </p>

@@ -39,6 +39,8 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { BRAND } from "@/lib/brand";
+import { sectionTabs, type MemberSection } from "@/lib/app-menu";
+import { TAB_LIST, tabClass } from "./tabs";
 import { Logo, cx } from "./ui";
 
 const ICONS = {
@@ -74,7 +76,7 @@ const ICONS = {
   retention: Trash2,
 } satisfies Record<string, LucideIcon>;
 
-export type AppNavItem = { href: string; label: string; icon: keyof typeof ICONS; badge?: string };
+export type AppNavItem = { href: string; label: string; icon: keyof typeof ICONS; badge?: string; /** Other pages that light up this link. */ also?: string[] };
 export type AppNavGroup = { title?: string; items: AppNavItem[] };
 
 function Brand() {
@@ -123,7 +125,8 @@ export function AppSidebar({ groups, footer }: { groups: AppNavGroup[]; footer?:
     if (h.top < b.top || h.bottom > b.bottom) box.scrollTop += h.top - b.top - b.height / 2;
   }, [pathname, open]);
 
-  const active = (href: string) => (href === "/app" || href === "/admin" ? pathname === href : pathname === href || pathname.startsWith(`${href}/`));
+  const under = (href: string) => (href === "/app" || href === "/admin" ? pathname === href : pathname === href || pathname.startsWith(`${href}/`));
+  const active = (n: AppNavItem) => under(n.href) || Boolean(n.also?.some(under));
 
   return (
     <>
@@ -154,7 +157,7 @@ export function AppSidebar({ groups, footer }: { groups: AppNavGroup[]; footer?:
               {g.title && <p className="mb-1 px-2.5 text-xs font-medium text-ink-600">{g.title}</p>}
               <ul className="space-y-0.5">
                 {g.items.map((n) => {
-                  const on = active(n.href);
+                  const on = active(n);
                   const Icon = ICONS[n.icon];
                   return (
                     <li key={n.href}>
@@ -182,5 +185,25 @@ export function AppSidebar({ groups, footer }: { groups: AppNavGroup[]; footer?:
         {footer && <div className="shrink-0 border-t border-line p-4">{footer}</div>}
       </aside>
     </>
+  );
+}
+
+/** The other pages in the same part of the site, as tabs above the page. */
+export function SectionTabs({ sections }: { sections: Pick<MemberSection, "pages">[] }) {
+  const pathname = usePathname();
+  const pages = sectionTabs(sections, pathname);
+  if (!pages) return null;
+  return (
+    <nav aria-label="In this section" className="mb-7 border-b border-line print:hidden">
+      <ul className={TAB_LIST}>
+        {pages.map((p) => (
+          <li key={p.href} className="shrink-0">
+            <Link href={p.href} aria-current={p.href === pathname ? "page" : undefined} className={tabClass(p.href === pathname)}>
+              {p.label}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </nav>
   );
 }

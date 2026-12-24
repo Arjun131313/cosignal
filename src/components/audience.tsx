@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { ArrowUpRight, type LucideIcon } from "lucide-react";
 import { Photo } from "./market/primitives";
 import { TwoKeys } from "./two-keys";
 import { buttonClass } from "./ui";
@@ -60,40 +59,9 @@ export function MilestoneProof({ title, loan, op, inv, status }: { title: string
   );
 }
 
-/** Large linked rows into the demonstration. */
-export function DemoLinks({ items }: { items: { href: string; title: string; text: string }[] }) {
-  return (
-    <ul className="grid gap-px overflow-hidden rounded-[var(--radius-card)] border border-line bg-line sm:grid-cols-2">
-      {items.map((i) => (
-        <li key={i.href} className="group relative bg-white p-6 transition-colors hover:bg-paper">
-          <Link href={i.href} className="flex items-center justify-between gap-4 font-semibold text-ink-900 after:absolute after:inset-0">
-            {i.title}
-            <ArrowUpRight size={18} aria-hidden="true" className="shrink-0 text-ink-400 transition-colors group-hover:text-ink-900" />
-          </Link>
-          <p className="mt-1.5 max-w-[34rem] text-ink-600">{i.text}</p>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-export function PointList({ items }: { items: { icon: LucideIcon; t: string; d: string }[] }) {
-  return (
-    <ul className="grid gap-x-14 gap-y-10 md:grid-cols-2">
-      {items.map((b) => (
-        <li key={b.t} className="border-t border-line pt-6">
-          <b.icon size={22} aria-hidden="true" className="text-ink-900" />
-          <h3 className="font-display mt-4 text-xl text-ink-900">{b.t}</h3>
-          <p className="mt-2 max-w-[34rem] leading-relaxed text-ink-600">{b.d}</p>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
 export function PageH2({ id, children, sub }: { id: string; children: React.ReactNode; sub?: string }) {
   return (
-    <div className="mb-10 max-w-2xl">
+    <div className="mb-8 max-w-2xl">
       <h2 id={id} className="font-display text-[1.9rem] leading-[1.08] text-ink-900 sm:text-[2.4rem]">
         {children}
       </h2>

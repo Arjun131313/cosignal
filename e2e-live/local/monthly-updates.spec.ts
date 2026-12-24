@@ -45,13 +45,14 @@ test("the operator checks last month's drafts, sends them together, and each inv
 
   await ivan.goto("/app/notifications");
   await expect(ivan.getByText("There is a progress update on one of your loans.").first()).toBeVisible();
-  await ivan.goto(one);
+  await ivan.goto(`${one}#updates`);
   const seen = ivan.getByRole("list", { name: "Progress updates" });
   await expect(seen).toContainText("Update for ");
   await expect(seen).toContainText("Overdue. It was due 1 June 2026");
   await expect(seen).toContainText("Refinance offer received");
   await expect(ivan.getByText("Dock Road")).toHaveCount(0);
-  await ines.goto(two);
+  await ines.goto(`${two}#updates`);
+  await ines.reload();
   await expect(ines.getByRole("list", { name: "Progress updates" })).toContainText("decorating starts on Monday");
   await expect(ines.getByText("Mill Street")).toHaveCount(0);
   await olga.setViewportSize({ width: 390, height: 844 });

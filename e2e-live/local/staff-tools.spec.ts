@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
-import { sharedLoan } from "./loan";
+import { openStep, sharedLoan } from "./loan";
 import { PASSWORD, isLocal, noA11yProblems, person, totp } from "./people";
 
 /** Backup codes, help and complaints, disputed loans and suspending an account, with made-up people on the LOCAL copy. */
@@ -39,12 +39,11 @@ test("three people sign in and two share a loan", async ({ browser }) => {
 
 test("the investor disputes a step and asks staff for help; staff see the record and answer", async () => {
   await ivor.goto(deal, { waitUntil: "networkidle" });
-  const m = ivor.getByTestId("milestone-5");
-  await m.getByText("Update this milestone").click();
+  const m = await openStep(ivor, 5);
   await m.getByLabel("Dispute").check();
   await m.getByRole("textbox").fill("The transfer has not arrived (fictional).");
   await m.getByRole("button", { name: "Record" }).click();
-  await expect(m.getByText("Recorded. The other side can see it now.")).toBeVisible();
+  await expect(ivor.getByText(/^Recorded: .* The other side can see it now\.$/)).toBeVisible();
 
   await ivor.getByRole("link", { name: "Ask our staff for help with this loan" }).click();
   await expect(ivor.getByLabel("Which loan?")).toHaveValue(deal.split("/").pop()!);

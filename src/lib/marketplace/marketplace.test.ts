@@ -1,7 +1,10 @@
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { EXAMPLE_LOANS, trackRecord } from "../demo-data";
+import { PHOTO_CREDITS } from "./photo-credits";
 import {
+  averageRating,
   DEVELOPMENTS,
   EMPTY_FILTERS,
   OPERATORS,
@@ -70,19 +73,28 @@ describe("fictional marketplace data", () => {
     }
   });
 
-  it("does not show faces for operators with an open dispute or a default", () => {
-    for (const o of OPERATORS) {
-      if (o.disputes.open > 0 || o.defaults > 0) expect(o.lead.photo).toBeUndefined();
-    }
+  it("uses no photos of people, because a stock portrait is a real stranger", () => {
+    expect(PHOTO_CREDITS.some((c) => c.file.startsWith("p-"))).toBe(false);
+    for (const o of OPERATORS) for (const p of [o.lead, ...o.team]) expect(p).not.toHaveProperty("photo");
+  });
+
+  it("has uneven made-up data, like real operators", () => {
+    const rated = OPERATORS.filter((o) => o.reviews.length > 1).map((o) => averageRating(o)!.toFixed(1));
+    expect(new Set(rated).size).toBeGreaterThan(rated.length / 2);
+    expect(OPERATORS.filter((o) => o.loansDue > 5 && o.repaidOnTime === o.loansDue)).toHaveLength(0);
+  });
+
+  it("shows the same Fernhollow reviews on the marketplace and the sample record", () => {
+    const o = operatorBySlug("fernhollow")!;
+    const record = trackRecord(EXAMPLE_LOANS);
+    expect(record.reviews).toBe(o.reviews.length);
+    expect(record.averageReview).toBeCloseTo(averageRating(o)!, 5);
   });
 
   it("ships every photo it refers to", () => {
     for (const d of DEVELOPMENTS) {
       for (const p of [...d.photos, d.before, d.after].filter(Boolean) as string[]) expect(existsSync(photo(p)), p).toBe(true);
       for (const u of d.updates) if (u.photo) expect(existsSync(photo(u.photo)), u.photo).toBe(true);
-    }
-    for (const o of OPERATORS) {
-      for (const p of [o.lead, ...o.team]) if (p.photo) expect(existsSync(photo(p.photo)), p.photo).toBe(true);
     }
   });
 

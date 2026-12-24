@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { isSupabaseConfigured } from "@/lib/env";
 import { SetupNotice } from "@/components/setup-notice";
-import { BETA_NOTE, PROPOSITION } from "@/lib/proposition";
+import { BETA_NOTE } from "@/lib/proposition";
 import { RequestInvitationLink } from "@/components/request-invitation-link";
 import { SignUpForm } from "../forms";
 
@@ -16,18 +16,22 @@ export default function SignUpPage() {
     <div className="grid gap-5">
       <div>
         <h1 className="font-display text-3xl">Create an account</h1>
-        <p className="mt-2 text-ink-700">{PROPOSITION.short}</p>
         <p className="mt-2 text-ink-700">{BETA_NOTE}</p>
+        <p className="mt-2 text-ink-700">
+          No code?{" "}
+          <Link href="/demo" className="font-medium text-ink-900 underline underline-offset-2">
+            Try the demo
+          </Link>
+          , no account needed.
+        </p>
       </div>
       {!isSupabaseConfigured() && <SetupNotice />}
       <div className="rounded-[var(--radius-card)] border border-line bg-white p-5">
         <SignUpForm />
       </div>
       <RequestInvitationLink />
-      <section aria-labelledby="need-title" className="text-sm text-ink-700">
-        <h2 id="need-title" className="font-semibold text-ink-900">
-          What we ask for after you sign up
-        </h2>
+      <details className="fold text-sm text-ink-700">
+        <summary>What we ask for after you sign up</summary>
         <dl className="mt-2 grid gap-3">
           <div>
             <dt className="font-semibold text-ink-900">Investors</dt>
@@ -45,7 +49,7 @@ export default function SignUpPage() {
           </Link>
           .
         </p>
-      </section>
+      </details>
     </div>
   );
 }

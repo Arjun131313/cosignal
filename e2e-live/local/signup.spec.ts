@@ -31,13 +31,14 @@ for (const [device, context] of [["desktop", {}], ["phone", phone]] as const) {
   test(`investor on a ${device}: told there is nothing to upload, then reaches a first loan`, async ({ browser }) => {
     const page = await signUp(browser, "investor", `Ivy ${device}`, context);
     await expect(page.getByRole("heading", { level: 1, name: "Ivy, here is what happens next" })).toBeVisible();
+    await page.getByText("What do I upload?").click();
     await expect(page.getByText("Nothing. You do not upload any documents.")).toBeVisible();
     await expect(steps(page)).toHaveCount(2);
     await noA11yProblems(page);
     // The dashboard shows the same steps first, not four empty figures.
     await page.goto("/app");
     await expect(steps(page)).toHaveCount(2);
-    await expect(page.getByText("Open loans")).toHaveCount(0);
+    await expect(page.getByRole("list", { name: "Your loan records" })).toHaveCount(0);
     await noA11yProblems(page);
 
     // The questions: nothing is saved until the risks are understood.
@@ -78,7 +79,7 @@ for (const [device, context] of [["desktop", {}], ["phone", phone]] as const) {
     await page.goto("/app/start");
     await expect(page.getByRole("heading", { level: 1, name: "You are set up" })).toBeVisible();
     await page.goto("/app");
-    await expect(page.getByText("Open loans", { exact: true })).toBeVisible();
+    await expect(page.getByRole("list", { name: "Your loan records" })).toContainText("Fictional loan, Leeds");
     await expect(page.getByRole("list", { name: "Your steps" })).toHaveCount(0);
   });
 
@@ -93,6 +94,7 @@ for (const [device, context] of [["desktop", {}], ["phone", phone]] as const) {
     await expect(page).toHaveURL(/\/app\/start$/);
     await expect(steps(page)).toHaveCount(4);
     await expect(page.getByText("1 of 4 done")).toBeVisible();
+    await page.getByText("What do I upload?").click();
     await expect(page.getByText("Passport or driving licence")).toBeVisible();
     await noA11yProblems(page);
 

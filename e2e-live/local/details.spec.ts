@@ -21,6 +21,7 @@ test.beforeAll(async ({ browser }) => {
 
 test("an operator adds a project that went badly, with a photo", async () => {
   await owner.goto("/app/projects");
+  await expect(owner.getByRole("heading", { level: 1, name: "Past projects" })).toBeVisible();
   await noA11yProblems(owner);
   await owner.getByRole("link", { name: "Add a past project" }).click();
   await owner.getByLabel("Name", { exact: true }).fill("Mill conversion (fictional)");
@@ -68,9 +69,11 @@ test("an operator adds a project that went badly, with a photo", async () => {
 test("a correction is kept on record, and a problem cannot be taken off", async () => {
   // Adding another starts from an empty form, not the last project's answers.
   await owner.goto("/app/projects");
+  await expect(owner.getByRole("heading", { level: 1, name: "Past projects" })).toBeVisible();
   await owner.getByRole("link", { name: "Add a past project" }).click();
   await expect(owner.getByLabel("Name", { exact: true })).toHaveValue("");
   await owner.goto("/app/projects");
+  await expect(owner.getByRole("heading", { level: 1, name: "Past projects" })).toBeVisible();
   await owner.getByRole("link", { name: "Mill conversion (fictional)" }).click();
   await owner.getByText("Correct something").click();
   await expect(owner.getByRole("checkbox", { name: "Lost money" })).toBeDisabled();
@@ -89,6 +92,7 @@ test("only investors with listings open see it, with the photo, as self-reported
   await owner.getByRole("button", { name: "Save business details" }).click();
   await expect(owner.getByTestId("scoped-badge")).toBeVisible();
   await owner.goto("/app/projects");
+  await expect(owner.getByRole("heading", { level: 1, name: "Past projects" })).toBeVisible();
   profile = (await owner.getByRole("link", { name: "See my profile" }).getAttribute("href"))!;
 
   await investor.goto(profile);
@@ -127,6 +131,7 @@ test("staff can take the wording off after a report, but the facts stay", async 
   await expect(added()).not.toContainText("Dry rot");
   // The facts can still be corrected, but the words and photos cannot come back.
   await owner.goto("/app/projects");
+  await expect(owner.getByRole("heading", { level: 1, name: "Past projects" })).toBeVisible();
   await owner.getByRole("link", { name: "Past project", exact: true }).click();
   await expect(owner.getByRole("form", { name: "Add a photo" })).toHaveCount(0);
   await owner.getByText("Correct something").click();

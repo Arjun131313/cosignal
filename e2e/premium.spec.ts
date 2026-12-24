@@ -1,15 +1,15 @@
 import { expect, test } from "@playwright/test";
 import { view } from "./helpers";
 
-test("the homepage record counts a milestone only when the investor confirms it too", async ({ page }) => {
+test("the homepage example counts a step only when the visitor agrees too", async ({ page }) => {
   await page.goto("/");
   await page.waitForLoadState("networkidle");
-  const detail = page.getByTestId("record-detail");
-  await expect(detail.getByRole("status")).toHaveText("Works started: one key turned");
-  await detail.getByRole("button", { name: "Confirm as the investor" }).click();
-  await expect(detail.getByRole("status")).toHaveText("Works started: confirmed by both sides");
-  await detail.getByRole("button", { name: "Start again" }).click();
-  await expect(detail.getByRole("status")).toHaveText("Works started: one key turned");
+  const step = page.getByTestId("try-step");
+  await expect(step.getByRole("status")).toHaveText("Only the operator has confirmed. It does not count yet.");
+  await step.getByRole("button", { name: "Yes, I agree" }).click();
+  await expect(step.getByRole("status")).toHaveText("Confirmed by both sides. Now it counts.");
+  await step.getByRole("button", { name: "Start again" }).click();
+  await expect(step.getByRole("status")).toHaveText("Only the operator has confirmed. It does not count yet.");
 });
 
 test("quick search finds an operator from the keyboard", async ({ page }) => {

@@ -1,57 +1,83 @@
 import type { AppNavGroup, AppNavItem } from "@/components/app-frame";
 
-/** Every page a member can open, in groups. An empty group is left out. */
-export function memberMenu({ operator, investor, unread }: { operator: boolean; investor: boolean; unread: number }): AppNavGroup[] {
-  const when = (show: boolean, ...items: AppNavItem[]) => (show ? items : []);
-  const groups: AppNavGroup[] = [
+export type MemberSection = AppNavItem & {
+  /** Pages in this section, shown as tabs at the top of each of them. A section with one page has no tabs. */
+  pages: { href: string; label: string }[];
+  /** Only listed in the menu while the feature is open to this member. The pages still work by address. */
+  finding?: true;
+};
+
+/**
+ * The member area as a handful of places, each with its own tabs. The menu
+ * shows the places only, so nobody has to choose between twenty links.
+ */
+export function memberSections({ operator, investor }: { operator: boolean; investor: boolean }): MemberSection[] {
+  const when = <T,>(show: boolean, ...items: T[]) => (show ? items : []);
+  const either = operator || investor;
+  return [
+    { href: "/app", label: "Home", icon: "dashboard", pages: [] },
+    ...when<MemberSection>(either, {
+      href: "/app/deals",
+      label: "Loans",
+      icon: "loans",
+      pages: [
+        { href: "/app/deals", label: "Your loans" },
+        { href: "/app/repayments", label: "Repayment dates" },
+        ...when(operator, { href: "/app/monthly-updates", label: "Monthly updates" }),
+        ...when(investor, { href: "/app/lending", label: "My lending" }),
+        { href: "/app/past-loans", label: "Past loans" },
+      ],
+    }),
+    ...when<MemberSection>(operator, { href: "/app/properties", label: "Properties", icon: "properties", pages: [] }),
+    ...when<MemberSection>(operator, {
+      href: "/app/track-record",
+      label: "Track record",
+      icon: "trackRecord",
+      pages: [
+        { href: "/app/track-record", label: "Your record" },
+        { href: "/app/projects", label: "Past projects" },
+        { href: "/app/company", label: "Your business" },
+      ],
+    }),
+    ...when<MemberSection>(either, {
+      href: operator ? "/app/listings" : "/app/discover",
+      label: operator && investor ? "Find people" : operator ? "Find investors" : "Find projects",
+      icon: "introductions",
+      finding: true,
+      pages: [
+        ...when(operator, { href: "/app/listings", label: "Your listings" }, { href: "/app/investors", label: "Investors" }),
+        ...when(investor, { href: "/app/discover", label: "Projects" }),
+        { href: "/app/introductions", label: "Introductions" },
+      ],
+    }),
     {
-      items: [
-        { href: "/app", label: "Dashboard", icon: "dashboard" },
-        { href: "/app/start", label: "Getting started", icon: "start" },
-        { href: "/app/notifications", label: "Notifications", icon: "notifications", badge: unread ? (unread > 99 ? "99+" : String(unread)) : undefined },
+      href: "/app/profile",
+      label: "Account",
+      icon: "profile",
+      pages: [
+        { href: "/app/profile", label: "Your details" },
+        ...when(investor, { href: "/app/questions", label: "About you as an investor" }, { href: "/app/preferences", label: "What you look for" }),
+        { href: "/app/account/security", label: "Security" },
+        { href: "/app/account/data", label: "Your data" },
       ],
     },
-    {
-      title: "Lending",
-      items: [
-        ...when(operator || investor, { href: "/app/deals", label: "Loans", icon: "loans" }),
-        ...when(investor, { href: "/app/lending", label: "My lending", icon: "lending" }),
-        ...when(operator || investor, { href: "/app/repayments", label: "Repayments", icon: "repayments" }),
-        ...when(operator, { href: "/app/monthly-updates", label: "Monthly updates", icon: "monthlyUpdates" }),
-        ...when(operator || investor, { href: "/app/past-loans", label: "Past loans", icon: "pastLoans" }),
-      ],
-    },
-    {
-      title: "Finding each other",
-      items: [
-        ...when(investor, { href: "/app/discover", label: "Developments", icon: "developments" }),
-        ...when(operator, { href: "/app/listings", label: "Listings", icon: "listings" }),
-        ...when(operator || investor, { href: "/app/introductions", label: "Introductions", icon: "introductions" }),
-        ...when(investor, { href: "/app/questions", label: "About me", icon: "questions" }, { href: "/app/preferences", label: "What I look for", icon: "preferences" }),
-      ],
-    },
-    {
-      title: "Your business",
-      items: when(
-        operator,
-        { href: "/app/properties", label: "Properties", icon: "properties" },
-        { href: "/app/projects", label: "Past projects", icon: "projects" },
-        { href: "/app/track-record", label: "Track record", icon: "trackRecord" },
-        { href: "/app/company", label: "Business", icon: "company" },
-      ),
-    },
-    {
-      title: "You",
-      items: [
-        { href: "/app/profile", label: "Profile", icon: "profile" },
-        { href: "/app/account/security", label: "Security", icon: "security" },
-        { href: "/app/account/data", label: "Your data", icon: "data" },
-        { href: "/app/help", label: "Help and complaints", icon: "help" },
-        { href: "/marketplace", label: "Marketplace demo", icon: "external" },
-      ],
-    },
+    { href: "/app/help", label: "Help", icon: "help", pages: [] },
   ];
-  return groups.filter((g) => g.items.length > 0);
+}
+
+/** The member menu: one link for each section, plus notifications. */
+export function memberMenu({ operator, investor, finding, unread }: { operator: boolean; investor: boolean; finding: boolean; unread: number }): AppNavGroup[] {
+  const items: AppNavItem[] = memberSections({ operator, investor })
+    .filter((s) => finding || !s.finding)
+    .map(({ href, label, icon, pages }) => ({ href, label, icon, also: pages.map((p) => p.href) }));
+  items.splice(1, 0, { href: "/app/notifications", label: "Notifications", icon: "notifications", badge: unread ? (unread > 99 ? "99+" : String(unread)) : undefined });
+  return [{ items }];
+}
+
+/** The tabs for a page, or none. Only the pages themselves have tabs, not one loan or one project inside them. */
+export function sectionTabs(sections: readonly Pick<MemberSection, "pages">[], pathname: string) {
+  const here = sections.find((s) => s.pages.some((p) => p.href === pathname));
+  return here && here.pages.length > 1 ? here.pages : null;
 }
 
 /** Every staff page. The activity log is for administrators only, as the page itself also checks. */
