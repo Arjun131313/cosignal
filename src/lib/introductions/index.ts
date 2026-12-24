@@ -1,6 +1,7 @@
 import { DEVELOPMENTS, fundingLedger, type DevDocument, type Development, type Security } from "@/lib/marketplace";
 import { formatDate, formatPounds } from "@/lib/format";
 import type { DealParty, MilestoneEventKind } from "@/lib/database.types";
+import type { MoneyEntry } from "@/lib/loan-money";
 import { INVESTOR_PROFILES } from "@/lib/marketplace/investors";
 
 /**
@@ -33,9 +34,23 @@ export type IntroEvent = { by: Side; at: string; text: string };
 
 export const CLOSE_REASONS = ["Not the right project", "The timing does not work", "We could not agree terms", "Found what was needed elsewhere", "I would rather not say"] as const;
 
-export type Message = { id: string; from: Side; at: string; text: string; scripted?: boolean };
+export type Message = { id: string; from: Side; at: string; text: string; scripted?: boolean; doc?: string; report?: { by: Side; why: string; at: string } };
 
-export type DocView = { doc: string; at: string };
+/** `version` is missing on the first version of a document. */
+export type DocView = { doc: string; at: string; version?: number };
+
+/** What the operator has set for one document. Investors can open it unless this says otherwise. */
+export type DocControl = {
+  /** Later versions only, oldest first. The original is version 1. */
+  versions: { at: string; why: string }[];
+  /** Last day it can be opened. */
+  until?: string;
+  stopped?: boolean;
+  download?: boolean;
+};
+
+/** Everything that happened to the documents, in order. Both sides see it. */
+export type DocLogEntry = { at: string; by: Side; doc: string; text: string };
 
 /** Opening a document is not reading it, so the investor marks each one as reviewed. */
 export type DocQuestion = { id: string; doc: string; text: string; at: string; answer?: { text: string; at: string } };
@@ -86,6 +101,10 @@ export type Introduction = {
   /** Names of documents the investor marked as reviewed. */
   docsReviewed: string[];
   docQuestions: DocQuestion[];
+  docControls: Record<string, DocControl>;
+  docLog: DocLogEntry[];
+  /** Set while one side has blocked the other. Only that side can undo it. */
+  blockedBy?: Side;
   diligence: Partial<Record<DiligenceKey, DiligenceAnswer>>;
   terms?: RecordedTerms;
   /** Which sides have confirmed `terms`. Both must, as with every two-key record. */
@@ -93,6 +112,8 @@ export type Introduction = {
   termsHistory: TermsChange[];
   /** Steps recorded on the loan since the terms were agreed. */
   loanEvents: LoanEvent[];
+  /** Further amounts lent and part repayments recorded on that loan. */
+  loanMoney: MoneyEntry[];
   fictional: true;
 };
 
@@ -146,6 +167,8 @@ export function startIntroduction(args: {
   if (!note) return { ok: false, reason: "Write a short note so the other side knows why you are asking." };
   if (note.length > 1000) return { ok: false, reason: "Keep the note under 1,000 characters." };
   if (CONTACT.test(note)) return { ok: false, reason: NO_CONTACT };
+  if (args.existing.some((x) => x.blockedBy && x.operatorSlug === args.dev.operatorSlug && x.investorRef === args.investorRef))
+    return { ok: false, reason: "One of you has blocked the other in an earlier introduction, so a new one cannot start." };
   const open = args.existing.find(
     (x) => x.developmentSlug === args.dev.slug && x.investorRef === args.investorRef && LIVE.includes(x.status),
   );
@@ -168,10 +191,13 @@ export function startIntroduction(args: {
       docViews: [],
       docsReviewed: [],
       docQuestions: [],
+      docControls: {},
+      docLog: [],
       diligence: {},
       termsConfirmedBy: [],
       termsHistory: [],
       loanEvents: [],
+      loanMoney: [],
       fictional: true,
     },
   };
@@ -251,15 +277,39 @@ export function wasAccepted(i: Introduction): boolean {
 }
 
 export function isOpen(i: Introduction): boolean {
-  return i.status === "accepted" || i.status === "terms_recorded";
+  return !i.blockedBy && (i.status === "accepted" || i.status === "terms_recorded");
 }
 
-export function sendMessage(i: Introduction, by: Side, text: string, now: string): Result {
+export function sendMessage(i: Introduction, by: Side, text: string, now: string, doc?: string): Result {
   if (!isOpen(i)) return { ok: false, reason: "Messages open once both sides have accepted the introduction." };
   const t = text.trim();
   if (!t) return { ok: false, reason: "Write a message first." };
   if (t.length > 1000) return { ok: false, reason: "Keep messages under 1,000 characters." };
-  return { ok: true, intro: { ...i, messages: [...i.messages, { id: `${i.id}-m${i.messages.length + 1}`, from: by, at: now, text: t }] } };
+  if (doc && !documentsFor(i).some((d) => d.name === doc)) return { ok: false, reason: "That document is not in this room." };
+  return { ok: true, intro: { ...i, messages: [...i.messages, { id: `${i.id}-m${i.messages.length + 1}`, from: by, at: now, text: t, ...(doc ? { doc } : {}) }] } };
+}
+
+export const REPORT_REASONS = ["Pressure to decide or send money", "A promise about returns or safety", "Rude or threatening", "Asks me to go around the checks", "Something else"] as const;
+
+/** Only the side that received a message can report it, once. The message stays where it is. */
+export function reportMessage(i: Introduction, by: Side, id: string, why: string, now: string): Result {
+  const m = i.messages.find((x) => x.id === id);
+  if (!m || m.from === by) return { ok: false, reason: "You can report a message the other side sent." };
+  if (m.report) return { ok: false, reason: "You have already reported this message." };
+  if (!(REPORT_REASONS as readonly string[]).includes(why)) return { ok: false, reason: "Choose what is wrong with it." };
+  return { ok: true, intro: { ...i, messages: i.messages.map((x) => (x.id === id ? { ...x, report: { by, why, at: now } } : x)) } };
+}
+
+/** Stops messages and documents both ways at once. A loan already recorded carries on in its own record. */
+export function block(i: Introduction, by: Side, now: string): Result {
+  if (i.blockedBy) return { ok: false, reason: "This introduction is already blocked." };
+  if (!wasAccepted(i) || i.status === "closed") return { ok: false, reason: "There is nothing open to block." };
+  return { ok: true, intro: { ...i, blockedBy: by, events: [...i.events, { by, at: now, text: "blocked the other side" }] } };
+}
+
+export function unblock(i: Introduction, by: Side, now: string): Result {
+  if (i.blockedBy !== by) return { ok: false, reason: "Only the side that blocked can undo it." };
+  return { ok: true, intro: { ...i, blockedBy: undefined, events: [...i.events, { by, at: now, text: "removed the block" }] } };
 }
 
 const REPLIES: Record<Side, string[]> = {
@@ -290,18 +340,75 @@ export function documentsFor(i: Introduction): DevDocument[] {
   return developmentFor(i)?.documents ?? [];
 }
 
-export function openDocument(i: Introduction, by: Side, doc: string, now: string): Result {
-  if (!isOpen(i)) return { ok: false, reason: "The document room opens once both sides have accepted the introduction." };
-  if (!documentsFor(i).some((d) => d.name === doc)) return { ok: false, reason: "That document is not in this room." };
-  // The operator's own views are not logged: the log tells the operator what the investor has read.
-  if (by === "operator") return { ok: true, intro: i };
-  return { ok: true, intro: { ...i, docViews: [...i.docViews, { doc, at: now }] } };
+const control = (i: Introduction, doc: string): DocControl => (Object.hasOwn(i.docControls, doc) ? i.docControls[doc] : { versions: [] });
+
+export type DocState = DocControl & { version: number; opened?: string; reviewed: boolean; /** Why the investor cannot open it today. */ closed: string | null };
+
+/** Opened and reviewed always mean the version there now, never an older one. */
+export function docState(i: Introduction, doc: string, now: string): DocState {
+  const c = control(i, doc);
+  const version = c.versions.length + 1;
+  const opened = i.docViews.filter((v) => v.doc === doc && (v.version ?? 1) === version).at(-1)?.at;
+  const closed = c.stopped ? "The operator has stopped access to this document." : c.until && now > c.until ? `Access ended on ${formatDate(c.until)}. Ask the operator to extend it.` : null;
+  return { ...c, version, opened, reviewed: !!opened && i.docsReviewed.includes(doc), closed };
 }
 
-/** Only the investor can say they have reviewed a document, and only after opening it. */
-export function setReviewed(i: Introduction, by: Side, doc: string, reviewed: boolean): Result {
+const inRoom = (i: Introduction, doc: string): string | null =>
+  !isOpen(i) ? "The document room opens once both sides have accepted the introduction." : !documentsFor(i).some((d) => d.name === doc) ? "That document is not in this room." : null;
+
+const logged = (i: Introduction, by: Side, doc: string, text: string, at: string): Introduction => ({ ...i, docLog: [...i.docLog, { at, by, doc, text }] });
+
+export function openDocument(i: Introduction, by: Side, doc: string, now: string): Result {
+  const problem = inRoom(i, doc);
+  if (problem) return { ok: false, reason: problem };
+  // The operator's own views are not logged: the log tells the operator what the investor has read.
+  if (by === "operator") return { ok: true, intro: i };
+  const { closed, version } = docState(i, doc, now);
+  if (closed) return { ok: false, reason: closed };
+  return { ok: true, intro: logged({ ...i, docViews: [...i.docViews, { doc, at: now, ...(version > 1 ? { version } : {}) }] }, by, doc, `opened version ${version}`, now) };
+}
+
+export function downloadDocument(i: Introduction, by: Side, doc: string, now: string): Result {
+  const problem = inRoom(i, doc);
+  if (problem) return { ok: false, reason: problem };
+  const s = docState(i, doc, now);
+  if (by === "investor" && s.closed) return { ok: false, reason: s.closed };
+  if (by === "investor" && !s.download) return { ok: false, reason: "The operator has not allowed a copy of this document. You can still read it here." };
+  return { ok: true, intro: by === "operator" ? i : logged(i, by, doc, `downloaded version ${s.version}`, now) };
+}
+
+/** A new version has to be read again, so the investor's review of the old one stops counting. */
+export function replaceDocument(i: Introduction, by: Side, doc: string, why: string, now: string): Result {
+  const problem = inRoom(i, doc);
+  if (problem) return { ok: false, reason: problem };
+  if (by !== "operator") return { ok: false, reason: "Only the operator can replace a document." };
+  const w = why.trim();
+  if (w.length < 10) return { ok: false, reason: "Say what changed (at least 10 characters), so the investor knows what to read again." };
+  const c = control(i, doc);
+  const versions = [...c.versions, { at: now, why: w.slice(0, 300) }];
+  return { ok: true, intro: logged({ ...i, docControls: { ...i.docControls, [doc]: { ...c, versions } }, docsReviewed: i.docsReviewed.filter((d) => d !== doc) }, by, doc, `added version ${versions.length + 1}: ${w.slice(0, 300)}`, now) };
+}
+
+export type DocAccess = { stopped?: boolean; download?: boolean; until?: string | null };
+
+export function setDocAccess(i: Introduction, by: Side, doc: string, change: DocAccess, now: string): Result {
+  const problem = inRoom(i, doc);
+  if (problem) return { ok: false, reason: problem };
+  if (by !== "operator") return { ok: false, reason: "Only the operator can change who can open a document." };
+  if (change.until && (!/^\d{4}-\d{2}-\d{2}$/.test(change.until) || Number.isNaN(Date.parse(change.until)) || change.until < now)) return { ok: false, reason: "Choose today or a later date." };
+  const next: DocControl = { ...control(i, doc) };
+  const said: string[] = [];
+  if (change.stopped !== undefined) { next.stopped = change.stopped; said.push(change.stopped ? "stopped access" : "gave access again"); }
+  if (change.download !== undefined) { next.download = change.download; said.push(change.download ? "allowed copies" : "stopped copies"); }
+  if (change.until !== undefined) { next.until = change.until ?? undefined; said.push(change.until ? `set access to end after ${formatDate(change.until)}` : "removed the end date"); }
+  if (!said.length) return { ok: false, reason: "Choose what to change." };
+  return { ok: true, intro: logged({ ...i, docControls: { ...i.docControls, [doc]: next } }, by, doc, said.join(" and "), now) };
+}
+
+/** Only the investor can say they have reviewed a document, and only after opening the version there now. */
+export function setReviewed(i: Introduction, by: Side, doc: string, reviewed: boolean, now = ""): Result {
   if (by !== "investor") return { ok: false, reason: "Only the investor can say what they have reviewed." };
-  if (!i.docViews.some((v) => v.doc === doc)) return { ok: false, reason: "Open the document before you mark it as reviewed." };
+  if (!docState(i, doc, now).opened) return { ok: false, reason: "Open the document before you mark it as reviewed." };
   return { ok: true, intro: { ...i, docsReviewed: [...i.docsReviewed.filter((d) => d !== doc), ...(reviewed ? [doc] : [])] } };
 }
 
@@ -329,8 +436,8 @@ export function docSummary(i: Introduction): DocSummary {
   const names = documentsFor(i).map((d) => d.name);
   return {
     total: names.length,
-    opened: names.filter((n) => i.docViews.some((v) => v.doc === n)).length,
-    reviewed: names.filter((n) => i.docsReviewed.includes(n)).length,
+    opened: names.filter((n) => docState(i, n, "").opened).length,
+    reviewed: names.filter((n) => docState(i, n, "").reviewed).length,
     questions: i.docQuestions.filter((q) => !q.answer).length,
   };
 }
@@ -413,6 +520,7 @@ export const STATUS_LABEL: Record<IntroStatus, string> = {
 
 /** Where an introduction has got to, worked out from what each side has actually done. */
 export function statusText(i: Introduction): string {
+  if (i.blockedBy) return "Blocked";
   if (i.status === "requested" && i.ask && !i.ask.answer) return "More information requested";
   if (i.status !== "accepted") return STATUS_LABEL[i.status];
   if (i.docViews.length || Object.keys(i.diligence).length) return "Due diligence";

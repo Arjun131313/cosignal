@@ -1,37 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { DEVELOPMENTS } from "@/lib/marketplace";
-import {
-  DILIGENCE,
-  MAX_WAITING,
-  agreeMeeting,
-  answerAsk,
-  askFirst,
-  close,
-  pause,
-  resume,
-  statusText,
-  suggestMeeting,
-  waitingOn,
-  answerDocQuestion,
-  askAboutDocument,
-  docSummary,
-  docSummaryText,
-  loanRefFor,
-  setReviewed,
-  stepsFor,
-  documentsFor,
-  investorShownToOperator,
-  openDocument,
-  recordTerms,
-  respond,
-  scriptedReply,
-  seededIntroductions,
-  sendMessage,
-  setDiligence,
-  startIntroduction,
-  withdraw,
-  type Introduction,
-} from ".";
+import { DILIGENCE, MAX_WAITING, REPORT_REASONS, agreeMeeting, answerAsk, answerDocQuestion, askAboutDocument, askFirst, block, close, developmentFor, docState, docSummary, docSummaryText, documentsFor, downloadDocument, investorShownToOperator, loanRefFor, openDocument, pause, recordTerms, replaceDocument, reportMessage, respond, resume, scriptedReply, seededIntroductions, sendMessage, setDiligence, setDocAccess, setReviewed, startIntroduction, statusText, stepsFor, suggestMeeting, type Introduction, unblock, waitingOn, withdraw } from ".";
 
 const NOW = "2026-12-19";
 const dev = DEVELOPMENTS.find((d) => d.slug === "sneinton-seven-bed-hmo")!;
@@ -253,5 +222,57 @@ describe("the rest of the introduction journey", () => {
     expect(r.ok).toBe(false);
     if (!r.ok) expect(r.reason).toContain("Say why they changed");
     expect(ok(recordTerms(i, "operator", { ...terms, months: 15 }, NOW, "Planning took longer.")).termsHistory[1].why).toBe("Planning took longer.");
+  });
+
+  it("makes the investor read a new version again, and keeps a log of both", () => {
+    const a = accepted();
+    const doc = documentsFor(a)[0].name;
+    let x = ok(setReviewed(ok(openDocument(a, "investor", doc, NOW)), "investor", doc, true));
+    expect(docSummary(x)).toMatchObject({ opened: 1, reviewed: 1 });
+    expect(replaceDocument(x, "investor", doc, "A newer valuation", NOW).ok).toBe(false);
+    expect(replaceDocument(x, "operator", doc, "new", NOW).ok).toBe(false);
+    x = ok(replaceDocument(x, "operator", doc, "Valuer corrected the floor area.", NOW));
+    expect(docSummary(x)).toMatchObject({ opened: 0, reviewed: 0 });
+    expect(setReviewed(x, "investor", doc, true).ok).toBe(false);
+    x = ok(openDocument(x, "investor", doc, NOW));
+    expect(docState(x, doc, NOW)).toMatchObject({ version: 2, opened: NOW });
+    expect(x.docLog.map((l) => l.text)).toEqual(["opened version 1", "added version 2: Valuer corrected the floor area.", "opened version 2"]);
+  });
+
+  it("ends access after the last day, stops it at once, and allows a copy only when the operator says so", () => {
+    const a = accepted();
+    const doc = documentsFor(a)[0].name;
+    expect(downloadDocument(a, "investor", doc, NOW).ok).toBe(false);
+    expect(setDocAccess(a, "investor", doc, { download: true }, NOW).ok).toBe(false);
+    expect(setDocAccess(a, "operator", doc, { until: "2020-01-01" }, NOW).ok).toBe(false);
+    const dated = ok(setDocAccess(a, "operator", doc, { until: NOW, download: true }, NOW));
+    expect(openDocument(dated, "investor", doc, NOW).ok).toBe(true);
+    expect(downloadDocument(dated, "investor", doc, NOW).ok).toBe(true);
+    expect(openDocument(dated, "investor", doc, "2099-01-01").ok).toBe(false);
+    const stopped = ok(setDocAccess(a, "operator", doc, { stopped: true }, NOW));
+    expect(openDocument(stopped, "investor", doc, NOW).ok).toBe(false);
+    expect(openDocument(stopped, "operator", doc, NOW).ok).toBe(true);
+  });
+
+  it("lets the receiving side report a message once, and keeps the message", () => {
+    const a = ok(sendMessage(accepted(), "operator", "You must decide today or lose the place.", NOW, documentsFor(accepted())[0].name));
+    const id = a.messages.at(-1)!.id;
+    expect(reportMessage(a, "operator", id, REPORT_REASONS[0], NOW).ok).toBe(false);
+    expect(reportMessage(a, "investor", id, "whatever", NOW).ok).toBe(false);
+    const r = ok(reportMessage(a, "investor", id, REPORT_REASONS[0], NOW));
+    expect(r.messages.at(-1)).toMatchObject({ text: "You must decide today or lose the place.", report: { by: "investor" } });
+    expect(reportMessage(r, "investor", id, REPORT_REASONS[1], NOW).ok).toBe(false);
+  });
+
+  it("blocks messages, documents and new requests both ways until the same side undoes it", () => {
+    const a = accepted();
+    const b = ok(block(a, "investor", NOW));
+    expect(statusText(b)).toBe("Blocked");
+    expect(sendMessage(b, "operator", "Hello again", NOW).ok).toBe(false);
+    expect(openDocument(b, "investor", documentsFor(b)[0].name, NOW).ok).toBe(false);
+    const dev = developmentFor(b)!;
+    expect(startIntroduction({ id: "INT-900", dev, investorRef: b.investorRef, startedBy: "operator", note: "Hello, may we talk?", now: NOW, existing: [b] }).ok).toBe(false);
+    expect(unblock(b, "operator", NOW).ok).toBe(false);
+    expect(sendMessage(ok(unblock(b, "investor", NOW)), "operator", "Hello again", NOW).ok).toBe(true);
   });
 });

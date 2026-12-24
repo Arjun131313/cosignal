@@ -81,6 +81,11 @@ export default function InvestorDashboard() {
               . Interest terms are private to you and the operator and are not shown.
             </p>
           </Panel>
+          <p>
+            <Link href="/demo/investor/report" className="font-semibold text-ink-900 underline underline-offset-2">
+              Monthly report to print or save
+            </Link>
+          </p>
           <Panel id="exposure" title="Where your money is" sub="How much of what you have lent depends on the same thing.">
             <Exposure />
           </Panel>

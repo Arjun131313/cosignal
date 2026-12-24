@@ -1,9 +1,11 @@
 "use client";
 
 import { useId, useState } from "react";
+import { ExplainButton } from "@/components/explain-button";
 import { cx } from "@/components/ui";
 import { formatPounds } from "@/lib/format";
 import { SCENARIOS, applyScenario, defaultAssumptions, percent, scenarioOf, sensitivity, type Assumptions, type Development } from "@/lib/marketplace";
+import { removeTest, saveProblem, saveTest, useSavedTests } from "./scenario-store";
 
 /**
  * "What if" sliders for one development. Runs in the browser on the listing's
@@ -194,6 +196,14 @@ export function SensitivityPanel({ d }: { d: Development }) {
           Reset to the self-reported figures
         </button>
       </details>
+      <SavedTests
+        d={d}
+        a={a}
+        onOpen={(x) => {
+          setA(x);
+          setResets((n) => n + 1);
+        }}
+      />
       <details className="fold mt-3 max-w-[70ch] text-sm">
         <summary>What this leaves out</summary>
         <ul className="list-disc space-y-1 pb-2 pl-5 text-ink-700">
@@ -207,6 +217,84 @@ export function SensitivityPanel({ d }: { d: Development }) {
       </details>
 
     </section>
+  );
+}
+
+/** Tests the visitor chose to keep, side by side. Only this browser has them. */
+function SavedTests({ d, a, onOpen }: { d: Development; a: Assumptions; onOpen: (a: Assumptions) => void }) {
+  const tests = useSavedTests();
+  const mine = tests.filter((t) => t.slug === d.slug);
+  const [name, setName] = useState("");
+  return (
+    <details className="fold mt-3 text-sm" data-testid="saved-tests">
+      <summary>Save and compare your tests{mine.length > 0 && ` (${mine.length})`}</summary>
+      <div className="mt-2 pb-2">
+        {mine.length > 0 && (
+          <table className="stack mb-5 w-full max-w-3xl text-left">
+            <thead>
+              <tr className="border-b border-line text-ink-600">
+                <th scope="col" className="py-2 pr-4 font-medium">Test</th>
+                <th scope="col" className="py-2 pr-4 font-medium">What changes</th>
+                <th scope="col" className="py-2 pr-4 font-medium">Margin or shortfall</th>
+                <th scope="col" className="py-2 font-medium">
+                  <span className="sr-only">Open or remove</span>
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {mine.map((t) => {
+                const { surplus, limitedBy } = sensitivity(d, t.a);
+                return (
+                  <tr key={t.id} className="border-b border-line">
+                    <td data-label="Test" className="py-3 pr-4 font-medium text-ink-900">{t.name}</td>
+                    <td data-label="What changes" className="py-3 pr-4 text-ink-700">
+                      {[
+                        t.a.valueFall ? `Value down ${percent(t.a.valueFall)}` : null,
+                        t.a.costOverrun ? `costs up ${percent(t.a.costOverrun)}` : null,
+                        t.a.delayMonths ? `${t.a.delayMonths} ${t.a.delayMonths === 1 ? "month" : "months"} late` : null,
+                        t.a.interestRate ? `your interest figure ${percent(t.a.interestRate, 1)}` : null,
+                      ]
+                        .filter(Boolean)
+                        .join(", ")
+                        .replace(/^./, (c) => c.toUpperCase()) || "Nothing on value, cost or time"}
+                    </td>
+                    <td data-label="Margin or shortfall" className={cx("num py-3 pr-4 font-semibold", surplus < 0 ? "text-rust-700" : "text-ink-900")}>
+                      {surplus < 0 ? `${formatPounds(-surplus)} short` : `+${formatPounds(surplus)}`}
+                      {limitedBy === "untested" && <span className="block text-xs font-normal text-ink-600">Rent not tested</span>}
+                    </td>
+                    <td className="py-3">
+                      <span className="flex gap-4">
+                        <button type="button" className="min-h-8 underline underline-offset-2" onClick={() => onOpen(t.a)}>
+                          Open<span className="sr-only"> {t.name}</span>
+                        </button>
+                        <button type="button" className="min-h-8 text-ink-600 underline underline-offset-2" onClick={() => removeTest(t.id)}>
+                          Remove<span className="sr-only"> {t.name}</span>
+                        </button>
+                      </span>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        )}
+        <label htmlFor="test-name" className="block font-medium text-ink-900">
+          Name for the numbers showing now
+        </label>
+        <input id="test-name" className="control mb-2 mt-1 max-w-xs" maxLength={60} value={name} onChange={(e) => setName(e.target.value)} />
+        <ExplainButton
+          variant="secondary"
+          missing={saveProblem(tests, d.slug, name)}
+          onClick={() => {
+            saveTest(d.slug, name, a);
+            setName("");
+          }}
+        >
+          Save this test
+        </ExplainButton>
+        <p className="mt-2 text-xs text-ink-600">Private to you. Kept in this browser only, and the operator never sees it.</p>
+      </div>
+    </details>
   );
 }
 

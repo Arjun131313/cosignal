@@ -2,25 +2,23 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useMemo, useRef, useState } from "react";
-import { FileText, Lock } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import { ExplainButton } from "@/components/explain-button";
 import { buttonClass, cx } from "@/components/ui";
 import { formatDate, formatPounds } from "@/lib/format";
 import {
-  answerDocQuestion,
-  askAboutDocument,
-  docSummary,
-  docSummaryText,
   isBelowMinimum,
   loanRefFor,
   midSentence,
-  setReviewed,
   DILIGENCE,
   DILIGENCE_ANSWERS,
   CLOSE_REASONS,
   MEETING_KINDS,
+  REPORT_REASONS,
   agreeMeeting,
+  block,
+  unblock,
+  reportMessage,
   answerAsk,
   askFirst,
   close,
@@ -30,10 +28,10 @@ import {
   suggestMeeting,
   waitingOn,
   developmentFor,
+  docSummary,
   documentsFor,
   investorShownToOperator,
   isOpen,
-  openDocument,
   openingNote,
   recordTerms,
   respond,
@@ -44,25 +42,18 @@ import {
   stepsFor,
   withdraw,
   type DiligenceAnswer,
-  type DocQuestion,
   type MeetingKind,
   type Introduction,
   type Result,
   type Side,
 } from "@/lib/introductions";
-import { DEVELOPMENTS, fundingLedger, operatorBySlug, securityShort, type Development, type Evidence } from "@/lib/marketplace";
+import { DEVELOPMENTS, fundingLedger, operatorBySlug, securityShort, type Development } from "@/lib/marketplace";
 import { INVESTOR_PROFILES } from "@/lib/marketplace/investors";
+import { DocumentRoom } from "./document-room";
 import { replaceIntro, resetIntros, setIntros, today, useIntros } from "./store";
 
 /** The demonstration operator the visitor plays on the operator side. */
 const DEMO_OPERATOR = "fernhollow";
-
-/** Who supplied each document. We never say the contents are right. */
-const DOC_SOURCE: Record<Evidence, string> = {
-  verified: "Staff matched it to its source (simulated); contents not checked by us.",
-  both: "Supplied by the operator and acknowledged by investors on earlier loans.",
-  self: "Supplied by the operator.",
-};
 
 const reason = (r: Result) => (r.ok ? null : r.reason);
 
@@ -360,7 +351,30 @@ function Room({ intro, side }: { intro: Introduction; side: Side }) {
           new one later.
         </p>
       )}
-      {intro.status === "paused" && (
+      {intro.blockedBy && (
+        <section aria-labelledby="h-blocked" className="border border-ink-900 bg-white p-5">
+          <h3 id="h-blocked" className="font-semibold text-ink-900">
+            {intro.blockedBy === side ? "You have blocked the other side" : "The other side has blocked this conversation"}
+          </h3>
+          <p className="mt-1 max-w-[65ch] text-sm text-ink-700">
+            Messages and documents are closed both ways, and neither of you can start another introduction. Everything already here is kept.
+            {intro.status === "terms_recorded" && " Blocking does not change the loan. Its record stays open to both of you."}
+          </p>
+          <div className="mt-4 flex flex-wrap gap-3">
+            {intro.blockedBy === side && (
+              <button type="button" className={buttonClass("primary")} onClick={() => { const r = unblock(intro, side, today()); if (r.ok) replaceIntro(r.intro); }}>
+                Remove the block
+              </button>
+            )}
+            {intro.status === "terms_recorded" && (
+              <Link href={`/demo/loan?intro=${intro.id}`} className={buttonClass("secondary")}>
+                Open the loan record
+              </Link>
+            )}
+          </div>
+        </section>
+      )}
+      {intro.status === "paused" && !intro.blockedBy && (
         <section aria-labelledby="h-paused" className="border border-ink-900 bg-white p-5">
           <h3 id="h-paused" className="font-semibold text-ink-900">
             This introduction is paused
@@ -385,7 +399,7 @@ function Room({ intro, side }: { intro: Introduction; side: Side }) {
           <Terms intro={intro} side={side} dev={dev} />
         </>
       )}
-      {!isOpen(intro) && <MessageList messages={intro.messages} />}
+      {!isOpen(intro) && <MessageList intro={intro} side={side} messages={intro.messages} />}
       {intro.events.length > 0 && (
         <section aria-labelledby="h-events" className="border-t border-line pt-6">
           <h3 id="h-events" className="font-display text-xl text-ink-900">
@@ -400,7 +414,7 @@ function Room({ intro, side }: { intro: Introduction; side: Side }) {
           </ol>
         </section>
       )}
-      {(intro.status === "accepted" || intro.status === "paused") && <EndPanel intro={intro} side={side} />}
+      {(isOpen(intro) || intro.status === "paused") && !intro.blockedBy && <EndPanel intro={intro} side={side} />}
     </article>
   );
 }
@@ -458,7 +472,7 @@ function EndPanel({ intro, side }: { intro: Introduction; side: Side }) {
   const attempt = close(intro, side, why, today());
   return (
     <details className="fold border-t border-line pt-4">
-      <summary>{intro.status === "paused" ? "Close this introduction" : "Pause or close this introduction"}</summary>
+      <summary>{{ paused: "Close or block this introduction", accepted: "Pause, close or block this introduction" }[intro.status as string] ?? "Block the other side"}</summary>
       <div className="mt-3 grid max-w-xl gap-5 text-sm text-ink-700">
         {intro.status === "accepted" && (
           <div>
@@ -468,7 +482,7 @@ function EndPanel({ intro, side }: { intro: Introduction; side: Side }) {
             </button>
           </div>
         )}
-        <div>
+        {intro.status !== "terms_recorded" && (<div>
           <label htmlFor="close-why" className="block font-medium text-ink-900">
             Reason for closing, which the other side will see
           </label>
@@ -481,6 +495,12 @@ function EndPanel({ intro, side }: { intro: Introduction; side: Side }) {
           <ExplainButton variant="secondary" missing={reason(attempt)} onClick={() => { if (attempt.ok) replaceIntro(attempt.intro); }}>
             Close the introduction
           </ExplainButton>
+        </div>)}
+        <div>
+          <p>Blocking closes messages and documents at once and stops new requests between you. Use it if someone is rude, pushy or asks you to go around the checks. You can undo it.</p>
+          <button type="button" className={cx(buttonClass("secondary"), "mt-2")} onClick={() => { const r = block(intro, side, today()); if (r.ok) replaceIntro(r.intro); }}>
+            Block {side === "investor" ? "the operator" : "the investor"}
+          </button>
         </div>
       </div>
     </details>
@@ -574,7 +594,7 @@ function Answer({ intro, side }: { intro: Introduction; side: Side }) {
   );
 }
 
-function MessageList({ messages }: { messages: Introduction["messages"] }) {
+function MessageList({ intro, side, messages }: { intro: Introduction; side: Side; messages: Introduction["messages"] }) {
   return (
     <ul className="space-y-3" aria-label="Messages">
       {messages.map((m) => (
@@ -584,19 +604,52 @@ function MessageList({ messages }: { messages: Introduction["messages"] }) {
             {m.scripted ? ". Fictional reply" : ""}
           </p>
           <p className="mt-0.5 text-sm text-ink-900">{m.text}</p>
+          {m.doc && <p className="mt-1 text-xs text-ink-700">About a document in the room: {m.doc}</p>}
+          {m.report?.by === side ? (
+            <p className="mt-1 text-xs text-ink-700">
+              You reported this on {formatDate(m.report.at)}: {m.report.why.toLowerCase()}. This is a demonstration, so nobody has been told.
+            </p>
+          ) : (
+            m.from !== side && !m.report && <ReportMessage intro={intro} side={side} id={m.id} />
+          )}
         </li>
       ))}
     </ul>
   );
 }
 
+function ReportMessage({ intro, side, id }: { intro: Introduction; side: Side; id: string }) {
+  const [why, setWhy] = useState("");
+  const attempt = reportMessage(intro, side, id, why, today());
+  return (
+    <details className="fold mt-1 text-xs">
+      <summary>Report</summary>
+      <div className="mt-2 max-w-sm text-sm">
+        <label htmlFor={`why-${id}`} className="block font-medium text-ink-900">
+          What is wrong with this message
+        </label>
+        <select id={`why-${id}`} className="control mb-2 mt-1" value={why} onChange={(e) => setWhy(e.target.value)}>
+          <option value="">Choose a reason</option>
+          {REPORT_REASONS.map((r) => (
+            <option key={r}>{r}</option>
+          ))}
+        </select>
+        <ExplainButton variant="secondary" missing={reason(attempt)} onClick={() => { if (attempt.ok) replaceIntro(attempt.intro); }}>
+          Report this message
+        </ExplainButton>
+      </div>
+    </details>
+  );
+}
+
 function Messages({ intro, side }: { intro: Introduction; side: Side }) {
   const [text, setText] = useState("");
+  const [doc, setDoc] = useState("");
   const [find, setFind] = useState("");
   const found = intro.messages.filter((m) => m.text.toLowerCase().includes(find.trim().toLowerCase()));
   const pending = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => () => { if (pending.current) clearTimeout(pending.current); }, []);
-  const attempt = sendMessage(intro, side, text, today());
+  const attempt = sendMessage(intro, side, text, today(), doc || undefined);
   return (
     <section aria-labelledby="h-msgs" className="min-w-0">
       <h3 id="h-msgs" className="font-display text-xl text-ink-900">
@@ -612,20 +665,30 @@ function Messages({ intro, side }: { intro: Introduction; side: Side }) {
         </>
       )}
       <div className="mt-4">
-        <MessageList messages={found} />
+        <MessageList intro={intro} side={side} messages={found} />
         {found.length === 0 && <p className="text-sm text-ink-700">No message contains “{find.trim()}”.</p>}
       </div>
       <label htmlFor="msg" className="mt-4 block text-sm font-medium text-ink-900">
         Write to {side === "investor" ? "the operator" : "the investor"}
       </label>
       <textarea id="msg" value={text} onChange={(e) => setText(e.target.value)} rows={3} className="mt-1 w-full rounded-md border border-line p-3 text-sm" />
-      <div className="mt-2">
+      <label htmlFor="msg-doc" className="mt-2 block text-sm font-medium text-ink-900">
+        Point to a document (optional)
+      </label>
+      <select id="msg-doc" className="control mt-1" value={doc} onChange={(e) => setDoc(e.target.value)}>
+        <option value="">None</option>
+        {documentsFor(intro).map((d) => (
+          <option key={d.name}>{d.name}</option>
+        ))}
+      </select>
+      <div className="mt-3">
         <ExplainButton
           missing={reason(attempt)}
           onClick={() => {
             if (!attempt.ok) return;
             replaceIntro(attempt.intro);
             setText("");
+            setDoc("");
             const id = attempt.intro.id;
             const from: Side = side === "investor" ? "operator" : "investor";
             // Read the latest state when the reply lands, so nothing done in the meantime is lost.
@@ -636,148 +699,6 @@ function Messages({ intro, side }: { intro: Introduction; side: Side }) {
         </ExplainButton>
       </div>
     </section>
-  );
-}
-
-function DocumentRoom({ intro, side }: { intro: Introduction; side: Side }) {
-  const docs = documentsFor(intro);
-  const [openDoc, setOpenDoc] = useState<string | null>(null);
-  const reads = useMemo(() => new Map(intro.docViews.map((v) => [v.doc, v.at])), [intro.docViews]);
-  return (
-    <section aria-labelledby="h-docs" className="min-w-0">
-      <h3 id="h-docs" className="font-display text-xl text-ink-900">
-        Document room
-      </h3>
-      <p className="mt-1 text-sm font-medium text-ink-900" data-testid="doc-summary" role="status">
-        {docSummaryText(docSummary(intro))}
-      </p>
-      <p className="mt-1 text-sm text-ink-600">
-        The operator&rsquo;s documents for this development only. Investors never upload financial documents here, so operators never see them.
-      </p>
-      <ul className="mt-4 border-b border-line">
-        {docs.map((d) => {
-          const opened = reads.get(d.name);
-          const reviewed = intro.docsReviewed.includes(d.name);
-          const shown = openDoc === d.name;
-          return (
-            <li key={d.name} className="border-t border-line py-3">
-              <div className="flex items-start justify-between gap-3">
-                <div className="min-w-0">
-                  <p className="flex gap-2 text-sm font-medium text-ink-900">
-                    <FileText size={15} className="mt-0.5 shrink-0" aria-hidden="true" /> {d.name}
-                  </p>
-                  <p className="mt-0.5 text-xs text-ink-600">
-                    {d.kind}, {d.pages} pages. {DOC_SOURCE[d.evidence]}
-                  </p>
-                  <p className="mt-0.5 text-xs text-ink-800">
-                    {reviewed ? `Marked as reviewed${side === "operator" ? " by the investor" : ""}` : opened ? `Opened${side === "operator" ? " by the investor" : ""} ${formatDate(opened)}, not marked as reviewed` : `Not opened${side === "operator" ? " by the investor" : ""} yet`}
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  className={cx(buttonClass("secondary", "sm"), "shrink-0")}
-                  aria-expanded={shown}
-                  onClick={() => {
-                    if (shown) return setOpenDoc(null);
-                    const res = openDocument(intro, side, d.name, today());
-                    if (res.ok) replaceIntro(res.intro);
-                    setOpenDoc(d.name);
-                  }}
-                >
-                  {shown ? "Close" : "Open"}
-                  <span className="sr-only"> {d.name}</span>
-                </button>
-              </div>
-              {shown && (
-                <figure className="mt-3 border border-ink-900 bg-white p-4" aria-label={`Preview of ${d.name}`}>
-                  <p className="flex items-center gap-2 text-xs text-ink-600">
-                    <Lock size={13} aria-hidden="true" /> Watermarked for {side === "investor" ? "the investor" : "the operator"} in {intro.id}
-                  </p>
-                  <p className="mt-2 max-w-[60ch] text-sm text-ink-700">
-                    Fictional document. In the live service this would be the operator&rsquo;s upload, watermarked with the reader&rsquo;s reference so a copy can be
-                    traced. Read it with your own adviser: our labels say who supplied a document, not whether its contents are right.
-                  </p>
-                  {side === "investor" && (
-                    <>
-                      <label className="mt-3 flex items-center gap-2 text-sm font-medium text-ink-900">
-                        <input
-                          type="checkbox"
-                          className="h-4 w-4"
-                          checked={reviewed}
-                          onChange={(e) => {
-                            const res = setReviewed(intro, side, d.name, e.target.checked);
-                            if (res.ok) replaceIntro(res.intro);
-                          }}
-                        />
-                        I have reviewed this document
-                      </label>
-                      <AskAboutDoc intro={intro} doc={d.name} />
-                    </>
-                  )}
-                </figure>
-              )}
-              {intro.docQuestions
-                .filter((q) => q.doc === d.name)
-                .map((q) => (
-                  <DocQuestionRow key={q.id} intro={intro} side={side} q={q} />
-                ))}
-            </li>
-          );
-        })}
-      </ul>
-    </section>
-  );
-}
-
-function AskAboutDoc({ intro, doc }: { intro: Introduction; doc: string }) {
-  const [text, setText] = useState("");
-  const id = `ask-${doc.replace(/\W+/g, "-")}`;
-  const attempt = askAboutDocument(intro, "investor", doc, text, today());
-  return (
-    <div className="mt-3">
-      <label htmlFor={id} className="block text-sm font-medium text-ink-900">
-        Question about this document
-      </label>
-      <textarea id={id} rows={2} value={text} onChange={(e) => setText(e.target.value)} className="control mt-1 mb-2" />
-      <ExplainButton
-        variant="secondary"
-        missing={reason(attempt)}
-        onClick={() => {
-          if (!attempt.ok) return;
-          replaceIntro(attempt.intro);
-          setText("");
-        }}
-      >
-        Ask the operator
-      </ExplainButton>
-    </div>
-  );
-}
-
-function DocQuestionRow({ intro, side, q }: { intro: Introduction; side: Side; q: DocQuestion }) {
-  const [text, setText] = useState("");
-  const attempt = answerDocQuestion(intro, side, q.id, text, today());
-  return (
-    <div className="mt-2 border-l-2 border-ink-200 pl-3 text-sm">
-      <p className="text-ink-900">{q.text}</p>
-      {q.answer ? (
-        <p className="mt-1 text-ink-700">
-          Operator, {formatDate(q.answer.at)}: {q.answer.text}
-        </p>
-      ) : side === "investor" ? (
-        <p className="mt-1 text-xs text-amber-700">Asked {formatDate(q.at)}. Waiting for the operator.</p>
-      ) : (
-        <div className="mt-2">
-          <label htmlFor={`ans-${q.id}`} className="block font-medium text-ink-900">
-            Your answer
-          </label>
-          <textarea id={`ans-${q.id}`} rows={2} value={text} onChange={(e) => setText(e.target.value)} className="control mt-1 mb-2" />
-          <ExplainButton variant="secondary" missing={reason(attempt)} onClick={() => { if (attempt.ok) replaceIntro(attempt.intro); }}>
-            Answer the question
-          </ExplainButton>
-        </div>
-      )}
-    </div>
   );
 }
 

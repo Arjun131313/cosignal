@@ -169,7 +169,7 @@ test("a question first, a visit, a pause and a close all stay on the introductio
   await expect(page.getByTestId("meeting")).toContainText("Site visit on 8 January 2030. Suggested by the operator, not agreed yet.");
   await expect(page.getByRole("button", { name: "Agree to this date" })).toHaveCount(0);
 
-  await page.getByText("Pause or close this introduction").click();
+  await page.getByText("Pause, close or block this introduction").click();
   await page.getByRole("button", { name: "Pause", exact: true }).click();
   await expect(status(page)).toHaveText("Paused");
   await expect(page.getByLabel("Write to the investor")).toHaveCount(0);

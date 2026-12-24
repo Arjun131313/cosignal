@@ -68,6 +68,8 @@ export type Review = {
   text: string;
   /** Left by the other key on a loan both parties confirmed. Unverified reviews are not accepted. */
   confirmedCounterparty: true;
+  /** One to five for each of the investor's points, in the order of REVIEW_POINTS.investor. */
+  points?: number[];
   reply?: string;
 };
 
