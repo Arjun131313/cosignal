@@ -75,7 +75,7 @@ export default function Home() {
       )}
 
       <section aria-labelledby="h-operators" className="border-t border-line">
-        <div className="wrap py-10 lg:py-20">
+        <div className="wrap py-9 lg:py-20">
           <h2 id="h-operators" className={H2}>
             Some of the operators
           </h2>
@@ -125,7 +125,7 @@ export default function Home() {
       </section>
 
       <section id="how" aria-labelledby="h-how" className="border-t border-line">
-        <div className="wrap grid gap-x-16 gap-y-6 py-10 lg:grid-cols-[1fr_2.4fr] lg:py-20">
+        <div className="wrap grid gap-x-16 gap-y-6 py-9 lg:grid-cols-[1fr_2.4fr] lg:py-20">
           <h2 id="h-how" className={H2}>
             How it works
           </h2>
@@ -134,7 +134,7 @@ export default function Home() {
       </section>
 
       <section aria-labelledby="h-look" className="bg-paper">
-        <div className="wrap py-10 lg:py-20">
+        <div className="wrap py-9 lg:py-20">
           <h2 id="h-look" className={H2}>
             A project, costs and all
           </h2>
@@ -184,7 +184,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section id="pilot" aria-labelledby="h-today" className="wrap grid gap-x-16 gap-y-8 py-10 lg:grid-cols-2 lg:py-20">
+      <section id="pilot" aria-labelledby="h-today" className="wrap grid gap-x-16 gap-y-8 py-9 lg:grid-cols-2 lg:py-20">
         <div>
           <h2 id="h-today" className={H2}>
             What you can do today
@@ -212,7 +212,7 @@ export default function Home() {
       </section>
 
       <section aria-labelledby="h-questions" className="border-t border-line">
-        <div className="wrap grid gap-x-16 gap-y-6 py-10 lg:grid-cols-[1fr_2.4fr] lg:py-20">
+        <div className="wrap grid gap-x-16 gap-y-6 py-9 lg:grid-cols-[1fr_2.4fr] lg:py-20">
           <h2 id="h-questions" className={H2}>
             Questions
           </h2>
