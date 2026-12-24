@@ -6,10 +6,11 @@ import { Kpi, KpiStrip, Panel } from "@/components/market/dashboard";
 import { DashboardShell, type DashboardView } from "@/components/market/dashboard-shell";
 import { Avatar, Photo, Tag } from "@/components/market/primitives";
 import { OpenEnquiriesKpi, OperatorEnquiries, OperatorMilestoneNotice, OperatorReviews, OperatorUpdates, ResetDemo } from "@/components/dashboards/panels";
+import { Conversations } from "@/components/dashboards/conversations";
+import { RepaymentPlan } from "@/components/dashboards/repayment-plan";
 import { statusTone } from "@/components/market/cards";
 import { ViewsChart } from "@/components/market/charts";
 import { cx } from "@/components/ui";
-import { formatDate, formatPounds } from "@/lib/format";
 import { OPERATOR_PROFILE_VIEWS, OPERATOR_REPAYMENTS, compactPounds, developmentsFor, disclosureScore, operatorBySlug } from "@/lib/marketplace";
 
 export const metadata: Metadata = {
@@ -110,7 +111,7 @@ export default function OperatorDashboard() {
       label: "Enquiries",
       icon: <Inbox size={16} />,
       count: 3,
-      holds: ["messages"],
+      holds: ["conversations", "messages"],
       content: (
         <>
           <Panel
@@ -124,6 +125,9 @@ export default function OperatorDashboard() {
             }
           >
             <OperatorEnquiries />
+          </Panel>
+          <Panel id="conversations" title="Investor conversations" sub="Everyone who has asked about a project or has a loan running, and where you have got to.">
+            <Conversations />
           </Panel>
           <Panel
             id="messages"
@@ -162,23 +166,8 @@ export default function OperatorDashboard() {
       holds: ["investors"],
       content: (
         <>
-          <Panel id="calendar" title="Repayment calendar" sub="Capital you have agreed to repay, by investor.">
-            <ul className="space-y-2.5 text-sm">
-              {OPERATOR_REPAYMENTS.map((r) => (
-                <li key={r.ref} className="flex items-center justify-between gap-3 border-b border-line/70 pb-2.5 last:border-b-0">
-                  <span>
-                    <span className="block font-medium text-ink-900">{r.investor}</span>
-                    <span className="text-xs text-ink-500">
-                      {r.project}, due {formatDate(r.due)}
-                    </span>
-                  </span>
-                  <span className="text-right">
-                    <span className="num block font-semibold">{formatPounds(r.capital)}</span>
-                    <Tag tone={r.state === "Repaid on time" ? "good" : "plain"}>{r.state}</Tag>
-                  </span>
-                </li>
-              ))}
-            </ul>
+          <Panel id="calendar" title="Getting ready to repay" sub="What falls due, when, and what has to happen first.">
+            <RepaymentPlan />
           </Panel>
           <Panel
             id="investors"

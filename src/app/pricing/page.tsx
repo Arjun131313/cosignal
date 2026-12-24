@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Check, FlaskConical, Plus } from "lucide-react";
-import { FOUNDING_PLACES, PLANS } from "@/lib/pricing";
+import { Check, Clock, FlaskConical, Plus } from "lucide-react";
+import { FOUNDING_PLACES, PLANS, type Plan } from "@/lib/pricing";
 import { BETA_NOTE } from "@/lib/proposition";
 import { PublicHero, PublicPage } from "@/components/site-chrome";
 import { cx } from "@/components/ui";
@@ -33,6 +33,14 @@ const FAQ = [
     a: "No. Nobody is charged while the site is a test version. We will tell you before any billing starts.",
   },
   {
+    q: "Can I cancel?",
+    a: "There is nothing to cancel yet, because billing is not built. We plan a monthly fee that you can stop at any time, and will put the full terms here before anybody pays.",
+  },
+  {
+    q: "What happens to my records if I leave?",
+    a: "You can download a copy first. A loan record belongs to both sides, so it stays for the other one, including anything late or disputed.",
+  },
+  {
     q: "Is the marketplace live?",
     a: "Not yet. It runs in demonstration mode with fictional operators and developments. Introductions and investment stay switched off until a specialist solicitor has advised in writing.",
   },
@@ -40,6 +48,32 @@ const FAQ = [
 
 const NOW = PLANS.filter((p) => p.available === "now");
 const LATER = PLANS.filter((p) => p.available === "later");
+
+/** Three lists, never mixed: what works, what is only demonstrated, what does not exist yet. */
+function Included({ plan, className }: { plan: Plan; className?: string }) {
+  const groups = [
+    { title: "Works today", items: plan.features, Icon: Check, cls: "text-ink-900" },
+    { title: "In the demonstration only", items: plan.coming ?? [], Icon: FlaskConical, cls: "text-ink-600" },
+    { title: "Planned, not built", items: plan.planned ?? [], Icon: Clock, cls: "text-ink-600" },
+  ].filter((g) => g.items.length);
+  return (
+    <div className={cx("space-y-4 text-sm", className)}>
+      {groups.map((g) => (
+        <div key={g.title}>
+          <p className="font-semibold text-ink-900">{g.title}</p>
+          <ul className="mt-1.5 space-y-1.5">
+            {g.items.map((f) => (
+              <li key={f} className={cx("flex gap-2", g.cls)}>
+                <g.Icon size={16} className="mt-0.5 shrink-0" aria-hidden="true" />
+                {f}
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
+  );
+}
 
 export default function PricingPage() {
   return (
@@ -64,22 +98,7 @@ export default function PricingPage() {
                   {p.monthlyPounds === 0 ? "Free" : `£${p.monthlyPounds}`}
                   {p.monthlyPounds > 0 && <span className="ml-1 text-base font-normal text-ink-500">a month</span>}
                 </p>
-                <ul className="mt-6 space-y-2 text-sm">
-                  {p.features.map((f) => (
-                    <li key={f} className="flex gap-2 text-ink-800">
-                      <Check size={16} className="mt-0.5 shrink-0 text-ink-900" aria-hidden="true" />
-                      {f}
-                    </li>
-                  ))}
-                  {p.coming?.map((f) => (
-                    <li key={f} className="flex gap-2 text-ink-600">
-                      <FlaskConical size={16} className="mt-0.5 shrink-0" aria-hidden="true" />
-                      <span>
-                        {f} <span className="text-xs">(in the demonstration)</span>
-                      </span>
-                    </li>
-                  ))}
-                </ul>
+                <Included plan={p} className="mt-6" />
                 <div className="mt-auto pt-8">
                   <Link
                     href="/sign-up"
@@ -110,14 +129,7 @@ export default function PricingPage() {
                   </span>
                   <Plus size={18} aria-hidden="true" className="shrink-0 text-ink-500 transition-transform duration-200 group-open:rotate-45" />
                 </summary>
-                <ul className="space-y-2 pb-5 text-sm text-ink-700">
-                  {p.features.map((f) => (
-                    <li key={f} className="flex gap-2">
-                      <span aria-hidden="true" className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-ink-400" />
-                      {f}
-                    </li>
-                  ))}
-                </ul>
+                <Included plan={p} className="pb-5" />
               </details>
             ))}
           </div>
