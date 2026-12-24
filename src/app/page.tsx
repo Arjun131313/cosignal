@@ -64,7 +64,7 @@ export default function Home() {
       )}
 
       <section id="how" aria-labelledby="h-how" className="border-t border-line">
-        <div className="wrap grid gap-x-16 gap-y-6 py-12 lg:grid-cols-[1fr_2.4fr] lg:py-20">
+        <div className="wrap grid gap-x-16 gap-y-6 py-10 lg:grid-cols-[1fr_2.4fr] lg:py-20">
           <h2 id="h-how" className={H2}>
             How it works
           </h2>
@@ -73,16 +73,16 @@ export default function Home() {
       </section>
 
       <section aria-labelledby="h-look" className="bg-paper">
-        <div className="wrap py-12 lg:py-20">
+        <div className="wrap py-10 lg:py-20">
           <h2 id="h-look" className={H2}>
             A project, costs and all
           </h2>
           <p className="mt-2 max-w-2xl text-lg text-ink-600">
             {EXAMPLE.title} in {placeLabel(EXAMPLE.place)}, by {operator.company}. It is made up, like everything in the marketplace.
           </p>
-          <div className="mt-8 grid gap-8 lg:grid-cols-[1.35fr_1fr] lg:gap-14">
+          <div className="mt-6 grid gap-6 lg:mt-8 lg:grid-cols-[1.35fr_1fr] lg:gap-14">
             <div>
-              <div className="aspect-[3/2] overflow-hidden rounded-[var(--radius-card)] bg-paper-2">
+              <div className="aspect-[3/2] overflow-hidden max-sm:aspect-[16/9] rounded-[var(--radius-card)] bg-paper-2">
                 <Photo stem={EXAMPLE.photos[0]} alt="" size="lg" />
               </div>
               <p className="mt-4 max-w-[38rem] leading-relaxed text-ink-700">
@@ -123,7 +123,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section id="pilot" aria-labelledby="h-today" className="wrap grid gap-x-16 gap-y-8 py-12 lg:grid-cols-2 lg:py-20">
+      <section id="pilot" aria-labelledby="h-today" className="wrap grid gap-x-16 gap-y-8 py-10 lg:grid-cols-2 lg:py-20">
         <div>
           <h2 id="h-today" className={H2}>
             What you can do today
@@ -150,7 +150,7 @@ export default function Home() {
         </div>
       </section>
 
-      <p className="wrap border-t border-line py-8 text-ink-600">
+      <p className="wrap border-t border-line py-6 text-ink-600">
         Questions? Read{" "}
         <Link href="/trust#checks" className={TEXT_LINK}>
           what we check, and what each check doesn&rsquo;t tell you

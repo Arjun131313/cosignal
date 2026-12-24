@@ -5,7 +5,7 @@ export function Rows({ items }: { items: readonly { t: string; d: string }[] }) 
   return (
     <dl className="divide-y divide-line border-y border-line">
       {items.map((i) => (
-        <div key={i.t} className="grid gap-x-10 gap-y-1.5 py-5 sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] sm:py-6">
+        <div key={i.t} className="grid gap-x-10 gap-y-1 py-4 sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] sm:py-6">
           <dt className="text-lg font-semibold leading-snug text-ink-900">{i.t}</dt>
           <dd className="max-w-[36rem] leading-relaxed text-ink-700">{i.d}</dd>
         </div>

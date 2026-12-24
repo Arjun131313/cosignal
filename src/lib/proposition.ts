@@ -17,7 +17,7 @@ export const PROPOSITION = {
 /** How a loan goes, from first look to repayment. Shown once, on the homepage. */
 export const JOURNEY = [
   { t: "Before you lend", d: "Ask the operator for a link to their record. It lists the loans they have put on here, including any repaid late, and whether the lender confirmed each one. It may not be everything they have borrowed, so ask." },
-  { t: "When you agree a loan", d: "Settle the terms between you, with your own solicitors. The money goes straight from the investor to the operator. One of you writes the loan down here and the other checks it." },
+  { t: "When you agree a loan", d: "Settle the terms with your own solicitors. The money goes straight from investor to operator. One of you writes the loan down here and the other checks it." },
   { t: "While the work goes on", d: "The operator posts updates and photos. Each step waits until you have both confirmed it." },
   { t: "When repayment is due", d: "You each confirm whether the money came back. The due date, any delay and any disagreement stay on the record." },
 ] as const;

@@ -407,7 +407,7 @@ test("the Trust Centre separates the operator checks we have built from the plan
 test("the homepage stays short on a phone and links to the common questions", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
-  // About 4,300 here. It was 8,400 before the page was cut down.
+  // About 4,800 here, including the "not configured" notice. It was 8,400 before the page was cut down.
   expect(await page.evaluate(() => document.body.scrollHeight)).toBeLessThan(5000);
   await page.getByRole("link", { name: "common questions" }).click();
   await expect(page).toHaveURL(/\/trust#questions$/);
