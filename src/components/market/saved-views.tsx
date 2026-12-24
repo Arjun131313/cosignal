@@ -22,6 +22,7 @@ import { Avatar, Stars } from "./primitives";
 
 import { cx } from "../ui";
 
+/** `best` only on plain counts. A share such as 13 of 14 is not clearly better than 24 of 26, so shares are never highlighted. */
 type Row = { label: string; get: (o: Operator) => React.ReactNode; best?: (o: Operator) => number };
 
 const ROWS: { group: string; rows: Row[] }[] = [
@@ -42,11 +43,11 @@ const ROWS: { group: string; rows: Row[] }[] = [
       { label: "Repaid, independently verified", get: (o) => compactPounds(o.repaid.verified), best: (o) => o.repaid.verified },
       { label: "Repaid, self-reported", get: (o) => compactPounds(o.repaid.self) },
       { label: "Total borrowed", get: (o) => compactPounds(sumEvidence(o.raised)) },
-      { label: "Repaid on time", get: (o) => (o.loansDue ? `${o.repaidOnTime} of ${o.loansDue} (${percent(onTimeRate(o)!)})` : "None due yet"), best: (o) => onTimeRate(o) ?? -1 },
+      { label: "Repaid on time", get: (o) => (o.loansDue ? `${o.repaidOnTime} of ${o.loansDue} (${percent(onTimeRate(o)!)})` : "None due yet") },
       { label: "Late repayments", get: (o) => o.lateRepayments, best: (o) => -o.lateRepayments },
       { label: "Defaults", get: (o) => o.defaults, best: (o) => -o.defaults },
       { label: "Open disputes", get: (o) => o.disputes.open, best: (o) => -o.disputes.open },
-      { label: "Repeat investors", get: (o) => `${o.repeatInvestors} of ${o.totalInvestors}`, best: (o) => o.repeatInvestors / Math.max(1, o.totalInvestors) },
+      { label: "Repeat investors", get: (o) => `${o.repeatInvestors} of ${o.totalInvestors}` },
     ],
   },
   {
@@ -54,7 +55,7 @@ const ROWS: { group: string; rows: Row[] }[] = [
     rows: [
       { label: "Verification", get: (o) => verificationLevel(o) },
       { label: "Charges shown here", get: (o) => `${o.chargesRecorded} of ${o.chargesRegistered}`, best: (o) => disclosureScore(o) ?? 0 },
-      { label: "Average review", get: (o) => <Stars value={averageRating(o)} count={o.reviews.length} size={12} />, best: (o) => averageRating(o) ?? 0 },
+      { label: "Average review", get: (o) => <Stars value={averageRating(o)} count={o.reviews.length} size={12} /> },
     ],
   },
 ];
@@ -62,32 +63,22 @@ const ROWS: { group: string; rows: Row[] }[] = [
 export function CompareView() {
   const slugs = useSaved().compare;
   const ops = slugs.map(operatorBySlug).filter(Boolean) as Operator[];
-  if (ops.length === 0) {
-    return (
-      <div>
-        <p className="rounded-[var(--radius-card)] border border-dashed border-ink-300 bg-white p-6 text-ink-700">
-          Pick up to {COMPARE_LIMIT} operators to compare side by side. Press <strong>Compare</strong> on any operator.
-        </p>
-        <ul className="mt-6 grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
-          {OPERATORS.slice(0, 6).map((o) => (
-            <li key={o.slug}>
-              <OperatorCard o={o} />
-            </li>
-          ))}
-        </ul>
-      </div>
-    );
-  }
+  const others = OPERATORS.filter((o) => !slugs.includes(o.slug));
+  const slots = Math.min(COMPARE_LIMIT - ops.length, 1 + (ops.length === 0 ? 1 : 0));
   return (
     <div className="relative overflow-x-auto rounded-[var(--radius-card)] border border-line bg-white" role="region" aria-label="Comparison table" tabIndex={0}>
       <table className="w-full min-w-[40rem] text-sm">
-        <caption className="sr-only">Operators compared side by side. The strongest figure in each row is highlighted.</caption>
+        <caption className="sr-only">Operators compared side by side. The highest count in a row is in bold.</caption>
         <thead>
           <tr className="border-b border-line">
             <th className="w-56 p-4 text-left align-bottom">
-              <button type="button" onClick={() => clearSaved("compare")} className="text-sm font-medium text-brick-600 hover:underline">
-                Clear comparison
-              </button>
+              {ops.length > 0 ? (
+                <button type="button" onClick={() => clearSaved("compare")} className="text-sm font-medium text-brick-600 hover:underline">
+                  Clear comparison
+                </button>
+              ) : (
+                <span className="text-sm font-normal text-ink-600">Choose up to {COMPARE_LIMIT}</span>
+              )}
             </th>
             {ops.map((o) => (
               <th key={o.slug} scope="col" className="p-4 text-left align-bottom font-normal">
@@ -103,12 +94,27 @@ export function CompareView() {
                 <span className="text-ink-600">{o.lead.name}</span>
               </th>
             ))}
+            {Array.from({ length: slots }, (_, n) => (
+              <th key={`slot-${ops.length + n}`} scope="col" className="w-52 p-4 text-left align-bottom font-normal">
+                <label className="block text-sm font-medium text-ink-900">
+                  Add operator
+                  <select className="control mt-1" value="" onChange={(e) => e.target.value && toggleSaved("compare", e.target.value)}>
+                    <option value="">Choose one</option>
+                    {others.map((o) => (
+                      <option key={o.slug} value={o.slug}>
+                        {o.company}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              </th>
+            ))}
           </tr>
         </thead>
-        {ROWS.map((g) => (
+        {ops.length > 0 && ROWS.map((g) => (
           <tbody key={g.group}>
             <tr className="bg-paper">
-              <th colSpan={ops.length + 1} scope="colgroup" className="px-4 py-2 text-left text-xs font-semibold text-ink-500">
+              <th colSpan={ops.length + slots + 1} scope="colgroup" className="px-4 py-2 text-left text-xs font-semibold text-ink-500">
                 {g.group}
               </th>
             </tr>
@@ -123,11 +129,14 @@ export function CompareView() {
                   {ops.map((o) => {
                     const best = top !== null && ties < ops.length && r.best!(o) === top;
                     return (
-                      <td key={o.slug} className={cx("num px-4 py-3 text-ink-900", best && "bg-signal-50 font-semibold text-signal-700")}>
+                      <td key={o.slug} className={cx("num px-4 py-3 text-ink-900", best && "bg-paper font-bold")}>
                         {r.get(o)}
                       </td>
                     );
                   })}
+                  {Array.from({ length: slots }, (_, n) => (
+                    <td key={n} />
+                  ))}
                 </tr>
               );
             })}

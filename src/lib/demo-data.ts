@@ -24,6 +24,8 @@ export type ExampleLoan = {
   started: string; // YYYY-MM-DD
   due: string; // YYYY-MM-DD
   amountPounds: number;
+  /** Paid over so far, when the loan is being drawn in stages. Left out when all of it has been. */
+  receivedPounds?: number;
   repaidPounds: number;
   outcome: LoanOutcome;
   basis: Basis;

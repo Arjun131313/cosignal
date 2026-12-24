@@ -36,7 +36,7 @@ test("an investor and an operator go from interest to terms recorded by both, wi
   await expect(status(page)).toHaveText("Accepted by both");
 
   // The operator cannot tick the investor's due diligence.
-  await page.getByLabel(/I have visited the property/).click();
+  await page.getByLabel("Visit the property").selectOption("done");
   await expect(alert(page, "belongs to the investor")).toBeVisible();
 
   await actAs(page, "investor");
@@ -45,14 +45,34 @@ test("an investor and an operator go from interest to terms recorded by both, wi
   await expect(page.getByText("What contingency is in the cost schedule?")).toBeVisible();
   await expect(page.getByText(/Fictional reply/).first()).toBeVisible();
 
-  await page.getByRole("button", { name: "Open", exact: true }).first().click();
-  await expect(page.getByRole("figure", { name: /Preview of/ })).toContainText("Fictional document");
+  // Opening one document is not reviewing it, and never stands for the other five.
+  await expect(page.getByTestId("doc-summary")).toHaveText("0 of 6 documents opened. 0 of 6 marked as reviewed. 0 outstanding questions.");
+  await page.getByRole("button", { name: "Open Independent valuation report (RICS)" }).click();
+  const valuation = page.getByRole("figure", { name: /Preview of Independent valuation/ });
+  await expect(valuation).toContainText("Fictional document");
+  for (const q of ["Who instructed the valuer?", "Does the value assume all seven rooms are let?"]) {
+    await valuation.getByLabel("Question about this document").fill(q);
+    await valuation.getByRole("button", { name: "Ask the operator" }).click();
+  }
+  await expect(page.getByTestId("doc-summary")).toHaveText("1 of 6 documents opened. 0 of 6 marked as reviewed. 2 outstanding questions.");
+  await expect(page.getByRole("list", { name: "Progress" })).toContainText("Documents reviewed: 0 of 6 (not yet)");
+  await valuation.getByLabel("I have reviewed this document").check();
+  await expect(page.getByTestId("doc-summary")).toContainText("1 of 6 marked as reviewed");
 
   // Terms wait for due diligence, and the reason is shown instead of a disabled button.
   await noDisabledButtons(page);
   await page.getByRole("button", { name: "Confirm these terms as the investor" }).click();
   await expect(alert(page, "finish their due diligence")).toBeVisible();
-  for (const label of [/I have read the valuation/, /I have visited the property/, /independent legal advice/, /independent financial advice/, /lose some or all/]) await page.getByLabel(label).check();
+  for (const [label, answer] of [[/^Read the valuation/, "done"], [/^Visit the property/, "declined"], [/independent legal advice/, "more"], [/independent financial advice/, "declined"], [/lose some or all/, "done"]] as const)
+    await page.getByLabel(label).selectOption(answer);
+  await expect(page.getByText("Only 1 of 6 documents are marked as reviewed above.")).toBeVisible();
+  await expect(alert(page, "finish their due diligence")).toBeVisible();
+  await page.getByLabel(/independent legal advice/).selectOption("done");
+
+  // Below the advertised smallest loan needs a reason, kept on the record.
+  await page.getByLabel("Amount agreed (£)").fill("5000");
+  await page.getByRole("button", { name: "Confirm these terms as the investor" }).click();
+  await expect(alert(page, "The listing asks for at least £10,000")).toBeVisible();
 
   await page.getByLabel("Amount agreed (£)").fill("40000");
   await page.getByLabel("Length (months)").fill("12");
@@ -60,15 +80,45 @@ test("an investor and an operator go from interest to terms recorded by both, wi
   await expect(page.getByTestId("terms-record")).toContainText("Confirmed by the investor only");
 
   await actAs(page, "operator");
-  await expect(page.getByText(/Opened by the investor/).first()).toBeVisible();
+  await expect(page.getByText("Marked as reviewed by the investor")).toBeVisible();
   await page.getByRole("button", { name: "Confirm these terms as the operator" }).click();
   await expect(status(page)).toHaveText("Terms recorded by both");
   await expect(page.getByText("Both sides have recorded the same terms.")).toBeVisible();
   const body = (await page.locator("body").innerText()).toLowerCase();
   for (const banned of ["% a year", "% p.a", "interest rate:", "yield"]) expect(body).not.toContain(banned);
   await noDisabledButtons(page);
-  await page.getByRole("link", { name: "See how a loan is tracked" }).click();
-  await expect(page).toHaveURL(/\/demo\/loan$/);
+
+  // The same development carries on into the loan record.
+  await page.getByRole("link", { name: "Open the loan record" }).click();
+  await expect(page).toHaveURL(/\/demo\/loan\?intro=INT-102$/);
+  await expect(page.getByRole("heading", { name: "Seven-bed HMO conversion, Sneinton, Nottingham" })).toBeVisible();
+  await expect(page.getByText("L-1102 with Fernhollow Homes Ltd: £40,000 for 12 months")).toBeVisible();
+  await expect(page.getByText("1 of 6 confirmed by both")).toBeVisible();
+  await expect(page.locator("body")).not.toContainText("Six-bed");
+
+  // Neither side can confirm the repayment of money nobody has confirmed sending.
+  const repaid = page.getByTestId("demo-milestone-6");
+  const confirm = repaid.getByRole("button", { name: /^Confirm: Capital repaid/ });
+  await confirm.click();
+  await expect(repaid.getByRole("alert")).toContainText("is not confirmed by both sides");
+  await expect(repaid.getByRole("button", { name: "Yes, confirm it" })).toHaveCount(0);
+
+  // The separate route keeps the evidence, and the result never counts as an ordinary confirmation.
+  for (const who of ["The investor", "The operator"]) {
+    await page.getByText(who, { exact: true }).click();
+    await confirm.click();
+    await repaid.getByText("It was repaid early, or before it was recorded here").click();
+    await repaid.getByRole("button", { name: "Record it as an exception" }).click();
+    await expect(repaid.getByText("Describe the evidence in a sentence")).toBeVisible();
+    await repaid.getByLabel("Evidence you hold").fill("Solicitor's completion statement dated 3 March 2027.");
+    await repaid.getByRole("button", { name: "Record it as an exception" }).click();
+  }
+  await expect(repaid).toContainText("Exception, not counted");
+  await expect(page.getByText("1 of 6 confirmed by both")).toBeVisible();
+
+  // It is still there after a refresh.
+  await page.reload();
+  await expect(page.getByTestId("demo-milestone-6")).toContainText("Exception, not counted");
 });
 
 test("an operator answers a waiting request and invites an investor from the directory", async ({ page }) => {

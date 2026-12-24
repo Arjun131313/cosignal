@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { ChevronLeft, FileText, HardHat, Lock, MapPin, TriangleAlert } from "lucide-react";
+import { ChevronLeft, FileText, HardHat, MapPin, TriangleAlert } from "lucide-react";
 import { PublicPage } from "@/components/site-chrome";
 import { PageSkeleton, cx } from "@/components/ui";
 import { formatDate, formatPounds } from "@/lib/format";
@@ -13,7 +13,7 @@ import {
   developmentBySlug,
   breakEvenFall,
   breakEvenValue,
-  committedOn,
+  fundingLedger,
   downsideTable,
   exitRate,
   SALE_COST_RATE,
@@ -92,40 +92,51 @@ async function Content({ params }: { params: PageProps<"/marketplace/development
         <Gallery photos={photos} title={d.title} />
       </div>
 
-      <div className="mt-10 grid gap-10 lg:grid-cols-[1fr_22rem]">
-        <div className="min-w-0 space-y-12">
-          <section aria-labelledby="h-about">
+      {/* One column of facts on a phone, in the order people ask: how much, who, then the detail. */}
+      <nav aria-label="On this page" className="sticky top-16 z-20 -mx-5 mt-8 border-b border-line bg-white/95 backdrop-blur sm:-mx-8">
+        <ul className="no-scrollbar flex gap-5 overflow-x-auto px-5 text-sm sm:px-8">
+          {SECTIONS.filter(([id]) => id !== "updates" || d.updates.length > 0).map(([id, label]) => (
+            <li key={id}>
+              <a href={`#${id}`} className="block whitespace-nowrap border-b-2 border-transparent py-3 text-ink-700 hover:border-ink-400 hover:text-ink-900">
+                {label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+
+      <div className="mt-8 grid gap-10 lg:grid-cols-[minmax(0,1fr)_22rem]">
+        <FundingCard d={d} o={o} />
+        <div className="min-w-0 space-y-12 lg:order-first">
+          <section id="overview" aria-labelledby="h-about" className={ANCHOR}>
             <H2 id="h-about">About this development</H2>
             <p className="max-w-[65ch] text-lg leading-relaxed text-ink-800">{d.summary}</p>
             <p className="mt-3 max-w-[70ch] leading-relaxed text-ink-700">{d.description}</p>
           </section>
 
           <Figures d={d} />
-          <UseOfFunds d={d} />
-          <Scenarios d={d} />
-          <SensitivityPanel d={d} />
 
-          <section aria-labelledby="h-risks">
-            <H2 id="h-risks" sub="What could go wrong, and what the operator says they have done about it. Mitigations reduce risk; they do not remove it.">
+          <section id="risks" aria-labelledby="h-risks" className={ANCHOR}>
+            <H2 id="h-risks" sub="What could go wrong, and what the operator says they have done about it. That reduces a risk; it does not remove it.">
               Risks
             </H2>
-            <ul className="grid gap-3 sm:grid-cols-2">
+            <ul className="divide-y divide-line border-y border-line">
               {d.risks.map((r) => (
-                <li key={r.title} className="rounded-lg border border-line bg-white p-4">
-                  <p className="flex items-center gap-2 font-medium text-ink-900">
-                    <TriangleAlert size={15} className="text-amber-600" aria-hidden="true" />
+                <li key={r.title} className="grid gap-x-6 gap-y-1 py-3.5 text-sm sm:grid-cols-[11rem_minmax(0,1fr)]">
+                  <p className="flex gap-2 font-medium text-ink-900">
+                    <TriangleAlert size={15} className="mt-0.5 shrink-0 text-amber-600" aria-hidden="true" />
                     {r.title}
                   </p>
-                  <p className="mt-1.5 text-sm text-ink-700">{r.detail}</p>
-                  <p className="mt-2 text-sm text-ink-600">
-                    <span className="font-medium text-ink-800">Mitigation: </span>
-                    {r.mitigation}
-                  </p>
+                  <div>
+                    <p className="text-ink-800">{r.detail}</p>
+                    <p className="mt-1 text-ink-600">Operator&rsquo;s answer: {r.mitigation}</p>
+                  </div>
                 </li>
               ))}
             </ul>
           </section>
 
+          <Scenarios d={d} />
           <Timeline d={d} />
           <Updates d={d} />
 
@@ -138,55 +149,63 @@ async function Content({ params }: { params: PageProps<"/marketplace/development
             </section>
           )}
 
-          <section aria-labelledby="h-docs">
-            <H2 id="h-docs" sub="Documents are listed with how each one was checked. In the demonstration they cannot be opened.">
+          <section id="documents" aria-labelledby="h-docs" className={ANCHOR}>
+            <H2 id="h-docs" sub="What the operator would share after an introduction, and how each one was checked. They cannot be opened here.">
               Documents
             </H2>
-            <ul className="divide-y divide-line overflow-hidden rounded-[var(--radius-card)] border border-line bg-white">
+            <ul className="divide-y divide-line border-y border-line">
               {d.documents.map((doc) => (
-                <li key={doc.name} className="flex flex-wrap items-center gap-3 px-4 py-3">
-                  <FileText size={18} className="text-ink-400" aria-hidden="true" />
-                  <span className="min-w-0 flex-1">
-                    <span className="block font-medium text-ink-900">{doc.name}</span>
-                    <span className="text-xs text-ink-500">
+                <li key={doc.name} className="grid grid-cols-[1.25rem_minmax(0,1fr)] gap-x-2 gap-y-1 py-3 sm:grid-cols-[1.25rem_minmax(0,1fr)_auto] sm:items-center">
+                  <FileText size={16} className="mt-0.5 text-ink-400" aria-hidden="true" />
+                  <span className="text-sm">
+                    <span className="font-medium text-ink-900">{doc.name}</span>
+                    <span className="block text-xs text-ink-500">
                       {doc.kind}, {doc.pages} pages
                     </span>
                   </span>
-                  <EvidenceBadge evidence={doc.evidence} compact />
-                  <span className="inline-flex items-center gap-1 text-xs text-ink-500">
-                    <Lock size={12} aria-hidden="true" /> Locked in the demo
+                  <span className="max-sm:col-start-2">
+                    <EvidenceBadge evidence={doc.evidence} compact />
                   </span>
                 </li>
               ))}
             </ul>
           </section>
 
-          <section aria-labelledby="h-where" className="grid gap-6 md:grid-cols-2">
+          <section id="location" aria-labelledby="h-where" className={cx(ANCHOR, "grid gap-6 md:grid-cols-2")}>
             <div>
               <H2 id="h-where">Location</H2>
               <UkMap developments={[d]} compact />
             </div>
             <div>
               <H2 id="h-contractor">Contractor</H2>
-              <div className="rounded-[var(--radius-card)] border border-line bg-white p-5">
-                <p className="flex items-center gap-2 font-semibold text-ink-900">
-                  <HardHat size={17} aria-hidden="true" /> {d.contractor.name}
-                </p>
-                <p className="mt-1 text-sm text-ink-600">{d.contractor.years} years trading</p>
-                <p className="mt-2 text-sm text-ink-700">{d.contractor.note}</p>
-                <p className="mt-3">
-                  <EvidenceBadge evidence="self" compact />
-                </p>
-              </div>
+              <p className="flex items-center gap-2 font-semibold text-ink-900">
+                <HardHat size={17} aria-hidden="true" /> {d.contractor.name}
+              </p>
+              <p className="mt-1 text-sm text-ink-600">{d.contractor.years} years trading</p>
+              <p className="mt-2 text-sm text-ink-700">{d.contractor.note}</p>
+              <p className="mt-3">
+                <EvidenceBadge evidence="self" compact />
+              </p>
             </div>
           </section>
         </div>
-
-        <FundingCard d={d} o={o} />
       </div>
     </div>
   );
 }
+
+const ANCHOR = "scroll-mt-32";
+
+const SECTIONS = [
+  ["overview", "Overview"],
+  ["financials", "Financials"],
+  ["risks", "Risks"],
+  ["exit", "Exit"],
+  ["timeline", "Timeline"],
+  ["updates", "Updates"],
+  ["documents", "Documents"],
+  ["location", "Location"],
+] as const;
 
 function H2({ id, children, sub }: { id: string; children: React.ReactNode; sub?: string }) {
   return (
@@ -200,15 +219,16 @@ function H2({ id, children, sub }: { id: string; children: React.ReactNode; sub?
 }
 
 function Figures({ d }: { d: Development }) {
+  const past = d.status === "Completed";
   const rows: [string, number, Evidence][] = [
     ["Purchase price", d.purchasePrice, "verified"],
     ["Refurbishment or build budget", d.refurbBudget, "self"],
     ["Fees, finance costs and contingency", d.otherCosts, "self"],
   ];
   return (
-    <section aria-labelledby="h-figures">
-      <H2 id="h-figures" sub="The funding need is worked out from the costs, so the numbers always add up.">
-        The numbers
+    <section id="financials" aria-labelledby="h-figures" className={ANCHOR}>
+      <H2 id="h-figures" sub={past ? "What the project cost and how it was paid for." : "The funding needed is worked out from the costs, so the numbers always add up."}>
+        Financials
       </H2>
       <EvidenceLegend className="mb-4" />
       <div className="overflow-hidden rounded-[var(--radius-card)] border border-line bg-white">
@@ -262,7 +282,7 @@ function Figures({ d }: { d: Development }) {
             </tr>
             <tr className="bg-night text-white">
               <th scope="row" className="px-4 py-3 text-left font-semibold">
-                Funding need
+                {past ? "Borrowed from private investors" : "Total funding needed"}
               </th>
               <td className="hidden sm:table-cell" />
               <td className="num whitespace-nowrap px-4 py-3 text-right text-lg font-semibold">{formatPounds(d.fundingRequired)}</td>
@@ -271,11 +291,15 @@ function Figures({ d }: { d: Development }) {
         </table>
       </div>
       <dl className="mt-4 grid grid-cols-2 gap-px overflow-hidden rounded-[var(--radius-card)] border border-line bg-line sm:grid-cols-4">
-        <Fig label="Finished value (GDV)" value={compactPounds(d.gdv)} note="Independent valuer" />
+        <Fig label="Finished value (GDV)" value={compactPounds(d.gdv)} note="Operator’s figure, self-reported" />
         <Fig label="Loan to GDV" value={ratioPercent(loanToGdv(d))} note="All borrowing ÷ finished value" />
         <Fig label="Loan to cost" value={ratioPercent(loanToCost(d))} note="All borrowing ÷ total cost" />
         <Fig label="Operator's share" value={percent(operatorShare(d))} note="Own money ÷ total cost" />
       </dl>
+      <details className="fold mt-4 text-sm">
+        <summary>{past ? "What the borrowing paid for" : "What the funding would pay for"}</summary>
+        <UseOfFunds d={d} />
+      </details>
     </section>
   );
 }
@@ -293,11 +317,7 @@ function Fig({ label, value, note }: { label: string; value: string; note: strin
 function UseOfFunds({ d }: { d: Development }) {
   const data = d.useOfFunds.map((m, i) => ({ ...m, color: FUND_COLOURS[i % FUND_COLOURS.length] }));
   return (
-    <section aria-labelledby="h-funds">
-      <H2 id="h-funds" sub="What the new funding would pay for.">
-        Use of funds
-      </H2>
-      <div className="flex flex-col items-center gap-6 rounded-[var(--radius-card)] border border-line bg-white p-5 sm:flex-row">
+      <div className="mt-2 flex flex-col items-center gap-6 rounded-[var(--radius-card)] border border-line bg-white p-5 sm:flex-row">
         <DonutChart data={data} />
         <ul className="w-full flex-1 space-y-3">
           {data.map((m) => (
@@ -311,12 +331,8 @@ function UseOfFunds({ d }: { d: Development }) {
               </span>
             </li>
           ))}
-          <li className="border-t border-line pt-3 text-sm text-ink-600">
-            Exit: <span className="font-medium text-ink-900">{d.exit.route}.</span> {d.exit.detail}
-          </li>
         </ul>
       </div>
-    </section>
   );
 }
 
@@ -328,18 +344,23 @@ function Scenarios({ d }: { d: Development }) {
     ? `Assumes a refinance lender would lend ${percent(exitRate(d))} of the finished value. A refinance may be offered on worse terms, or not at all. That loan would repay ${d.existingBorrowing ? "the existing borrowing first, then " : ""}private capital.`
     : `Assumes a sale at the finished value less about ${percent(SALE_COST_RATE)} in agent and legal costs. A sale may take longer or achieve less. That would repay ${d.existingBorrowing ? "the existing borrowing first, then " : ""}private capital.`;
   return (
-    <section aria-labelledby="h-scen">
-      <H2 id="h-scen" sub={`${how} Principal only: interest, fees and the cost of any delay are left out, so the real cushion is smaller. This is not a forecast.`}>
-        Downside: what the exit repays if values fall
+    <section id="exit" aria-labelledby="h-exit" className={ANCHOR}>
+      <H2 id="h-exit" sub={`How the operator plans to repay: ${d.exit.detail}`}>
+        Exit
       </H2>
-      {/* Scrolls sideways on small screens, so it must be reachable by keyboard. */}
+      <h3 className="text-lg font-semibold text-ink-900">What the exit repays if values fall</h3>
+      <p className="mb-4 mt-1 max-w-[70ch] text-sm text-ink-600">
+        {how} Principal only: interest, fees and the cost of any delay are left out{refinance && ", and so is whether the rent would support the loan"}. The real cushion is
+        smaller. This is not a forecast.
+      </p>
+      {/* Phones show the two columns that answer the question; the tool below shows how each figure is made. */}
       <div role="region" aria-label="Downside table" tabIndex={0} className="relative overflow-x-auto rounded-[var(--radius-card)] border border-line bg-white">
-        <table className="stack w-full px-4 text-sm sm:px-0" data-testid="downside-table">
+        <table className="w-full text-sm" data-testid="downside-table">
           <thead>
             <tr className="border-b border-line bg-paper text-left text-xs text-ink-500">
               <th scope="col" className="px-4 py-2.5 font-medium">Finished value</th>
-              <th scope="col" className="px-4 py-2.5 text-right font-medium">{refinance ? `Refinance at ${percent(exitRate(d))}` : "Sale less costs"}</th>
-              <th scope="col" className="px-4 py-2.5 text-right font-medium">{d.existingBorrowing ? "Borrowing to repay" : "Private capital to repay"}</th>
+              <th scope="col" className="px-4 py-2.5 text-right font-medium max-sm:hidden">{refinance ? `Refinance at ${percent(exitRate(d))}` : "Sale less costs"}</th>
+              <th scope="col" className="px-4 py-2.5 text-right font-medium max-sm:hidden">{d.existingBorrowing ? "Borrowing to repay" : "Private capital to repay"}</th>
               <th scope="col" className="px-4 py-2.5 text-right font-medium">Left over or short</th>
             </tr>
           </thead>
@@ -350,9 +371,9 @@ function Scenarios({ d }: { d: Development }) {
                   <span className="num font-semibold text-ink-900">{formatPounds(r.finishedValue)}</span>
                   <span className="block text-xs text-ink-500">{r.fall === 0 ? "As valued" : `Values fall ${percent(r.fall)}`}</span>
                 </th>
-                <td data-label={refinance ? `Refinance at ${percent(exitRate(d))}` : "Sale less costs"} className="num px-4 py-3 text-right">{formatPounds(r.exitProceeds)}</td>
-                <td data-label={d.existingBorrowing ? "Borrowing to repay" : "Private capital to repay"} className="num px-4 py-3 text-right">{formatPounds(r.principal + r.existingBorrowing)}</td>
-                <td data-label="Left over or short" className={cx("num whitespace-nowrap px-4 py-3 text-right font-semibold", r.surplus < 0 ? "text-rust-700" : "text-ink-900")}>
+                <td className="num px-4 py-3 text-right max-sm:hidden">{formatPounds(r.exitProceeds)}</td>
+                <td className="num px-4 py-3 text-right max-sm:hidden">{formatPounds(r.principal + r.existingBorrowing)}</td>
+                <td className={cx("num whitespace-nowrap px-4 py-3 text-right font-semibold", r.surplus < 0 ? "text-rust-700" : "text-ink-900")}>
                   {r.surplus >= 0 ? `+${formatPounds(r.surplus)}` : `−${formatPounds(-r.surplus)} short`}
                 </td>
               </tr>
@@ -369,14 +390,18 @@ function Scenarios({ d }: { d: Development }) {
         ) : (
           <>Even at the planned value, the exit would not repay all private capital. The listing does not show how that gap is covered: treat it as a warning sign.</>
         )}
+        {refinance && fall > 0 && " This looks at the value only. Test the rent below."}
       </p>
+      <div className="mt-8 border-t border-line pt-6">
+        <SensitivityPanel d={d} />
+      </div>
     </section>
   );
 }
 
 function Timeline({ d }: { d: Development }) {
   return (
-    <section aria-labelledby="h-time">
+    <section id="timeline" aria-labelledby="h-time" className={ANCHOR}>
       <H2 id="h-time" sub={`Planned duration ${d.durationMonths} months. A step counts only when both sides confirm it.`}>
         Timeline
       </H2>
@@ -407,7 +432,7 @@ function Updates({ d }: { d: Development }) {
   if (d.updates.length === 0) return null;
   const series = [...d.updates].reverse().map((u) => ({ month: u.month.split(" ")[0].slice(0, 3), progress: u.progress }));
   return (
-    <section aria-labelledby="h-updates">
+    <section id="updates" aria-labelledby="h-updates" className={ANCHOR}>
       <H2 id="h-updates" sub="Monthly updates posted by the operator. Investors on the loan confirm or query each one.">
         Construction updates
       </H2>
@@ -417,8 +442,25 @@ function Updates({ d }: { d: Development }) {
           <ProgressChart data={series} />
         </div>
       )}
+      <UpdateList updates={d.updates.slice(0, 1)} />
+      {d.updates.length > 1 && (
+        <details className="fold mt-3 text-sm">
+          <summary>
+            {d.updates.length - 1} earlier {d.updates.length === 2 ? "update" : "updates"}
+          </summary>
+          <div className="mt-2">
+            <UpdateList updates={d.updates.slice(1)} />
+          </div>
+        </details>
+      )}
+    </section>
+  );
+}
+
+function UpdateList({ updates }: { updates: Development["updates"] }) {
+  return (
       <ul className="space-y-4">
-        {d.updates.map((u) => (
+        {updates.map((u) => (
           <li key={u.month} className="grid gap-4 overflow-hidden rounded-[var(--radius-card)] border border-line bg-white sm:grid-cols-[11rem_1fr]">
             {u.photo && (
               <div className="aspect-[4/3] bg-paper-2 sm:aspect-auto">
@@ -440,34 +482,66 @@ function Updates({ d }: { d: Development }) {
           </li>
         ))}
       </ul>
-    </section>
   );
 }
 
-/** Capital recorded so far, from the operator's loan book. Shown only while the listing is open. */
-function Committed({ d }: { d: Development }) {
-  const c = committedOn(d.slug);
-  if (c.amount === 0 || d.status !== "Seeking capital") return null;
+/** Where the money stands. Agreed, paid over, repaid and still wanted are four different things. */
+function Funding({ d }: { d: Development }) {
+  const l = fundingLedger(d);
+  const amount = "num font-display text-[2.2rem] leading-tight text-ink-900";
+  if (l.stillSought === null) {
+    const past = d.status === "Completed";
+    return (
+      <div data-testid="funding">
+        <p className="text-sm text-ink-600">{past ? "Borrowed for this project" : "Total funding needed"}</p>
+        <p className={amount}>{formatPounds(l.requirement)}</p>
+        {past && l.recorded ? (
+          <p className="mt-1 text-sm text-ink-700">
+            {formatPounds(l.repaid)} repaid, {formatPounds(l.outstanding)} outstanding, confirmed by both sides. This project is finished and is not seeking money.
+          </p>
+        ) : (
+          <p className="mt-1 text-sm text-ink-700">
+            {past ? "This project is finished and is not seeking money. " : "The operator says all of it has been agreed. "}
+            Self-reported: no loan on it is recorded here by both sides.
+          </p>
+        )}
+      </div>
+    );
+  }
   return (
-    <p className="mt-1 text-sm text-ink-600" data-testid="committed">
-      Recorded on this project so far (fictional): {formatPounds(c.amount)}
-      {c.investors ? ` from ${c.investors} investors` : ""}, confirmed by both sides.
-    </p>
+    <div data-testid="funding">
+      <p className="text-sm text-ink-600">Still sought</p>
+      <p className={amount}>{formatPounds(l.stillSought)}</p>
+      <dl className="mt-3 space-y-1.5 text-sm">
+        <Row k="Total needed" v={formatPounds(l.requirement)} />
+        <Row k={`Confirmed by both sides${l.investors ? `, ${l.investors} investors` : ""}`} v={l.recorded ? formatPounds(l.confirmed) : "None recorded"} />
+      </dl>
+      {l.recorded && (
+        <details className="fold mt-1 text-sm">
+          <summary>Where the {formatPounds(l.confirmed)} stands</summary>
+          <dl className="space-y-1.5 pb-1">
+            <Row k="Received by the operator" v={formatPounds(l.received)} />
+            <Row k="Agreed but not paid over" v={formatPounds(l.undrawn)} />
+            <Row k="Capital repaid" v={formatPounds(l.repaid)} />
+            <Row k="Capital outstanding" v={formatPounds(l.outstanding)} />
+          </dl>
+          <p className="mt-2 text-xs text-ink-600">Each loan is recorded against this development, so it counts towards the {formatPounds(l.requirement)}.</p>
+        </details>
+      )}
+    </div>
   );
 }
 
 function FundingCard({ d, o }: { d: Development; o: Operator }) {
   const rate = onTimeRate(o);
   return (
-    <aside className="space-y-4 lg:sticky lg:top-24 lg:self-start" aria-label="Funding summary">
+    <aside className="space-y-4 lg:sticky lg:top-32 lg:self-start" aria-label="Funding summary">
       <div className="rounded-[var(--radius-card)] border border-line bg-white p-5 shadow-[var(--shadow-card)]">
-        <p className="text-sm text-ink-600">Funding need</p>
-        <p className="num font-display text-[2.2rem] leading-tight text-ink-900">{formatPounds(d.fundingRequired)}</p>
-        <Committed d={d} />
+        <Funding d={d} />
         <dl className="mt-4 space-y-2.5 border-t border-line pt-4 text-sm">
-          <Row k="Smallest loan considered" v={formatPounds(d.minimumParticipation)} />
-          <Row k="Duration" v={`${d.durationMonths} months`} />
-          <Row k="Security offered" v={d.security} />
+          {d.status !== "Completed" && <Row k="Smallest loan considered" v={formatPounds(d.minimumParticipation)} />}
+          <Row k={d.status === "Completed" ? "Planned duration" : "Duration"} v={`${d.durationMonths} months`} />
+          <Row k={d.status === "Completed" ? "Security" : "Security offered"} v={d.security} />
           <Row k="Exit" v={d.exit.route} />
           <Row k="Listed" v={formatDate(d.listed)} />
         </dl>

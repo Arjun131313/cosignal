@@ -18,7 +18,7 @@ export default function ComparePage() {
         </Link>
         <h1 className="mt-3 font-display text-[2rem] leading-tight text-ink-900 sm:text-[2.5rem]">Compare operators</h1>
         <p className="mt-2 max-w-2xl text-ink-700">
-          Side by side, with each figure split by how we know it. Highlighting shows the strongest figure in a row. It is not a recommendation.
+          Side by side, with each figure split by how we know it. Bold marks the highest count in a row. Shares such as “13 of 14” are never marked, because a few loans say little. Not a recommendation.
         </p>
         <div className="mt-8">
           <h2 className="sr-only">Operators side by side</h2>

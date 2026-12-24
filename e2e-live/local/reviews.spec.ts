@@ -14,9 +14,9 @@ const scores = async (page: Page, n: string) => {
 let olly: Page, ines: Page, stan: Page;
 let deal = "";
 
-async function confirmRepaid(page: Page) {
+async function confirmStep(page: Page, pos: number) {
   await page.goto(deal, { waitUntil: "networkidle" });
-  const m = await openStep(page, 9);
+  const m = await openStep(page, pos);
   await m.getByRole("radio", { name: "Confirm" }).check();
   await m.getByRole("button", { name: "Record" }).click();
   await expect(page.getByText(/^Recorded: .* The other side can see it now\.$/)).toBeVisible();
@@ -106,10 +106,17 @@ test("the operator posts an update and corrects it; the investor reads and repor
 });
 
 test("neither side reads a review until both are in; the low rating stays and shows on the profile", async () => {
-  await confirmRepaid(ines);
+  // A repayment cannot be confirmed until both sides have confirmed the transfer.
+  await ines.goto(deal, { waitUntil: "networkidle" });
+  const step = await openStep(ines, 9);
+  await expect(step.getByText(/is not confirmed by both sides/)).toBeVisible();
+  await expect(step.getByRole("radio", { name: "Confirm" })).toHaveCount(0);
+  await confirmStep(ines, 5);
+  await confirmStep(olly, 5);
+  await confirmStep(ines, 9);
   await ines.reload({ waitUntil: "networkidle" });
   await expect(ines.getByRole("form", { name: "Write a review" })).toHaveCount(0);
-  await confirmRepaid(olly);
+  await confirmStep(olly, 9);
   await ines.reload({ waitUntil: "networkidle" });
   const form = ines.getByRole("form", { name: "Write a review" });
   await form.getByLabel("How did it go?").fill("Repaid in the end, but updates were slow to come.");

@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import type { PostgrestError } from "@supabase/supabase-js";
 import { requireMember } from "@/lib/session";
+import { repaymentProblem } from "@/lib/milestones";
 import { dbErrorMessage } from "@/lib/db-errors";
 import { dealSchema, fieldErrorsFrom, joinDealSchema, messageSchema, milestoneEventSchema, termsSchema, type FormState } from "@/lib/validation";
 
@@ -151,6 +152,18 @@ export async function recordMilestoneAction(_prev: FormState, formData: FormData
   if (!parsed.success) {
     const fieldErrors = fieldErrorsFrom(parsed.error);
     return { ok: false, message: fieldErrors.note?.[0] ?? (fieldErrors.kind ? "Choose what you want to record." : "Please try again."), fieldErrors, values: raw };
+  }
+  if (parsed.data.kind === "confirm") {
+    // The page hides this choice too, but a page left open can be out of date.
+    const [states, mine] = await Promise.all([
+      supabase.rpc("deal_milestone_states", { p_deal_id: dealId }),
+      supabase.from("milestone_events").select("id, party, kind").eq("milestone_id", parsed.data.milestoneId),
+    ]);
+    const { data: deal } = await supabase.from("my_deals").select("my_side").eq("id", dealId).maybeSingle();
+    const step = states.data?.find((m) => m.id === parsed.data.milestoneId);
+    if (states.error || mine.error || !deal || !step) return { ok: false, message: "We could not check this loan's earlier steps. Please try again.", values: raw };
+    const problem = repaymentProblem(states.data, step.pos, mine.data, deal.my_side);
+    if (problem) return { ok: false, message: problem, values: raw };
   }
   const { error } = await supabase.rpc("record_milestone_event", { p_milestone_id: parsed.data.milestoneId, p_kind: parsed.data.kind, p_note: parsed.data.note });
   if (error) return failed(error, raw);

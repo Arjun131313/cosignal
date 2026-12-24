@@ -1,10 +1,18 @@
 "use client";
 
+import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { useId, useState } from "react";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
 import { RotateCcw } from "lucide-react";
 import type { DealParty, MilestoneEventKind } from "@/lib/database.types";
-import { EVENT_LABELS, PARTY_LABELS, STATUS_LABELS, availableActions, milestoneStatus, outOfOrderWarning, partyPosition, progress } from "@/lib/milestones";
+import { EVENT_LABELS, PARTY_LABELS, STATUS_LABELS, availableActions, milestoneStatus, outOfOrderWarning, partyPosition, progress, repaymentProblem, repaymentUnsupported, UNSUPPORTED_REPAYMENT } from "@/lib/milestones";
+import { formatDate, formatPounds } from "@/lib/format";
+import { developmentFor, loanRefFor, type LoanEvent } from "@/lib/introductions";
+import { INVESTOR_LOANS, LOAN_STEPS, developmentBySlug, operatorBySlug, placeLabel } from "@/lib/marketplace";
+import { ExplainButton } from "./explain-button";
+import { replaceIntro, useIntros } from "./introductions/store";
+import { Tag } from "./market/primitives";
 import { KeyState, StatusPill, TwoKeys } from "./deal-ui";
 import { Button, cx } from "./ui";
 
@@ -14,34 +22,58 @@ import { Button, cx } from "./ui";
  * real app (src/lib/milestones.ts), so what you see here is what members see.
  */
 
-const MILESTONES = [
-  "Loan terms privately agreed",
-  "External legal agreements signed",
-  "Funds transferred independently",
-  "Property project started",
-  "Building works milestones reached",
-  "Capital and interest repaid",
-];
+const MILESTONES = LOAN_STEPS;
 
 const DEMO_NOTES: Partial<Record<MilestoneEventKind, string>> = {
   dispute: "Demo note: the dates recorded do not match my records.",
   delay: "Demo note: the planning officer's visit moved by three weeks.",
 };
 
-type DemoEvent = { id: number; milestone: number; party: DealParty; kind: MilestoneEventKind; note?: string };
+type DemoEvent = LoanEvent;
 
-const START: DemoEvent[] = [
-  { id: 1, milestone: 0, party: "operator", kind: "confirm" },
-  { id: 2, milestone: 0, party: "investor", kind: "confirm" },
-  { id: 3, milestone: 1, party: "investor", kind: "confirm" },
-  { id: 4, milestone: 1, party: "operator", kind: "confirm" },
-  { id: 5, milestone: 2, party: "operator", kind: "confirm" },
-];
+/** The same fictional loan as L-1042 on the investor dashboard and the homepage. */
+const LOAN = INVESTOR_LOANS.find((l) => l.id === "L-1042")!;
 
-const OFFERED: MilestoneEventKind[] = ["confirm", "dispute", "delay"];
+const START: DemoEvent[] = LOAN.milestones
+  .flatMap((m, milestone) => [
+    ...(m.op ? [{ milestone, party: "operator" as const, kind: "confirm" as const }] : []),
+    ...(m.inv ? [{ milestone, party: "investor" as const, kind: "confirm" as const }] : []),
+  ])
+  .map((e, i) => ({ id: i + 1, ...e }));
+
+type Loan = { ref: string; title: string; href: string; where: string; operator: string; terms: string; kept: string };
+
+function describe(ref: string, slug: string, terms: string, kept: string): Loan {
+  const d = developmentBySlug(slug)!;
+  return { ref, title: d.title, href: `/marketplace/developments/${slug}`, where: placeLabel(d.place), operator: operatorBySlug(d.operatorSlug)!.company, terms, kept };
+}
+
+const EXAMPLE = describe(LOAN.id, LOAN.developmentSlug, `${formatPounds(LOAN.capital)}, due back on ${formatDate(LOAN.due)}`, "Nothing you do here is saved.");
+
+/** The example loan, or the loan an introduction turned into (?intro=INT-102), on the same development and terms. */
+export function DemoLoan() {
+  const id = useSearchParams().get("intro");
+  const intro = useIntros().intros.find((i) => i.id === id && i.status === "terms_recorded" && i.terms);
+  if (!intro) return <DemoRecord />;
+  const loan = describe(loanRefFor(intro.id), developmentFor(intro)!.slug, `${formatPounds(intro.terms!.amount)} for ${intro.terms!.months} months`, "Kept in this browser only.");
+  return (
+    <>
+      <Link href={`/demo/introductions?id=${intro.id}`} className="mb-4 inline-block text-sm font-semibold text-brick-600 hover:underline">
+        Back to introduction {intro.id}
+      </Link>
+      <Record key={intro.id} loan={loan} events={intro.loanEvents} onChange={(loanEvents) => replaceIntro({ ...intro, loanEvents })} onReset={() => replaceIntro({ ...intro, loanEvents: intro.loanEvents.slice(0, 2) })} />
+    </>
+  );
+}
 
 export function DemoRecord() {
   const [events, setEvents] = useState<DemoEvent[]>(START);
+  return <Record loan={EXAMPLE} events={events} onChange={setEvents} onReset={() => setEvents(START)} />;
+}
+
+const OFFERED: MilestoneEventKind[] = ["confirm", "dispute", "delay"];
+
+function Record({ loan, events, onChange, onReset }: { loan: Loan; events: DemoEvent[]; onChange: (e: DemoEvent[]) => void; onReset: () => void }) {
   const [me, setMe] = useState<DealParty>("investor");
   /** A step pressed out of order, waiting for a second press. */
   const [asking, setAsking] = useState<{ milestone: number; party: DealParty } | null>(null);
@@ -49,7 +81,6 @@ export function DemoRecord() {
 
   const byMilestone = MILESTONES.map((_, i) => events.filter((e) => e.milestone === i));
   const statuses = byMilestone.map((ev) => milestoneStatus(ev));
-  const p = progress(statuses);
 
   const steps = MILESTONES.map((title, i) => ({
     pos: i + 1,
@@ -59,15 +90,24 @@ export function DemoRecord() {
     investor_position: partyPosition(byMilestone[i], "investor"),
   }));
 
+  const unsupported = repaymentUnsupported(steps);
+  const counted = progress(statuses);
+  const p = { ...counted, complete: counted.complete - (unsupported ? 1 : 0) };
+  /** Why the step being asked about cannot simply be confirmed. */
+  const blocked = asking ? repaymentProblem(steps, asking.milestone + 1, byMilestone[asking.milestone], me) : null;
+
   function press(milestone: number, kind: MilestoneEventKind) {
-    if (kind === "confirm" && outOfOrderWarning(steps, milestone + 1, me)) setAsking({ milestone, party: me });
+    if (kind === "confirm" && (repaymentProblem(steps, milestone + 1, byMilestone[milestone], me) || outOfOrderWarning(steps, milestone + 1, me))) setAsking({ milestone, party: me });
     else act(milestone, kind);
   }
 
-  function act(milestone: number, kind: MilestoneEventKind) {
+  function record(...added: Pick<DemoEvent, "milestone" | "kind" | "note">[]) {
     setAsking(null);
-    setEvents((prev) => [...prev, { id: prev.length ? prev[prev.length - 1].id + 1 : 1, milestone, party: me, kind, note: DEMO_NOTES[kind] }]);
+    const next = events.length ? events[events.length - 1].id + 1 : 1;
+    onChange([...events, ...added.map((e, i) => ({ ...e, id: next + i, party: me }))]);
   }
+
+  const act = (milestone: number, kind: MilestoneEventKind) => record({ milestone, kind, note: DEMO_NOTES[kind] });
 
   return (
     <MotionConfig reducedMotion="user">
@@ -76,9 +116,14 @@ export function DemoRecord() {
           <header className="flex flex-col gap-4 border-b border-line px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <h2 id="demo-record-title" className="font-semibold text-ink-900">
-                Six-bed HMO conversion
+                <Link href={loan.href} className="hover:underline">
+                  {loan.title}, {loan.where}
+                </Link>
               </h2>
-              <p className="text-xs text-ink-500">Fictional record. Nothing you do here is saved.</p>
+              <p className="text-sm text-ink-700">
+                {loan.ref} with {loan.operator}: {loan.terms}
+              </p>
+              <p className="text-xs text-ink-500">Fictional. {loan.kept}</p>
             </div>
             <fieldset>
               <legend className="mb-1 text-xs font-semibold text-ink-700">You are acting as</legend>
@@ -118,7 +163,7 @@ export function DemoRecord() {
               const op = partyPosition(ev, "operator");
               const inv = partyPosition(ev, "investor");
               const actions = availableActions(ev, me).filter((a) => OFFERED.includes(a.kind));
-              const rule = STATUS_LABELS[status].tone;
+              const rule = i === MILESTONES.length - 1 && unsupported ? "amber" : STATUS_LABELS[status].tone;
               return (
                 <li key={title} data-testid={`demo-milestone-${i + 1}`} className="relative px-5 py-4">
                   <span
@@ -139,7 +184,7 @@ export function DemoRecord() {
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ duration: 0.25 }}
                     >
-                      <StatusPill status={status} />
+                      {i === MILESTONES.length - 1 && unsupported ? <Tag tone="warn">Exception, not counted</Tag> : <StatusPill status={status} />}
                     </motion.span>
                   </div>
                   <div className="mt-2 flex flex-wrap items-center justify-between gap-3 pl-8">
@@ -163,7 +208,17 @@ export function DemoRecord() {
                       </span>
                     )}
                   </div>
-                  {asking?.milestone === i && asking.party === me && (
+                  {i === MILESTONES.length - 1 && unsupported && (
+                    <p className="ml-8 mt-2 rounded-lg bg-amber-100 px-3 py-2 text-sm text-amber-700">{UNSUPPORTED_REPAYMENT}</p>
+                  )}
+                  {asking?.milestone === i && asking.party === me && blocked && (
+                    <Exception
+                      why={blocked}
+                      onBack={() => setAsking(null)}
+                      onRecord={(note) => record({ milestone: i, kind: "evidence", note }, { milestone: i, kind: "confirm", note: undefined })}
+                    />
+                  )}
+                  {asking?.milestone === i && asking.party === me && !blocked && (
                     <div role="alert" className="ml-8 mt-3 grid justify-items-start gap-2 rounded-lg bg-amber-100 px-3 py-2 text-sm text-amber-700">
                       <p>{outOfOrderWarning(steps, i + 1, me)}</p>
                       <span className="flex flex-wrap gap-1.5">
@@ -188,7 +243,7 @@ export function DemoRecord() {
               History
             </h2>
             <Button variant="ghost" size="sm" onClick={() => {
-              setEvents(START);
+              onReset();
               setAsking(null);
             }}>
               <RotateCcw size={14} aria-hidden="true" /> Start again
@@ -227,5 +282,33 @@ export function DemoRecord() {
         </aside>
       </div>
     </MotionConfig>
+  );
+}
+
+/** The slower way to confirm a repayment out of order: evidence first, and the record says it was an exception. */
+function Exception({ why, onRecord, onBack }: { why: string; onRecord: (note: string) => void; onBack: () => void }) {
+  const [text, setText] = useState("");
+  const id = useId();
+  return (
+    <div role="alert" className="ml-8 mt-3 grid justify-items-start gap-2 rounded-lg bg-amber-100 px-3 py-3 text-sm text-amber-700">
+      <p>{why}</p>
+      <Button size="sm" variant="secondary" onClick={onBack}>
+        Go back
+      </Button>
+      <details className="fold w-full">
+        <summary>It was repaid early, or before it was recorded here</summary>
+        <label htmlFor={id} className="mt-1 block font-medium text-ink-900">
+          Evidence you hold
+        </label>
+        <textarea id={id} rows={2} maxLength={500} value={text} onChange={(e) => setText(e.target.value)} className="control mb-2 mt-1" />
+        <ExplainButton
+          variant="secondary"
+          missing={text.trim().length < 20 ? "Describe the evidence in a sentence (at least 20 characters), such as who issued it and its date." : null}
+          onClick={() => onRecord(text.trim())}
+        >
+          Record it as an exception
+        </ExplainButton>
+      </details>
+    </div>
   );
 }

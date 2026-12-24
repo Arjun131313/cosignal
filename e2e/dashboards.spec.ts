@@ -48,7 +48,11 @@ test("an operator update reaches the investor, who queries it and confirms the m
   // The waiting milestone on the Sneinton loan.
   await expect(page.locator("#overview")).toContainText("Waiting for you2");
   const loan = page.getByTestId("loan-L-1042");
+  await expect(page.getByTestId("activity-answer")).toHaveText("You have not answered yet.");
   await loan.getByRole("button", { name: "Confirm “Works started”" }).click();
+  // The old entry stays as history, and nothing still asks for the answer just given.
+  await expect(page.getByTestId("activity-answer")).toContainText("You confirmed it too");
+  await expect(page.locator("#updates")).not.toContainText("Your confirmation is needed");
   await expect(loan).toContainText("4 of 6 confirmed by both");
   await expect(page.locator("#overview")).toContainText("Waiting for you1");
   await noDisabledButtons(page);
@@ -129,4 +133,27 @@ test("each investor message says which project it is about", async ({ page }) =>
   await view(page, "messages");
   for (const m of await page.locator("#messages li").all()) await expect(m.locator('a[href^="/marketplace/developments/"]')).toHaveCount(1);
   expect(await page.locator("#messages li").count()).toBe(3);
+});
+
+test("matches keep to the investor's must-haves, say why, and the link shows the same list", async ({ page }) => {
+  await open(page, "/demo/investor", true);
+  await view(page, "discover");
+  const panel = page.locator("#discover");
+  await expect(panel).toContainText("Matches your West Midlands preference, £25,000 loan size, HMO strategy and 12-month duration.");
+  await expect(panel).toContainText("Not a full match. The strategy is New build, not HMO, BRRR or Refurbishment.");
+  for (const wrong of ["Glasgow", "London"]) await expect(panel).not.toContainText(wrong);
+  const n = await panel.locator("[data-testid^=match-]").count();
+  await panel.getByRole("link", { name: `See all ${n} in the marketplace` }).click();
+  await expect(page.locator("[data-testid=result-count]:visible")).toHaveText(`${n} developments`);
+  for (const wrong of ["Glasgow", "London"]) await expect(page.getByRole("region", { name: "Results" })).not.toContainText(wrong);
+});
+
+test("what the investor declared is never shown as checked", async ({ page }) => {
+  await open(page, "/demo/investor", true);
+  await view(page, "verification");
+  const declared = page.getByRole("region", { name: "What you told us" });
+  await expect(declared).toContainText("Capital available to lend");
+  await expect(declared).toContainText("Self-declared");
+  await expect(declared).not.toContainText(/Passed|Verified/);
+  await expect(page.locator("#verification")).toContainText("Under review");
 });

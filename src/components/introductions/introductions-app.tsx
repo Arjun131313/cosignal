@@ -6,9 +6,18 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { FileText, Lock } from "lucide-react";
 import { ExplainButton } from "@/components/explain-button";
 import { buttonClass, cx } from "@/components/ui";
-import { formatDate } from "@/lib/format";
+import { formatDate, formatPounds } from "@/lib/format";
 import {
+  answerDocQuestion,
+  askAboutDocument,
+  docSummary,
+  docSummaryText,
+  isBelowMinimum,
+  loanRefFor,
+  midSentence,
+  setReviewed,
   DILIGENCE,
+  DILIGENCE_ANSWERS,
   STATUS_LABEL,
   developmentFor,
   documentsFor,
@@ -24,11 +33,13 @@ import {
   startIntroduction,
   stepsFor,
   withdraw,
+  type DiligenceAnswer,
+  type DocQuestion,
   type Introduction,
   type Result,
   type Side,
 } from "@/lib/introductions";
-import { DEVELOPMENTS, compactPounds, operatorBySlug, securityShort, type Development, type Evidence } from "@/lib/marketplace";
+import { DEVELOPMENTS, fundingLedger, operatorBySlug, securityShort, type Development, type Evidence } from "@/lib/marketplace";
 import { INVESTOR_PROFILES } from "@/lib/marketplace/investors";
 import { replaceIntro, resetIntros, setIntros, today, useIntros } from "./store";
 
@@ -176,8 +187,8 @@ function StartAsInvestor({ slug: first, onDone }: { slug: string; onDone: (id: s
         Ask {op?.company ?? "the operator"} for an introduction
       </h2>
       <p className="mt-1 text-sm text-ink-700">
-        About <Link href={`/marketplace/developments/${dev.slug}`} className="font-semibold underline underline-offset-2">{dev.title}</Link>, {dev.place.town}. Seeking{" "}
-        {compactPounds(dev.fundingRequired)}, {securityShort(dev.security)}.
+        About <Link href={`/marketplace/developments/${dev.slug}`} className="font-semibold underline underline-offset-2">{dev.title}</Link>, {dev.place.town}. Still seeking{" "}
+        {formatPounds(fundingLedger(dev).stillSought ?? dev.fundingRequired)}, {securityShort(dev.security)}.
       </p>
       {open.length > 1 && open.some((d) => d.slug === slug) && (
         <>
@@ -307,7 +318,7 @@ function Room({ intro, side }: { intro: Introduction; side: Side }) {
               {inv.ref}
               {inv.checks.length > 0 && (
                 <span className="block text-ink-600">
-                  {inv.checks.join(" and ")} checked by a provider (simulated). Not a credit check; no amounts are shared.
+                  {inv.checks.map((c, n) => (n ? c.toLowerCase() : c)).join(" and ")} checked by a provider (simulated). Not a credit check; no amounts are shared.
                 </span>
               )}
             </dd>
@@ -453,87 +464,189 @@ function Messages({ intro, side }: { intro: Introduction; side: Side }) {
 function DocumentRoom({ intro, side }: { intro: Introduction; side: Side }) {
   const docs = documentsFor(intro);
   const [openDoc, setOpenDoc] = useState<string | null>(null);
-  const shown = docs.find((d) => d.name === openDoc);
   const reads = useMemo(() => new Map(intro.docViews.map((v) => [v.doc, v.at])), [intro.docViews]);
   return (
     <section aria-labelledby="h-docs" className="min-w-0">
       <h3 id="h-docs" className="font-display text-xl text-ink-900">
         Document room
       </h3>
+      <p className="mt-1 text-sm font-medium text-ink-900" data-testid="doc-summary" role="status">
+        {docSummaryText(docSummary(intro))}
+      </p>
       <p className="mt-1 text-sm text-ink-600">
         The operator&rsquo;s documents for this development only. Investors never upload financial documents here, so operators never see them.
       </p>
       <ul className="mt-4 border-b border-line">
-        {docs.map((d) => (
-          <li key={d.name} className="flex flex-wrap items-center justify-between gap-3 border-t border-line py-3">
-            <div className="min-w-0">
-              <p className="flex items-center gap-2 text-sm font-medium text-ink-900">
-                <FileText size={15} aria-hidden="true" /> {d.name}
-              </p>
-              <p className="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-ink-600">
-                {d.kind}, {d.pages} pages. {DOC_SOURCE[d.evidence]}
-                {side === "operator" && (reads.has(d.name) ? <span>Opened by the investor {formatDate(reads.get(d.name)!)}</span> : <span>Not opened by the investor yet</span>)}
-              </p>
-            </div>
-            <button
-              type="button"
-              className={buttonClass("secondary", "sm")}
-              onClick={() => {
-                const r = openDocument(intro, side, d.name, today());
-                if (r.ok) replaceIntro(r.intro);
-                setOpenDoc(d.name);
-              }}
-            >
-              Open
-            </button>
-          </li>
-        ))}
+        {docs.map((d) => {
+          const opened = reads.get(d.name);
+          const reviewed = intro.docsReviewed.includes(d.name);
+          const shown = openDoc === d.name;
+          return (
+            <li key={d.name} className="border-t border-line py-3">
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <p className="flex gap-2 text-sm font-medium text-ink-900">
+                    <FileText size={15} className="mt-0.5 shrink-0" aria-hidden="true" /> {d.name}
+                  </p>
+                  <p className="mt-0.5 text-xs text-ink-600">
+                    {d.kind}, {d.pages} pages. {DOC_SOURCE[d.evidence]}
+                  </p>
+                  <p className="mt-0.5 text-xs text-ink-800">
+                    {reviewed ? `Marked as reviewed${side === "operator" ? " by the investor" : ""}` : opened ? `Opened${side === "operator" ? " by the investor" : ""} ${formatDate(opened)}, not marked as reviewed` : `Not opened${side === "operator" ? " by the investor" : ""} yet`}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  className={cx(buttonClass("secondary", "sm"), "shrink-0")}
+                  aria-expanded={shown}
+                  onClick={() => {
+                    if (shown) return setOpenDoc(null);
+                    const res = openDocument(intro, side, d.name, today());
+                    if (res.ok) replaceIntro(res.intro);
+                    setOpenDoc(d.name);
+                  }}
+                >
+                  {shown ? "Close" : "Open"}
+                  <span className="sr-only"> {d.name}</span>
+                </button>
+              </div>
+              {shown && (
+                <figure className="mt-3 border border-ink-900 bg-white p-4" aria-label={`Preview of ${d.name}`}>
+                  <p className="flex items-center gap-2 text-xs text-ink-600">
+                    <Lock size={13} aria-hidden="true" /> Watermarked for {side === "investor" ? "the investor" : "the operator"} in {intro.id}
+                  </p>
+                  <p className="mt-2 max-w-[60ch] text-sm text-ink-700">
+                    Fictional document. In the live service this would be the operator&rsquo;s upload, watermarked with the reader&rsquo;s reference so a copy can be
+                    traced. Read it with your own adviser: our labels say who supplied a document, not whether its contents are right.
+                  </p>
+                  {side === "investor" && (
+                    <>
+                      <label className="mt-3 flex items-center gap-2 text-sm font-medium text-ink-900">
+                        <input
+                          type="checkbox"
+                          className="h-4 w-4"
+                          checked={reviewed}
+                          onChange={(e) => {
+                            const res = setReviewed(intro, side, d.name, e.target.checked);
+                            if (res.ok) replaceIntro(res.intro);
+                          }}
+                        />
+                        I have reviewed this document
+                      </label>
+                      <AskAboutDoc intro={intro} doc={d.name} />
+                    </>
+                  )}
+                </figure>
+              )}
+              {intro.docQuestions
+                .filter((q) => q.doc === d.name)
+                .map((q) => (
+                  <DocQuestionRow key={q.id} intro={intro} side={side} q={q} />
+                ))}
+            </li>
+          );
+        })}
       </ul>
-      {shown && (
-        <figure className="mt-4 border border-ink-900 bg-white p-5" aria-label={`Preview of ${shown.name}`}>
-          <p className="flex items-center gap-2 text-xs text-ink-600">
-            <Lock size={13} aria-hidden="true" /> Watermarked for {side === "investor" ? "the investor" : "the operator"} in {intro.id}
-          </p>
-          <p className="mt-2 font-display text-lg text-ink-900">{shown.name}</p>
-          <p className="mt-2 max-w-[60ch] text-sm text-ink-700">
-            Fictional document. In the live service this would be the operator&rsquo;s upload, watermarked with the reader&rsquo;s reference so a copy can be
-            traced. Read it with your own adviser: our labels say who supplied a document, not whether its contents are right.
-          </p>
-        </figure>
-      )}
     </section>
+  );
+}
+
+function AskAboutDoc({ intro, doc }: { intro: Introduction; doc: string }) {
+  const [text, setText] = useState("");
+  const id = `ask-${doc.replace(/\W+/g, "-")}`;
+  const attempt = askAboutDocument(intro, "investor", doc, text, today());
+  return (
+    <div className="mt-3">
+      <label htmlFor={id} className="block text-sm font-medium text-ink-900">
+        Question about this document
+      </label>
+      <textarea id={id} rows={2} value={text} onChange={(e) => setText(e.target.value)} className="control mt-1 mb-2" />
+      <ExplainButton
+        variant="secondary"
+        missing={reason(attempt)}
+        onClick={() => {
+          if (!attempt.ok) return;
+          replaceIntro(attempt.intro);
+          setText("");
+        }}
+      >
+        Ask the operator
+      </ExplainButton>
+    </div>
+  );
+}
+
+function DocQuestionRow({ intro, side, q }: { intro: Introduction; side: Side; q: DocQuestion }) {
+  const [text, setText] = useState("");
+  const attempt = answerDocQuestion(intro, side, q.id, text, today());
+  return (
+    <div className="mt-2 border-l-2 border-ink-200 pl-3 text-sm">
+      <p className="text-ink-900">{q.text}</p>
+      {q.answer ? (
+        <p className="mt-1 text-ink-700">
+          Operator, {formatDate(q.answer.at)}: {q.answer.text}
+        </p>
+      ) : side === "investor" ? (
+        <p className="mt-1 text-xs text-amber-700">Asked {formatDate(q.at)}. Waiting for the operator.</p>
+      ) : (
+        <div className="mt-2">
+          <label htmlFor={`ans-${q.id}`} className="block font-medium text-ink-900">
+            Your answer
+          </label>
+          <textarea id={`ans-${q.id}`} rows={2} value={text} onChange={(e) => setText(e.target.value)} className="control mt-1 mb-2" />
+          <ExplainButton variant="secondary" missing={reason(attempt)} onClick={() => { if (attempt.ok) replaceIntro(attempt.intro); }}>
+            Answer the question
+          </ExplainButton>
+        </div>
+      )}
+    </div>
   );
 }
 
 function Diligence({ intro, side }: { intro: Introduction; side: Side }) {
   const [blocked, setBlocked] = useState<string | null>(null);
+  const docs = docSummary(intro);
   return (
     <section aria-labelledby="h-dd" className="border-t border-line pt-6">
       <h3 id="h-dd" className="font-display text-xl text-ink-900">
         Investor&rsquo;s due diligence
       </h3>
       <p className="mt-1 max-w-[65ch] text-sm text-ink-600">
-        The investor&rsquo;s own checklist. We do not assess the project or tell anyone whether to lend.{" "}
-        {side === "operator" ? "You can see progress but cannot tick it for them." : "Tick each item when it is true for you."}
+        The investor&rsquo;s own checklist. We do not assess the project or tell anyone whether to lend, and finishing the list does not make a loan safe.{" "}
+        {side === "operator" && "You can see the answers but cannot give them."}
       </p>
-      <ul className="mt-4 space-y-2">
+      <ul className="mt-4 max-w-3xl divide-y divide-line border-y border-line">
         {DILIGENCE.map((d) => (
-          <li key={d.key}>
-            <label className="flex max-w-[70ch] items-start gap-3 text-sm text-ink-900">
-              <input
-                type="checkbox"
-                className="mt-0.5 h-4 w-4"
-                checked={!!intro.diligence[d.key]}
-                onChange={(e) => {
-                  const r = setDiligence(intro, side, d.key, e.target.checked);
-                  if (r.ok) {
-                    replaceIntro(r.intro);
-                    setBlocked(null);
-                  } else setBlocked(r.reason);
-                }}
-              />
+          <li key={d.key} className="grid gap-2 py-3 sm:grid-cols-[minmax(0,1fr)_12rem] sm:items-center sm:gap-6">
+            <label htmlFor={`dd-${d.key}`} className="text-sm text-ink-900">
               {d.label}
+              {d.key === "documents" && intro.diligence.documents === "done" && docs.reviewed < docs.total && (
+                <span className="mt-0.5 block text-xs text-amber-700">
+                  Only {docs.reviewed} of {docs.total} documents are marked as reviewed above.
+                </span>
+              )}
             </label>
+            <select
+              id={`dd-${d.key}`}
+              className="control"
+              value={intro.diligence[d.key] ?? ""}
+              onChange={(e) => {
+                const res = setDiligence(intro, side, d.key, (e.target.value || null) as DiligenceAnswer | null);
+                if (res.ok) {
+                  replaceIntro(res.intro);
+                  setBlocked(null);
+                } else setBlocked(res.reason);
+              }}
+            >
+              <option value="">Not answered</option>
+              {(Object.keys(DILIGENCE_ANSWERS) as DiligenceAnswer[])
+                .filter((k) => !(d.key === "risk" && k === "declined"))
+                .map((k) => (
+                  <option key={k} value={k}>
+                    {DILIGENCE_ANSWERS[k]}
+                  </option>
+                ))}
+            </select>
           </li>
         ))}
       </ul>
@@ -549,8 +662,10 @@ function Diligence({ intro, side }: { intro: Introduction; side: Side }) {
 function Terms({ intro, side, dev }: { intro: Introduction; side: Side; dev: Development }) {
   const [amount, setAmount] = useState(String(intro.terms?.amount ?? dev.minimumParticipation));
   const [months, setMonths] = useState(String(intro.terms?.months ?? dev.durationMonths));
-  const terms = { amount: Number(amount.replace(/[£,\s]/g, "")), months: Number(months), security: dev.security };
-  const attempt = recordTerms(intro, side, terms);
+  const [why, setWhy] = useState(intro.terms?.belowMinimum ?? "");
+  const pounds = Number(amount.replace(/[£,\s]/g, ""));
+  const small = pounds > 0 && isBelowMinimum(intro, pounds);
+  const attempt = recordTerms(intro, side, { amount: pounds, months: Number(months), security: dev.security, belowMinimum: small ? why : undefined }, today());
   const done = intro.status === "terms_recorded";
   return (
     <section aria-labelledby="h-terms" className="border-t border-line pt-6">
@@ -563,18 +678,37 @@ function Terms({ intro, side, dev }: { intro: Introduction; side: Side; dev: Dev
       </p>
       {intro.terms && (
         <p className="mt-3 text-sm text-ink-900" data-testid="terms-record">
-          On record: {compactPounds(intro.terms.amount)} for {intro.terms.months} months, {securityShort(intro.terms.security)}. Confirmed by{" "}
+          On record: {formatPounds(intro.terms.amount)} for {intro.terms.months} months, {securityShort(intro.terms.security)}. Confirmed by{" "}
           {intro.termsConfirmedBy.length === 2 ? "both sides" : intro.termsConfirmedBy[0] === "investor" ? "the investor only" : "the operator only"}.
+          {intro.terms.belowMinimum && (
+            <span className="mt-1 block text-amber-700">
+              Below the listing&rsquo;s smallest loan of {formatPounds(dev.minimumParticipation)}. Reason given: {intro.terms.belowMinimum}
+            </span>
+          )}
         </p>
+      )}
+      {intro.termsHistory.length > 1 && (
+        <ol className="mt-2 max-w-[65ch] space-y-1 text-sm text-ink-700" aria-label="Changes to the terms">
+          {intro.termsHistory.slice(1).map((h, n) => {
+            const was = intro.termsHistory[n].terms;
+            return (
+              <li key={h.at + n}>
+                {formatDate(h.at)}: {h.by === "investor" ? "the investor" : "the operator"} changed{" "}
+                {[was.amount !== h.terms.amount && `${formatPounds(was.amount)} to ${formatPounds(h.terms.amount)}`, was.months !== h.terms.months && `${was.months} months to ${h.terms.months} months`, was.belowMinimum !== h.terms.belowMinimum && "the reason for a small loan"].filter(Boolean).join(", ")}
+                . Both sides had to confirm again.
+              </li>
+            );
+          })}
+        </ol>
       )}
       {done ? (
         <div className="mt-4 border-l-2 border-signal-600 pl-4">
           <p className="font-semibold text-ink-900">Both sides have recorded the same terms.</p>
           <p className="mt-1 max-w-[65ch] text-sm text-ink-700">
-            From here the loan is tracked like any other: every step, from funds sent to capital repaid, counts only when both sides confirm it.
+            It is now loan {loanRefFor(intro.id)} on {midSentence(dev.title)}, {dev.place.town}. Every step from here counts only when both sides confirm it.
           </p>
-          <Link href="/demo/loan" className={cx(buttonClass("primary"), "mt-3")}>
-            See how a loan is tracked
+          <Link href={`/demo/loan?intro=${intro.id}`} className={cx(buttonClass("primary"), "mt-3")}>
+            Open the loan record
           </Link>
         </div>
       ) : (
@@ -591,6 +725,14 @@ function Terms({ intro, side, dev }: { intro: Introduction; side: Side; dev: Dev
             </label>
             <input id="t-months" inputMode="numeric" value={months} onChange={(e) => setMonths(e.target.value)} className="control mt-1" />
           </div>
+          {small && (
+            <div className="sm:order-last sm:col-span-3">
+              <label htmlFor="t-why" className="block text-sm font-medium text-ink-900">
+                Why this is below the smallest loan of {formatPounds(dev.minimumParticipation)}
+              </label>
+              <input id="t-why" value={why} onChange={(e) => setWhy(e.target.value)} className="control mt-1 max-w-xl" />
+            </div>
+          )}
           <ExplainButton missing={reason(attempt)} onClick={() => { if (attempt.ok) replaceIntro(attempt.intro); }}>
             Confirm these terms as {side === "investor" ? "the investor" : "the operator"}
           </ExplainButton>

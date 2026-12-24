@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import type { MilestoneStatus } from "@/lib/database.types";
 import { formatDate, formatDateTime } from "@/lib/format";
-import { EVENT_LABELS, PARTY_LABELS, STANDARD_MILESTONES, STATUS_LABELS, availableActions, currentTerms, describeTerms, isComplete, otherParty, outOfOrderWarning, progress, termsDifferences } from "@/lib/milestones";
+import { EVENT_LABELS, PARTY_LABELS, STANDARD_MILESTONES, STATUS_LABELS, availableActions, currentTerms, describeTerms, isComplete, otherParty, outOfOrderWarning, progress, repaymentProblem, repaymentUnsupported, UNSUPPORTED_REPAYMENT, termsDifferences } from "@/lib/milestones";
 import { MEMBER_INTEGRITY_NOTICE } from "@/lib/integrity";
 import { requireMember } from "@/lib/session";
 import { Parts } from "@/components/tabs";
@@ -61,9 +61,12 @@ async function Content({ params, searchParams }: PageProps<"/app/deals/[id]">) {
   const theirNames = names.filter((n) => n.party === them);
   const lastName = theirNames[theirNames.length - 1];
 
+  const unsupported = repaymentUnsupported(milestones as { pos: number; title: string; status: MilestoneStatus }[]);
+
   const row = (m: (typeof milestones)[number], first = false) => {
     const mEvents = events.filter((e) => e.milestone_id === m.id);
-    const actions = isActive ? availableActions(mEvents, me) : [];
+    const problem = isActive ? repaymentProblem(milestones as (typeof m & { status: MilestoneStatus })[], m.pos, mEvents, me) : null;
+    const actions = isActive ? availableActions(mEvents, me).filter((a) => !(problem && a.kind === "confirm")) : [];
     const status = m.status as MilestoneStatus;
     const warning = outOfOrderWarning(milestones, m.pos, me);
     const quick = first && actions.some((a) => a.kind === "confirm");
@@ -84,6 +87,8 @@ async function Content({ params, searchParams }: PageProps<"/app/deals/[id]">) {
           </p>
         )}
         {status !== "pending" && status !== "both" && !(first && status === "one_party") && <p className="mt-1 text-sm text-ink-600">{STATUS_LABELS[status].help}</p>}
+        {problem && <p className="mt-2 rounded-lg bg-amber-100 px-3 py-2 text-sm text-amber-700">{problem}</p>}
+        {unsupported && m.title === STANDARD_MILESTONES[8] && <p className="mt-2 rounded-lg bg-amber-100 px-3 py-2 text-sm text-amber-700">{UNSUPPORTED_REPAYMENT}</p>}
         {actions.length > 0 &&
           (
             <>

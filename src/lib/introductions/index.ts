@@ -1,4 +1,6 @@
-import { DEVELOPMENTS, type DevDocument, type Development, type Security } from "@/lib/marketplace";
+import { DEVELOPMENTS, fundingLedger, type DevDocument, type Development, type Security } from "@/lib/marketplace";
+import { formatPounds } from "@/lib/format";
+import type { DealParty, MilestoneEventKind } from "@/lib/database.types";
 import { INVESTOR_PROFILES } from "@/lib/marketplace/investors";
 
 /**
@@ -23,18 +25,36 @@ export type Message = { id: string; from: Side; at: string; text: string; script
 
 export type DocView = { doc: string; at: string };
 
+/** Opening a document is not reading it, so the investor marks each one as reviewed. */
+export type DocQuestion = { id: string; doc: string; text: string; at: string; answer?: { text: string; at: string } };
+
 export const DILIGENCE = [
-  { key: "documents", label: "I have read the valuation, title and planning documents in the document room." },
-  { key: "visit", label: "I have visited the property, or chosen not to." },
-  { key: "legal", label: "I have taken independent legal advice on the loan agreement and the security, or chosen not to." },
-  { key: "financial", label: "I have considered independent financial advice, or chosen not to." },
-  { key: "risk", label: "I understand I could lose some or all of the money I lend, and that the interest is not guaranteed." },
+  { key: "documents", label: "Read the valuation, title and planning documents" },
+  { key: "visit", label: "Visit the property" },
+  { key: "legal", label: "Take independent legal advice on the loan agreement and the security" },
+  { key: "financial", label: "Take independent financial advice" },
+  { key: "risk", label: "Understand that I could lose some or all of the money I lend, and that interest is not guaranteed" },
 ] as const;
 
 export type DiligenceKey = (typeof DILIGENCE)[number]["key"];
 
+export const DILIGENCE_ANSWERS = { done: "Done", declined: "Decided not to", more: "Need more evidence" } as const;
+export type DiligenceAnswer = keyof typeof DILIGENCE_ANSWERS;
+
 /** What both sides record once they have agreed terms privately. No rate: that stays between them. */
-export type RecordedTerms = { amount: number; months: number; security: Security };
+export type RecordedTerms = {
+  amount: number;
+  months: number;
+  security: Security;
+  /** Why the amount is below the listing's smallest loan. Kept with the record. */
+  belowMinimum?: string;
+};
+
+/** One entry each time a side puts forward different terms. Never edited or removed. */
+export type TermsChange = { by: Side; at: string; terms: RecordedTerms };
+
+/** A step pressed on the loan record this introduction became. */
+export type LoanEvent = { id: number; milestone: number; party: DealParty; kind: MilestoneEventKind; note?: string };
 
 export type Introduction = {
   id: string;
@@ -48,10 +68,16 @@ export type Introduction = {
   respondedOn?: string;
   messages: Message[];
   docViews: DocView[];
-  diligence: Partial<Record<DiligenceKey, boolean>>;
+  /** Names of documents the investor marked as reviewed. */
+  docsReviewed: string[];
+  docQuestions: DocQuestion[];
+  diligence: Partial<Record<DiligenceKey, DiligenceAnswer>>;
   terms?: RecordedTerms;
   /** Which sides have confirmed `terms`. Both must, as with every two-key record. */
   termsConfirmedBy: Side[];
+  termsHistory: TermsChange[];
+  /** Steps recorded on the loan since the terms were agreed. */
+  loanEvents: LoanEvent[];
   fictional: true;
 };
 
@@ -72,10 +98,13 @@ export function canStart(dev: Development | undefined): string | null {
   return null;
 }
 
+/** A title in the middle of a sentence, keeping initials such as HMO. */
+export const midSentence = (title: string) => title.replace(/^[A-Z](?=[a-z])/, (c) => c.toLowerCase());
+
 export function openingNote(startedBy: Side, dev: Development): string {
   return startedBy === "investor"
-    ? `Hello. I have read the listing for ${dev.title.toLowerCase()} in ${dev.place.town} and would like to find out more before deciding anything.`
-    : `Hello. Your stated preferences include this kind of project: ${dev.title.toLowerCase()} in ${dev.place.town}. Would you like an introduction? There is no obligation.`;
+    ? `Hello. I have read the listing for ${midSentence(dev.title)} in ${dev.place.town} and would like to find out more before deciding anything.`
+    : `Hello. Your stated preferences include this kind of project: ${midSentence(dev.title)} in ${dev.place.town}. Would you like an introduction? There is no obligation.`;
 }
 
 export function startIntroduction(args: {
@@ -108,8 +137,12 @@ export function startIntroduction(args: {
       requestedOn: args.now,
       messages: [{ id: `${args.id}-m1`, from: args.startedBy, at: args.now, text: note }],
       docViews: [],
+      docsReviewed: [],
+      docQuestions: [],
       diligence: {},
       termsConfirmedBy: [],
+      termsHistory: [],
+      loanEvents: [],
       fictional: true,
     },
   };
@@ -176,33 +209,105 @@ export function openDocument(i: Introduction, by: Side, doc: string, now: string
   return { ok: true, intro: { ...i, docViews: [...i.docViews, { doc, at: now }] } };
 }
 
-export function setDiligence(i: Introduction, by: Side, key: DiligenceKey, value: boolean): Result {
-  if (by !== "investor") return { ok: false, reason: "The due diligence list belongs to the investor. Operators cannot tick it for them." };
-  if (!isOpen(i)) return { ok: false, reason: "Due diligence starts once both sides have accepted the introduction." };
-  return { ok: true, intro: { ...i, diligence: { ...i.diligence, [key]: value } } };
+/** Only the investor can say they have reviewed a document, and only after opening it. */
+export function setReviewed(i: Introduction, by: Side, doc: string, reviewed: boolean): Result {
+  if (by !== "investor") return { ok: false, reason: "Only the investor can say what they have reviewed." };
+  if (!i.docViews.some((v) => v.doc === doc)) return { ok: false, reason: "Open the document before you mark it as reviewed." };
+  return { ok: true, intro: { ...i, docsReviewed: [...i.docsReviewed.filter((d) => d !== doc), ...(reviewed ? [doc] : [])] } };
 }
 
+export function askAboutDocument(i: Introduction, by: Side, doc: string, text: string, now: string): Result {
+  if (!isOpen(i)) return { ok: false, reason: "The document room opens once both sides have accepted the introduction." };
+  if (by !== "investor") return { ok: false, reason: "Questions about documents come from the investor." };
+  if (!documentsFor(i).some((d) => d.name === doc)) return { ok: false, reason: "That document is not in this room." };
+  const t = text.trim();
+  if (t.length < 10) return { ok: false, reason: "Write your question in a sentence (at least 10 characters)." };
+  if (t.length > 500) return { ok: false, reason: "Keep the question under 500 characters." };
+  return { ok: true, intro: { ...i, docQuestions: [...i.docQuestions, { id: `${i.id}-q${i.docQuestions.length + 1}`, doc, text: t, at: now }] } };
+}
+
+export function answerDocQuestion(i: Introduction, by: Side, id: string, text: string, now: string): Result {
+  if (by !== "operator") return { ok: false, reason: "The operator answers questions about their documents." };
+  const t = text.trim();
+  if (t.length < 10) return { ok: false, reason: "Write an answer of at least 10 characters." };
+  if (!i.docQuestions.some((q) => q.id === id && !q.answer)) return { ok: false, reason: "That question has already been answered." };
+  return { ok: true, intro: { ...i, docQuestions: i.docQuestions.map((q) => (q.id === id ? { ...q, answer: { text: t.slice(0, 500), at: now } } : q)) } };
+}
+
+export type DocSummary = { total: number; opened: number; reviewed: number; questions: number };
+
+export function docSummary(i: Introduction): DocSummary {
+  const names = documentsFor(i).map((d) => d.name);
+  return {
+    total: names.length,
+    opened: names.filter((n) => i.docViews.some((v) => v.doc === n)).length,
+    reviewed: names.filter((n) => i.docsReviewed.includes(n)).length,
+    questions: i.docQuestions.filter((q) => !q.answer).length,
+  };
+}
+
+export function docSummaryText({ total, opened, reviewed, questions }: DocSummary): string {
+  return `${opened} of ${total} documents opened. ${reviewed} of ${total} marked as reviewed. ${questions} outstanding ${questions === 1 ? "question" : "questions"}.`;
+}
+
+export function setDiligence(i: Introduction, by: Side, key: DiligenceKey, value: DiligenceAnswer | null): Result {
+  if (by !== "investor") return { ok: false, reason: "The due diligence list belongs to the investor. Operators cannot answer it for them." };
+  if (!isOpen(i)) return { ok: false, reason: "Due diligence starts once both sides have accepted the introduction." };
+  if (key === "risk" && value === "declined") return { ok: false, reason: "This one cannot be skipped. Lending always puts your money at risk." };
+  const diligence = { ...i.diligence };
+  if (value) diligence[key] = value;
+  else delete diligence[key];
+  return { ok: true, intro: { ...i, diligence } };
+}
+
+/** Every item answered, with nothing still needing evidence. It says the investor has decided, not that the loan is safe. */
 export function diligenceDone(i: Introduction): boolean {
-  return DILIGENCE.every((d) => i.diligence[d.key]);
+  return DILIGENCE.every((d) => i.diligence[d.key] === "done" || i.diligence[d.key] === "declined");
 }
 
 /**
  * Either side proposes the terms they agreed privately; the other confirms.
  * A different figure from the second side replaces the record and needs the
- * first side to confirm again, so nothing counts until both agree.
+ * first side to confirm again, so nothing counts until both agree. Every
+ * version stays in the history.
  */
-export function recordTerms(i: Introduction, by: Side, terms: RecordedTerms): Result {
+export function recordTerms(i: Introduction, by: Side, terms: RecordedTerms, now: string): Result {
   if (i.status !== "accepted") return { ok: false, reason: i.status === "terms_recorded" ? "Both sides have already confirmed the terms." : "Terms can be recorded once both sides have accepted the introduction." };
   if (!diligenceDone(i)) return { ok: false, reason: "The investor needs to finish their due diligence list first." };
   const dev = developmentFor(i);
   if (!Number.isFinite(terms.amount) || terms.amount < 1000) return { ok: false, reason: "Enter the amount agreed, in pounds." };
-  if (dev && terms.amount > dev.fundingRequired) return { ok: false, reason: `That is more than the ${dev.fundingRequired.toLocaleString("en-GB", { style: "currency", currency: "GBP", maximumFractionDigits: 0 })} this development is seeking.` };
+  const sought = dev ? (fundingLedger(dev).stillSought ?? dev.fundingRequired) : Infinity;
+  if (terms.amount > sought) return { ok: false, reason: `That is more than the ${formatPounds(sought)} this development is still seeking.` };
   if (!Number.isInteger(terms.months) || terms.months < 1 || terms.months > 60) return { ok: false, reason: "Enter the loan length in whole months, between 1 and 60." };
-  const same = i.terms && i.terms.amount === terms.amount && i.terms.months === terms.months && i.terms.security === terms.security;
+  const small = isBelowMinimum(i, terms.amount);
+  // The other side can agree to an exception already on record without typing it again.
+  const why = small ? terms.belowMinimum?.trim() || (i.terms?.amount === terms.amount ? i.terms.belowMinimum : undefined) : undefined;
+  if (small && (!why || why.length < 10)) return { ok: false, reason: `The listing asks for at least ${formatPounds(dev!.minimumParticipation)}. Say why you agreed a smaller loan (at least 10 characters).` };
+  const kept: RecordedTerms = { amount: terms.amount, months: terms.months, security: terms.security, ...(why ? { belowMinimum: why.slice(0, 500) } : {}) };
+  const same = i.terms && i.terms.amount === kept.amount && i.terms.months === kept.months && i.terms.security === kept.security && i.terms.belowMinimum === kept.belowMinimum;
   const confirmed: Side[] = same ? Array.from(new Set([...i.termsConfirmedBy, by])) : [by];
   const both = confirmed.includes("investor") && confirmed.includes("operator");
-  return { ok: true, intro: { ...i, terms, termsConfirmedBy: confirmed, status: both ? "terms_recorded" : "accepted" } };
+  return {
+    ok: true,
+    intro: {
+      ...i,
+      terms: kept,
+      termsConfirmedBy: confirmed,
+      termsHistory: same ? i.termsHistory : [...i.termsHistory, { by, at: now, terms: kept }],
+      status: both ? "terms_recorded" : "accepted",
+      // Both sides have just confirmed the first step of the loan. Nothing after it has happened yet.
+      loanEvents: both ? [{ id: 1, milestone: 0, party: "operator", kind: "confirm" }, { id: 2, milestone: 0, party: "investor", kind: "confirm" }] : i.loanEvents,
+    },
+  };
 }
+
+export function isBelowMinimum(i: Pick<Introduction, "developmentSlug">, amount: number): boolean {
+  const dev = developmentFor(i);
+  return !!dev && amount < dev.minimumParticipation;
+}
+
+/** The loan keeps the introduction's number, so INT-102 becomes L-1102. */
+export const loanRefFor = (introId: string) => `L-${1000 + Number(introId.replace(/\D/g, ""))}`;
 
 export const STATUS_LABEL: Record<IntroStatus, string> = {
   requested: "Waiting for an answer",
@@ -214,10 +319,11 @@ export const STATUS_LABEL: Record<IntroStatus, string> = {
 
 /** Steps shown along the top of the room, matching the journey in the programme. */
 export function stepsFor(i: Introduction): { label: string; done: boolean }[] {
+  const docs = docSummary(i);
   return [
     { label: "Introduction requested", done: true },
     { label: "Accepted by both", done: isOpen(i) },
-    { label: "Messages and documents", done: isOpen(i) && (i.messages.length > 1 || i.docViews.length > 0) },
+    { label: `Documents reviewed: ${docs.reviewed} of ${docs.total}`, done: docs.total > 0 && docs.reviewed === docs.total },
     { label: "Investor's due diligence", done: diligenceDone(i) },
     { label: "Terms agreed privately and recorded", done: i.status === "terms_recorded" },
   ];
@@ -225,7 +331,7 @@ export function stepsFor(i: Introduction): { label: string; done: boolean }[] {
 
 /** How the investor appears to the operator: a reference and which checks passed. Never balances or documents. */
 export function investorShownToOperator(ref: string): { ref: string; checks: string[] } {
-  if (ref === "YOU") return { ref: "Your investor profile", checks: ["Identity", "Proof of funds"] };
+  if (ref === "YOU") return { ref: "Your investor profile", checks: ["Identity"] };
   const p = INVESTOR_PROFILES.find((x) => x.ref === ref);
   return { ref: `Investor ${ref}`, checks: p ? [...p.checksPassed] : [] };
 }

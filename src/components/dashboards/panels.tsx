@@ -82,6 +82,49 @@ export function AwaitingKpi() {
   return <Kpi label="Waiting for you" value={String(n)} note={n === 1 ? "step to confirm" : "steps to confirm"} tone={n ? "warn" : undefined} />;
 }
 
+/** Today's answer beside an old entry. The entry says what happened; only this line changes. */
+export function ActivityAnswer({ loanId, label }: { loanId: string; label: string }) {
+  const s = useDash();
+  const loan = INVESTOR_LOANS.find((l) => l.id === loanId)!;
+  const m = milestonesFor(loan, s).find((x) => x.label === label)!;
+  const at = s.investorKeys[`${loanId}:${label}`]?.at;
+  return (
+    <span className={cx("block text-xs font-semibold", m.disputed ? "text-rust-700" : m.inv ? "text-signal-700" : "text-amber-700")} data-testid="activity-answer">
+      {m.disputed ? `You disputed it${at ? ` on ${formatDate(at)}` : ""}.` : m.inv ? `You confirmed it too${at ? ` on ${formatDate(at)}` : ""}.` : "You have not answered yet."}
+    </span>
+  );
+}
+
+const DAY = 86_400_000;
+
+/** Only things the investor can act on now. Each one goes away once it is dealt with. */
+export function ActionList({ asAt }: { asAt: string }) {
+  const s = useDash();
+  const live = INVESTOR_LOANS.filter((l) => l.status !== "Repaid");
+  const steps = live.flatMap((l) => {
+    const m = awaitingInvestor(l, s);
+    return m ? [{ key: l.id, href: "#portfolio", text: `Answer “${m.label}” on ${developmentBySlug(l.developmentSlug)!.title.toLowerCase().replace("hmo", "HMO")}` }] : [];
+  });
+  const due = live
+    .map((l) => ({ l, days: Math.round((Date.parse(l.due) - Date.parse(asAt)) / DAY) }))
+    .filter((x) => x.days <= 90)
+    .map(({ l, days }) => ({ key: `due-${l.id}`, href: "#calendar", text: `${formatPounds(l.capital)} is due back in ${days} days, on ${formatDate(l.due)}` }));
+  const reviews = reviewableLoans(INVESTOR_LOANS, s).length;
+  const items = [...steps, ...due, ...(reviews ? [{ key: "reviews", href: "#reviews", text: `${reviews} repaid ${reviews === 1 ? "loan is" : "loans are"} waiting for your review` }] : [])];
+  if (!items.length) return <p className="text-sm text-ink-700">Nothing needs you right now.</p>;
+  return (
+    <ul className="divide-y divide-line text-sm" data-testid="action-list">
+      {items.map((i) => (
+        <li key={i.key} className="py-2">
+          <a href={i.href} className="font-medium text-ink-900 hover:underline">
+            {i.text}
+          </a>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 export function InvestorPortfolio() {
   const s = useDash();
   return (

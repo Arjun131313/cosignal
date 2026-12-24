@@ -19,10 +19,10 @@ import {
   filterOperators,
   sortDevelopments,
   sortOperators,
+  filterParams,
   filtersFromParams,
   postcodeDistrict,
   MULTI_FILTERS as MULTI,
-  NUM_FILTERS as NUMS,
   type DevelopmentSort,
   type Filters,
   type OperatorSort,
@@ -41,16 +41,12 @@ const PHONE_FIRST = 6;
 const NAMES = Object.fromEntries(OPERATORS.map((o) => [o.slug, o.company]));
 
 function toQuery(tab: Tab, view: View, sort: string, f: Filters): string {
+  const filters = filterParams(f);
   const q = new URLSearchParams();
   if (tab !== "developments") q.set("tab", tab);
   if (view !== "grid") q.set("view", view);
   if (sort !== (tab === "developments" ? "newest" : "track-record")) q.set("sort", sort);
-  if (f.q.trim()) q.set("q", f.q.trim());
-  for (const k of MULTI) if (f[k].length) q.set(k, f[k].join(","));
-  for (const k of NUMS) if (f[k]) q.set(k, String(f[k]));
-  if (f.repayment !== "any") q.set("repayment", f.repayment);
-  if (f.verification !== "any") q.set("verification", f.verification);
-  if (f.openOnly) q.set("open", "1");
+  filters.forEach((v, k) => q.set(k, v));
   const s = q.toString();
   return s ? `?${s}` : "";
 }
@@ -233,6 +229,17 @@ export function MarketplaceExplorer({ initialTab, initialView, initialSort, init
                       [12, "12 months"],
                       [18, "18 months"],
                       [24, "24 months"],
+                    ]}
+                  />
+                  <Select
+                    label="Duration from"
+                    value={f.minDuration}
+                    onChange={(v) => set("minDuration", v)}
+                    options={[
+                      [0, "Any length"],
+                      [6, "6 months"],
+                      [9, "9 months"],
+                      [12, "12 months"],
                     ]}
                   />
                   <label className="mt-1 flex items-center gap-2 text-sm text-ink-800">

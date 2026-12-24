@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { DealParty, MilestoneEventKind } from "./database.types";
+import type { DealParty, MilestoneEventKind, MilestoneStatus } from "./database.types";
 import {
   STANDARD_MILESTONES,
   availableActions,
@@ -9,6 +9,8 @@ import {
   milestoneStatus,
   normaliseInviteCode,
   outOfOrderWarning,
+  repaymentProblem,
+  repaymentUnsupported,
   partyPosition,
   progress,
   statesByDeal,
@@ -118,5 +120,41 @@ describe("steps across loans", () => {
     expect(outOfOrderWarning([step(1, "confirm"), step(2, null), step(3, null)], 3, "operator")).toContain("step 2, “Step 2”");
     expect(outOfOrderWarning([step(1, null), step(2, "dispute"), step(3, null), step(4, null)], 4, "operator")).toContain("steps 1, 2 and 3.");
     expect(outOfOrderWarning([step(1, "confirm"), step(2, null)], 2, "investor")).toContain("step 1,");
+  });
+});
+
+describe("money steps keep their order", () => {
+  const steps = (funds: MilestoneStatus, repaid: MilestoneStatus = "pending", titles = ["Funds transferred independently", "Capital and interest repaid"]) => [
+    { pos: 5, title: titles[0], status: funds },
+    { pos: 6, title: "Property project started", status: "pending" as MilestoneStatus },
+    { pos: 9, title: titles[1], status: repaid },
+  ];
+
+  it("stops a repayment being confirmed before both sides confirm the transfer", () => {
+    for (const s of ["pending", "one_party", "disputed", "delayed", "cancelled"] as const) expect(repaymentProblem(steps(s), 9, [], "investor"), s).toContain("step 5");
+    expect(repaymentProblem(steps("both"), 9, [], "investor")).toBeNull();
+    expect(repaymentProblem(steps("evidence"), 9, [], "operator")).toBeNull();
+  });
+
+  it("does the same for the demonstration's step names", () => {
+    expect(repaymentProblem(steps("one_party", "pending", ["Funds sent independently", "Capital repaid"]), 9, [], "investor")).toContain("Funds sent independently");
+  });
+
+  it("does not hold a repayment up for unfinished building steps, or touch other steps", () => {
+    expect(repaymentProblem(steps("both"), 9, [], "operator")).toBeNull();
+    expect(repaymentProblem(steps("pending"), 6, [], "operator")).toBeNull();
+  });
+
+  it("lets a side confirm once it has described its own evidence, but never the other side's", () => {
+    const mine = [ev("investor", "evidence")];
+    expect(repaymentProblem(steps("pending"), 9, mine, "investor")).toBeNull();
+    expect(repaymentProblem(steps("pending"), 9, mine, "operator")).not.toBeNull();
+  });
+
+  it("never counts a repayment with no confirmed transfer", () => {
+    expect(repaymentUnsupported(steps("one_party", "evidence"))).toBe(true);
+    expect(repaymentUnsupported(steps("disputed", "both"))).toBe(true);
+    expect(repaymentUnsupported(steps("both", "both"))).toBe(false);
+    expect(repaymentUnsupported(steps("pending", "one_party"))).toBe(false);
   });
 });

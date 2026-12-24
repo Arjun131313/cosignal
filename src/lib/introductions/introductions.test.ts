@@ -2,6 +2,13 @@ import { describe, expect, it } from "vitest";
 import { DEVELOPMENTS } from "@/lib/marketplace";
 import {
   DILIGENCE,
+  answerDocQuestion,
+  askAboutDocument,
+  docSummary,
+  docSummaryText,
+  loanRefFor,
+  setReviewed,
+  stepsFor,
   documentsFor,
   investorShownToOperator,
   openDocument,
@@ -81,25 +88,87 @@ describe("simulated introductions", () => {
   });
 
   it("lets only the investor tick their own due diligence", () => {
-    expect(setDiligence(accepted(), "operator", "legal", true).ok).toBe(false);
-    expect(ok(setDiligence(accepted(), "investor", "legal", true)).diligence.legal).toBe(true);
+    expect(setDiligence(accepted(), "operator", "legal", "done").ok).toBe(false);
+    expect(ok(setDiligence(accepted(), "investor", "legal", "done")).diligence.legal).toBe("done");
   });
 
   it("records terms only after due diligence, and only once both sides confirm the same figures", () => {
     let i = accepted();
     const terms = { amount: 50_000, months: 12, security: dev.security };
-    expect(recordTerms(i, "investor", terms).ok).toBe(false);
-    for (const d of DILIGENCE) i = ok(setDiligence(i, "investor", d.key, true));
-    expect(recordTerms(i, "investor", { ...terms, amount: dev.fundingRequired + 1 }).ok).toBe(false);
-    i = ok(recordTerms(i, "investor", terms));
+    expect(recordTerms(i, "investor", terms, NOW).ok).toBe(false);
+    for (const d of DILIGENCE) i = ok(setDiligence(i, "investor", d.key, "done"));
+    expect(recordTerms(i, "investor", { ...terms, amount: dev.fundingRequired + 1 }, NOW).ok).toBe(false);
+    i = ok(recordTerms(i, "investor", terms, NOW));
     expect(i.status).toBe("accepted");
     // The operator records a different length: the record resets and needs the investor again.
-    const differs = ok(recordTerms(i, "operator", { ...terms, months: 18 }));
+    const differs = ok(recordTerms(i, "operator", { ...terms, months: 18 }, NOW));
     expect(differs.termsConfirmedBy).toEqual(["operator"]);
     expect(differs.status).toBe("accepted");
-    const both = ok(recordTerms(i, "operator", terms));
+    const both = ok(recordTerms(i, "operator", terms, NOW));
     expect(both.status).toBe("terms_recorded");
     expect(Object.keys(both.terms!)).not.toContain("rate");
+  });
+
+  it("opening one valuation does not mean the documents were reviewed", () => {
+    const a = accepted();
+    const [first, second] = documentsFor(a).map((d) => d.name);
+    let i = ok(openDocument(a, "investor", first, NOW));
+    i = ok(openDocument(i, "investor", first, NOW));
+    expect(docSummary(i)).toEqual({ total: 6, opened: 1, reviewed: 0, questions: 0 });
+    expect(stepsFor(i)[2]).toEqual({ label: "Documents reviewed: 0 of 6", done: false });
+    // Reviewing is the investor's own act, on a document they opened.
+    expect(setReviewed(i, "investor", second, true).ok).toBe(false);
+    expect(setReviewed(i, "operator", first, true).ok).toBe(false);
+    i = ok(setReviewed(i, "investor", first, true));
+    i = ok(askAboutDocument(i, "investor", first, "Who instructed the valuer?", NOW));
+    i = ok(askAboutDocument(i, "investor", second, "Is there a restriction on the title?", NOW));
+    expect(docSummaryText(docSummary(i))).toBe("1 of 6 documents opened. 1 of 6 marked as reviewed. 2 outstanding questions.");
+    i = ok(answerDocQuestion(i, "operator", i.docQuestions[0].id, "The lender on our last project did.", NOW));
+    expect(docSummary(i).questions).toBe(1);
+    expect(docSummary(ok(setReviewed(i, "investor", first, false))).reviewed).toBe(0);
+  });
+
+  it("needs an answer to every item, and 'need more evidence' is not finished", () => {
+    let i = accepted();
+    for (const d of DILIGENCE) i = ok(setDiligence(i, "investor", d.key, d.key === "risk" ? "done" : "declined"));
+    expect(recordTerms(i, "investor", { amount: 50_000, months: 12, security: dev.security }, NOW).ok).toBe(true);
+    i = ok(setDiligence(i, "investor", "legal", "more"));
+    expect(recordTerms(i, "investor", { amount: 50_000, months: 12, security: dev.security }, NOW).ok).toBe(false);
+    expect(setDiligence(i, "investor", "risk", "declined").ok).toBe(false);
+  });
+
+  it("asks why a loan is below the advertised minimum, and keeps the answer for both sides", () => {
+    let i = accepted();
+    for (const d of DILIGENCE) i = ok(setDiligence(i, "investor", d.key, "done"));
+    const small = { amount: 5_000, months: 12, security: dev.security };
+    const refused = recordTerms(i, "investor", small, NOW);
+    expect(refused.ok).toBe(false);
+    if (!refused.ok) expect(refused.reason).toContain("£10,000");
+    i = ok(recordTerms(i, "investor", { ...small, belowMinimum: "Trial loan before a larger one." }, NOW));
+    i = ok(recordTerms(i, "operator", small, NOW));
+    expect(i.status).toBe("terms_recorded");
+    expect(i.terms?.belowMinimum).toBe("Trial loan before a larger one.");
+  });
+
+  it("caps a new loan at what is still sought, not the whole requirement", () => {
+    let i = accepted();
+    for (const d of DILIGENCE) i = ok(setDiligence(i, "investor", d.key, "done"));
+    const r = recordTerms(i, "investor", { amount: 170_001, months: 12, security: dev.security }, NOW);
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.reason).toContain("£170,000");
+  });
+
+  it("keeps every version of the terms and turns into a loan on the same development", () => {
+    let i = accepted();
+    for (const d of DILIGENCE) i = ok(setDiligence(i, "investor", d.key, "done"));
+    const terms = { amount: 50_000, months: 12, security: dev.security };
+    i = ok(recordTerms(i, "investor", terms, NOW));
+    i = ok(recordTerms(i, "operator", { ...terms, months: 18 }, "2026-12-20"));
+    i = ok(recordTerms(i, "investor", { ...terms, months: 18 }, "2026-12-21"));
+    expect(i.termsHistory.map((h) => [h.by, h.at, h.terms.months])).toEqual([["investor", NOW, 12], ["operator", "2026-12-20", 18]]);
+    expect(i.developmentSlug).toBe(dev.slug);
+    expect(i.loanEvents.map((e) => [e.milestone, e.party, e.kind])).toEqual([[0, "operator", "confirm"], [0, "investor", "confirm"]]);
+    expect(loanRefFor("INT-102")).toBe("L-1102");
   });
 
   it("shows operators only a reference and which checks passed", () => {
