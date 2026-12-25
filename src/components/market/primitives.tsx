@@ -1,5 +1,5 @@
 import { BadgeCheck, CircleDashed, Handshake, Star } from "lucide-react";
-import type { Evidence, Operator } from "@/lib/marketplace";
+import { repaymentCells, type Evidence, type Operator } from "@/lib/marketplace";
 import { cx } from "../ui";
 import { EagerPhoto } from "./eager-photo";
 
@@ -34,16 +34,67 @@ export function Photo({
   return <img {...img} alt={alt} loading="lazy" />;
 }
 
-/** The company's mark. Made-up people have no photo: a stock portrait would be a real stranger. */
+/** Computer-generated portraits, so no real person stands in for a fictional one. See /credits. */
+export function Portrait({ slug, name, className, priority }: { slug: string; name?: string; className?: string; priority?: boolean }) {
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img src={`/people/${slug}.webp`} alt={name ? `Example portrait of ${name}` : ""} width={640} height={640} loading={priority ? "eager" : "lazy"} decoding="async" className={cx("object-cover", className)} />
+  );
+}
+
+/** The face of an operator, beside their name. The name is always in the text next to it. */
 export function Avatar({ operator, size = 44, ring }: { operator: Operator; size?: number; ring?: boolean }) {
   return (
-    <span
-      aria-hidden="true"
-      style={{ width: size, height: size, background: operator.tint, fontSize: size * 0.36 }}
-      className={cx("grid shrink-0 place-items-center rounded-full font-semibold tracking-tight text-white", ring && "ring-2 ring-white")}
-    >
-      {operator.initials}
+    <span aria-hidden="true" style={{ width: size, height: size }} className={cx("block shrink-0 overflow-hidden rounded-full bg-paper-2", ring && "ring-[3px] ring-white")}>
+      <Portrait slug={operator.slug} className="h-full w-full" />
     </span>
+  );
+}
+
+/** One simple mark for each fictional company, drawn on a 24 by 24 grid. */
+const MARKS: Record<string, React.ReactNode> = {
+  fernhollow: <path d="M12 20V6M12 10 7 6M12 10l5-4M12 15l-6-4.5M12 15l6-4.5" />,
+  "ashgrove-vale": <path d="M3 18 9 7l4 7.5M10.5 18 15 10l6 8Z" />,
+  harbourline: <path d="M7 11a5 5 0 0 1 10 0M4 11h16M5 15h14M8 19h8" />,
+  copperwick: <path d="M12 4c4 4 5 6.5 5 9a5 5 0 0 1-10 0c0-2.5 1-5 5-9ZM12 13v5" />,
+  larchmere: <path d="M12 4 7 11h10ZM12 9l-6 8h12ZM12 17v3" />,
+  quillfield: <path d="M5 19C6 11 11 6 19 5c0 8-5 12-11 12M5 19l8-8" />,
+  fenmarsh: <path d="M7 19V9M12 19V5M17 19v-8M4 19h16" />,
+  "wyndle-hart": <path d="m4 7 4 10 4-8 4 8 4-10" />,
+  saltmere: <path d="M4 12a8 8 0 0 1 16 0M4 12c2.7 2 5.3 2 8 0s5.3-2 8 0M6 17c2 1.5 4 1.5 6 0s4-1.5 6 0" />,
+  brackenwold: <path d="M4 19v-8l4-4 4 4v8M12 11l4-4 4 4v8M3 19h18" />,
+  gorsedene: <path d="M12 12c-4-2-4-7 0-8 4 1 4 6 0 8ZM12 12c2-4 7-4 8 0-1 4-6 4-8 0ZM12 12c4 2 4 7 0 8-4-1-4-6 0-8ZM12 12c-2 4-7 4-8 0 1-4 6-4 8 0Z" />,
+};
+
+export function CompanyMark({ operator, size = 40, className }: { operator: Operator; size?: number; className?: string }) {
+  return (
+    <span aria-hidden="true" style={{ width: size, height: size, background: operator.tint }} className={cx("grid shrink-0 place-items-center rounded-[28%] text-white", className)}>
+      <svg viewBox="0 0 24 24" width={size * 0.66} height={size * 0.66} fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
+        {MARKS[operator.slug]}
+      </svg>
+    </span>
+  );
+}
+
+/** The one label for example people, companies and projects. The banner at the top of the page says what it means. */
+export function DemoLabel({ children = "Demonstration profile", className }: { children?: React.ReactNode; className?: string }) {
+  return <span className={cx("inline-flex items-center whitespace-nowrap rounded-md bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-700 ring-1 ring-inset ring-amber-600/30", className)}>{children}</span>;
+}
+
+/**
+ * Every loan that has reached its due date, one block each: emerald repaid on
+ * time, amber repaid late, rust not repaid. Grouped by outcome, not by date.
+ * Counts only loans both sides confirmed, so problems are as visible as successes.
+ */
+export function RepaymentStrip({ o, size = "sm", className }: { o: Operator; size?: "sm" | "lg"; className?: string }) {
+  if (!o.loansDue) return <div aria-hidden="true" className={cx("rounded-sm border border-dashed border-ink-300", size === "lg" ? "h-7" : "h-3.5", className)} />;
+  const cells = repaymentCells(o);
+  return (
+    <div aria-hidden="true" data-testid="repayment-strip" className={cx("flex", size === "lg" ? "h-7 gap-1" : "h-3.5 gap-[3px]", className)}>
+      {cells.map((c, i) => (
+        <span key={i} data-outcome={c} className={cx("min-w-0 flex-1 rounded-[3px]", c === "on-time" ? "bg-signal-600" : c === "late" ? "bg-amber-500" : "bg-rust-600")} />
+      ))}
+    </div>
   );
 }
 
@@ -141,7 +192,7 @@ export function Tag({ children, tone = "plain" }: { children: React.ReactNode; t
     warn: "bg-amber-50 text-amber-700 ring-amber-600/30",
     bad: "bg-rust-50 text-rust-700 ring-rust-600/30",
     good: "bg-signal-50 text-signal-700 ring-signal-600/25",
-    dark: "bg-night/80 text-white ring-white/10",
+    dark: "bg-night/85 text-white ring-white/10",
   }[tone];
   return <span className={cx("inline-flex items-center gap-1 whitespace-nowrap rounded-md px-2 py-0.5 text-xs font-medium ring-1 ring-inset", t)}>{children}</span>;
 }

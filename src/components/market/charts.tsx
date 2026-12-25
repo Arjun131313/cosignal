@@ -25,7 +25,7 @@ export function RaisedRepaidChart({ data, height = 240 }: { data: { year: number
         <YAxis tickFormatter={pounds} tickLine={false} axisLine={false} width={48} tick={tick} />
         <Tooltip cursor={{ fill: "var(--color-ink-100)" }} formatter={(v, name) => [`£${Number(v).toLocaleString("en-GB")}`, name === "raised" ? "Borrowed" : "Repaid"]} contentStyle={tip} />
         <Bar dataKey="raised" fill="var(--color-ink-300)" radius={[4, 4, 0, 0]} maxBarSize={22} isAnimationActive={false} />
-        <Bar dataKey="repaid" fill="var(--color-signal-600)" radius={[4, 4, 0, 0]} maxBarSize={22} isAnimationActive={false} />
+        <Bar dataKey="repaid" fill="var(--color-ink-800)" radius={[4, 4, 0, 0]} maxBarSize={22} isAnimationActive={false} />
       </BarChart>
     </div>
   );
@@ -40,15 +40,15 @@ export function ProgressChart({ data, height = 180 }: { data: { month: string; p
       <AreaChart responsive data={data} margin={{ top: 8, right: 8, bottom: 0, left: 0 }} style={{ width: "100%", height }} accessibilityLayer={false}>
         <defs>
           <linearGradient id="prog" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="var(--color-brick-500)" stopOpacity={0.35} />
-            <stop offset="100%" stopColor="var(--color-brick-500)" stopOpacity={0} />
+            <stop offset="0%" stopColor="var(--color-teal-500)" stopOpacity={0.35} />
+            <stop offset="100%" stopColor="var(--color-teal-500)" stopOpacity={0} />
           </linearGradient>
         </defs>
         <CartesianGrid vertical={false} stroke="var(--color-line)" />
         <XAxis dataKey="month" tickLine={false} axisLine={false} tick={tick} />
         <YAxis domain={[0, 100]} tickFormatter={(v) => `${v}%`} tickLine={false} axisLine={false} width={40} tick={tick} />
         <Tooltip formatter={(v) => [`${v}% complete`, "Progress"]} contentStyle={tip} />
-        <Area type="monotone" dataKey="progress" stroke="var(--color-brick-600)" strokeWidth={2} fill="url(#prog)" isAnimationActive={false} />
+        <Area type="monotone" dataKey="progress" stroke="var(--color-teal-600)" strokeWidth={2} fill="url(#prog)" isAnimationActive={false} />
       </AreaChart>
     </div>
   );
@@ -90,7 +90,7 @@ export function ViewsChart({ data, height = 220 }: { data: { month: string; view
         <YAxis tickLine={false} axisLine={false} width={36} tick={tick} />
         <Tooltip formatter={(v, name) => [String(v), name === "views" ? "Profile views" : "Saves"]} contentStyle={tip} />
         <Area type="monotone" dataKey="views" stroke="var(--color-sky-600)" strokeWidth={2} fill="url(#views)" isAnimationActive={false} />
-        <Area type="monotone" dataKey="saves" stroke="var(--color-brick-600)" strokeWidth={2} fill="none" isAnimationActive={false} />
+        <Area type="monotone" dataKey="saves" stroke="var(--color-teal-600)" strokeWidth={2} fill="none" isAnimationActive={false} />
       </AreaChart>
     </div>
   );

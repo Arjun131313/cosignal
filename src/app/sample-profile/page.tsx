@@ -9,7 +9,7 @@ import { Card, Notice, SectionTitle, buttonClass } from "@/components/ui";
 
 export const metadata: Metadata = {
   title: "Sample operator track record",
-  description: "A made-up example of the track record an operator can share, showing which figures are self-reported and which both sides confirmed.",
+  description: "A fictional example of the track record an operator can share, showing which figures are self-reported and which both sides confirmed.",
 };
 
 export default function SampleProfilePage() {
@@ -18,7 +18,7 @@ export default function SampleProfilePage() {
     <PublicPage>
       <div className="wrap pb-16 pt-8">
         <Notice kind="info" title="Sample profile: fictional business">
-          This shows what an operator&rsquo;s shareable track record looks like. The business, projects, investors and figures are made up. It is
+          This shows what an operator&rsquo;s shareable track record looks like. The business, projects, investors and figures are fictional. It is
           not an offer, and it does not show interest rates or invite anyone to lend.
         </Notice>
 

@@ -142,7 +142,7 @@ export function InvestorDirectory() {
                 what="Inviting an investor to an introduction"
                 simulate={x.ref === "Your profile" ? undefined : { href: `/demo/introductions?invite=${x.ref}`, label: "Try it in the simulation" }}
                 className={cx(buttonClass("secondary", "sm"), "justify-self-start")}
-                body="This investor profile is fictional. When the marketplace goes live, this is where an operator who has completed their checks would invite an investor to an introduction, which the investor could accept or decline. Introductions may be a regulated activity in the UK, so this stays switched off for real users until a specialist solicitor has advised in writing on how to do it lawfully."
+                body="This investor profile is fictional. On a live service, this is where an operator who has completed their checks would invite an investor to an introduction, which the investor could accept or decline. Introductions may be a regulated activity in the UK, so this stays switched off for real users until a specialist solicitor has advised in writing on how to do it lawfully."
               >
                 Invite to an introduction
               </DemoActionButton>

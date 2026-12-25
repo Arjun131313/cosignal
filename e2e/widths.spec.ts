@@ -4,7 +4,7 @@ import { expect, test } from "@playwright/test";
 const PAGES = [
   "/",
   "/marketplace",
-  "/marketplace?tab=operators",
+  "/marketplace?tab=developments",
   "/marketplace/developments/sneinton-seven-bed-hmo",
   "/marketplace/operators/fernhollow",
   "/marketplace/compare",

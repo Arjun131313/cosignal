@@ -61,7 +61,7 @@ export default function TrustPage() {
         <InfoSection id="checks" title="What our checks mean">
           <p>
             Each check shows what was checked, when, from where, and its limits. The check built so far reads an operator&rsquo;s Companies House
-            record, and it has been tested with made-up companies. Companies House data is registry data, and small company accounts are not audited. To show they run the company, an operator can enter a code that we post to its registered office. That shows they received our letter, not who they are or what they own.
+            record, and it has been tested with fictional companies. Companies House data is registry data, and small company accounts are not audited. To show they run the company, an operator can enter a code that we post to its registered office. That shows they received our letter, not who they are or what they own.
             Identity, project, repayment and reference checks are planned, and simulated in the demonstration. None of our checks is a credit check or a guarantee.
           </p>
           <p>

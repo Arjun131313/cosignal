@@ -60,7 +60,7 @@ export function DemoLoan() {
   const loan = describe(loanRefFor(intro.id), developmentFor(intro)!.slug, intro.terms!.amount, `${formatPounds(intro.terms!.amount)} for ${intro.terms!.months} months`, "Kept in this browser only.");
   return (
     <>
-      <Link href={`/demo/introductions?id=${intro.id}`} className="mb-4 inline-block text-sm font-semibold text-brick-600 hover:underline">
+      <Link href={`/demo/introductions?id=${intro.id}`} className="mb-4 inline-block text-sm font-semibold text-teal-600 hover:underline">
         Back to introduction {intro.id}
       </Link>
       <Record key={intro.id} loan={loan} events={intro.loanEvents} onChange={(loanEvents) => replaceIntro({ ...intro, loanEvents })} money={intro.loanMoney} onMoney={(loanMoney) => replaceIntro({ ...intro, loanMoney })} onReset={() => replaceIntro({ ...intro, loanEvents: intro.loanEvents.slice(0, 2), loanMoney: [] })} />

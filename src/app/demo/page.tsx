@@ -6,7 +6,7 @@ import { Photo } from "@/components/market/primitives";
 
 export const metadata: Metadata = {
   title: "Try the demo",
-  description: "Look around as a made-up investor or a made-up property operator. No account needed.",
+  description: "Look around as an example investor or property operator. No account needed.",
 };
 
 const SIDES = [
@@ -19,7 +19,7 @@ const ONE_THING = [
   { href: "/sample-profile", title: "A track record", text: "What a lender sees when an operator shares theirs." },
   { href: "/demo/introductions", title: "An introduction", text: "How an investor and an operator would meet." },
   { href: "/demo/list", title: "Listing a project", text: "Fill in the costs and see the page investors would see." },
-  { href: "/marketplace/investors", title: "Investor profiles", text: "What made-up investors are looking for." },
+  { href: "/marketplace/investors", title: "Investor profiles", text: "What example investors are looking for." },
   { href: "/demo/join", title: "Joining, with checks", text: "Simulated company checks, and the identity checks we plan to add." },
   { href: "/demo/admin", title: "What our staff do", text: "How listings, reports and disputes are handled." },
 ];
@@ -28,7 +28,7 @@ export default function DemoPage() {
   return (
     <PublicPage>
       <PublicHero title="Look around, no account needed">
-        <p>Everyone in the demo is made up, and nothing you press reaches a real person. Pick a side to start.</p>
+        <p>Everyone in the demonstration is fictional, and nothing you press reaches a real person. Pick a side to start.</p>
       </PublicHero>
       <section aria-label="Pick a side" className="wrap pb-14">
         <ul className="grid gap-5 md:grid-cols-2">

@@ -3,7 +3,7 @@ import { BRAND } from "@/lib/brand";
 import { FOUNDING_PLACES } from "@/lib/pricing";
 import { cx } from "@/components/ui";
 
-/** Built in the signed-in product. It runs on made-up companies until the site is connected to live Companies House data. */
+/** Built in the signed-in product. It runs on fictional companies until the site is connected to live Companies House data. */
 const OPERATOR_CHECKS = ["Company status", "Current officers", "Insolvency history", "Whether any charges are registered"];
 /** Not built. Shown only under a "planned" heading. */
 const PLANNED_OPERATOR_CHECKS = ["Identity", "Other directorships", "Project evidence", "Repayment evidence", "References", "Charges compared with recorded loans"];
@@ -48,7 +48,7 @@ const FAQ = [
 export function CheckLists() {
   return (
     <div className="grid gap-x-12 gap-y-10 sm:grid-cols-2">
-      <CheckList title="Operators, from Companies House" items={OPERATOR_CHECKS} note="Tested with made-up companies so far, not yet connected to live Companies House data. It does not confirm who someone is or how good their projects are." />
+      <CheckList title="Operators, from Companies House" items={OPERATOR_CHECKS} note="Tested with fictional companies so far, not yet connected to live Companies House data. It does not confirm who someone is or how good their projects are." />
       <CheckList title="Operators, planned" items={PLANNED_OPERATOR_CHECKS} planned note="Simulated in the demonstration. We do not do these checks today." />
       <CheckList title="Investors, before any introduction" items={INVESTOR_CHECKS} planned note="Planned, and simulated today. A specialist provider would hold the documents. Operators only ever see that a check passed." />
       <CheckList title="The record itself" items={PROTECTIONS} wide />

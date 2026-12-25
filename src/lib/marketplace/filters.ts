@@ -105,6 +105,14 @@ export function onTimeRate(o: Operator): number | null {
   return o.loansDue === 0 ? null : o.repaidOnTime / o.loansDue;
 }
 
+export type RepaymentOutcome = "on-time" | "late" | "default";
+
+/** One entry for each loan that reached its due date, so a strip of blocks and the figure beside it always agree. */
+export function repaymentCells(o: Operator): RepaymentOutcome[] {
+  const late = Math.max(0, o.loansDue - o.repaidOnTime - o.defaults);
+  return [...Array<RepaymentOutcome>(o.repaidOnTime).fill("on-time"), ...Array<RepaymentOutcome>(late).fill("late"), ...Array<RepaymentOutcome>(o.defaults).fill("default")];
+}
+
 export function averageRating(o: Operator): number | null {
   if (o.reviews.length === 0) return null;
   return o.reviews.reduce((s, r) => s + r.rating, 0) / o.reviews.length;
@@ -287,6 +295,7 @@ export const OPERATOR_SORTS = {
   experience: "Most experience",
   completed: "Most completed",
   rating: "Highest rated",
+  joined: "Recently joined",
 } as const;
 export type OperatorSort = keyof typeof OPERATOR_SORTS;
 
@@ -309,6 +318,7 @@ export function sortOperators(list: Operator[], sort: OperatorSort): Operator[] 
     experience: (a, b) => b.yearsExperience - a.yearsExperience,
     completed: (a, b) => b.completed - a.completed,
     rating: (a, b) => (averageRating(b) ?? 0) - (averageRating(a) ?? 0),
+    joined: (a, b) => b.memberSince.localeCompare(a.memberSince),
   };
   return out.sort(by[sort]);
 }

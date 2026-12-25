@@ -8,8 +8,8 @@
 import { BRAND } from "./brand";
 
 export const PROPOSITION = {
-  headline: "Find property operators you can properly assess.",
-  lede: `Look through their projects and see the evidence behind each track record before you ask to meet. On ${BRAND}, a loan counts only when the operator and the investor both confirm it.`,
+  headline: "Connect with trusted property operators.",
+  lede: "Discover experienced developers, explore their projects and examine the evidence behind their track records before making an introduction.",
   /** One sentence used in sign-up. */
   short: "One shared record of each private property loan, confirmed by both the operator who borrows and the investor who lends.",
 } as const;
@@ -24,7 +24,7 @@ export const JOURNEY = [
 
 /** Questions people ask before looking further. Longer answers are on the trust page. */
 export const HOME_QUESTIONS = [
-  { q: "Do you check that an operator is good to lend to?", a: "No. We check who they are and that the company exists, and we show which loans both sides confirmed. None of that says a future loan will be repaid. Take your own legal and financial advice." },
+  { q: "Do you check that an operator is good to lend to?", a: "No. We do not check identity yet, and we do not judge whether someone is a good borrower. We show which loans both sides confirmed. None of that says a future loan will be repaid. Take your own legal and financial advice." },
   { q: "Can an operator hide a late repayment?", a: "Not one recorded here. The first due date stays on the record, even after an extension. They may have borrowed elsewhere, so ask." },
   { q: "What happens when the two sides disagree?", a: "Say the operator records the money as repaid and the investor says only half arrived. It shows as disputed on the operator\u2019s record, with both accounts, until they settle it between them. We do not decide who is right." },
   { q: "Do you handle the money?", a: "Never. It goes straight from investor to operator, under an agreement your own solicitors write." },
@@ -47,7 +47,7 @@ export const DEMONSTRATION_ONLY = [
 ] as const;
 
 export const DEMONSTRATION_NOTE =
-  "Everyone in the marketplace is made up. Introductions stay switched off for real users until we have written specialist regulatory advice.";
+  "The marketplace is a demonstration with fictional people and projects. Introductions stay switched off for real users until we have written specialist regulatory advice.";
 
 /** The sign-up acknowledgement. Covers both what is live and what is a demonstration. */
 export const SIGN_UP_ACKNOWLEDGEMENT = `I understand the marketplace is a demonstration with fictional data and introductions are not live yet. Today I can record loans and milestones I have agreed privately. ${BRAND} never holds or moves money and does not give advice.`;

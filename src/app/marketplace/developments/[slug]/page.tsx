@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { ChevronLeft, FileText, HardHat, MapPin, TriangleAlert } from "lucide-react";
 import { PublicPage } from "@/components/site-chrome";
-import { PageSkeleton, cx } from "@/components/ui";
+import { PageSkeleton, buttonClass, cx } from "@/components/ui";
 import { formatDate, formatPounds } from "@/lib/format";
 import {
   DEVELOPMENTS,
@@ -19,7 +19,6 @@ import {
   SALE_COST_RATE,
   loanToGdv,
   loanToCost,
-  onTimeRate,
   operatorBySlug,
   operatorShare,
   percent,
@@ -30,9 +29,12 @@ import {
   type Evidence,
   type Operator,
 } from "@/lib/marketplace";
-import { Avatar, EvidenceBadge, EvidenceLegend, Stars, Tag } from "@/components/market/primitives";
+import { CompanyMark, DemoLabel, EvidenceBadge, EvidenceLegend, Portrait, RepaymentStrip, Stars, Tag } from "@/components/market/primitives";
 import { BeforeAfter, Gallery } from "@/components/market/gallery";
-import { CompareButton, DemoActionButton, SaveButton } from "@/components/market/actions";
+import { CompareButton, CompareTray, DemoActionButton, SaveButton } from "@/components/market/actions";
+import { ActionBar } from "@/components/market/phone-bar";
+import { SectionNav } from "@/components/market/section-nav";
+import { RepaidLine } from "@/components/market/operator-facts";
 import { DonutChart, ProgressChart } from "@/components/market/charts";
 import { OperatorFlags, statusTone } from "@/components/market/cards";
 import { UkMap } from "@/components/market/uk-map";
@@ -50,7 +52,7 @@ export async function generateMetadata({ params }: PageProps<"/marketplace/devel
 
 export default function DevelopmentPage({ params }: PageProps<"/marketplace/developments/[slug]">) {
   return (
-    <PublicPage>
+    <PublicPage phoneBar={null}>
       <Suspense fallback={<PageSkeleton label="Loading the development" />}>
         <Content params={params} />
       </Suspense>
@@ -58,7 +60,7 @@ export default function DevelopmentPage({ params }: PageProps<"/marketplace/deve
   );
 }
 
-const FUND_COLOURS = ["var(--color-ink-800)", "var(--color-brick-500)", "var(--color-ink-300)"];
+const FUND_COLOURS = ["var(--color-ink-800)", "var(--color-teal-500)", "var(--color-ink-300)"];
 
 async function Content({ params }: { params: PageProps<"/marketplace/developments/[slug]">["params"] }) {
   const { slug } = await params;
@@ -70,7 +72,7 @@ async function Content({ params }: { params: PageProps<"/marketplace/development
   return (
     <div className="wrap pb-20 pt-6">
       <TrackView kind="developments" slug={d.slug} />
-      <Link href="/marketplace" className="inline-flex items-center gap-1 text-sm text-ink-600 hover:text-ink-900">
+      <Link href="/marketplace?tab=developments" className="inline-flex items-center gap-1 text-sm text-ink-600 hover:text-ink-900">
         <ChevronLeft size={16} aria-hidden="true" /> All developments
       </Link>
       <div className="mt-4 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
@@ -80,14 +82,14 @@ async function Content({ params }: { params: PageProps<"/marketplace/development
             <Tag>{d.propertyType}</Tag>
             <Tag>{d.stage}</Tag>
             <Tag tone={statusTone(d.status)}>{d.status}</Tag>
-            <Tag tone="warn">Fictional example</Tag>
+            <DemoLabel>Demonstration project</DemoLabel>
           </p>
           <h1 className="mt-3 font-display text-[2rem] leading-tight text-ink-900 sm:text-[2.6rem]">{d.title}</h1>
           <p className="mt-1 flex items-center gap-1 text-ink-600">
             <MapPin size={15} aria-hidden="true" /> {placeLabel(d.place, true)}, {d.place.district}
           </p>
         </div>
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-2 max-lg:hidden">
           <SaveButton kind="developments" slug={d.slug} name={d.title} variant="full" />
           <CompareButton kind="developments" slug={d.slug} name={d.title} variant="full" />
         </div>
@@ -98,17 +100,7 @@ async function Content({ params }: { params: PageProps<"/marketplace/development
       </div>
 
       {/* One column of facts on a phone, in the order people ask: how much, who, then the detail. */}
-      <nav aria-label="On this page" className="sticky top-16 z-20 -mx-5 mt-8 border-b border-line bg-white/95 backdrop-blur sm:-mx-8">
-        <ul className="no-scrollbar flex gap-5 overflow-x-auto px-5 text-sm sm:px-8">
-          {SECTIONS.filter(([id]) => id !== "updates" || d.updates.length > 0).map(([id, label]) => (
-            <li key={id}>
-              <a href={`#${id}`} className="block whitespace-nowrap border-b-2 border-transparent py-3 text-ink-700 hover:border-ink-400 hover:text-ink-900">
-                {label}
-              </a>
-            </li>
-          ))}
-        </ul>
-      </nav>
+      <SectionNav sections={SECTIONS.filter(([id]) => id !== "updates" || d.updates.length > 0)} className="-mx-5 mt-8 sm:-mx-8 lg:mx-0" />
 
       <div className="mt-8 grid gap-10 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <FundingCard d={d} o={o} />
@@ -195,6 +187,18 @@ async function Content({ params }: { params: PageProps<"/marketplace/development
           </section>
         </div>
       </div>
+      <CompareTray kind="developments" />
+      <ActionBar>
+        <SaveButton kind="developments" slug={d.slug} name={d.title} variant="bar" />
+        <CompareButton kind="developments" slug={d.slug} name={d.title} variant="bar" />
+        {d.status === "Seeking capital" ? (
+          <Interest d={d} className="ml-1 flex-1 max-[359px]:px-2" />
+        ) : (
+          <Link href={`/marketplace/operators/${o.slug}`} className={buttonClass("primary", "lg", "ml-1 flex-1")}>
+            Meet the operator
+          </Link>
+        )}
+      </ActionBar>
     </div>
   );
 }
@@ -407,7 +411,7 @@ function Scenarios({ d }: { d: Development }) {
 function Timeline({ d }: { d: Development }) {
   return (
     <section id="timeline" aria-labelledby="h-time" className={ANCHOR}>
-      <H2 id="h-time" sub={`Planned duration ${d.durationMonths} months. A step counts only when both sides confirm it.`}>
+      <H2 id="h-time" sub={`Planned duration ${d.durationMonths} months. Dates are entered by the operator.`}>
         Timeline
       </H2>
       <ol className="relative ml-3 border-l-2 border-line">
@@ -417,13 +421,13 @@ function Timeline({ d }: { d: Development }) {
               aria-hidden="true"
               className={cx(
                 "absolute -left-[9px] top-1 h-4 w-4 rounded-full border-2",
-                t.state === "done" ? "border-signal-600 bg-signal-600" : t.state === "current" ? "border-brick-600 bg-white" : "border-ink-300 bg-white",
+                t.state === "done" ? "border-ink-800 bg-ink-800" : t.state === "current" ? "border-teal-600 bg-white" : "border-ink-300 bg-white",
               )}
             />
             <p className="text-xs text-ink-500">{formatDate(t.date)}</p>
             <p className={cx("font-medium", t.state === "next" ? "text-ink-600" : "text-ink-900")}>
               {t.label}
-              {t.state === "current" && <span className="ml-2 rounded-md bg-brick-50 px-2 py-0.5 text-xs text-brick-700">In progress</span>}
+              {t.state === "current" && <span className="ml-2 rounded-md bg-teal-50 px-2 py-0.5 text-xs text-teal-700">In progress</span>}
               {t.state === "done" && <span className="sr-only"> (done)</span>}
             </p>
           </li>
@@ -479,7 +483,7 @@ function UpdateList({ updates }: { updates: Development["updates"] }) {
               <p className="mt-1 text-sm text-ink-700">{u.text}</p>
               <div className="mt-3 flex items-center gap-3">
                 <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-ink-100" aria-hidden="true">
-                  <div className="h-full rounded-full bg-brick-500" style={{ width: `${u.progress}%` }} />
+                  <div className="h-full rounded-full bg-teal-500" style={{ width: `${u.progress}%` }} />
                 </div>
                 <span className="num text-xs text-ink-600">{u.progress}% complete</span>
               </div>
@@ -537,8 +541,16 @@ function Funding({ d }: { d: Development }) {
   );
 }
 
+/** Always the demonstration dialog: nothing is sent. */
+function Interest({ d, className }: { d: Development; className?: string }) {
+  return (
+    <DemoActionButton what="Expressing interest" simulate={{ href: `/demo/introductions?start=${d.slug}`, label: "Try it in the simulation" }} className={buttonClass("primary", "lg", className)}>
+      Express interest
+    </DemoActionButton>
+  );
+}
+
 function FundingCard({ d, o }: { d: Development; o: Operator }) {
-  const rate = onTimeRate(o);
   return (
     <aside className="space-y-4 lg:sticky lg:top-32 lg:self-start" aria-label="Funding summary">
       <div className="rounded-[var(--radius-card)] border border-line bg-white p-5 shadow-[var(--shadow-card)]">
@@ -551,9 +563,7 @@ function FundingCard({ d, o }: { d: Development; o: Operator }) {
           <Row k="Listed" v={formatDate(d.listed)} />
         </dl>
         {d.status === "Seeking capital" ? (
-          <DemoActionButton what="Expressing interest" simulate={{ href: `/demo/introductions?start=${d.slug}`, label: "Try it in the simulation" }} className="mt-5 h-11 w-full rounded-md bg-ink-900 text-sm font-semibold text-white hover:bg-ink-800">
-            Express interest
-          </DemoActionButton>
+          <Interest d={d} className="mt-5 w-full max-lg:hidden" />
         ) : (
           <p className="mt-5 rounded-lg bg-paper p-3 text-center text-sm text-ink-700">{d.status}</p>
         )}
@@ -564,32 +574,25 @@ function FundingCard({ d, o }: { d: Development; o: Operator }) {
       </div>
 
       <Link href={`/marketplace/operators/${o.slug}`} className="lift block rounded-[var(--radius-card)] border border-line bg-white p-5">
-        <div className="flex items-center gap-3">
-          <Avatar operator={o} size={48} />
-          <div>
-            <p className="font-semibold text-ink-900">{o.company}</p>
-            <p className="text-sm text-ink-600">{o.lead.name}</p>
+        <div className="flex items-center gap-4">
+          <Portrait slug={o.slug} name={o.lead.name} className="size-20 shrink-0 rounded-xl" />
+          <div className="min-w-0">
+            <p className="font-display text-lg leading-snug text-ink-900">{o.lead.name}</p>
+            <p className="mt-0.5 flex items-center gap-1.5 text-sm text-ink-600">
+              <CompanyMark operator={o} size={20} /> {o.company}
+            </p>
+            <Stars value={averageRating(o)} count={o.reviews.length} className="mt-1" />
           </div>
         </div>
-        <Stars value={averageRating(o)} count={o.reviews.length} className="mt-3" />
-        <dl className="mt-3 grid grid-cols-3 gap-2 text-sm">
-          <div>
-            <dt className="text-xs text-ink-500">Years</dt>
-            <dd className="num font-semibold">{o.yearsExperience}</dd>
-          </div>
-          <div>
-            <dt className="text-xs text-ink-500">Completed</dt>
-            <dd className="num font-semibold">{o.completed}</dd>
-          </div>
-          <div>
-            <dt className="text-xs text-ink-500">On time</dt>
-            <dd className="num font-semibold">{rate === null ? "—" : `${o.repaidOnTime}/${o.loansDue}`}</dd>
-          </div>
-        </dl>
+        <RepaidLine o={o} className="mb-1.5 mt-4" />
+        <RepaymentStrip o={o} />
+        <p className="mt-2.5 text-sm text-ink-600">
+          {o.yearsExperience} years in property, {o.completed} projects completed (self-reported)
+        </p>
         <div className="mt-3">
           <OperatorFlags o={o} />
         </div>
-        <p className="mt-3 text-sm font-semibold text-brick-600">View full track record</p>
+        <p className="mt-3 text-sm font-semibold text-teal-600">View {o.lead.name.split(" ")[0]}&rsquo;s profile</p>
       </Link>
     </aside>
   );

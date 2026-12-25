@@ -54,15 +54,16 @@ export function suggestions(f: Filters, tab: SearchTab): (FilterChip & { count: 
 /** A saved search is its address-bar query, so it opens exactly what was saved. */
 export function searchQuery(f: Filters, tab: SearchTab): string {
   const q = filterParams(f);
-  if (tab === "operators") q.set("tab", "operators");
+  q.set("tab", tab);
   q.sort();
   return q.toString();
 }
 
 export function readSearch(query: string): { tab: SearchTab; name: string; count: number; href: string } {
   const p = Object.fromEntries(new URLSearchParams(query));
+  // Searches saved before operators came first have no tab, and meant developments.
   const tab: SearchTab = p.tab === "operators" ? "operators" : "developments";
   const f = filtersFromParams(p);
   const words = filterChips(f, tab).map((c) => c.label);
-  return { tab, name: words.join(", ") || `All ${tab}`, count: countFor(f, tab), href: `/marketplace${query ? `?${query}` : ""}` };
+  return { tab, name: words.join(", ") || `All ${tab}`, count: countFor(f, tab), href: `/marketplace?${new URLSearchParams({ ...p, tab })}` };
 }

@@ -15,8 +15,10 @@ const ZOOMS = [1, 1.7, 2.6];
  * no third-party requests and no API key, so it costs nothing and works
  * offline. Real map tiles (MapLibre with OpenFreeMap) can replace it later.
  */
-export function UkMap({ developments, className, tone = "light", compact }: { developments: Development[]; className?: string; tone?: "light" | "dark"; compact?: boolean }) {
-  const [active, setActive] = useState<string | null>(developments[0]?.slug ?? null);
+export function UkMap({ developments, className, tone = "light", compact, split }: { developments: Development[]; className?: string; tone?: "light" | "dark"; compact?: boolean; /** Beside a list: which pins are lit, and what to do when one is chosen. */ split?: { lit: string[]; onPick: (slug: string) => void } }) {
+  const [own, setOwn] = useState<string | null>(split ? null : (developments[0]?.slug ?? null));
+  const active = split ? (split.lit[0] ?? null) : own;
+  const setActive = split ? split.onPick : setOwn;
   const [zoom, setZoom] = useState(0);
   const pins = useMemo(() => developments.map((d) => ({ d, ...project(d.place.lng, d.place.lat) })), [developments]);
   const current = pins.find((p) => p.d.slug === active) ?? null;
@@ -33,19 +35,19 @@ export function UkMap({ developments, className, tone = "light", compact }: { de
   const r = 7 / z;
 
   return (
-    <div className={cx("relative grid gap-4", !compact && "lg:grid-cols-[1fr_20rem]", className)}>
+    <div className={cx("relative grid gap-4", !compact && !split && "lg:grid-cols-[1fr_20rem]", className)}>
       <div className={cx("relative overflow-hidden rounded-[var(--radius-card)]", dark ? "bg-night-2" : "border border-line bg-[#eef1f4]")}>
         <svg
           viewBox={`${x.toFixed(1)} ${y.toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)}`}
-          className="block h-full max-h-[38rem] w-full"
+          className={cx("block h-full w-full", split ? "max-h-[45vh] lg:max-h-[calc(100vh-11rem)]" : "max-h-[38rem]")}
           role="group"
           aria-label={`Map of ${developments.length} fictional developments across the UK`}
         >
           <path d={IRELAND_PATH} fill={dark ? "#1a2540" : "#e3e7ec"} stroke={dark ? "#24304d" : "#d4dae2"} strokeWidth={0.8 / z} />
           <path d={UK_PATH} fill={dark ? "#1f2b48" : "#ffffff"} stroke={dark ? "#33416a" : "#c9d0da"} strokeWidth={0.9 / z} />
           {pins.map(({ d, x: px, y: py }) => {
-            const on = d.slug === active;
-            const fill = d.status === "Seeking capital" ? "var(--color-brick-600)" : d.status === "Completed" ? "#64748b" : "var(--color-sky-600)";
+            const on = split ? split.lit.includes(d.slug) : d.slug === active;
+            const fill = d.status === "Seeking capital" ? "var(--color-teal-600)" : d.status === "Completed" ? "#64748b" : "var(--color-sky-600)";
             return (
               <g key={d.slug}>
                 {on && <circle cx={px} cy={py} r={r * 2.4} fill={fill} opacity={0.18} className="pin-pulse" style={{ transformOrigin: `${px}px ${py}px` }} />}
@@ -89,7 +91,7 @@ export function UkMap({ developments, className, tone = "light", compact }: { de
         </div>
         <ul className={cx("absolute bottom-3 left-3 flex flex-wrap gap-x-3 gap-y-1 rounded-lg px-2.5 py-1.5 text-xs", dark ? "bg-night/80 text-white/80" : "bg-white/90 text-ink-700")}>
           <li className="flex items-center gap-1.5">
-            <span className="h-2 w-2 rounded-full bg-brick-600" aria-hidden="true" />
+            <span className="h-2 w-2 rounded-full bg-teal-600" aria-hidden="true" />
             Seeking capital
           </li>
           <li className="flex items-center gap-1.5">
@@ -102,7 +104,7 @@ export function UkMap({ developments, className, tone = "light", compact }: { de
           </li>
         </ul>
       </div>
-      {current && <MapCard d={current.d} dark={dark} floating={compact} />}
+      {current && !split && <MapCard d={current.d} dark={dark} floating={compact} />}
     </div>
   );
 }
@@ -133,7 +135,7 @@ function MapCard({ d, dark, floating }: { d: Development; dark: boolean; floatin
           <Avatar operator={o} size={24} />
           {o.company}
         </div>
-        <Link href={`/marketplace/developments/${d.slug}`} className="mt-3 inline-block text-sm font-semibold text-brick-600 hover:underline">
+        <Link href={`/marketplace/developments/${d.slug}`} className="mt-3 inline-block text-sm font-semibold text-teal-600 hover:underline">
           View development
         </Link>
       </div>

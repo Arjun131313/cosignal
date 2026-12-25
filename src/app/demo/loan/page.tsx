@@ -16,7 +16,7 @@ export default function DemoPage() {
     <PublicPage>
       <PublicHero title="Try a loan record, no account needed">
         <p>
-          A made-up loan between an operator and an investor. Press Confirm and watch a step turn green once both sides agree. Then switch sides and try a dispute.
+          An example loan between an operator and an investor. Press Confirm and watch a step turn green once both sides agree. Then switch sides and try a dispute.
         </p>
       </PublicHero>
       <section className="wrap pb-16">

@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 test("links that change only the address still switch the marketplace tab and view, and Back works", async ({ page }) => {
   await page.goto("/marketplace");
   const count = page.locator("[data-testid=result-count]:visible");
-  await expect(count).toContainText("17 developments");
+  await expect(count).toContainText("11 operators");
 
   const jump = async (words: string, to: RegExp) => {
     await page.keyboard.press("Control+k");
@@ -11,9 +11,9 @@ test("links that change only the address still switch the marketplace tab and vi
     await page.getByRole("option", { name: to }).first().click();
   };
   await page.waitForLoadState("networkidle");
-  await jump("operators", /^Operators/);
-  await expect(page).toHaveURL(/tab=operators/);
-  await expect(count).toContainText("operators");
+  await jump("every project", /^Developments/);
+  await expect(page).toHaveURL(/tab=developments/);
+  await expect(count).toContainText("17 developments");
 
   await jump("map", /^Map/);
   await expect(page).toHaveURL(/view=map/);
@@ -21,15 +21,15 @@ test("links that change only the address still switch the marketplace tab and vi
   await expect(count).toContainText("developments");
 
   await page.goBack();
-  await expect(page).toHaveURL(/tab=operators/);
-  await expect(count).toContainText("operators");
-  await page.goBack();
+  await expect(page).not.toHaveURL(/view=map/);
   await expect(count).toContainText("17 developments");
+  await page.goBack();
+  await expect(count).toContainText("11 operators");
 });
 
 test("the menu lights up Marketplace on everything inside it", async ({ page }) => {
   test.skip((page.viewportSize()?.width ?? 1280) < 1024, "The desktop menu is checked on desktop only.");
-  for (const path of ["/marketplace", "/marketplace?tab=operators", "/marketplace/developments/sneinton-seven-bed-hmo", "/marketplace/operators/fernhollow"]) {
+  for (const path of ["/marketplace", "/marketplace?tab=developments", "/marketplace/developments/sneinton-seven-bed-hmo", "/marketplace/operators/fernhollow"]) {
     await page.goto(path);
     await expect(page.locator("header:visible").getByRole("link", { name: "Marketplace", exact: true })).toHaveAttribute("aria-current", "page");
   }
@@ -46,7 +46,7 @@ test("opening the marketplace does not rewrite its own address, which cancelled 
       return original.call(this, state, title, url);
     };
   });
-  await page.goto("/marketplace?tab=operators", { waitUntil: "networkidle" });
+  await page.goto("/marketplace", { waitUntil: "networkidle" });
   await expect(page.locator("[data-testid=result-count]:visible")).toContainText("operators");
   expect(await page.evaluate(() => (window as unknown as { rewrites: string[] }).rewrites)).toEqual([]);
 });

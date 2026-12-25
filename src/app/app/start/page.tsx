@@ -73,7 +73,7 @@ async function Content() {
               <Link href="/marketplace" className="underline underline-offset-4">
                 look round the demonstration
               </Link>{" "}
-              with made-up people and projects.
+              with fictional people and projects.
             </p>
           </details>
           <details className="fold mt-3 border-t border-line pt-3">

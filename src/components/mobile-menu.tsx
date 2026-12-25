@@ -76,7 +76,7 @@ export function MobileMenu() {
             <Link href="/sign-in" className="inline-flex h-11 items-center justify-center rounded-lg border border-line font-semibold">
               Sign in
             </Link>
-            <Link href="/sign-up" className="inline-flex h-11 items-center justify-center rounded-lg bg-ink-900 font-semibold text-white">
+            <Link href="/sign-up" className="inline-flex h-11 items-center justify-center rounded-lg bg-teal-600 font-semibold text-white hover:bg-teal-700">
               Join with an invitation
             </Link>
           </div>

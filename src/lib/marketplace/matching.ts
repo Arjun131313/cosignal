@@ -96,7 +96,7 @@ export function mustHaveFilters(p: Preferences): Filters {
   };
 }
 
-export const matchesHref = (p: Preferences) => `/marketplace?${filterParams(mustHaveFilters(p))}`;
+export const matchesHref = (p: Preferences) => `/marketplace?tab=developments&${filterParams(mustHaveFilters(p))}`;
 
 /** Used by the tests to prove the link and the list agree. */
 export const slugsBehindLink = (p: Preferences) => filterDevelopments(mustHaveFilters(p)).map((d) => d.slug);

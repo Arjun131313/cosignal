@@ -8,16 +8,16 @@ export type SearchGroup = "Pages" | "Operators" | "Developments";
 export type SearchItem = { group: SearchGroup; label: string; hint: string; href: string; words: string };
 
 const PAGES: [label: string, hint: string, href: string, extra?: string][] = [
-  ["Marketplace", "Every development", "/marketplace", "listings browse projects"],
-  ["Operators", "Every operator and their record", "/marketplace?tab=operators", "developers companies"],
-  ["Map", "Developments on the UK map", "/marketplace?view=map", "location where"],
+  ["Operators", "Every operator and their record", "/marketplace", "marketplace developers companies browse"],
+  ["Developments", "Every project", "/marketplace?tab=developments", "marketplace listings browse projects"],
+  ["Map", "Developments on the UK map", "/marketplace?tab=developments&view=map", "location where"],
   ["Investor profiles", "What investors are looking for", "/marketplace/investors", "capital"],
   ["Saved", "Kept in this browser", "/marketplace/saved", "favourites bookmarks"],
   ["Compare operators", "Side by side", "/marketplace/compare", "versus"],
   ["Investor dashboard", "Demonstration", "/demo/investor", "portfolio repayments"],
   ["Operator dashboard", "Demonstration", "/demo/operator", "updates enquiries"],
   ["Introductions", "Simulation", "/demo/introductions", "message request"],
-  ["Try the demo", "Look around with made-up people", "/demo", "demonstration example"],
+  ["Try the demo", "Look around with example people", "/demo", "demonstration example"],
   ["One loan, both sides", "Demonstration", "/demo/loan", "milestones confirm dispute"],
   ["Sign-up checks", "Demonstration", "/demo/join", "register identity verification"],
   ["List a development", "Demonstration", "/demo/list", "create listing"],
@@ -52,7 +52,7 @@ export const SEARCH_ITEMS: SearchItem[] = [
 ];
 
 /** Pages shown before anything is typed. */
-const SUGGESTED = ["/marketplace", "/marketplace?tab=operators", "/marketplace?view=map", "/demo/investor", "/demo/operator", "/pricing"];
+const SUGGESTED = ["/marketplace", "/marketplace?tab=developments", "/marketplace?tab=developments&view=map", "/demo/investor", "/demo/operator", "/pricing"];
 
 /** Every word typed must appear. Matches at the start of the name come first, and so does the group holding the best match. */
 export function quickSearch(query: string, limitPerGroup = 5): SearchItem[] {

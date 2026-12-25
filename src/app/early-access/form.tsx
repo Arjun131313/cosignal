@@ -21,7 +21,7 @@ export function EmailListForm({ side, demo }: { side: ListSide; demo: string }) 
         <h2 ref={done} tabIndex={-1} className="font-display text-2xl text-ink-900 outline-none">
           You are on the list
         </h2>
-        <p className="mt-2 text-ink-600">Nothing arrives today. Our first email will ask you to confirm the address is yours. Until then, try the site with made-up people.</p>
+        <p className="mt-2 text-ink-600">Nothing arrives today. Our first email will ask you to confirm the address is yours. Until then, try the site with example people.</p>
         <Link href={demo} className={buttonClass("primary", "lg", "mt-5")}>
           Try the demo
         </Link>

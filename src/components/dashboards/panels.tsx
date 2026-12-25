@@ -481,7 +481,7 @@ function Enquiry({ id }: { id: string }) {
           </button>
           <DemoActionButton
             what="Inviting an investor to an introduction"
-            className={cx(LINK_BTN, "text-brick-600")}
+            className={cx(LINK_BTN, "text-teal-600")}
             simulate={{ href: `/demo/introductions?invite=${e.investorRef}`, label: "Try it in the introductions simulation" }}
           >
             Invite to an introduction

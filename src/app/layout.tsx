@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Mona_Sans } from "next/font/google";
+import { Inter, Manrope } from "next/font/google";
 import { BRAND, TAGLINE } from "@/lib/brand";
 import "./globals.css";
 
@@ -14,11 +14,12 @@ export const metadata: Metadata = {
 export const viewport: Viewport = { themeColor: "#ffffff" };
 
 // Self-hosted at build time by next/font, so no request goes to Google from visitors' browsers.
-const mona = Mona_Sans({ subsets: ["latin"], variable: "--font-mona", axes: ["wdth"], display: "swap" });
+const manrope = Manrope({ subsets: ["latin"], variable: "--font-manrope", display: "swap" });
+const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en-GB" className={`${mona.variable} h-full antialiased`}>
+    <html lang="en-GB" className={`${manrope.variable} ${inter.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col bg-paper text-ink-900">
         <a href="#main" className="absolute left-2 top-2 z-[60] -translate-y-24 rounded bg-white px-3 py-2 font-semibold text-ink-900 focus:translate-y-0">
           Skip to content

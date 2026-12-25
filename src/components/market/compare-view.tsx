@@ -20,7 +20,6 @@ import {
   percent,
   placeLabel,
   ratioPercent,
-  sumEvidence,
   verificationLevel,
   type Development,
   type Operator,
@@ -28,10 +27,11 @@ import {
 import { formatPounds } from "@/lib/format";
 import { COMPARE_LIMIT, setSaved, useSaved } from "./saved-store";
 import type { CompareKind } from "./actions";
+import { Photo, Portrait } from "./primitives";
 import { cx } from "../ui";
 
-/** Every cell is plain text, so "only what differs" compares exactly what is on screen. */
-type Rows<T> = { group: string; rows: { label: string; get: (x: T) => string }[] }[];
+/** Every cell is plain text, so "only what differs" compares exactly what is on screen. Rows marked `always` carry late, default and dispute history and are never filtered out. */
+type Rows<T> = { group: string; rows: { label: string; get: (x: T) => string; always?: boolean }[] }[];
 
 const OPERATOR_ROWS: Rows<Operator> = [
   {
@@ -50,11 +50,13 @@ const OPERATOR_ROWS: Rows<Operator> = [
       { label: "Repaid, confirmed by both", get: (o) => compactPounds(o.repaid.both) },
       { label: "Repaid, independently verified", get: (o) => compactPounds(o.repaid.verified) },
       { label: "Repaid, self-reported", get: (o) => compactPounds(o.repaid.self) },
-      { label: "Total borrowed", get: (o) => compactPounds(sumEvidence(o.raised)) },
+      { label: "Borrowed, confirmed by both", get: (o) => compactPounds(o.raised.both) },
+      { label: "Borrowed, independently verified", get: (o) => compactPounds(o.raised.verified) },
+      { label: "Borrowed, self-reported", get: (o) => compactPounds(o.raised.self) },
       { label: "Repaid on time", get: (o) => (o.loansDue ? `${o.repaidOnTime} of ${o.loansDue} loans (${percent(onTimeRate(o)!)})` : "None due yet") },
-      { label: "Late repayments", get: (o) => String(o.lateRepayments) },
-      { label: "Defaults", get: (o) => String(o.defaults) },
-      { label: "Open disputes", get: (o) => String(o.disputes.open) },
+      { label: "Late repayments", get: (o) => String(o.lateRepayments), always: true },
+      { label: "Defaults", get: (o) => String(o.defaults), always: true },
+      { label: "Open disputes", get: (o) => String(o.disputes.open), always: true },
       { label: "Repeat investors", get: (o) => `${o.repeatInvestors} of ${o.totalInvestors}` },
     ],
   },
@@ -62,7 +64,7 @@ const OPERATOR_ROWS: Rows<Operator> = [
     group: "Checks and reviews",
     rows: [
       { label: "Checks", get: (o) => verificationLevel(o) },
-      { label: "Registered charges shown here", get: (o) => `${o.chargesRecorded} of ${o.chargesRegistered}` },
+      { label: "Registered charges shown here", get: (o) => `${o.chargesRecorded} of ${o.chargesRegistered}`, always: true },
       { label: "Average review", get: (o) => (o.reviews.length ? `${averageRating(o)!.toFixed(1)} of 5, from ${o.reviews.length}` : "No reviews yet") },
     ],
   },
@@ -102,7 +104,7 @@ const DEVELOPMENT_ROWS: Rows<Development> = [
       { label: "Security offered", get: (d) => d.security },
       { label: "Borrowing repaid first", get: (d) => (d.existingBorrowing ? formatPounds(d.existingBorrowing) : "None") },
       { label: "Plans to repay by", get: (d) => d.exit.route },
-      { label: "End value can fall before capital is short", get: (d) => (breakEvenFall(d) > 0 ? percent(Math.floor(breakEvenFall(d) * 100) / 100) : "Short even as planned") },
+      { label: "Fall in end value before the capital is short, not counting interest", get: (d) => (breakEvenFall(d) > 0 ? percent(Math.floor(breakEvenFall(d) * 100) / 100) : "Short even as planned") },
       { label: "Documents independently verified", get: (d) => `${d.documents.filter((x) => x.evidence === "verified").length} of ${d.documents.length}` },
     ],
   },
@@ -111,12 +113,19 @@ const DEVELOPMENT_ROWS: Rows<Development> = [
     rows: [
       { label: "Operator", get: (d) => operatorOf(d).company },
       { label: "Repaid on time", get: (d) => (operatorOf(d).loansDue ? `${operatorOf(d).repaidOnTime} of ${operatorOf(d).loansDue} loans` : "None due yet") },
-      { label: "Late repayments", get: (d) => String(operatorOf(d).lateRepayments) },
-      { label: "Defaults", get: (d) => String(operatorOf(d).defaults) },
+      { label: "Late repayments", get: (d) => String(operatorOf(d).lateRepayments), always: true },
+      { label: "Defaults", get: (d) => String(operatorOf(d).defaults), always: true },
+      { label: "Open disputes", get: (d) => String(operatorOf(d).disputes.open), always: true },
+      { label: "Registered charges shown here", get: (d) => `${operatorOf(d).chargesRecorded} of ${operatorOf(d).chargesRegistered}`, always: true },
       { label: "Checks", get: (d) => verificationLevel(operatorOf(d)) },
     ],
   },
 ];
+
+function faceOf(slug: string) {
+  const d = developmentBySlug(slug);
+  return <span className="mb-3 block size-16 overflow-hidden rounded-xl bg-paper-2 sm:size-20">{d ? <Photo stem={d.photos[0]} alt="" /> : <Portrait slug={slug} className="h-full w-full" />}</span>;
+}
 
 type Choice = { slug: string; name: string; note: string };
 
@@ -183,7 +192,7 @@ function Table<T extends { slug: string }>({ kind, items, all, rows, change }: {
   const slots = Math.min(COMPARE_LIMIT - items.length, items.length === 0 ? 2 : 1);
   const link = `/marketplace/compare?${kind === "developments" ? "show=developments&" : ""}ids=${slugs.join(",")}`;
   const shown = rows
-    .map((g) => ({ ...g, rows: g.rows.filter((r) => !onlyDifferent || items.length < 2 || new Set(items.map(r.get)).size > 1) }))
+    .map((g) => ({ ...g, rows: g.rows.filter((r) => !onlyDifferent || r.always || items.length < 2 || new Set(items.map(r.get)).size > 1) }))
     .filter((g) => g.rows.length > 0);
 
   async function copy() {
@@ -201,7 +210,7 @@ function Table<T extends { slug: string }>({ kind, items, all, rows, change }: {
         <div className="mb-3 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm">
           <label className="flex min-h-9 items-center gap-2 text-ink-900">
             <input type="checkbox" checked={onlyDifferent} onChange={(e) => setOnlyDifferent(e.target.checked)} className="accent-[var(--color-ink-900)]" />
-            Show only what differs
+            Show only what differs, plus any problems
           </label>
           <button type="button" onClick={copy} className="min-h-9 font-medium text-ink-900 underline underline-offset-2">
             Copy a link to this
@@ -219,14 +228,15 @@ function Table<T extends { slug: string }>({ kind, items, all, rows, change }: {
           </span>
         </div>
       )}
-      <div className="relative overflow-x-auto rounded-[var(--radius-card)] border border-line bg-white" role="region" aria-label="Comparison table" tabIndex={0}>
-        <table className="w-full text-sm" style={{ minWidth: `${9 + (items.length + slots) * 10}rem` }}>
+      <div className="compare relative overflow-x-auto rounded-[var(--radius-card)] border border-line bg-white" role="region" aria-label="Comparison table" tabIndex={0}>
+        <table className="w-full text-sm" style={{ "--wide": `${9 + (items.length + slots) * 10}rem`, "--n": Math.max(items.length, 1) } as React.CSSProperties}>
           <caption className="sr-only">{kind === "operators" ? "Operators" : "Developments"} compared side by side</caption>
           <thead>
             <tr className="border-b border-line">
-              <th className="sticky left-0 z-10 w-36 bg-white p-3 text-left align-bottom text-sm font-normal text-ink-600 sm:w-56 sm:p-4">{items.length === 0 && `Choose up to ${COMPARE_LIMIT}`}</th>
+              <th data-corner className="sticky left-0 z-10 w-36 bg-white p-3 text-left align-bottom text-sm font-normal text-ink-600 sm:w-56 sm:p-4">{items.length === 0 && `Choose up to ${COMPARE_LIMIT}`}</th>
               {items.map(({ slug }) => (
                 <th key={slug} scope="col" className="min-w-40 p-3 text-left align-bottom font-normal sm:p-4">
+                  {faceOf(slug)}
                   <span className="flex items-start justify-between gap-2">
                     <Link href={`/marketplace/${kind}/${slug}`} className="font-semibold text-ink-900 hover:underline">
                       {about(slug).name}
@@ -239,7 +249,7 @@ function Table<T extends { slug: string }>({ kind, items, all, rows, change }: {
                 </th>
               ))}
               {Array.from({ length: slots }, (_, n) => (
-                <th key={`slot-${items.length + n}`} scope="col" className="w-52 min-w-40 p-3 text-left align-bottom font-normal sm:p-4">
+                <th data-slot key={`slot-${items.length + n}`} scope="col" className="w-52 min-w-40 p-3 text-left align-bottom font-normal sm:p-4">
                   <label className="block text-sm font-medium text-ink-900">
                     Add {one}
                     <select className="control mt-1" value="" onChange={(e) => e.target.value && change([...slugs, e.target.value])}>
@@ -274,7 +284,7 @@ function Table<T extends { slug: string }>({ kind, items, all, rows, change }: {
                       </td>
                     ))}
                     {Array.from({ length: slots }, (_, n) => (
-                      <td key={n} />
+                      <td data-slot key={n} />
                     ))}
                   </tr>
                 ))}

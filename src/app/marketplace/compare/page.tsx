@@ -20,7 +20,7 @@ export default function ComparePage() {
         </Link>
         <h1 className="mt-3 font-display text-[2rem] leading-tight text-ink-900 sm:text-[2.5rem]">Compare side by side</h1>
         <p className="mt-2 max-w-2xl text-ink-700">
-          We do not pick a winner. A few loans say little, so 13 of 14 repaid on time is not clearly better than 24 of 26. Everything here is made up.
+          We do not pick a winner. A few loans say little, so 13 of 14 repaid on time is not clearly better than 24 of 26. Past repayment does not predict future repayment. Every operator and project here is fictional.
         </p>
         <div className="mt-6">
           <Suspense fallback={<PageSkeleton label="Loading the comparison" />}>
