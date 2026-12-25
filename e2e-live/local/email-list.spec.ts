@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
-import { api, isLocal, person } from "./people";
+import { api, codeEmailedTo, emailsOn, isLocal, person } from "./people";
 
 test.skip(!isLocal || !process.env.EMAIL_LIST_OWNER, "local copy not running, or EMAIL_LIST_OWNER and EMAIL_LIST_CONTACT not set");
 
@@ -19,6 +19,7 @@ test("investors and operators join the email list, and staff copy it and take so
   await visitor.goto("/for-lenders", { waitUntil: "networkidle" });
   await expect(visitor.getByRole("link", { name: "Join the email list" })).toHaveCount(0);
 
+  await emailsOn();
   await open(true);
   const stamp = Date.now();
   const join = async (from: string, email: string) => {
@@ -37,13 +38,21 @@ test("investors and operators join the email list, and staff copy it and take so
     expect(results.violations.map((v) => v.id)).toEqual([]);
     await visitor.getByRole("checkbox").check();
     await visitor.getByRole("button", { name: "Join the email list" }).click();
-    await expect(visitor.getByRole("heading", { name: "You are on the list" })).toBeFocused();
+    await expect(visitor.getByRole("heading", { name: "Check your email" })).toBeFocused();
   };
   await join("/for-lenders", `ivy.${stamp}@example.test`);
   await join("/for-operators", `owen.${stamp}@example.test`);
-  // Joining twice gives the same answer.
-  await join("/#pilot", `ivy.${stamp}@example.test`);
+  // Joining twice gives the same answer. Not from the homepage: it offers the
+  // application form instead while that is open, and another journey opens it.
+  await join("/for-lenders", `ivy.${stamp}@example.test`);
 
+  // Nobody is on the list until they press Confirm.
+  for (const who of ["ivy", "owen"]) {
+    await visitor.goto(`/early-access/confirm#${codeEmailedTo(`${who}.${stamp}@example.test`, "confirm_list")}`, { waitUntil: "networkidle" });
+    await visitor.getByRole("button", { name: "Confirm" }).click();
+    await expect(visitor.getByText("Confirmed. You are on the list.")).toBeVisible();
+    await visitor.goto("about:blank");
+  }
   const sam = await person(browser, "Sam Lists", { staff: "admin" });
   await sam.goto("/admin/email-list", { waitUntil: "networkidle" });
   const copy = async () => {

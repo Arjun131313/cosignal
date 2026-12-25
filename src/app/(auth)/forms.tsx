@@ -1,14 +1,18 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useEffect, useRef, useSyncExternalStore } from "react";
+import { useActionState, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import type { InvitationState, MemberRole } from "@/lib/database.types";
+import { asRole, invitationWords } from "@/lib/invitation-state";
 import { forgetInvite, useInviteCode } from "@/lib/invite-link";
 import { LEGAL_PUBLISHED } from "@/lib/legal/published";
 import { SIGN_UP_ACKNOWLEDGEMENT } from "@/lib/proposition";
 import type { FormState } from "@/lib/validation";
-import { Button, Field, FormMessage } from "@/components/ui";
+import { Button, Field, FormMessage, Notice } from "@/components/ui";
+import { NewPasswordField } from "@/components/password-field";
 import { HumanCheck } from "@/components/human-check";
 import { keepTyped } from "@/components/keep-typed";
+import { checkInvitationAction } from "@/app/join/actions";
 import { resetRequestAction, signInAction, signUpAction, updatePasswordAction } from "./actions";
 
 const initial: FormState = {};
@@ -47,9 +51,21 @@ function CheckYourEmail({ email }: { email?: string }) {
   );
 }
 
-export function SignUpForm() {
+/** What the invitation in this browser tab is for, so nobody fills in a form for one that will not work. */
+function useInvitation(code: string) {
+  const [found, setFound] = useState<{ code: string; state: InvitationState | null }>();
+  useEffect(() => {
+    if (code) void checkInvitationAction(code).then((state) => setFound({ code, state }), () => setFound(undefined));
+  }, [code]);
+  return found?.code === code ? found.state : null;
+}
+
+/** `open` once anybody may sign up. Until then every account needs an invitation, and the invitation decides the role. */
+export function SignUpForm({ role, open }: { role: MemberRole; open: boolean }) {
   const [state, action, pending] = useActionState(signUpAction, initial);
   const invited = useInviteCode();
+  const invitation = useInvitation(invited);
+  const works = invitation?.state === "ready";
   useEffect(() => {
     if (state.ok) forgetInvite();
   }, [state.ok]);
@@ -58,10 +74,18 @@ export function SignUpForm() {
   return (
     <form action={action} onSubmit={keepTyped(action)} noValidate className="grid gap-4" aria-label="Create an account">
       <FormMessage ok={state.ok} message={state.message} />
-      <Field key={invited} label="Invitation code" name="inviteCode" autoComplete="off" defaultValue={state.values?.inviteCode ?? invited} errors={e.inviteCode} hint="16 characters, from us or from the operator you lent to. It works once, and sets the role you join with." />
-      <Field label="Full name" name="fullName" autoComplete="name" defaultValue={state.values?.fullName} errors={e.fullName} hint="As it appears on your ID. Used to match you to company records." />
+      <input type="hidden" name="role" value={role} />
+      {invitation && invitation.state !== "unknown" && (
+        <Notice kind={works ? "info" : "warn"} title={invitationWords(invitation).title}>
+          <p>{invitationWords(invitation).text}</p>
+          {works && invitation.side !== role && <p>Your account will be {asRole(invitation.side)} account, whichever you chose before.</p>}
+        </Notice>
+      )}
+      {!open && <Field key={invited} label="Invitation code" name="inviteCode" autoComplete="off" defaultValue={state.values?.inviteCode ?? invited} errors={e.inviteCode} hint="16 characters, from us or from the operator you lent to. It works once, and sets the role you join with." />}
+      {open && <input type="hidden" name="inviteCode" value={works ? invited : ""} />}
+      <Field label="Full name" name="fullName" autoComplete="name" defaultValue={state.values?.fullName} errors={e.fullName} hint="As it appears on your ID, because your checks compare the two." />
       <Field label="Email" name="email" type="email" autoComplete="email" defaultValue={state.values?.email} errors={e.email} />
-      <Field label="Password" name="password" type="password" autoComplete="new-password" errors={e.password} hint="At least 12 characters, with a letter and a number." />
+      <NewPasswordField errors={e.password} />
       <div className="grid gap-1">
         <label className="flex items-start gap-2 text-sm">
           <input type="checkbox" name="terms" className="mt-1" aria-invalid={e.terms?.length ? true : undefined} aria-describedby={e.terms?.length ? "terms-error" : undefined} />
@@ -152,7 +176,7 @@ export function UpdatePasswordForm() {
   return (
     <form action={action} noValidate className="grid gap-4" aria-label="Choose a new password">
       <FormMessage ok={state.ok} message={state.message} />
-      <Field label="New password" name="password" type="password" autoComplete="new-password" errors={e.password} hint="At least 12 characters, with a letter and a number." />
+      <NewPasswordField label="New password" errors={e.password} />
       <Field label="Repeat new password" name="confirm" type="password" autoComplete="new-password" errors={e.confirm} />
       <Button type="submit" disabled={pending}>
         {pending ? "Saving…" : "Save new password"}

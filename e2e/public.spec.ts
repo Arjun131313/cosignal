@@ -52,8 +52,22 @@ test("signed-out visitors to loan records and messages are sent to sign-in", asy
   await expect(page).toHaveURL(/\/sign-in\?next=%2Fapp%2Fdeals%2F00000000-0000-4000-8000-000000000001%2Fmessages$/);
 });
 
-test("sign-up form shows validation errors", async ({ page }) => {
+test("sign-up starts by asking which side you are on, and offers every other way in", async ({ page }) => {
   await page.goto("/sign-up");
+  const main = page.getByRole("main");
+  await expect(main.getByRole("link", { name: /I am a property operator/ })).toBeVisible();
+  await expect(main.getByRole("link", { name: "Accept it" })).toHaveAttribute("href", "/join");
+  await expect(main.getByRole("link", { name: "Add your side of the loan" })).toHaveAttribute("href", "/invitation");
+  await expect(main.getByRole("link", { name: "Sign in" })).toHaveAttribute("href", "/sign-in");
+  await main.getByRole("link", { name: /I am an investor/ }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Create your investor account" })).toBeVisible();
+  await page.getByLabel("Password").fill("a long password 123");
+  await page.getByRole("button", { name: "Show what you typed" }).click();
+  await expect(page.getByLabel("Password")).toHaveAttribute("type", "text");
+});
+
+test("sign-up form shows validation errors", async ({ page }) => {
+  await page.goto("/sign-up?as=investor");
   await page.getByLabel("Full name").fill("A");
   await page.getByLabel("Email").fill("not-an-email");
   await page.getByLabel("Password").fill("short");
@@ -69,7 +83,7 @@ test("sign-up form shows validation errors", async ({ page }) => {
 });
 
 test("valid sign-up without Supabase explains that accounts are switched off", async ({ page }) => {
-  await page.goto("/sign-up");
+  await page.goto("/sign-up?as=operator");
   await page.getByLabel("Full name").fill("Alex Tester");
   await page.getByLabel("Email").fill("alex@example.com");
   await page.getByLabel("Password").fill("a long password 123");
@@ -310,6 +324,7 @@ test("one proposition on the homepage, investor, operator and sign-up pages", as
   }
   await page.goto("/sign-up");
   await expect(page.getByRole("main").getByRole("link", { name: "Try the demo" })).toHaveAttribute("href", "/demo");
+  await page.goto("/sign-up?as=investor");
   await expect(page.getByText(/the marketplace is a demonstration with fictional data and introductions are not live yet/)).toBeVisible();
 });
 

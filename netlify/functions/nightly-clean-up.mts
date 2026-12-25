@@ -8,8 +8,8 @@ import type { Database } from "../../src/lib/database.types";
  * retention_periods (all off until the periods are confirmed), then finishes
  * closed accounts. Logs counts only, never names, ids or file paths.
  *
- * This file and src/lib/supabase/admin.ts are the only places that read the
- * server key to reach the database.
+ * Outside Next.js, only this file, send-emails.mts and company-watch.mts read
+ * the server key to reach the database.
  */
 export default async function nightlyCleanUp() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
@@ -27,6 +27,12 @@ export default async function nightlyCleanUp() {
   // An alert on the site 30 days before one of a member's checks runs out. No email.
   const { data: expiring, error: expiringError } = await admin.rpc("remind_expiring_checks");
   if (expiringError) problems.push(`check reminders: ${expiringError.message}`);
+  // Email summaries for members who asked for them. Nothing is queued while emails are off.
+  const { error: summaryError } = await admin.rpc("queue_summaries");
+  if (summaryError) problems.push(`email summaries: ${summaryError.message}`);
+  // Addresses nobody confirmed within a week, and emails that waited too long.
+  const { error: unconfirmedError } = await admin.rpc("drop_unconfirmed");
+  if (unconfirmedError) problems.push(`unconfirmed addresses: ${unconfirmedError.message}`);
   console.log("nightly clean-up:", JSON.stringify({ deleted, files, logins, reminded, expiring }));
   // Staff see when it last worked on /admin/problems.
   await admin.rpc("record_job_run", { p_job: "nightly clean-up", p_worked: !error && !problems.length });
