@@ -53,7 +53,7 @@ async function Content() {
               Download the list
             </a>
             <p className="mt-3 max-w-2xl text-sm text-ink-600">
-              A spreadsheet file with every address. Each download is logged. Nobody has confirmed these addresses, so the first email must ask people to confirm, and anybody who does not should get nothing more.
+              A spreadsheet file with every address. Each download is logged. Nobody has confirmed these addresses, so the first email must ask people to confirm, and anybody who does not should get nothing more. Before each email, take a fresh copy, take anybody who is no longer in it off the email service, and remove here anybody who has unsubscribed there.
             </p>
           </div>
         )}

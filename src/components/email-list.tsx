@@ -44,7 +44,7 @@ const QUESTIONS = [
 const PAGES = {
   lender: {
     title: "Check the record before you lend.",
-    lede: `${BRAND} is for people who lend their own money to property operators. Operators put their private loans on it, and you see which were repaid, which were late and whether the lender agrees. Join the list and we will tell you when we open accounts to more investors.`,
+    lede: `${BRAND} is for people who lend their own money to property operators. Operators record private loans on it, though perhaps not all of them, and you see which were repaid, which were late and whether the lender agrees. Join the list and we will tell you when we open accounts to more investors.`,
     demo: "/demo/investor",
     other: { href: "/early-access/operators", label: "I am a property operator" },
     questions: "Five things to ask an operator",
@@ -79,6 +79,7 @@ async function Join({ side }: { side: ListSide }) {
   return (
     <>
       <EmailListForm side={side} demo={page.demo} />
+      {side === "lender" && <p className="mt-4 text-sm text-ink-700">Lending is risky: you can lose some or all of the money.</p>}
       <details className="fold mt-4 text-sm">
         <summary>How we use your email address</summary>
         <dl className="mt-2 grid gap-3 border-t border-line pt-4 text-ink-700">

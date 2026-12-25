@@ -16,7 +16,7 @@ export function listNotice({ name, contact }: ListOwner): { t: string; d: string
   return [
     { t: "Who has it", d: `${name} runs ${BRAND} and decides how your address is used. Write to ${contact} about anything here.` },
     { t: "What we keep", d: "Your email address, whether you joined as an investor or an operator, when you agreed and the wording you agreed to." },
-    { t: "What for", d: `To email you about ${BRAND}, because you said yes. We do not sell it, use it for advertising or send you loans to invest in.` },
+    { t: "What for", d: `To email you about ${BRAND}, because you said yes. We do not sell it, use it to target adverts or send you loans to invest in.` },
     { t: "Who else handles it", d: "Supabase stores it for us in London, Netlify runs this website, and Resend sends the emails. Some of these companies are based in the United States. Ask us what protects your address there." },
     { t: "How long", d: "Up to 12 months from the day you join, or until you ask us to delete it." },
     { t: "Your choices", d: `Stop at any time with the link in each email or by writing to us. You can also ask for a copy, a correction or for us to limit how we use it. If you are unhappy with our answer, complain to the Information Commission (the ICO) at ico.org.uk/make-a-complaint.` },
