@@ -7,7 +7,7 @@ import { requireMember } from "@/lib/session";
 import { sharedFromOwn } from "@/lib/track-record";
 import { SHARED_RECORD_NOTE, SharedRecord } from "@/components/shared-record";
 import { Notice, PageSkeleton, buttonClass } from "@/components/ui";
-import { PrintButton } from "@/app/app/reports/print-button";
+import { PrintButton } from "@/components/print-button";
 
 export const metadata: Metadata = { title: "Track record to print" };
 

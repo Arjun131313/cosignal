@@ -395,6 +395,26 @@ export type FoundOperatorRow = {
   saved_id: string | null;
   total: number;
 };
+/** Counts from the loan record. Problems count from every loan recorded, on-time repayments only from loans both sides confirmed. */
+export type OperatorRecordRow = {
+  id: string;
+  loans: number;
+  confirmed: number;
+  on_time: number;
+  late: number;
+  overdue: number;
+  disputed: number;
+  delays: number;
+  past_loans: number;
+  past_not_repaid: number;
+  past_late: number;
+  /** What the operator said about these is held back until the lender answers. */
+  past_waiting: number;
+  /** Disputed once, and settled since. */
+  settled: number;
+  reviews: number;
+  rating: number | null;
+};
 export type SavedItemRow = { id: string; user_id: string; listing_id: string | null; operator_id: string | null; note: string; created_at: string };
 export type ShortlistRow = { id: string; user_id: string; name: string; created_at: string };
 export type ShortlistItemRow = { shortlist_id: string; saved_id: string; added_at: string };
@@ -1035,7 +1055,10 @@ export type Database = {
       decide_report: { Args: { p_report_id: string; p_outcome: "removed" | "no_action"; p_note: string }; Returns: undefined };
       live_listings: { Args: Record<string, never>; Returns: LiveListingRow[] };
       search_listings: { Args: { p_filters?: Json; p_sort?: string; p_page?: number; p_ids?: string[] }; Returns: FoundListingRow[] };
-      search_operators: { Args: { p_q?: string; p_regions?: string[]; p_strategies?: string[]; p_sort?: string; p_page?: number; p_ids?: string[] }; Returns: FoundOperatorRow[] };
+      search_operators: { Args: { p_q?: string; p_regions?: string[]; p_strategies?: string[]; p_sort?: string; p_page?: number; p_ids?: string[]; p_record?: string }; Returns: FoundOperatorRow[] };
+      operator_records: { Args: { p_ids: string[] }; Returns: OperatorRecordRow[] };
+      operator_loan_record: { Args: { p_operator_id: string }; Returns: SharedTrackRecordRow[] };
+      operator_past_loans: { Args: { p_operator_id: string }; Returns: SharedPastLoanRow[] };
       save_item: { Args: { p_kind: "project" | "operator"; p_target: string; p_note?: string }; Returns: string };
       create_shortlist: { Args: { p_name: string }; Returns: string };
       save_search: { Args: { p_name: string; p_filters: Json; p_alert: boolean }; Returns: string };

@@ -12,7 +12,7 @@ async function Content() {
   return (
     <div className="grid gap-4">
       <Notice>
-        Include the ones that went badly. These loans show straight away, as self-reported, on any track record link you have shared. If one was late or not repaid, or once your lender answers any of them, this whole group stays on your record for good, so check it before you add it.
+        Include the ones that went badly. These loans show straight away, as self-reported, on any track record link you have shared, and on your profile to investors we have approved once listings are open. What happened to each loan is held back until your lender has answered. If one was late or not repaid, or once your lender answers any of them, this whole group stays on your record for good, so check it before you add it.
       </Notice>
       <Card>
         <AddPastLoansForm />

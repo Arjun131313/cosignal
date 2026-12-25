@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { FoundListingRow } from "./database.types";
-import { describeSearch, explainFit, freshness, readSearch, searchChips, searchHref, searchPairs, storedFilters } from "./discover";
+import { OPERATOR_ROWS, recordLine, describeSearch, explainFit, freshness, readSearch, searchChips, searchHref, searchPairs, storedFilters } from "./discover";
 
 const l = { fit: "partial", met: ["regions", "months"], unmet: ["strategies", "borrowing"], region: "East Midlands", strategy: "BRRR", property_type: "Flats", duration_months: 12, smallest_loan: 10_000, funding_sought: 150_001, security: "First legal charge", existing_borrowing: 0, finished_value: 200_000, operator_projects: 1 } as unknown as FoundListingRow;
 
@@ -42,5 +42,23 @@ describe("finding projects", () => {
     expect(freshness({ first_published_at: "2027-03-25T12:00:00Z", published_at: "2027-03-25T12:00:00Z" }, now)).toBe("New");
     expect(freshness({ first_published_at: "2027-01-25T12:00:00Z", published_at: "2027-03-25T12:00:00Z" }, now)).toBe("Published again");
     expect(freshness({ first_published_at: "2027-01-25T12:00:00Z", published_at: "2027-01-25T12:00:00Z" }, now)).toBeNull();
+  });
+});
+
+describe("an operator's record in one line", () => {
+  const none = { id: "a", loans: 0, confirmed: 0, on_time: 0, late: 0, overdue: 0, disputed: 0, delays: 0, past_loans: 0, past_not_repaid: 0, past_late: 0, past_waiting: 0, settled: 0, reviews: 0, rating: null };
+  it("says when nothing is recorded, and never leaves a problem out", () => {
+    expect(recordLine(none)).toBe("No loans recorded yet.");
+    expect(recordLine({ ...none, loans: 1, confirmed: 1, on_time: 1 })).toBe("1 loan recorded, 1 confirmed by both, 1 repaid on time.");
+    expect(recordLine({ ...none, loans: 6, confirmed: 4, on_time: 1, late: 1, overdue: 2, disputed: 1, delays: 3, past_loans: 3, past_not_repaid: 1, past_waiting: 1, settled: 1 })).toBe(
+      "6 loans recorded, 4 confirmed by both, 1 repaid on time, 1 repaid late, 2 past the due date, repayment not confirmed, 1 disputed now, 1 disputed and later settled, 3 with a delay reported. 3 past loans written down afterwards, 1 not repaid in full, 1 waiting for the lender's answer.",
+    );
+  });
+  it("always says what a count is out of", () => {
+    const o = { operator: { id: "a", full_name: "A", location: null, company_name: null, regions: [], strategies: [], open_projects: 0, past_projects: 0, saved_id: null, total: 1 }, record: { ...none, loans: 4, confirmed: 2, on_time: 1, late: 1 } };
+    const cell = (label: string, x = o) => OPERATOR_ROWS.find(([l]) => l === label)![1](x);
+    expect(cell("Repaid on time, confirmed by both")).toBe("1 of 2 confirmed");
+    expect(cell("Repaid late")).toBe("1 of 4");
+    expect(cell("Repaid late", { ...o, record: none })).toBe("No loans");
   });
 });

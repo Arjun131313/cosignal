@@ -17,10 +17,8 @@ export const SHARED_RECORD_NOTE =
   "The main figures come from loan records typed in by the operator. “Confirmed by both” means the investor joined the record, recorded the same terms, and both sides confirmed the funds were transferred. “Self-reported” means it does not count as confirmed by the investor. We have not checked bank records or loan documents, and this is not a credit check or an audit. Any past loans the operator listed afterwards are shown separately. We never hold or move money, and this is not an offer or a recommendation. A good track record does not mean future loans will be repaid: anyone lending can lose some or all of their money. Get independent advice.";
 
 /** An operator's record as other people see it: rounded amounts, months, no investors, loan names or interest rates. */
-export function SharedRecord({ op, facts, rows, past }: { op: RecordOperator | null; facts: OperatorCompanyFactRow[]; rows: SharedTrackRecordRow[]; past: Omit<SharedPastLoanRow, "operator_id">[] }) {
+export function SharedRecord({ op, facts, rows, past }: { op: RecordOperator | null; facts: OperatorCompanyFactRow[]; rows: SharedTrackRecordRow[]; past: PastRow[] }) {
   const statement = op && businessStatement(op);
-  const loans = loansFromShared(rows);
-  const totals = sharedTotals(rows);
   return (
     <div className="[print-color-adjust:exact]">
       <header className="mt-8 border-b border-line pb-6">
@@ -59,12 +57,27 @@ export function SharedRecord({ op, facts, rows, past }: { op: RecordOperator | n
           </div>
         )}
       </header>
+      <div className="mt-8">
+        <RecordBody rows={rows} past={past} />
+      </div>
+    </div>
+  );
+}
+
+type PastRow = Omit<SharedPastLoanRow, "operator_id">;
+
+/** The figures, the gaps and every loan. The same for a link and for the profile, so neither says less than the other. */
+export function RecordBody({ rows, past }: { rows: SharedTrackRecordRow[]; past: PastRow[] }) {
+  const loans = loansFromShared(rows);
+  const totals = sharedTotals(rows);
+  return (
+    <>
       {loans.length === 0 ? (
-        <p className="mt-8 text-ink-700">This operator has no loan records yet.</p>
+        <p className="text-ink-700">No loans recorded yet. That does not mean there have been no loans, or no problems.</p>
       ) : (
-        <div className="mt-8 grid gap-6">
+        <div className="grid gap-6">
           <Card>
-            <SectionTitle>How we know about each loan</SectionTitle>
+            <SectionTitle>Who confirmed each loan</SectionTitle>
             <BasisBar loans={loans} />
           </Card>
           <div className="grid gap-6 lg:grid-cols-[1.25fr_1fr] [&>*]:min-w-0">
@@ -89,6 +102,6 @@ export function SharedRecord({ op, facts, rows, past }: { op: RecordOperator | n
           <PastLoansCard monthOnly loans={past.map((l) => ({ amount: Number(l.amount_pounds), start: l.start_month, due: l.due_month, state: l.state, result: l.result }))} />
         </div>
       )}
-    </div>
+    </>
   );
 }

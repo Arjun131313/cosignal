@@ -6,7 +6,7 @@ import { formatDate } from "@/lib/format";
 import { formatPence, parseTaxYear, taxYear, taxYearDates, taxYearLabel, yearSummary } from "@/lib/lending";
 import { requireMember } from "@/lib/session";
 import { Card, Notice, PageHeader, PageSkeleton, buttonClass } from "@/components/ui";
-import { PrintButton } from "@/app/app/reports/print-button";
+import { PrintButton } from "@/components/print-button";
 import { loadLending } from "../data";
 
 export const metadata: Metadata = { title: "Yearly lending summary" };

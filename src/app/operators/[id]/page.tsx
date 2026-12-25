@@ -14,7 +14,8 @@ import { PastProjects } from "@/components/past-projects";
 import { Picture } from "@/components/picture";
 import { ReportForm } from "@/components/report-form";
 import { ReviewText } from "@/components/review-text";
-import { Card, PageHeader, PageSkeleton, ScopedBadge, SectionTitle } from "@/components/ui";
+import { RecordBody, SHARED_RECORD_NOTE } from "@/components/shared-record";
+import { Card, Notice, PageHeader, PageSkeleton, ScopedBadge, SectionTitle } from "@/components/ui";
 import { reportOperatorAction } from "@/app/app/pictures/actions";
 import { reportPastProjectAction } from "./actions";
 
@@ -39,7 +40,7 @@ async function Content({ params, searchParams }: PageProps<"/operators/[id]">) {
   const id = isUuid(asked) ? asked : (await supabase.rpc("operator_at", { p_address: asked })).data;
   if (!id) return <Closed supabase={supabase} />;
   // One row per operator company (company columns are null when none is checked yet).
-  const [{ data: rows }, { data: facts }, { data: reviews }, { data: projects }, { data: found }, { data: live }, { data: pictures }] = await Promise.all([
+  const [{ data: rows }, { data: facts }, { data: reviews }, { data: projects }, { data: found }, { data: live }, { data: pictures }, { data: loans, error: noLoans }, { data: pastLoans, error: noPastLoans }] = await Promise.all([
     supabase.from("operator_public_profiles").select("*").eq("id", id),
     supabase.rpc("operator_company_facts", { p_operator_id: id }),
     supabase.rpc("operator_reviews", { p_operator_id: id }),
@@ -48,6 +49,9 @@ async function Content({ params, searchParams }: PageProps<"/operators/[id]">) {
     supabase.rpc("search_operators", { p_ids: [id] }),
     supabase.rpc("live_listings"),
     supabase.rpc("operator_pictures_for", { p_operator_ids: [id], p_listing_ids: [] }),
+    // Empty for anybody who may not discover the operator, and shown only to those who may.
+    supabase.rpc("operator_loan_record", { p_operator_id: id }),
+    supabase.rpc("operator_past_loans", { p_operator_id: id }),
     supabase.rpc("count_use", { p_name: "operator_opened" }),
   ]);
   const op = rows?.[0];
@@ -57,9 +61,11 @@ async function Content({ params, searchParams }: PageProps<"/operators/[id]">) {
   const companies = (rows ?? []).filter((r) => r.company_number);
 
   const [cover, portrait, logo] = (["cover", "portrait", "logo"] as const).map((kind) => firstPicture(pictures, { operator: id, kind }));
+  const mayDiscover = Boolean(found?.[0]) || id === ctx.userId;
   const parts = [
     ["about", "About", op.bio],
     ["business", "Business", true],
+    ["record", "Loan record", mayDiscover],
     ["open", "Open projects", open.length],
     ["past", "Past projects", projects?.length],
     ["reviews", "Reviews", reviews?.length],
@@ -120,6 +126,21 @@ async function Content({ params, searchParams }: PageProps<"/operators/[id]">) {
             <p className="text-sm text-ink-500">No company has been checked yet.</p>
           )}
         </Card>
+        {mayDiscover && (
+          <section id="record" aria-labelledby="record-title" className="scroll-mt-24 py-4">
+            <h2 id="record-title" className="font-display text-xl text-ink-900">
+              Loan record
+            </h2>
+            {noLoans || noPastLoans ? (
+              <Notice kind="warn">The loan record could not be loaded, so do not read this as an empty one. Please try again.</Notice>
+            ) : (
+              <>
+                <p className="mb-4 mt-1 max-w-3xl text-sm text-ink-700">{SHARED_RECORD_NOTE}</p>
+                <RecordBody rows={loans ?? []} past={pastLoans ?? []} />
+              </>
+            )}
+          </section>
+        )}
         {open.length > 0 && (
           <Card id="open">
             <SectionTitle aside={<span className="text-xs text-ink-500">Self-reported</span>}>Open projects</SectionTitle>
@@ -149,7 +170,7 @@ async function Content({ params, searchParams }: PageProps<"/operators/[id]">) {
             </ul>
           </Card>
         )}
-        <p className="text-xs text-ink-500">Operators can share a link to their loan track record with you. Get independent advice before lending.{portrait || logo || cover ? " The operator added the pictures here. We have not checked who or what they show." : ""}</p>
+        <p className="text-xs text-ink-500">Get independent advice before lending.{portrait || logo || cover ? " The operator added the pictures here. We have not checked who or what they show." : ""}</p>
         {id !== ctx.userId && (
           <div id="report">
             <ReportForm action={reportOperatorAction} hidden={{ operatorId: id }} what="this profile" done={sp.profile === "reported"} failed={sp.profile === "failed"} />

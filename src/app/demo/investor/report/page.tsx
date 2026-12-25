@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { PrintButton } from "@/app/app/reports/print-button";
+import { PrintButton } from "@/components/print-button";
 import { PublicPage } from "@/components/site-chrome";
 import { PageSkeleton, buttonClass, cx } from "@/components/ui";
 import { formatDate, formatPounds } from "@/lib/format";

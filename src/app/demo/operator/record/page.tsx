@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { PrintButton } from "@/app/app/reports/print-button";
+import { PrintButton } from "@/components/print-button";
 import { RecordCheck } from "@/components/market/record-check";
 import { PublicPage } from "@/components/site-chrome";
 import { recordCode, validUntil } from "@/lib/dated-record";

@@ -1,4 +1,4 @@
-import type { FoundListingRow, InvestorPreferencesFields, Json } from "./database.types";
+import type { FoundListingRow, InvestorPreferencesFields, Json, FoundOperatorRow, OperatorRecordRow } from "./database.types";
 import { PROPERTY_TYPES, REGIONS, SECURITY, STAGES, STRATEGIES } from "./marketplace/types";
 
 /**
@@ -200,3 +200,51 @@ export const WISHES: { key: FitKey; label: string }[] = [
 ];
 
 export const strengthOf = (p: Pick<InvestorPreferencesFields, "strength"> | null | undefined, k: FitKey): Strength => p?.strength?.[k] ?? (k === "months" ? "flexible" : "prefer");
+
+/** What an investor can ask of an operator's loan record. The database applies it (search_operators). */
+export const RECORD_FILTERS = [
+  { key: "confirmed", label: "At least one loan confirmed by both sides" },
+  { key: "repaid", label: "At least one loan repaid on time, confirmed by both sides" },
+  { key: "no_problems", label: "Loans recorded, none late, overdue, delayed or ever disputed" },
+] as const;
+
+const loans = (n: number) => `${n} ${n === 1 ? "loan" : "loans"}`;
+
+/** One line for a card. Problems are always named, and an empty record says so. */
+export function recordLine(r: OperatorRecordRow | undefined): string {
+  if (!r) return "";
+  const bad = [
+    [r.late, "repaid late"],
+    [r.overdue, "past the due date, repayment not confirmed"],
+    [r.disputed, "disputed now"],
+    [r.settled, "disputed and later settled"],
+    [r.delays, "with a delay reported"],
+  ].flatMap(([n, what]) => (n ? [`${n} ${what}`] : []));
+  const past = r.past_loans ? ` ${r.past_loans} past ${r.past_loans === 1 ? "loan" : "loans"} written down afterwards${r.past_not_repaid ? `, ${r.past_not_repaid} not repaid in full` : ""}${r.past_waiting ? `, ${r.past_waiting} waiting for the lender's answer` : ""}.` : "";
+  return r.loans ? `${loans(r.loans)} recorded, ${r.confirmed} confirmed by both, ${r.on_time} repaid on time${bad.length ? `, ${bad.join(", ")}` : ""}.${past}` : `No loans recorded yet.${past}`;
+}
+
+export type ComparedOperator = { operator: FoundOperatorRow; record: OperatorRecordRow };
+
+/** Every row says what it is out of, so one good loan never looks like a long history. */
+export const OPERATOR_ROWS: [label: string, value: (o: ComparedOperator) => string][] = [
+  ["Company", ({ operator: o }) => o.company_name ?? "None checked"],
+  ["Works in", ({ operator: o }) => o.regions.join(", ") || "Nothing listed"],
+  ["Kinds of project", ({ operator: o }) => o.strategies.join(", ") || "Nothing listed"],
+  ["Open projects", ({ operator: o }) => String(o.open_projects)],
+  ["Past projects, self-reported", ({ operator: o }) => String(o.past_projects)],
+  ["Loans recorded", ({ record: r }) => String(r.loans)],
+  ["Confirmed by both sides", ({ record: r }) => (r.loans ? `${r.confirmed} of ${r.loans}` : "No loans")],
+  ["Repaid on time, confirmed by both", ({ record: r }) => (r.confirmed ? `${r.on_time} of ${r.confirmed} confirmed` : "None confirmed")],
+  ["Repaid late", ({ record: r }) => outOf(r.late, r.loans)],
+  ["Past the due date, repayment not confirmed", ({ record: r }) => outOf(r.overdue, r.loans)],
+  ["With a delay reported", ({ record: r }) => outOf(r.delays, r.loans)],
+  ["Disputed now", ({ record: r }) => outOf(r.disputed, r.loans)],
+  ["Disputed, later settled", ({ record: r }) => outOf(r.settled, r.loans)],
+  ["Past loans, written down afterwards", ({ record: r }) => (r.past_loans ? `${r.past_loans}: ${r.past_not_repaid} not repaid in full, ${r.past_late} late${r.past_waiting ? `, ${r.past_waiting} waiting for the lender's answer` : ""}` : "None listed")],
+  ["Investor reviews", ({ record: r }) => (r.reviews ? `${r.rating} out of 5, from ${r.reviews} ${r.reviews === 1 ? "review" : "reviews"}` : "None yet")],
+];
+
+function outOf(n: number, all: number): string {
+  return all ? `${n} of ${all}` : "No loans";
+}
