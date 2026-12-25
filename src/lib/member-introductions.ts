@@ -1,7 +1,9 @@
-import type { DealParty, IntroductionAction, InvestorPreferencesFields, IntroductionStatus, MyIntroductionRow } from "./database.types";
+import type { ContactRow, ContactStage, DealParty, FileReviewState, IntroductionAction, IntroductionEventRow, InvestorPreferencesFields, IntroductionStatus, MeetingRow, MyIntroductionRow, RoomFileRow, SharedDetails } from "./database.types";
+import { BRAND } from "./brand";
 import { WISHES } from "./discover";
 import { PROPERTY_TYPES, REGIONS, SECURITY, STRATEGIES } from "./marketplace/types";
 import type { FieldErrors } from "./validation";
+import { formatDate } from "./format";
 
 /**
  * Real introductions, saved in the database (supabase/migrations/20261221000230).
@@ -27,7 +29,7 @@ export function introNote(i: Intro): string {
   const other = them[i.side];
   switch (i.status) {
     case "requested":
-      return iAsked(i) ? `You asked. Messages open if ${other} accepts.` : `${other === "the operator" ? "The operator" : "An investor"} asked to be introduced. There is no obligation to accept.`;
+      return iAsked(i) ? `You asked. They may ask you something first. Messages open fully if ${other} accepts.` : `${other === "the operator" ? "The operator" : "An investor"} asked to be introduced. There is no obligation to accept.`;
     case "accepted":
       return "Both of you accepted, so you can message each other and use the document room.";
     case "declined":
@@ -56,7 +58,177 @@ export const isIntroAction = (v: unknown): v is IntroductionAction => v === "acc
 /** An investor's name reaches an operator only after acceptance; until then they are a reference. */
 export const otherLabel = (i: Pick<MyIntroductionRow, "side" | "other_name" | "investor_ref">) => i.other_name ?? (i.side === "operator" ? `Investor ${i.investor_ref}` : "The operator");
 
-export const FILE_KINDS = ["Valuation", "Title", "Planning", "Costs", "Insurance", "Other"] as const;
+/** Where it has got to, in the words both sides see. Agreed counts only when both say so. */
+export function introStage(i: Pick<MyIntroductionRow, "side" | "started_by" | "status" | "stage" | "i_agreed" | "they_agreed" | "question_open">): { label: string; tone: "neutral" | "amber" | "signal" } {
+  if (i.status === "requested") {
+    if (i.question_open) return { label: "More information wanted", tone: "amber" };
+    return iAsked(i) ? { label: "Waiting for an answer", tone: "amber" } : { label: "Waiting for your answer", tone: "amber" };
+  }
+  if (i.status !== "accepted") return i.i_agreed && i.they_agreed && i.status === "ended" ? { label: "Closed after agreeing", tone: "neutral" } : INTRO_STATUS[i.status];
+  if (i.i_agreed && i.they_agreed) return { label: "Both say terms agreed", tone: "signal" };
+  if (i.i_agreed || i.they_agreed) return { label: i.i_agreed ? "You say terms agreed" : "They say terms agreed", tone: "amber" };
+  return { new: { label: "Accepted", tone: "signal" as const }, discussion: { label: "In discussion", tone: "neutral" as const }, diligence: { label: "Due diligence", tone: "neutral" as const }, paused: { label: "Paused", tone: "neutral" as const } }[i.stage];
+}
+
+export const STAGES = [
+  { key: "discussion", label: "In discussion" },
+  { key: "diligence", label: "Due diligence" },
+  { key: "paused", label: "Paused" },
+] as const;
+
+/** One line of the history, from this side's point of view. */
+export function introEvent(e: Pick<IntroductionEventRow, "side" | "kind">, mySide: DealParty): string {
+  const mine = e.side === mySide;
+  const who = e.side === "staff" ? "Our staff" : mine ? "You" : mySide === "investor" ? "The operator" : "The investor";
+  const words: Record<IntroductionEventRow["kind"], string> = {
+    requested: "asked for an introduction",
+    accepted: "accepted",
+    declined: "declined",
+    withdrawn: "withdrew the request",
+    ended: "ended the introduction",
+    new: "started again",
+    discussion: "moved it to in discussion",
+    diligence: "moved it to due diligence",
+    paused: "paused it",
+    agreed: `said terms were agreed outside ${BRAND}`,
+    not_agreed: "took back that terms were agreed",
+  };
+  return `${who} ${words[e.kind]}`;
+}
+
+/** What an investor can choose to show with a request. Never an amount. */
+export const SHARE = [
+  { key: "strategies", label: "Kinds of project I look for" },
+  { key: "property_types", label: "Property types I look for" },
+  { key: "regions", label: "Areas I look in" },
+  { key: "months", label: "How long I would lend for" },
+  { key: "security", label: "Security I ask for" },
+] as const;
+type ShareSource = Pick<InvestorPreferencesFields, "strategies" | "property_types" | "regions" | "security" | "months_min" | "months_max">;
+
+/** The exact words an operator would read, or null when there is nothing saved to show. */
+export function shareValue(key: (typeof SHARE)[number]["key"], p: ShareSource | null): string | null {
+  if (!p) return null;
+  if (key === "months") return `${p.months_min} to ${p.months_max} months`;
+  return p[key].join(", ") || null;
+}
+export function sharedLines(d: SharedDetails | null): { label: string; value: string }[] {
+  if (!d) return [];
+  const rows: [string, string | undefined][] = [
+    ["Kinds of project", d.strategies?.join(", ")],
+    ["Property types", d.property_types?.join(", ")],
+    ["Areas", d.regions?.join(", ")],
+    ["Loan length", d.months && `${d.months[0]} to ${d.months[1]} months`],
+    ["Security they ask for", d.security?.join(", ")],
+  ];
+  return rows.flatMap(([label, value]) => (value ? [{ label, value }] : []));
+}
+
+export const MEETING_KIND: Record<MeetingRow["kind"], string> = { call: "Phone call", video: "Video call", meeting: "Meeting", viewing: "Viewing of the property" };
+export function meetingStatus(m: Pick<MeetingRow, "status" | "proposed_by" | "starts_at">, mySide: DealParty, now = new Date()): string {
+  const past = new Date(m.starts_at) < now;
+  if (m.status === "accepted") return past ? "This was arranged" : "Agreed by both";
+  if (m.status === "proposed") return past ? "Never answered" : m.proposed_by === mySide ? "Waiting for them" : "Waiting for you";
+  return m.status === "declined" ? "Declined" : "Cancelled";
+}
+
+/** "2027-03-03T14:05" typed as UK time, as an exact moment. Null when it is not a real date. */
+export function ukMoment(value: string): string | null {
+  if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(value)) return null;
+  const asUtc = new Date(`${value}:00Z`);
+  if (Number.isNaN(asUtc.getTime())) return null;
+  const shown = (d: Date) => new Date(`${d.toLocaleString("sv-SE", { timeZone: "Europe/London" }).replace(" ", "T")}Z`).getTime();
+  // Off by the summer hour when British Summer Time is on.
+  return new Date(asUtc.getTime() - (shown(asUtc) - asUtc.getTime())).toISOString();
+}
+
+export const FILE_KINDS = [
+  "Company information",
+  "Valuation",
+  "Title",
+  "Planning",
+  "Building regulations",
+  "Development appraisal",
+  "Costs",
+  "Schedule of works",
+  "Contractor quotes",
+  "Construction contract",
+  "Insurance",
+  "Licences",
+  "Rental evidence",
+  "Comparable sales",
+  "Exit evidence",
+  "Proposed security",
+  "Past project evidence",
+  "Other",
+] as const;
+/** ", from Example Surveyors, dated 3 March 2027, runs out 3 June 2027": what the operator says about a paper. */
+export function paperDetails(f: Pick<RoomFileRow, "made_by" | "dated_on" | "expires_on">): string {
+  return [f.made_by && `, from ${f.made_by}`, f.dated_on && `, dated ${formatDate(f.dated_on)}`, f.expires_on && `, runs out ${formatDate(f.expires_on)}`].filter(Boolean).join("");
+}
+
+/** What a lender would usually ask to read. A gap is shown to both sides; it is not a fault. */
+export const USUAL_PAPERS = ["Valuation", "Title", "Planning", "Costs", "Insurance", "Exit evidence", "Proposed security"] as const;
+export const missingPapers = (files: Pick<RoomFileRow, "kind" | "replaced">[]) => USUAL_PAPERS.filter((k) => !files.some((f) => f.kind === k && !f.replaced));
+
+export const REVIEW_STATE: Record<FileReviewState, { label: string; explain: string }> = {
+  reviewed: { label: "You read it", explain: "I have read it" },
+  source_matched: { label: "You matched the source", explain: "I checked with whoever produced it that it is theirs" },
+  contents_reviewed: { label: "You went through it", explain: "I, or my adviser, went through what it says" },
+};
+
+/** One status for a paper. Opening it never counts as reviewing it. */
+export function paperStatus(f: Pick<RoomFileRow, "replaced" | "expires_on" | "open_to_investor" | "question_open" | "my_state" | "last_opened_at">, side: DealParty, today: string): { label: string; tone: "neutral" | "amber" } {
+  if (f.replaced) return { label: "Replaced by a newer one", tone: "neutral" };
+  if (f.expires_on && f.expires_on < today) return { label: `Ran out on ${formatDate(f.expires_on)}`, tone: "amber" };
+  if (!f.open_to_investor) return { label: side === "investor" ? "Ask the operator to open it" : "Closed to this investor", tone: "neutral" };
+  if (f.question_open) return { label: "Question waiting", tone: "amber" };
+  if (f.my_state) return { label: REVIEW_STATE[f.my_state].label, tone: "neutral" };
+  return { label: f.last_opened_at ? "Opened" : "Not opened yet", tone: "neutral" };
+}
+
+// ---- The operator's own list of investors ----
+export const CONTACT_STAGE: Record<ContactStage, string> = {
+  new: "New introduction",
+  contacted: "Contacted",
+  meeting: "Meeting arranged",
+  diligence: "Due diligence",
+  discussion: "In discussion",
+  existing: "Existing investor",
+  previous: "Previous investor",
+  later: "Follow up later",
+  closed: "Closed",
+};
+export const isContactStage = (v: unknown): v is ContactStage => typeof v === "string" && Object.hasOwn(CONTACT_STAGE, v);
+
+export function filterContacts(rows: ContactRow[], f: { q?: string; stage?: string; tag?: string }): ContactRow[] {
+  const q = (f.q ?? "").trim().toLowerCase();
+  return rows.filter(
+    (c) => (!f.stage || c.stage === f.stage) && (!f.tag || c.tags.includes(f.tag)) && (!q || [c.label, ...c.tags, ...c.developments].some((x) => x.toLowerCase().includes(q))),
+  );
+}
+
+/** The operator's own figures. The usual time to answer needs three answers, so one slow week does not become a label. */
+export function relationshipFigures(intros: Pick<MyIntroductionRow, "side" | "started_by" | "status" | "created_at" | "accepted_at" | "closed_at">[], contacts: Pick<ContactRow, "loan_ids">[]) {
+  const mine = intros.filter((i) => i.side === "operator");
+  const asked = mine.filter((i) => i.started_by === "investor");
+  const hours = asked
+    .flatMap((i) => {
+      const answered = i.accepted_at ?? (i.status === "declined" ? i.closed_at : null);
+      return answered ? [(new Date(answered).getTime() - new Date(i.created_at).getTime()) / 3_600_000] : [];
+    })
+    .sort((a, b) => a - b);
+  const middle = hours.length >= 3 ? hours[Math.floor(hours.length / 2)] : null;
+  return {
+    waiting: asked.filter((i) => i.status === "requested").length,
+    asked: asked.length,
+    accepted: mine.filter((i) => i.accepted_at).length,
+    usualAnswer: middle === null ? null : middle < 24 ? "within a day" : `about ${Math.round(middle / 24)} days`,
+    lenders: contacts.filter((c) => c.loan_ids.length).length,
+    repeat: contacts.filter((c) => c.loan_ids.length > 1).length,
+  };
+}
+
 export const MAX_FILE_BYTES = 10 * 1024 * 1024;
 
 export function fileProblem(f: { name: string; size: number }): string | null {

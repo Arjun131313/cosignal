@@ -181,6 +181,14 @@ export function describeNotification(kind: string, targetId: string | null): { t
       return { text: "Staff ended an introduction after a report.", href: intro };
     case "introduction_message":
       return { text: "You have a new message.", href: intro };
+    case "introduction_question":
+      return { text: "You have been asked something before your request is answered.", href: intro };
+    case "introduction_stage":
+      return { text: "The other side updated where an introduction has got to.", href: intro && `${intro}#progress` };
+    case "introduction_meeting":
+      return { text: "There is news about a meeting or viewing.", href: intro && `${intro}#meetings` };
+    case "introduction_documents":
+      return { text: "Something changed in a document room you can open.", href: intro && `${intro}#papers` };
     case "message_removed":
       return { text: "Staff removed one of your messages after a report.", href: intro };
     case "application_information":

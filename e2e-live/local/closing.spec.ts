@@ -137,7 +137,7 @@ test("the other side keeps the record, without the name", async () => {
   await expect(ivan.getByText("The survey is booked for Tuesday.")).toBeVisible();
   await expect(ivan.getByText(/you can no longer send messages/)).toBeVisible();
   await expect(ivan.getByRole("button", { name: /send/i })).toHaveCount(0);
-  await ivan.goto("/app/introductions");
+  await ivan.goto("/app/introductions?view=closed");
   await expect(ivan.getByText("Former member").first()).toBeVisible();
   await ivan.goto("/app/discover");
   await expect(ivan.getByRole("link", { name: TITLE, exact: true })).toHaveCount(0);

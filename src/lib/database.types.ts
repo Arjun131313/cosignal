@@ -529,6 +529,7 @@ export type PastLoanLinkRow = {
 // ---- Private beta, part 3 (20261221000230): introductions and document rooms ----
 export type IntroductionStatus = "requested" | "accepted" | "declined" | "withdrawn" | "ended";
 export type IntroductionAction = "accept" | "decline" | "withdraw" | "end";
+export type ChecklistAnswer = "done" | "skipped" | "more_wanted";
 export type ChecklistItem = "documents" | "visit" | "legal" | "financial" | "risk";
 /** Names are null until the function decides this side may see them. */
 export type MyIntroductionRow = {
@@ -546,8 +547,58 @@ export type MyIntroductionRow = {
   created_at: string;
   accepted_at: string | null;
   closed_at: string | null;
+  // ---- 20261225000530 ----
+  stage: IntroductionStage;
+  i_agreed: boolean;
+  they_agreed: boolean;
+  shared: SharedDetails | null;
+  question_open: boolean;
+  unread: number;
+  they_read_up_to: number;
+  pinned: boolean;
+  archived: boolean;
+  muted: boolean;
+  last_at: string;
+  next_meeting_at: string | null;
+  contact_id: string | null;
 };
-export type IntroductionMessageRow = { id: number; introduction_id: string; sender: DealParty; body: string; created_at: string; removed_at: string | null };
+export type IntroductionStage = "new" | "discussion" | "diligence" | "paused";
+export type SharedDetails = { strategies?: string[]; property_types?: string[]; regions?: string[]; security?: string[]; months?: [number, number] };
+export type IntroductionMessageRow = {
+  id: number;
+  introduction_id: string;
+  sender: DealParty;
+  body: string;
+  created_at: string;
+  removed_at: string | null;
+  kind: "message" | "question" | "answer" | "file_question" | "file_request";
+  reply_to: number | null;
+  file_id: string | null;
+  wanted: string | null;
+  settled_as: "answered" | "closed" | "supplied" | "not_available" | null;
+  settled_at: string | null;
+};
+export type IntroductionEventKind = IntroductionStatus | IntroductionStage | "agreed" | "not_agreed";
+export type IntroductionEventRow = { id: number; introduction_id: string; side: DealParty | "staff"; kind: IntroductionEventKind; created_at: string };
+export type MeetingRow = { id: string; introduction_id: string; proposed_by: DealParty; kind: "call" | "video" | "meeting" | "viewing"; starts_at: string; minutes: number; place: string; note: string; status: "proposed" | "accepted" | "declined" | "cancelled"; created_at: string; answered_at: string | null };
+export type ContactStage = "new" | "contacted" | "meeting" | "diligence" | "discussion" | "existing" | "previous" | "later" | "closed";
+export type ContactRow = {
+  id: string;
+  label: string;
+  named: boolean;
+  stage: ContactStage;
+  follow_up_on: string | null;
+  tags: string[];
+  introductions: number;
+  open_introductions: number;
+  loan_ids: string[];
+  developments: string[];
+  open_tasks: number;
+  next_task_on: string | null;
+  last_contact_at: string | null;
+  created_at: string;
+};
+export type ContactNoteRow = { id: string; contact_id: string; kind: "note" | "task" | "meeting"; body: string; due_on: string | null; done_at: string | null; created_at: string };
 export type InvestorPreferencesFields = {
   findable: boolean;
   strategies: string[];
@@ -575,8 +626,31 @@ export type ListingFileRow = {
   ready_at: string | null;
   removed_at: string | null;
   purged_at: string | null;
+  made_by: string;
+  dated_on: string | null;
+  expires_on: string | null;
+  replaces: string | null;
+  on_request: boolean;
 };
-export type RoomFileRow = { id: string; kind: string; file_name: string; size_bytes: number; added_at: string; last_opened_at: string | null };
+export type FileReviewState = "reviewed" | "source_matched" | "contents_reviewed";
+export type RoomFileRow = {
+  id: string;
+  kind: string;
+  file_name: string;
+  size_bytes: number;
+  added_at: string;
+  last_opened_at: string | null;
+  times_opened: number;
+  made_by: string;
+  dated_on: string | null;
+  expires_on: string | null;
+  replaced: boolean;
+  open_to_investor: boolean;
+  question_open: boolean;
+  /** The investor's own, and null for the operator. */
+  my_state: FileReviewState | null;
+  my_note: string | null;
+};
 // ---- Private beta, part 4 (20261221000240): progress updates and reviews ----
 /** Either an update (with figures) or a correction under one (corrects is set, figures are null). */
 export type DealUpdateRow = { id: string; deal_id: string; corrects: string | null; percent_done: number | null; delay_months: number | null; body: string; created_at: string; removed_at: string | null };
@@ -761,7 +835,11 @@ export type Database = {
       saved_searches: Table<SavedSearchRow, never, { name?: string; alert?: boolean }>;
       recent_views: Table<{ user_id: string; listing_id: string; viewed_at: string }, never, never>;
       introduction_messages: Table<IntroductionMessageRow, never, never>;
-      introduction_checklist: Table<{ introduction_id: string; item: ChecklistItem; done_at: string }, { introduction_id: string; item: ChecklistItem }, never>;
+      introduction_checklist: Table<{ introduction_id: string; item: ChecklistItem; answer: ChecklistAnswer; done_at: string }, { introduction_id: string; item: ChecklistItem; answer?: ChecklistAnswer }, { answer?: ChecklistAnswer; done_at?: string }>;
+      introduction_events: Table<IntroductionEventRow, never, never>;
+      introduction_meetings: Table<MeetingRow, never, never>;
+      member_blocks: Table<{ id: string; label: string; created_at: string }, never, never>;
+      operator_contact_notes: Table<ContactNoteRow, never, never>;
       listing_files: Table<ListingFileRow, never, never>;
       deal_updates: Table<DealUpdateRow, never, never>;
       deal_reviews: Table<DealReviewRow, never, never>;
@@ -914,13 +992,28 @@ export type Database = {
       note_view: { Args: { p_listing_id: string }; Returns: undefined };
       findable_investors: { Args: Record<string, never>; Returns: FindableInvestorRow[] };
       my_introductions: { Args: Record<string, never>; Returns: MyIntroductionRow[] };
-      request_introduction: { Args: { p_listing_id: string; p_note: string }; Returns: string };
+      request_introduction: { Args: { p_listing_id: string; p_note: string; p_share?: string[] }; Returns: string };
+      settle_file_request: { Args: { p_message_id: number; p_as: string }; Returns: undefined };
+      mark_introduction: { Args: { p_introduction_id: string; p_mark: string }; Returns: undefined };
+      search_introduction_messages: { Args: { p_words: string }; Returns: { introduction_id: string; message_id: number; sender: DealParty; body: string; created_at: string }[] };
+      set_introduction_stage: { Args: { p_introduction_id: string; p_stage: string }; Returns: undefined };
+      propose_meeting: { Args: { p_introduction_id: string; p_kind: string; p_starts_at: string; p_minutes: number; p_place: string; p_note: string }; Returns: undefined };
+      answer_meeting: { Args: { p_meeting_id: string; p_action: string }; Returns: undefined };
+      block_other_side: { Args: { p_introduction_id: string }; Returns: undefined };
+      unblock_member: { Args: { p_block_id: string }; Returns: undefined };
+      set_file_access: { Args: { p_introduction_id: string; p_file_id: string; p_allowed: boolean }; Returns: undefined };
+      mark_file_reviewed: { Args: { p_introduction_id: string; p_file_id: string; p_state: string | null; p_note: string }; Returns: undefined };
+      my_contacts: { Args: Record<string, never>; Returns: ContactRow[] };
+      save_contact: { Args: { p_contact_id: string; p_stage: string; p_follow_up_on: string | null; p_tags: string[] }; Returns: undefined };
+      add_contact_note: { Args: { p_contact_id: string; p_kind: string; p_body: string; p_due_on: string | null }; Returns: undefined };
+      change_contact_note: { Args: { p_note_id: string; p_action: string }; Returns: undefined };
+      link_loan_to_introduction: { Args: { p_deal_id: string; p_introduction_id: string }; Returns: undefined };
       invite_investor: { Args: { p_listing_id: string; p_ref: string; p_note: string }; Returns: string };
       change_introduction: { Args: { p_introduction_id: string; p_action: IntroductionAction }; Returns: undefined };
-      send_introduction_message: { Args: { p_introduction_id: string; p_body: string }; Returns: undefined };
+      send_introduction_message: { Args: { p_introduction_id: string; p_body: string; p_reply_to?: number | null; p_file_id?: string | null; p_wanted?: string | null }; Returns: undefined };
       introduction_files: { Args: { p_introduction_id: string }; Returns: RoomFileRow[] };
       report_introduction: { Args: { p_introduction_id: string; p_message_id: number | null; p_reason: string }; Returns: undefined };
-      add_listing_file: { Args: { p_listing_id: string; p_kind: string; p_name: string; p_size: number }; Returns: { file_id: string; storage_path: string }[] };
+      add_listing_file: { Args: { p_listing_id: string; p_kind: string; p_name: string; p_size: number; p_made_by?: string; p_dated_on?: string | null; p_expires_on?: string | null; p_replaces?: string | null; p_on_request?: boolean }; Returns: { file_id: string; storage_path: string }[] };
       remove_listing_file: { Args: { p_file_id: string }; Returns: string };
       open_listing_file: { Args: { p_file_id: string }; Returns: string };
       // Server code only (service role).

@@ -3,14 +3,15 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { isUuid } from "@/lib/ids";
+import { SHARE, shareValue } from "@/lib/member-introductions";
 import { requireMember } from "@/lib/session";
 import { ActionForm } from "@/components/action-form";
 import { FitNote, SaveButton } from "@/components/found-projects";
 import { ListingFacts } from "@/components/listing-facts";
 import { MembersOnly, isApproved } from "@/components/members-only";
 import { ReportForm } from "@/components/report-form";
-import { Button, Card, Field, PageHeader, PageSkeleton, SectionTitle, buttonClass } from "@/components/ui";
-import { requestIntroductionAction } from "../../introductions/actions";
+import { Button, Card, PageHeader, PageSkeleton, SectionTitle, buttonClass } from "@/components/ui";
+import { AskForm } from "../../introductions/ask-form";
 import { reportListingAction, saveAction } from "../actions";
 
 export const metadata: Metadata = { title: "Development" };
@@ -20,11 +21,12 @@ async function Content({ params, searchParams }: PageProps<"/app/discover/[id]">
   const sp = await searchParams;
   const { supabase } = await requireMember(`/app/discover/${encodeURIComponent(id)}`);
   // search_listings() returns only what this member may see, so an unknown, hidden or unpublished id is simply absent.
-  const [{ data }, { data: access }, { data: intros }, { data: kept }] = await Promise.all([
+  const [{ data }, { data: access }, { data: intros }, { data: kept }, { data: prefs }] = await Promise.all([
     isUuid(id) ? supabase.rpc("search_listings", { p_ids: [id] }) : { data: [] },
     supabase.rpc("my_feature_access"),
     supabase.rpc("my_introductions"),
     isUuid(id) ? supabase.from("saved_items").select("note").eq("listing_id", id).maybeSingle() : { data: null },
+    supabase.from("investor_preferences").select("ref, strategies, property_types, regions, security, months_min, months_max").maybeSingle(),
     isUuid(id) ? supabase.rpc("note_view", { p_listing_id: id }) : null,
   ]);
   const l = data?.[0];
@@ -38,6 +40,10 @@ async function Content({ params, searchParams }: PageProps<"/app/discover/[id]">
     );
   }
   const open = intros?.find((i) => i.listing_id === l.id && (i.status === "requested" || i.status === "accepted"));
+  const shareable = SHARE.flatMap((x) => {
+    const value = shareValue(x.key, prefs ?? null);
+    return value ? [{ key: x.key, label: x.label, value }] : [];
+  });
   return (
     <>
       <PageHeader
@@ -67,14 +73,7 @@ async function Content({ params, searchParams }: PageProps<"/app/discover/[id]">
               Open your introduction
             </Link>
           ) : (
-            <ActionForm action={requestIntroductionAction} label="Ask for an introduction">
-              <input type="hidden" name="listingId" value={l.id} />
-              <Field label="Your note to the operator" name="note" as="textarea" rows={3} hint="They see this and your reference, not your name. If they accept, they see your name and you can message each other." />
-              <p className="text-sm text-ink-500">Asking is not a commitment to lend. Your capital is at risk with any loan; take independent advice first.</p>
-              <div>
-                <Button type="submit">Ask for an introduction</Button>
-              </div>
-            </ActionForm>
+            <AskForm listingId={l.id} reference={prefs?.ref ?? null} options={shareable} />
           )}
         </Card>
       )}

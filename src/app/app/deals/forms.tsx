@@ -28,7 +28,7 @@ function TermsFields({ v, e }: { v: TermDefaults; e: Record<string, string[] | u
 }
 
 /** `about` is the introduction the loan came from, so the record keeps the name of its project. */
-export function NewDealForm({ sides, about }: { sides: DealParty[]; about?: { title: string; side: DealParty } }) {
+export function NewDealForm({ sides, about }: { sides: DealParty[]; about?: { title: string; side: DealParty; introduction: string } }) {
   const [state, action, pending] = useActionState(createDealAction, initial);
   const v = state.values ?? {};
   const e = state.fieldErrors ?? {};
@@ -53,6 +53,7 @@ export function NewDealForm({ sides, about }: { sides: DealParty[]; about?: { ti
   return (
     <form action={action} onSubmit={keepTyped(action)} noValidate className="grid gap-5" aria-label="Start a loan record">
       <FormMessage ok={state.ok} message={state.message} />
+      {about && <input type="hidden" name="introductionId" value={about.introduction} />}
       <Field label="Name for this loan" name="title" defaultValue={v.title ?? about?.title} errors={e.title} hint="Something you will both recognise, for example 'Bridging loan, Leeds terrace'. Do not include personal or bank details." />
       <fieldset className="grid gap-2">
         <legend className="mb-1 text-sm font-medium">In this loan I am the</legend>

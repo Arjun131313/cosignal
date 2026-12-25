@@ -6,6 +6,7 @@ import type { PostgrestError } from "@supabase/supabase-js";
 import { requireMember } from "@/lib/session";
 import { repaymentProblem } from "@/lib/milestones";
 import { dbErrorMessage } from "@/lib/db-errors";
+import { isUuid } from "@/lib/ids";
 import { dealSchema, fieldErrorsFrom, joinDealSchema, messageSchema, milestoneEventSchema, termsSchema, type FormState } from "@/lib/validation";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -48,8 +49,11 @@ export async function createDealAction(_prev: FormState, formData: FormData): Pr
   });
   const row = data?.[0];
   if (error || !row) return error ? failed(error, raw) : { ok: false, message: "We could not start the record. Please try again.", values: raw };
+  // Ties the record to the two people who were introduced, so nobody else can join it.
+  const introduction = formData.get("introductionId");
+  const tied = isUuid(introduction) ? await supabase.rpc("link_loan_to_introduction", { p_deal_id: row.deal_id, p_introduction_id: introduction }) : null;
   revalidatePath("/app/deals");
-  return { ok: true, message: "Loan record started.", inviteCode: row.invite_code, values: { side: d.side }, redirectTo: `/app/deals/${row.deal_id}` };
+  return { ok: true, message: tied?.error ? "Loan record started, but not tied to your introduction. Send the code only to the person you agreed the loan with." : "Loan record started.", inviteCode: row.invite_code, values: { side: d.side }, redirectTo: `/app/deals/${row.deal_id}` };
 }
 
 /** Join a loan record with the code the other party sent, recording your own view of the terms. */

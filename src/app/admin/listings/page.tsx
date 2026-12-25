@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { businessLabel } from "@/lib/business";
 import { Suspense } from "react";
 import { formatDateTime, humaniseStatus } from "@/lib/format";
+import { paperDetails } from "@/lib/member-introductions";
 import { requireMember } from "@/lib/session";
 import { ListingFacts } from "@/components/listing-facts";
 import { Button, Card, Notice, PageHeader, PageSkeleton } from "@/components/ui";
@@ -14,7 +15,7 @@ async function Content({ searchParams }: { searchParams: PageProps<"/admin/listi
   const sp = await searchParams;
   const { data, error } = await supabase.rpc("listing_review_queue");
   const ids = data?.map((r) => r.listing.id) ?? [];
-  const { data: files } = ids.length ? await supabase.from("listing_files").select("id, listing_id, kind, file_name").in("listing_id", ids).not("ready_at", "is", null).is("removed_at", null) : { data: [] };
+  const { data: files } = ids.length ? await supabase.from("listing_files").select("id, listing_id, kind, file_name, made_by, dated_on, expires_on").in("listing_id", ids).not("ready_at", "is", null).is("removed_at", null) : { data: [] };
   return (
     <div className="grid gap-6">
       <Notice>
@@ -50,7 +51,10 @@ async function Content({ searchParams }: { searchParams: PageProps<"/admin/listi
                     <a href={`/admin/files/${f.id}`} className="underline">
                       {f.file_name}
                     </a>{" "}
-                    <span className="text-ink-500">{f.kind}</span>
+                    <span className="text-ink-500">
+                      {f.kind}
+                      {paperDetails(f)}
+                    </span>
                   </li>
                 ))}
             </ul>
