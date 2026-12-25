@@ -20,6 +20,9 @@ export default function AccountRecoveryPage() {
         <InfoSection id="password" title="You forgot your password">
           <p><Link href="/forgot-password" className={link}>Ask for a new one</Link> and open the link we email you. If nothing comes, look in your junk folder and check it is the address you joined with. The page says the same thing whether or not an address has an account.</p>
         </InfoSection>
+        <InfoSection id="confirm" title="The link to confirm your email never came, or has run out">
+          <p><Link href="/confirm-email" className={link}>Ask for a new link</Link>. You do not need your invitation code again.</p>
+        </InfoSection>
         <InfoSection id="phone" title="You lost the phone you use for codes">
           <p>Sign in with your email and password, then choose Lost your phone? and type one of the backup codes you saved. You can then set up your new phone.</p>
         </InfoSection>

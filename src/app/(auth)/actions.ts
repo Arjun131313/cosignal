@@ -94,7 +94,7 @@ export async function signInAction(_prev: FormState, formData: FormData): Promis
   const supabase = (await createClient())!;
   const { error } = await supabase.auth.signInWithPassword({ ...parsed.data, options: { captchaToken: human.token } });
   if (error) {
-    if (error.code === "email_not_confirmed") return { ok: false, message: "Please confirm your email address first. Check your inbox for our link.", values };
+    if (error.code === "email_not_confirmed") return { ok: false, message: "Please confirm your email address first. Check your inbox for our link, or ask for it again below.", values };
     if (error.code === "invalid_credentials") return { ok: false, message: "That email and password do not match an account.", values };
     if (error.code === "captcha_failed") return { ok: false, message: HUMAN_CHECK_FAILED, values };
     // Anything else (network failure, rate limit, outage) is not the member's fault: say so rather than blame their password.
@@ -120,6 +120,26 @@ export async function resetRequestAction(_prev: FormState, formData: FormData): 
   if (error?.code === "captcha_failed") return { ok: false, message: HUMAN_CHECK_FAILED, values: raw };
   // Same answer whether or not the account exists.
   return { ok: true, message: "If an account uses that address, we have emailed a link to choose a new password. Nothing after a few minutes? Look in your spam folder, then try again." };
+}
+
+/** A new confirmation link, for somebody whose first one was lost or ran out. Their invitation is already used, so they cannot simply sign up again. */
+export async function confirmAgainAction(_prev: FormState, formData: FormData): Promise<FormState> {
+  const raw = { email: String(formData.get("email") ?? "") };
+  const parsed = resetRequestSchema.safeParse(raw);
+  if (!parsed.success) return { ok: false, message: "Please fix the highlighted fields.", fieldErrors: fieldErrorsFrom(parsed.error), values: raw };
+  if (!isSupabaseConfigured()) return { ...NOT_CONFIGURED, values: raw };
+  const human = humanToken(formData);
+  if (human.waiting) return { ...human.waiting, values: raw };
+
+  const supabase = (await createClient())!;
+  const { error } = await supabase.auth.resend({
+    type: "signup",
+    email: parsed.data.email,
+    options: { captchaToken: human.token, emailRedirectTo: `${await origin()}/auth/confirm?next=${encodeURIComponent("/app/start")}` },
+  });
+  if (error?.code === "captcha_failed") return { ok: false, message: HUMAN_CHECK_FAILED, values: raw };
+  // The same answer for every address, also when asked too often: that error comes only for an account that exists.
+  return { ok: true, message: "If an account is waiting for that address to be confirmed, we have sent a new link. Nothing after a few minutes? Look in your spam folder, then try again." };
 }
 
 export async function updatePasswordAction(_prev: FormState, formData: FormData): Promise<FormState> {

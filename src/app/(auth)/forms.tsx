@@ -13,7 +13,7 @@ import { NewPasswordField } from "@/components/password-field";
 import { HumanCheck } from "@/components/human-check";
 import { keepTyped } from "@/components/keep-typed";
 import { checkInvitationAction } from "@/app/join/actions";
-import { resetRequestAction, signInAction, signUpAction, updatePasswordAction } from "./actions";
+import { confirmAgainAction, resetRequestAction, signInAction, signUpAction, updatePasswordAction } from "./actions";
 
 const initial: FormState = {};
 
@@ -45,7 +45,11 @@ function CheckYourEmail({ email }: { email?: string }) {
         <Link className="underline" href="/sign-in">
           sign in
         </Link>{" "}
-        with the password you just chose.
+        with the password you just chose, or{" "}
+        <Link className="underline" href="/confirm-email">
+          ask for a new link
+        </Link>
+        .
       </p>
     </div>
   );
@@ -148,6 +152,7 @@ export function SignInForm({ next }: { next?: string }) {
       </Button>
       <p className="flex flex-wrap justify-between gap-2 text-sm text-ink-500">
         <Link className="underline" href="/forgot-password">Forgotten your password?</Link>
+        <Link className="underline" href="/confirm-email">Confirm your email again</Link>
         <Link className="underline" href="/sign-up">Create an account</Link>
       </p>
     </form>
@@ -165,6 +170,21 @@ export function ResetRequestForm() {
       <HumanCheck attempt={state} />
       <Button type="submit" disabled={pending}>
         {pending ? "Sending…" : "Email me a reset link"}
+      </Button>
+    </form>
+  );
+}
+
+export function ConfirmAgainForm() {
+  const [state, action, pending] = useActionState(confirmAgainAction, initial);
+  if (state.ok) return <FormMessage ok message={state.message} />;
+  return (
+    <form action={action} noValidate className="grid gap-4" aria-label="Send the link again">
+      <FormMessage ok={state.ok} message={state.message} />
+      <Field label="Email" name="email" type="email" autoComplete="email" defaultValue={state.values?.email} errors={state.fieldErrors?.email} />
+      <HumanCheck attempt={state} />
+      <Button type="submit" disabled={pending}>
+        {pending ? "Sending…" : "Send a new link"}
       </Button>
     </form>
   );

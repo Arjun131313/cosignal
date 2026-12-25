@@ -1,5 +1,6 @@
+import { createHash, randomBytes } from "node:crypto";
 import { expect, test } from "@playwright/test";
-import { api, authenticatorKeys, noA11yProblems, person, totp } from "./people";
+import { PASSWORD, api, authenticatorKeys, insert, noA11yProblems, person, totp } from "./people";
 import { openPart, openStep, sharedLoan } from "./loan";
 
 test("an operator who forgets their password enters a code, then chooses a new one", async ({ browser }) => {
@@ -27,6 +28,28 @@ test("an operator who forgets their password enters a code, then chooses a new o
   await again.getByLabel("Password").fill("Another-fictional-2");
   await again.getByRole("button", { name: "Sign in" }).click();
   await expect(again).toHaveURL(/step=verify/);
+});
+
+test("somebody whose first link was lost can ask for another, and the answer is the same for every address", async ({ page }) => {
+  await page.goto("/auth/confirm?type=signup&token_hash=not-a-real-one&next=/app/start");
+  await expect(page.getByText("That link did not work")).toBeVisible();
+  await page.getByRole("link", { name: "ask for a new link" }).click();
+  await expect(page).toHaveURL(/\/confirm-email$/);
+  await noA11yProblems(page);
+  const code = randomBytes(8).toString("hex").toUpperCase();
+  await insert("beta_invites", { code_hash: createHash("sha256").update(code).digest("hex"), label: "Una Unconfirmed", side: "investor" });
+  const waiting = `una.${Date.now()}@example.test`;
+  await api("/auth/v1/admin/users", { email: waiting, password: PASSWORD, email_confirm: false, user_metadata: { full_name: "Una Unconfirmed", invite_code: code } });
+  const answers: string[] = [];
+  // The local copy sends no email. What is checked is that the page never says which address has an account.
+  for (const email of [waiting, waiting, "nobody@example.test"]) {
+    await page.goto("/confirm-email", { waitUntil: "networkidle" });
+    await page.getByLabel("Email").fill(email);
+    await page.getByRole("button", { name: "Send a new link" }).click();
+    await expect(page.getByText("If an account is waiting", { exact: false })).toBeVisible();
+    answers.push(await page.locator("main").innerText());
+  }
+  expect(new Set(answers).size).toBe(1);
 });
 
 test("an operator with loans keeps the operator role, and a mistyped year is caught", async ({ browser }) => {
