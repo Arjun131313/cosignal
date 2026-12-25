@@ -54,7 +54,7 @@ test("one link opens the lender's account and takes them to the loan", async ({ 
 
   // The code is spent: a second person cannot use it.
   const other = await (await browser.newContext()).newPage();
-  await other.goto(`/sign-up#${code}`, { waitUntil: "networkidle" });
+  await other.goto(`/sign-up?as=investor#${code}`, { waitUntil: "networkidle" });
   await other.getByLabel("Full name").fill("Second Person");
   await other.getByLabel("Email").fill(`second.${Date.now()}@example.test`);
   await other.getByLabel("Password").fill(PASSWORD);

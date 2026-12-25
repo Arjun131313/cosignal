@@ -141,10 +141,9 @@ test("an operator completes the checks, and a troubled company goes to staff rev
 });
 
 test("the sign-up checks demo is linked from the sign-up page and the demo page", async ({ page }) => {
-  await page.goto("/sign-up");
-  await page.getByText("What we ask for after you sign up").click();
-  await expect(page.getByText("We do not ask for passports, bank statements or card details.")).toBeVisible();
-  await expect(page.getByRole("link", { name: "see how they would work" })).toHaveAttribute("href", "/demo/join");
+  await page.goto("/sign-up?as=investor");
+  await expect(page.getByText("We never ask you to upload a passport or a bank statement here.")).toBeVisible();
+  await expect(page.getByRole("link", { name: "See how the checks work" })).toHaveAttribute("href", "/demo/join");
   await page.goto("/demo");
   await expect(page.getByRole("link", { name: "Joining, with checks" })).toHaveAttribute("href", "/demo/join");
 });

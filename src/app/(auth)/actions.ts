@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { nextFromReferer, safeNextPath, updatePasswordVerifyPath } from "@/lib/access";
 import { isSupabaseConfigured, siteUrl } from "@/lib/env";
 import { HUMAN_CHECK_FAILED, humanToken } from "@/lib/human-check";
+import { invitationWords } from "@/lib/invitation-state";
 import { createClient } from "@/lib/supabase/server";
 import {
   fieldErrorsFrom,
@@ -34,6 +35,7 @@ export async function signUpAction(_prev: FormState, formData: FormData): Promis
     inviteCode: String(formData.get("inviteCode") ?? ""),
     terms: formData.get("terms") ?? undefined,
   };
+  const role = formData.get("role") === "operator" ? "operator" : "investor";
   const values = { fullName: raw.fullName, email: raw.email, inviteCode: raw.inviteCode };
   const parsed = signUpSchema.safeParse(raw);
   if (!parsed.success) return { ok: false, message: "Please fix the highlighted fields.", fieldErrors: fieldErrorsFrom(parsed.error), values };
@@ -43,8 +45,15 @@ export async function signUpAction(_prev: FormState, formData: FormData): Promis
 
   const supabase = (await createClient())!;
   // A clear answer for a mistyped code. The database checks the code again when it creates the login.
-  const { data: invited, error: inviteError } = await supabase.rpc("can_sign_up", { p_code: parsed.data.inviteCode });
-  if (inviteError) return { ok: false, message: "We could not check your invitation just now. Please try again in a few minutes.", values };
+  const [{ data: invited, error: inviteError }, { data: invitation, error: stateError }] = await Promise.all([
+    supabase.rpc("can_sign_up", { p_code: parsed.data.inviteCode }),
+    supabase.rpc("invitation_state", { p_code: parsed.data.inviteCode, p_email: parsed.data.email }),
+  ]);
+  if (inviteError || stateError) return { ok: false, message: "We could not check your invitation just now. Please try again in a few minutes.", values };
+  if (parsed.data.inviteCode && !["ready", "unknown"].includes(invitation.state)) {
+    const { title, text } = invitationWords(invitation);
+    return { ok: false, message: "Please fix the highlighted fields.", fieldErrors: { [invitation.state === "wrong_email" ? "email" : "inviteCode"]: [`${title}. ${text}`] }, values };
+  }
   if (!invited)
     return {
       ok: false,
@@ -57,7 +66,7 @@ export async function signUpAction(_prev: FormState, formData: FormData): Promis
     password: parsed.data.password,
     options: {
       captchaToken: human.token,
-      data: { full_name: parsed.data.fullName, invite_code: parsed.data.inviteCode },
+      data: { full_name: parsed.data.fullName, invite_code: parsed.data.inviteCode, role },
       emailRedirectTo: `${await origin()}/auth/confirm?next=${encodeURIComponent("/app/start")}`,
     },
   });

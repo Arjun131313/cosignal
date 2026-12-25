@@ -11,7 +11,7 @@ async function signUp(browser: Browser, side: "investor" | "operator", name: str
   const code = randomBytes(8).toString("hex").toUpperCase();
   await insert("beta_invites", { code_hash: createHash("sha256").update(code).digest("hex"), label: name, side });
   const page = await (await browser.newContext(context)).newPage();
-  await page.goto("/sign-up", { waitUntil: "networkidle" });
+  await page.goto(`/sign-up?as=${side}`, { waitUntil: "networkidle" });
   await page.getByLabel("Invitation code").fill(code);
   await page.getByLabel("Full name").fill(name);
   await page.getByLabel("Email").fill(`${name.toLowerCase().replace(/\W+/g, ".")}.${Date.now()}@example.test`);

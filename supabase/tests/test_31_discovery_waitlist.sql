@@ -6,7 +6,7 @@ select tests.throws('select public.join_discovery_waitlist(''a@example.test'', '
 
 -- The rules that apply when the list is open again.
 reset role;
-update public.platform_switches set enabled = true where key = 'pilot_list';
+update public.platform_switches set enabled = true where key in ('pilot_list', 'email_sending');
 update public.retention_periods set enabled = true where kind = 'pilot_list';
 set local role anon;
 select public.join_discovery_waitlist('  Someone@Example.test ', 'lender', true, 'v1');
