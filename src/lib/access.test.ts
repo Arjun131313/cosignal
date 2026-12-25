@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { aalRedirect, isProtectedPath, memberRedirect, nextFromReferer, safeNextPath, signInRedirect, updatePasswordVerifyPath } from "./access";
 
-const base = { roles: [] as ("investor" | "operator" | "builder")[], staffRoles: [] as ("admin" | "reviewer")[], currentLevel: "aal1", nextLevel: "aal1" };
+const base = { roles: [] as ("investor" | "operator" | "builder")[], staffRoles: [] as ("admin" | "reviewer" | "support")[], currentLevel: "aal1", nextLevel: "aal1" };
 
 describe("aalRedirect", () => {
   it("lets investors without a factor through", () => {
@@ -40,6 +40,9 @@ describe("memberRedirect", () => {
     expect(memberRedirect({ ...base, path: "/admin", staffRoles: ["reviewer"], currentLevel: "aal2", nextLevel: "aal2" })).toBeNull();
   });
   it("sends staff without aal2 to enrol", () => {
+    const support = { ...base, staffRoles: ["support" as const], currentLevel: "aal2", nextLevel: "aal2" };
+    expect(memberRedirect({ ...support, path: "/admin/help" })).toBeNull();
+    for (const path of ["/admin/applications", "/admin/members", "/admin/activity"]) expect(memberRedirect({ ...support, path })).toBe("/admin");
     expect(memberRedirect({ ...base, path: "/admin", staffRoles: ["admin"] })).toMatch(/^\/app\/account\/security\?step=enrol/);
   });
   it("sends staff (who hold no member roles) from member pages to /admin, after two-step sign-in", () => {

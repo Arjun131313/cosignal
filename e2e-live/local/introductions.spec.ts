@@ -112,11 +112,11 @@ test("the document room opens for the investor, is logged for the operator, and 
 
 test("the investor keeps a private checklist", async () => {
   await ian.goto(introUrl, { waitUntil: "networkidle" });
-  await ian.getByLabel(/visited the property/).check();
+  await ian.getByLabel(/Visit the property/).check();
   await ian.getByRole("button", { name: "Save checklist" }).click();
   await expect(ian.getByText("Saved. Only you can see this list.")).toBeVisible();
   await ian.reload();
-  await expect(ian.getByLabel(/visited the property/)).toBeChecked();
+  await expect(ian.getByLabel(/Visit the property/)).toBeChecked();
   await expect(olga.getByText("Your own checklist")).toHaveCount(0);
 });
 

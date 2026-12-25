@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { isLocal, noA11yProblems, person, reportCard } from "./people";
+import { approveTestLogins, isLocal, noA11yProblems, person, reportCard } from "./people";
 
 /** Past projects and the contact form, on the LOCAL copy (see beta.spec.ts). Everything is made up. */
 test.skip(!isLocal, "local copy not running");
@@ -84,6 +84,7 @@ test("a correction is kept on record, and a problem cannot be taken off", async 
 });
 
 test("only investors with listings open see it, with the photo, as self-reported", async () => {
+  approveTestLogins();
   await owner.goto("/app/company");
   await owner.getByLabel(/^Sole trader/).check();
   await owner.getByLabel("Trading name").fill("Sol Builds (fictional)");

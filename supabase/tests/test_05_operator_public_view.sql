@@ -1,5 +1,8 @@
 -- LOCAL TESTING ONLY. Runs inside a transaction that run.sh rolls back.
--- Any signed-in member can see operators via operator_public_profiles, with safe columns only.
+-- An approved investor sees approved operators via operator_public_profiles, with safe columns only (test_62: nobody else does).
+-- approved, with real listings switched on
+update public.platform_switches set enabled = true where key = 'listings';
+select tests.approve('00000000-0000-0000-0000-0000000000a1', 'investor'), tests.approve('00000000-0000-0000-0000-0000000000c3', 'operator');
 set local role authenticated;
 set local request.jwt.claim.sub = '00000000-0000-0000-0000-0000000000a1';
 select tests.ok(tests.count_rows('select * from public.operator_public_profiles') = 1, 'alice sees exactly one operator row');

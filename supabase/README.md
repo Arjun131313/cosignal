@@ -24,6 +24,7 @@ nothing here has been sent to any hosted service yet.
 | `migrations/20261223000440_visitor_track_record.sql` | A track record link a bank can open without an account, chosen link by link. Switched off. |
 | `migrations/20261223000450_invitation_requests.sql` | A visitor can ask for an invitation. Switched off. |
 | `migrations/20261225000480_email_list.sql` | The email list for people who are not members yet: a switch, totals and a logged copy for staff. Switched off. |
+| `migrations/20261225000500_member_approval.sql` | Nobody discovers a real operator, listing or investor until staff have checked and approved both sides. Applications, checks with end dates, two-person approval, appeals, and a support role. Applying is switched off until the privacy notice is published. |
 | `migrations/20261223000460_monthly_updates.sql` | A monthly update for each lender, drafted from the record, checked and sent by the operator. |
 | `migrations/20261223000470_blind_reviews_and_pauses.sql` | Reviews hidden until both are in or 30 days pass, with separate scores. The other side is told of a paused account. Settled disputes stay on the track record. An activity log for administrators. Deletion periods for questions and complaints, off. |
 | `migrations/20261223000430_security_and_company_watch.sql` | What each side says secures a loan, the charges on the operator's Companies House record, and what changed since the last read. Reading on a timer is off. |
@@ -41,7 +42,8 @@ nothing here has been sent to any hosted service yet.
 - **name_changes** – names a member used while they had a loan record. Only the
   other side of that loan can see them. Deleted when the account closes. Before
   switching on a deletion period for loan records, decide when these go too.
-- **staff_roles** – Cosignal staff: *admin* or *reviewer*. Only our own server
+- **staff_roles** – Cosignal staff: *admin*, *reviewer* or *support* (questions and
+  contact messages only). Only our own server
   code can grant these. A staff login can never also be a member, and a member
   can never also be staff.
 - **companies** – an operator's limited company, as found on Companies House

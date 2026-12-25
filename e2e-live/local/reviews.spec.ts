@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { openPart, openStep, sharedLoan } from "./loan";
-import { isLocal, noA11yProblems, person, reportCard } from "./people";
+import { approveTestLogins, isLocal, noA11yProblems, person, reportCard } from "./people";
 
 /** Progress updates and reviews on a loan record, with made-up people on the LOCAL copy. */
 test.skip(!isLocal, "local copy not running");
@@ -164,6 +164,7 @@ test("neither side reads a review until both are in; the low rating stays and sh
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL!;
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY!;
   const [d] = await (await fetch(`${url}/rest/v1/deals?select=operator_id&id=eq.${deal.split("/").pop()}`, { headers: { apikey: key, authorization: `Bearer ${key}` } })).json();
+  approveTestLogins();
   await ines.goto(`/operators/${d.operator_id}`);
   await expect(ines.getByRole("list", { name: "Reviews" }).getByText("2 out of 5")).toBeVisible();
   // Her own name is in her menu; the page itself must not show it.

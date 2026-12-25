@@ -29,7 +29,8 @@ create schema if not exists auth;
 create table if not exists auth.users (
   id                 uuid primary key,
   email              text,
-  raw_user_meta_data jsonb
+  raw_user_meta_data jsonb,
+  email_confirmed_at timestamptz default now()
 );
 
 -- Two-step sign-in factors (only the columns our functions read).

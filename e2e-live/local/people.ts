@@ -1,4 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
+import { execFileSync } from "node:child_process";
 import { createHash, createHmac, randomBytes } from "node:crypto";
 import { expect, type Browser, type Page } from "@playwright/test";
 
@@ -21,6 +22,27 @@ export async function api(path: string, body: unknown, method = "POST") {
 }
 export const insert = (table: string, row: unknown) => api(`/rest/v1/${table}`, row);
 
+/**
+ * Approves every test login as it stands now, straight in the local database. For journeys about something else:
+ * verification.spec.ts goes through the real steps. Linking a company undoes an operator's checks, so call it after that.
+ * Journeys run side by side, so people whose own journey starts unapproved are left alone unless named.
+ */
+const STARTS_UNAPPROVED = ["Vera Vetted", "Ina Investor", "Pat Proof", "Rae Reader"];
+export function approveTestLogins(...names: string[]) {
+  if (!isLocal) throw new Error("Local copy only");
+  const sql = `
+    create temp view made_up as select t.user_id from public.sandbox_members t join public.profiles p on p.id = t.user_id where p.full_name ${names.length ? "in" : "not in"} (${(names.length ? names : STARTS_UNAPPROVED).map((n) => `'${n}'`).join(", ")});
+    insert into public.investor_profiles (user_id, experience, category, capital_band)
+      select t.user_id, 'some', 'unsure', '10-50' from made_up t join public.member_roles r using (user_id) where r.role = 'investor' on conflict do nothing;
+    insert into public.member_applications (user_id, role, state, decided_at)
+      select t.user_id, r.role, 'approved', now() from made_up t join public.member_roles r using (user_id) where r.role in ('investor', 'operator')
+      on conflict (user_id, role) do update set state = 'approved';
+    insert into public.application_checks (application_id, kind, outcome, method, scope)
+      select a.id, r.kind, 'passed', 'test', 'Made-up check for a test' from public.member_applications a join public.check_rules r using (role) join made_up using (user_id) where not r.automatic
+      on conflict (application_id, kind) do update set outcome = 'passed', checked_at = now();`;
+  execFileSync("psql", ["-X", "-q", "-v", "ON_ERROR_STOP=1", "-d", "cosignal_local", "-c", sql], { env: { PGHOST: "/tmp", PGPORT: "54329", PGUSER: "postgres", ...process.env } });
+}
+
 export function totp(secret: string): string {
   const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
   const bits = [...secret.toUpperCase()].map((c) => alphabet.indexOf(c).toString(2).padStart(5, "0")).join("");
@@ -36,7 +58,7 @@ export function totp(secret: string): string {
 export const authenticatorKeys = new WeakMap<Page, string>();
 
 /** Creates a login, signs in through the real pages and completes two-step sign-in where it is required. */
-export async function person(browser: Browser, name: string, opts: { roles?: string[]; staff?: "admin"; sandbox?: boolean }): Promise<Page> {
+export async function person(browser: Browser, name: string, opts: { roles?: string[]; staff?: "admin" | "reviewer" | "support"; sandbox?: boolean }): Promise<Page> {
   const email = `${name.toLowerCase().replace(/\W+/g, ".")}.${Date.now()}@example.test`;
   const code = randomBytes(8).toString("hex").toUpperCase();
   await insert("beta_invites", { code_hash: createHash("sha256").update(code).digest("hex"), label: name, side: opts.roles?.[0] ?? "investor" });
@@ -49,6 +71,7 @@ export async function person(browser: Browser, name: string, opts: { roles?: str
   if ((opts.roles?.length ?? 0) > 1) await insert("member_roles", opts.roles!.slice(1).map((role) => ({ user_id: user.id, role })));
   if (opts.sandbox) await insert("sandbox_members", { user_id: user.id });
   const page = await (await browser.newContext()).newPage();
+  page.setDefaultTimeout(15_000);
   const home = opts.staff ? "/admin" : "/app";
   await page.goto(`/sign-in?next=${home}`, { waitUntil: "networkidle" });
   await page.getByLabel("Email").fill(email);

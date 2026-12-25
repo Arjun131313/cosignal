@@ -56,6 +56,7 @@ export function memberSections({ operator, investor }: { operator: boolean; inve
       icon: "profile",
       pages: [
         { href: "/app/profile", label: "Your details" },
+        ...when(either, { href: "/app/verification", label: "Your checks" }),
         ...when(investor, { href: "/app/questions", label: "About you as an investor" }, { href: "/app/preferences", label: "What you look for" }),
         { href: "/app/account/security", label: "Security" },
         { href: "/app/account/data", label: "Your data" },
@@ -80,13 +81,28 @@ export function sectionTabs(sections: readonly Pick<MemberSection, "pages">[], p
   return here && here.pages.length > 1 ? here.pages : null;
 }
 
+/** All that support staff can open: questions, contact messages and their own sign-in. */
+export const SUPPORT_PAGES = ["/admin", "/admin/help", "/admin/messages"] as const;
+
 /** Every staff page. The activity log is for administrators only, as the page itself also checks. */
-export function staffMenu(admin: boolean): AppNavGroup[] {
+export function staffMenu(admin: boolean, supportOnly = false): AppNavGroup[] {
+  if (supportOnly)
+    return [
+      {
+        items: [
+          { href: "/admin", label: "Staff console", icon: "dashboard" },
+          { href: "/admin/help", label: "Questions and complaints", icon: "help" },
+          { href: "/admin/messages", label: "Contact form messages", icon: "messages" },
+          { href: "/app/account/security", label: "Security", icon: "security" },
+        ],
+      },
+    ];
   return [
     { items: [{ href: "/admin", label: "Staff console", icon: "dashboard" }] },
     {
       title: "To answer",
       items: [
+        { href: "/admin/applications", label: "Applications", icon: "profile" },
         { href: "/admin/help", label: "Questions and complaints", icon: "help" },
         { href: "/admin/messages", label: "Contact form messages", icon: "messages" },
         { href: "/admin/reports", label: "Reports from members", icon: "reports" },

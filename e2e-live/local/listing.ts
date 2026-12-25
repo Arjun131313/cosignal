@@ -1,4 +1,5 @@
 import { expect, type Locator, type Page } from "@playwright/test";
+import { approveTestLogins } from "./people";
 
 /** An operator writes a listing with every field filled in. Returns its id. A company can belong to one member only, so each journey needs its own. */
 export async function draftListing(page: Page, title: string, company: string): Promise<string> {
@@ -38,4 +39,6 @@ export async function sendAndPublish(operator: Page, staff: Page, title: string,
   await card.getByLabel(/What you checked/).fill("Wording, company and files checked.");
   await card.getByRole("button", { name: "Checked: publish" }).click();
   await expect(staff.getByText("Published. The operator has been told.")).toBeVisible();
+  // Investors find it only once both sides are approved members.
+  approveTestLogins();
 }

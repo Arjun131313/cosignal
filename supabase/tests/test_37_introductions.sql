@@ -7,6 +7,7 @@ create function pg_temp.act(who text, aal text default 'aal2') returns void lang
   select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000000' || who, true),
          set_config('request.jwt.claims', '{"aal":"' || aal || '"}', true) $$;
 grant execute on function pg_temp.act(text, text) to public;
+select tests.approve('00000000-0000-0000-0000-0000000000a1', 'investor'), tests.approve('00000000-0000-0000-0000-0000000000b2', 'investor'), tests.approve('00000000-0000-0000-0000-0000000000c3', 'operator');
 set local role authenticated;
 \set L '00000000-0000-0000-0000-00000000aaaa'
 

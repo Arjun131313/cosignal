@@ -24,7 +24,10 @@ export default async function nightlyCleanUp() {
   // Once a month, an alert on the site for each operator with monthly updates to send. No email.
   const { data: reminded, error: reminderError } = await admin.rpc("remind_monthly_updates");
   if (reminderError) problems.push(`monthly reminders: ${reminderError.message}`);
-  console.log("nightly clean-up:", JSON.stringify({ deleted, files, logins, reminded }));
+  // An alert on the site 30 days before one of a member's checks runs out. No email.
+  const { data: expiring, error: expiringError } = await admin.rpc("remind_expiring_checks");
+  if (expiringError) problems.push(`check reminders: ${expiringError.message}`);
+  console.log("nightly clean-up:", JSON.stringify({ deleted, files, logins, reminded, expiring }));
   // Staff see when it last worked on /admin/problems.
   await admin.rpc("record_job_run", { p_job: "nightly clean-up", p_worked: !error && !problems.length });
   // Shown as a failed run in Netlify. Everything left over is tried again tomorrow.

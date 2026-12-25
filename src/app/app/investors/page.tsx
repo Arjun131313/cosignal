@@ -5,6 +5,7 @@ import { formatDate } from "@/lib/format";
 import { requireMember } from "@/lib/session";
 import { ActionForm } from "@/components/action-form";
 import { IntroductionsOff } from "@/components/introductions-off";
+import { MembersOnly, isApproved } from "@/components/members-only";
 import { Button, Card, Notice, PageHeader, PageSkeleton } from "@/components/ui";
 import { inviteInvestorAction } from "../introductions/actions";
 
@@ -15,6 +16,7 @@ async function Content() {
   if (!ctx.roles.includes("operator")) return <Notice kind="warn">This page is for operators.</Notice>;
   const { data: access } = await supabase.rpc("my_feature_access");
   if (!access?.[0]?.introductions) return <IntroductionsOff />;
+  if (!(await isApproved(supabase, "operator"))) return <MembersOnly supabase={supabase} role="operator" />;
   const [{ data: investors, error }, { data: listings }] = await Promise.all([
     supabase.rpc("findable_investors"),
     supabase.from("listings").select("id, title").eq("operator_id", ctx.userId).eq("status", "published").order("title"),

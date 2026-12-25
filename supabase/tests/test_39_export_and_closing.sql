@@ -12,6 +12,7 @@ grant execute on function pg_temp.act(text, text) to public;
 \set OLIVIA '00000000-0000-0000-0000-0000000000c3'
 
 -- A loan with a delay and a message, one nobody joined, an introduction not yet accepted, a file, a share link.
+select tests.approve('00000000-0000-0000-0000-0000000000a1', 'investor'), tests.approve('00000000-0000-0000-0000-0000000000b2', 'investor'), tests.approve('00000000-0000-0000-0000-0000000000c3', 'operator');
 set local role authenticated;
 select pg_temp.act('c3');
 select set_config('t.c', (select invite_code from public.create_deal('Shared loan', 'operator', 50000, 9, 12, (current_date - 200)::date)), true);

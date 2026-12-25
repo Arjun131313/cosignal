@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { formatDate, formatPounds } from "@/lib/format";
 import { requireMember } from "@/lib/session";
+import { MembersOnly, isApproved } from "@/components/members-only";
 import { Card, Notice, PageHeader, PageSkeleton, buttonClass } from "@/components/ui";
 
 export const metadata: Metadata = { title: "Developments" };
@@ -29,6 +30,7 @@ async function Content() {
         </Link>
       </Notice>
     );
+  if (!(await isApproved(supabase, "investor"))) return <MembersOnly supabase={supabase} />;
   return (
     <div className="grid gap-4">
       {access[0].sandbox && <Notice title="Test login">You are seeing listings made by other test logins. Every person and project here is made up.</Notice>}

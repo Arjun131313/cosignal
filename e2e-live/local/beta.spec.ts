@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { isLocal, noA11yProblems, person, reportCard } from "./people";
+import { approveTestLogins, isLocal, noA11yProblems, person, reportCard } from "./people";
 
 /**
  * The private beta journey with made-up people, on the LOCAL copy:
@@ -81,6 +81,7 @@ test("staff send it back, then publish it; the operator is told each time", asyn
 });
 
 test("the test investor sees it; a real investor does not, even with the address", async () => {
+  approveTestLogins();
   await ivy.goto("/app/discover");
   await ivy.getByRole("link", { name: "Six-bed HMO, Long Eaton" }).click();
   await expect(ivy.getByRole("heading", { level: 1, name: "Six-bed HMO, Long Eaton" })).toBeVisible();

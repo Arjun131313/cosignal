@@ -23,6 +23,7 @@ begin
   return d;
 end $$;
 grant execute on function pg_temp.repaid_loan(text) to public;
+select tests.approve('00000000-0000-0000-0000-0000000000b2', 'investor');
 set local role authenticated;
 select set_config('t.d', pg_temp.repaid_loan('Loan R')::text, true), set_config('t.e', pg_temp.repaid_loan('Loan S')::text, true);
 

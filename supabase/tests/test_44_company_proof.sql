@@ -46,6 +46,10 @@ update public.company_letters set posted_at = now();
 set local role authenticated;
 select tests.ok(public.use_company_code(current_setting('t.l')::uuid, lower(current_setting('t.code'))) = 'ok', 'the right code works, in any case');
 select tests.throws(format('select public.use_company_code(%L, %L)', current_setting('t.l'), current_setting('t.code')), 'once', '22023');
+reset role;
+update public.platform_switches set enabled = true where key = 'listings';
+select tests.approve('00000000-0000-0000-0000-0000000000a1', 'investor'), tests.approve('00000000-0000-0000-0000-0000000000c3', 'operator');
+set local role authenticated;
 select pg_temp.act('a1', 'aal1');
 select tests.ok((select linked and proven_at is not null and director_match from public.operator_company_facts(:'olivia')), 'other members see that and when');
 
@@ -53,6 +57,10 @@ select tests.ok((select linked and proven_at is not null and director_match from
 reset role;
 update public.companies set has_insolvency_history = true where id = :'co';
 delete from public.companies where id = :'co';
+set local role authenticated;
+select tests.ok((select count(*) from public.operator_company_facts(:'olivia')) = 0, 'not discoverable until the business is checked again');
+reset role;
+select tests.approve(:'olivia', 'operator');
 set local role authenticated;
 select tests.ok((select not linked and had_insolvency and company_name = 'Olivia Homes Ltd' from public.operator_company_facts(:'olivia')), 'insolvency history stays on the profile');
 select pg_temp.act('c3');
