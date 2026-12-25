@@ -28,11 +28,11 @@ export const signInSchema = z.object({
 
 export const resetRequestSchema = z.object({ email });
 
-/** Asking to hear when discovery opens. Consent is required, and nothing else is collected. */
-export const discoveryWaitlistSchema = z.object({
-  email,
-  side: z.enum(["operator", "lender"], { error: "Choose whether you are an operator or a lender." }),
-  consent: z.literal("on", { error: "Tick the box so we can email you about this." }),
+/** Joining the email list. Consent is required, and nothing else is collected. The database checks the address the same way. */
+export const emailListSchema = z.object({
+  email: email.max(254, "Use 254 characters or fewer.").regex(/^[a-z0-9][a-z0-9._%+'-]*@/, "Enter a valid email address, like name@example.com."),
+  side: z.enum(["operator", "lender"], { error: "Choose whether you are an investor or an operator." }),
+  consent: z.literal("on", { error: "Tick the box so we can email you." }),
 });
 
 export const newPasswordSchema = z

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { PublicPage } from "@/components/site-chrome";
 import { AudienceHero, MilestoneProof, PageH2 } from "@/components/audience";
+import { EmailListLink } from "@/components/email-list";
 import { LiveVersusDemo, Rows } from "@/components/proposition";
 
 export const metadata: Metadata = {
@@ -35,6 +36,7 @@ export default function ForOperatorsPage() {
         }
       >
         <p>For developers, landlords and renovators who borrow privately. Keep one record of each loan that you and your lender both confirm.</p>
+        <EmailListLink side="operator" />
       </AudienceHero>
 
       <section aria-labelledby="moments" className="border-t border-line">

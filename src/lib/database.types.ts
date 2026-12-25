@@ -696,6 +696,10 @@ export type Database = {
     Functions: {
       // discovery_waitlist itself is not readable through the API, so it has no Tables entry.
       join_discovery_waitlist: { Args: { p_email: string; p_side: "operator" | "lender"; p_consent: boolean; p_consent_version: string }; Returns: undefined };
+      pilot_list_open: { Args: Record<string, never>; Returns: boolean };
+      pilot_list_totals: { Args: Record<string, never>; Returns: { side: "operator" | "lender"; total: number; last_week: number }[] };
+      export_pilot_list: { Args: Record<string, never>; Returns: { email: string; side: "operator" | "lender"; agreed_at: string; wording: string }[] };
+      remove_from_pilot_list: { Args: { p_email: string }; Returns: boolean };
       log_event: {
         Args: { action: string; target: string; reason: string };
         Returns: number;

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { PublicPage } from "@/components/site-chrome";
 import { PageH2 } from "@/components/audience";
+import { EmailListLink } from "@/components/email-list";
 import { LiveVersusDemo, Rows } from "@/components/proposition";
 import { TwoKeys } from "@/components/two-keys";
 import { buttonClass } from "@/components/ui";
@@ -41,6 +42,7 @@ export default function ForInvestorsPage() {
           </Link>
         </div>
         <p className="mt-4 text-sm text-ink-600">{BETA_NOTE}</p>
+        <EmailListLink />
       </section>
 
       <section aria-labelledby="h-record" className="border-y border-line bg-paper py-12 lg:py-20">

@@ -277,10 +277,16 @@ test("operators can be saved and compared, and profiles show negative history", 
   await expect(page.getByRole("heading", { name: /Saved operators/ })).toContainText("1");
 });
 
-test("the pilot list is paused and asks for no email address", async ({ page }) => {
+test("the email list asks for no address until it is open", async ({ page }) => {
   await page.goto("/#pilot");
-  await expect(page.getByText("we are not adding email addresses to it")).toBeVisible();
-  await expect(page.getByRole("form", { name: "Join the founding pilot" })).toHaveCount(0);
+  await expect(page.getByText("we are not collecting addresses")).toBeVisible();
+  for (const [path, title, other] of [["/early-access", "Check the record before you lend.", "I am a property operator"], ["/early-access/operators", "Let past lenders confirm you paid them back.", "I am an investor"]]) {
+    await page.goto(path);
+    await expect(page.getByRole("heading", { level: 1, name: title })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "The email list is not open yet" })).toBeVisible();
+    await expect(page.getByRole("form", { name: "Join the email list" })).toHaveCount(0);
+    await expect(page.getByRole("main").getByRole("link", { name: other })).toBeVisible();
+  }
 });
 
 test("the contact page offers no form when messages cannot be saved", async ({ page }) => {
@@ -356,7 +362,7 @@ test("comparison keeps a place to add the next operator, up to four", async ({ p
   await expect(page.getByLabel("Add operator")).toHaveCount(1);
 });
 
-const ALL_PUBLIC = ["/", "/marketplace", "/marketplace?view=map", "/marketplace/operators/fernhollow", "/marketplace/developments/sneinton-seven-bed-hmo", "/for-lenders", "/for-operators", "/pricing", "/demo", "/demo/loan", "/demo/investor", "/demo/operator", "/sample-profile", "/about", "/trust", "/support", "/account-closed", "/contact", "/sign-up", "/request-invitation", "/invitation", "/invitation/past-loans", "/demo/join", "/demo/list", "/marketplace/investors", "/demo/introductions", "/demo/admin"];
+const ALL_PUBLIC = ["/", "/marketplace", "/marketplace?view=map", "/marketplace/operators/fernhollow", "/marketplace/developments/sneinton-seven-bed-hmo", "/for-lenders", "/for-operators", "/pricing", "/demo", "/demo/loan", "/demo/investor", "/demo/operator", "/sample-profile", "/about", "/trust", "/support", "/account-closed", "/contact", "/sign-up", "/request-invitation", "/early-access", "/early-access/operators", "/invitation", "/invitation/past-loans", "/demo/join", "/demo/list", "/marketplace/investors", "/demo/introductions", "/demo/admin"];
 
 test("no public page scrolls sideways", async ({ page }) => {
   for (const path of ALL_PUBLIC) {

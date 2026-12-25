@@ -15,7 +15,7 @@ export const RETENTION_KINDS: Record<RetentionKind, { label: string; from: strin
   contact_messages: { label: "Messages from the contact form", from: "after staff answer them" },
   help_questions: { label: "Questions to our staff, and the answers", from: "after staff answer them" },
   complaints: { label: "Complaints, and the answers", from: "after staff answer them" },
-  pilot_list: { label: "Pilot email list", from: "from joining the list" },
+  pilot_list: { label: "Email list for people who are not members", from: "from joining the list" },
 };
 
 /** "6 years", "1 year" (stored as 12 months). No period means nobody has decided yet, so nothing is deleted. */

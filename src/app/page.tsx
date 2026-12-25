@@ -12,8 +12,8 @@ import { TryStep } from "@/components/market/try-step";
 import { PublicPage } from "@/components/site-chrome";
 import { SetupNotice } from "@/components/setup-notice";
 import { RequestInvitationLink } from "@/components/request-invitation-link";
+import { EmailListLink } from "@/components/email-list";
 import { buttonClass } from "@/components/ui";
-import { DiscoveryWaitlistForm } from "./discover/forms";
 
 const SIDES = [
   { href: "/for-lenders", title: "I am an investor", text: "I want to check who I might lend to." },
@@ -206,7 +206,7 @@ export default function Home() {
             </Link>
           </p>
           <div className="mt-6">
-            <RequestInvitationLink closed={<DiscoveryWaitlistForm />} />
+            <RequestInvitationLink closed={<EmailListLink closed={<p className="text-sm text-ink-700">The email list is not open yet, so we are not collecting addresses.</p>} />} />
           </div>
         </div>
       </section>
