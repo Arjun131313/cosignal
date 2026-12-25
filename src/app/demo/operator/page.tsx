@@ -15,7 +15,7 @@ import { OPERATOR_PROFILE_VIEWS, OPERATOR_REPAYMENTS, compactPounds, development
 
 export const metadata: Metadata = {
   title: "Operator dashboard (demonstration)",
-  description: "A made-up operator dashboard: loans, repayments due and steps waiting to be confirmed. Fictional data only.",
+  description: "An example operator dashboard: loans, repayments due and steps waiting to be confirmed. Fictional data only.",
 };
 
 export default function OperatorDashboard() {
@@ -74,7 +74,7 @@ export default function OperatorDashboard() {
             title="My developments"
             sub="What investors see on the marketplace."
             action={
-              <Link href={`/marketplace/operators/${o.slug}`} className="text-sm font-semibold text-brick-600 hover:underline">
+              <Link href={`/marketplace/operators/${o.slug}`} className="text-sm font-semibold text-teal-600 hover:underline">
                 View my public profile
               </Link>
             }
@@ -99,7 +99,7 @@ export default function OperatorDashboard() {
                 </li>
               ))}
             </ul>
-            <Link href="/demo/list" className="mt-4 inline-flex h-10 items-center rounded-md bg-ink-900 px-4 text-sm font-semibold text-white hover:bg-ink-800">
+            <Link href="/demo/list" className="mt-4 inline-flex h-10 items-center rounded-md bg-teal-600 px-4 text-sm font-semibold text-white hover:bg-teal-700">
               List a development
             </Link>
           </Panel>
@@ -119,7 +119,7 @@ export default function OperatorDashboard() {
             title="Enquiries"
             sub="Investors who asked about a listing. You see which checks they passed, never their documents or balances."
             action={
-              <Link href="/demo/introductions?as=operator" className="text-sm font-semibold text-brick-600 hover:underline">
+              <Link href="/demo/introductions?as=operator" className="text-sm font-semibold text-teal-600 hover:underline">
                 Answer introduction requests
               </Link>
             }
@@ -133,7 +133,7 @@ export default function OperatorDashboard() {
             id="messages"
             title="Messages"
             action={
-              <Link href="/demo/introductions?as=operator&id=INT-101" className="text-sm font-semibold text-brick-600 hover:underline">
+              <Link href="/demo/introductions?as=operator&id=INT-101" className="text-sm font-semibold text-teal-600 hover:underline">
                 Open the messages
               </Link>
             }

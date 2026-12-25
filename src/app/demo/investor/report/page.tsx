@@ -9,7 +9,7 @@ import { REPORT_MONTHS, investorReport } from "@/lib/investor-report";
 
 export const metadata: Metadata = {
   title: "Investor monthly report (demonstration)",
-  description: "A made-up monthly report for an investor: what is lent, what is due and what happened. Fictional data only.",
+  description: "An example monthly report for an investor: what is lent, what is due and what happened. Fictional data only.",
 };
 
 const monthName = (m: string) => new Date(`${m}-01`).toLocaleDateString("en-GB", { month: "long", year: "numeric", timeZone: "Europe/London" });
@@ -29,7 +29,7 @@ async function Report({ searchParams }: Pick<PageProps<"/demo/investor/report">,
   const r = investorReport(typeof asked === "string" ? asked : "") ?? investorReport(REPORT_MONTHS[0])!;
   return (
     <div className="wrap max-w-4xl pb-16 pt-8">
-      <Link href="/demo/investor" className="text-sm font-semibold text-brick-600 hover:underline print:hidden">
+      <Link href="/demo/investor" className="text-sm font-semibold text-teal-600 hover:underline print:hidden">
         Back to the investor dashboard
       </Link>
       <div className="mt-4 flex flex-wrap items-end justify-between gap-4">

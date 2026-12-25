@@ -77,7 +77,7 @@ export function JoinWizard() {
         </button>
       </nav>
       <section aria-labelledby="step-title" className="min-w-0 rounded-[var(--radius-card)] border border-line bg-white p-5 sm:p-6">
-        <p className="text-xs font-semibold text-brick-600">
+        <p className="text-xs font-semibold text-teal-600">
           {s.side === "investor" ? "Capital investor" : "Operator"}: step {step + 1} of {steps.length}
         </p>
         <h2 id="step-title" className="mt-1 font-display text-2xl text-ink-900">
@@ -105,7 +105,7 @@ function ChooseSide() {
         ] as const
       ).map(([side, Icon, title, text]) => (
         <button key={side} type="button" onClick={() => pick(side)} className="lift rounded-[var(--radius-card)] border border-line bg-white p-6 text-left">
-          <Icon size={24} className="text-brick-600" aria-hidden="true" />
+          <Icon size={24} className="text-teal-600" aria-hidden="true" />
           <span className="mt-3 block font-semibold text-ink-900">{title}</span>
           <span className="mt-1 block text-sm text-ink-700">{text}</span>
         </button>

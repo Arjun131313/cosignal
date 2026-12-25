@@ -27,7 +27,7 @@ import {
 
 export const metadata: Metadata = {
   title: "Investor dashboard (demonstration)",
-  description: "A made-up investor dashboard: loans, repayments due and steps waiting to be confirmed. Fictional data only.",
+  description: "An example investor dashboard: loans, repayments due and steps waiting to be confirmed. Fictional data only.",
 };
 
 /** The demonstration has its own date, so the page reads the same for everyone. */
@@ -199,7 +199,7 @@ export default function InvestorDashboard() {
             title="Messages"
             sub="Private between you and each operator."
             action={
-              <Link href="/demo/introductions" className="text-sm font-semibold text-brick-600 hover:underline">
+              <Link href="/demo/introductions" className="text-sm font-semibold text-teal-600 hover:underline">
                 Your introductions
               </Link>
             }

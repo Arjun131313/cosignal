@@ -7,7 +7,7 @@ import { expect, test } from "@playwright/test";
 
 test("landing page renders with the disclaimer and no return claims", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1, name: "Find property operators you can properly assess." })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Connect with trusted property operators." })).toBeVisible();
   await expect(page.getByTestId("demo-banner")).toContainText("Demo");
   await expect(page.getByTestId("demo-banner")).toContainText(/fictional/i);
   const disclaimer = page.getByTestId("disclaimer");
@@ -89,7 +89,7 @@ test("'Supabase not configured' notice appears without environment variables", a
 test("the homepage asks which side you are on and sends you to the right page", async ({ page }) => {
   for (const [name, path] of [["I am an investor", "/for-lenders"], ["I am a property operator", "/for-operators"]] as const) {
     await page.goto("/");
-    await expect(page.getByRole("heading", { name: "Which are you?" })).toBeInViewport();
+    await expect(page.getByRole("link", { name })).toBeInViewport();
     await page.getByRole("link", { name }).click();
     await expect(page).toHaveURL(new RegExp(`${path}$`));
   }
@@ -133,7 +133,7 @@ test("public marketing pages render with honest copy", async ({ page }) => {
     ["/for-lenders", "Find property operators and check their records."],
     ["/pricing", "One flat monthly fee for operators. Free for capital investors."],
     ["/sample-profile", "Fernhollow Homes Ltd"],
-    ["/marketplace", "Browse projects and the people behind them"],
+    ["/marketplace", "Find the people behind the projects"],
     ["/marketplace/operators/fernhollow", "Fernhollow Homes Ltd"],
     ["/marketplace/developments/sneinton-seven-bed-hmo", "Seven-bed HMO conversion"],
     ["/demo/investor", "Investor dashboard"],
@@ -182,7 +182,7 @@ test("the homepage says what works today and what does not", async ({ page }) =>
 });
 
 test("phones see six results first and can show the rest", async ({ page }) => {
-  await page.goto("/marketplace");
+  await page.goto("/marketplace?tab=developments");
   const cards = page.getByRole("region", { name: "Results" }).locator("li:visible").filter({ has: page.locator('a[href^="/marketplace/developments/"]') });
   const small = (page.viewportSize()?.width ?? 1280) < 640;
   await expect(cards).toHaveCount(small ? 6 : 17);
@@ -238,6 +238,9 @@ test("the old discovery page now opens the marketplace", async ({ page }) => {
 test("the marketplace filters, switches views and never starts a real introduction", async ({ page }) => {
   await page.goto("/marketplace");
   const count = page.getByTestId("result-count");
+  // Operators come first.
+  await expect(count).toContainText("11 operators");
+  await page.getByRole("tab", { name: "developments" }).click();
   await expect(count).toContainText("17 developments");
   // Filters live in a side panel on large screens and a sheet on small ones.
   const filters = page.getByRole("complementary", { name: "Filters" });
@@ -253,7 +256,7 @@ test("the marketplace filters, switches views and never starts a real introducti
   await expect(count).toContainText("operators");
 
   await page.goto("/marketplace/developments/sneinton-seven-bed-hmo");
-  await expect(page.getByText("Fictional example")).toBeVisible();
+  await expect(page.getByText("Demonstration project")).toBeVisible();
   await page.getByRole("button", { name: "Express interest" }).click();
   await expect(page.getByRole("dialog")).toContainText("Nothing has been sent and nobody has been contacted.");
   await page.getByRole("button", { name: "Keep exploring" }).click();
@@ -297,7 +300,7 @@ test("the contact page offers no form when messages cannot be saved", async ({ p
 
 test("one proposition on the homepage, investor, operator and sign-up pages", async ({ page }) => {
   await page.goto("/");
-  const lede = await page.locator("h1 + p").first().innerText();
+  await expect(page.locator("#how")).toContainText("only when the operator and the investor both confirm it");
   for (const path of ["/for-lenders", "/for-operators"]) {
     await page.goto(path);
     // Explained once, on the homepage.
@@ -308,7 +311,6 @@ test("one proposition on the homepage, investor, operator and sign-up pages", as
   await page.goto("/sign-up");
   await expect(page.getByRole("main").getByRole("link", { name: "Try the demo" })).toHaveAttribute("href", "/demo");
   await expect(page.getByText(/the marketplace is a demonstration with fictional data and introductions are not live yet/)).toBeVisible();
-  expect(lede).toContain("a loan counts only when the operator and the investor both confirm it");
 });
 
 test("every Fernhollow figure comes from one loan book", async ({ page }) => {
@@ -362,7 +364,7 @@ test("comparison keeps a place to add the next operator, up to four", async ({ p
   await expect(page.getByLabel("Add operator")).toHaveCount(1);
 });
 
-const ALL_PUBLIC = ["/", "/marketplace", "/marketplace?view=map", "/marketplace/operators/fernhollow", "/marketplace/developments/sneinton-seven-bed-hmo", "/for-lenders", "/for-operators", "/pricing", "/demo", "/demo/loan", "/demo/investor", "/demo/operator", "/sample-profile", "/about", "/trust", "/support", "/account-closed", "/contact", "/sign-up", "/request-invitation", "/early-access", "/early-access/operators", "/invitation", "/invitation/past-loans", "/demo/join", "/demo/list", "/marketplace/investors", "/demo/introductions", "/demo/admin"];
+const ALL_PUBLIC = ["/", "/marketplace", "/marketplace?view=map", "/marketplace?tab=developments", "/marketplace/operators/fernhollow", "/marketplace/developments/sneinton-seven-bed-hmo", "/for-lenders", "/for-operators", "/pricing", "/demo", "/demo/loan", "/demo/investor", "/demo/operator", "/sample-profile", "/about", "/trust", "/support", "/account-closed", "/contact", "/sign-up", "/request-invitation", "/early-access", "/early-access/operators", "/invitation", "/invitation/past-loans", "/demo/join", "/demo/list", "/marketplace/investors", "/demo/introductions", "/demo/admin"];
 
 test("no public page scrolls sideways", async ({ page }) => {
   for (const path of ALL_PUBLIC) {
@@ -385,7 +387,7 @@ test("about, trust centre, support and contact pages exist and are linked from t
 });
 
 test("development cards show security, smallest share and exit", async ({ page }) => {
-  await page.goto("/marketplace");
+  await page.goto("/marketplace?tab=developments");
   const card = page.locator("article").first();
   for (const t of ["Security offered", "Smallest loan", "Plans to repay by", "Self-reported", "Capital at risk"]) await expect(card).toContainText(t);
 });
@@ -393,7 +395,7 @@ test("development cards show security, smallest share and exit", async ({ page }
 test("nothing on a project card is cut off, at any screen width", async ({ page }) => {
   for (const width of [320, 390, 768, 1024, 1280, 1440]) {
     await page.setViewportSize({ width, height: 900 });
-    for (const path of ["/marketplace", "/demo/investor#discover", "/marketplace/operators/fernhollow"]) {
+    for (const path of ["/marketplace?tab=developments", "/demo/investor#discover", "/marketplace/operators/fernhollow"]) {
       await page.goto(path);
       await expect(page.locator("article dl").first()).toBeAttached();
       const cut = await page.locator("article").evaluateAll((cards) =>
@@ -427,7 +429,7 @@ test("the Trust Centre separates the operator checks we have built from the plan
   const list = (title: string) => page.locator("#checks div", { has: page.getByRole("heading", { name: title, exact: true }) }).last();
   const built = list("Operators, from Companies House");
   await expect(built).toContainText("Insolvency history");
-  await expect(built).toContainText("Tested with made-up companies so far");
+  await expect(built).toContainText("Tested with fictional companies so far");
   for (const planned of ["Identity", "References", "Project evidence", "Repayment evidence", "Charges compared with recorded loans"]) {
     await expect(built.getByText(planned, { exact: true })).toHaveCount(0);
     await expect(list("Operators, planned").getByText(planned, { exact: true })).toBeVisible();
@@ -438,8 +440,9 @@ test("the Trust Centre separates the operator checks we have built from the plan
 test("the homepage stays short on a phone and links to the common questions", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
-  // About 5,700 here with the operators and questions added, including the "not configured" notice. It was once 8,400.
-  expect(await page.evaluate(() => document.body.scrollHeight)).toBeLessThan(5800);
+  // About 5,900 here with the operator profile, portraits and photographs, including the "not configured" notice
+  // (260). GitHub's machine measures about 110 more. It was once 8,400.
+  expect(await page.evaluate(() => document.body.scrollHeight)).toBeLessThan(6100);
   await page.getByRole("link", { name: "common questions" }).click();
   await expect(page).toHaveURL(/\/trust#questions$/);
   await page.getByText("What stops an operator making up a track record?").click();
@@ -472,20 +475,20 @@ test("the demo loan asks before a repayment is confirmed ahead of earlier steps"
 });
 
 test("a full postcode finds the project in that district, and a miss says why", async ({ page }) => {
-  await page.goto("/marketplace?q=NG2%204AB");
+  await page.goto("/marketplace?tab=developments&q=NG2%204AB");
   await expect(page.getByTestId("result-count")).toHaveText("1 development");
   await expect(page.getByRole("region", { name: "Results" }).getByRole("link", { name: "Seven-bed HMO conversion" })).toBeVisible();
   await expect(page.getByRole("region", { name: "Results" })).toContainText("61.6%");
-  await page.goto("/marketplace?q=NG24%201AA");
+  await page.goto("/marketplace?tab=developments&q=NG24%201AA");
   await expect(page.getByText("Nothing here is in NG24. Try the town instead, or remove a filter.", { exact: false })).toBeVisible();
 });
 
 test("the homepage shows good and bad records, both sides of a disagreement, and plain answers", async ({ page }) => {
   await page.goto("/");
   const table = page.getByRole("region", { name: "Some of the operators" });
-  await expect(table).toContainText("1 not repaid");
-  await expect(table).toContainText("1 disputed");
-  await expect(table).toContainText("None due yet");
+  await expect(table).toContainText("1 default on record");
+  await expect(table).toContainText("1 open dispute");
+  await expect(table).toContainText("No loans due for repayment yet");
   await page.getByText("What happens when the two sides disagree?").click();
   await expect(page.getByText("We do not decide who is right.")).toBeVisible();
   await page.getByText("Can an operator hide a late repayment?").click();

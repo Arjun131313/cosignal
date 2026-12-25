@@ -90,7 +90,7 @@ export function LoanTimeline({ loans, now }: { loans: DemoLoan[]; now: string })
                   <span className={cx("absolute inset-y-0 overflow-hidden rounded-full", repaid ? "bg-signal-600" : "bg-ink-300")} style={{ left: `${start}%`, width: `${end - start}%` }}>
                     {!repaid && <span className="absolute inset-y-0 left-0 bg-ink-900" style={{ width: `${done}%` }} />}
                   </span>
-                  <span className="absolute -inset-y-1.5 w-px bg-brick-600" style={{ left: `${nowAt}%` }} />
+                  <span className="absolute -inset-y-1.5 w-px bg-teal-600" style={{ left: `${nowAt}%` }} />
                 </span>
               </li>
             );
@@ -104,7 +104,7 @@ export function LoanTimeline({ loans, now }: { loans: DemoLoan[]; now: string })
           <span className="h-2 w-4 rounded-full bg-ink-900" aria-hidden="true" /> Running, time passed
         </span>
         <span className="inline-flex items-center gap-1.5">
-          <span className="h-3 w-px bg-brick-600" aria-hidden="true" /> {formatDate(now)}
+          <span className="h-3 w-px bg-teal-600" aria-hidden="true" /> {formatDate(now)}
         </span>
       </p>
     </div>

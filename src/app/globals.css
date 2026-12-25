@@ -1,70 +1,77 @@
 @import "tailwindcss";
 
 /*
- * Design tokens. White and very light grey surfaces, navy ink, one sans family
- * (Mona Sans, slightly widened and tightened for headings) and fine rules.
- * The only real colour on a page is photography and the evidence colours below.
- * Meaning colours are fixed across the product:
- *   - signal green  = confirmed by BOTH parties (never used for decoration)
- *   - sky blue      = independently verified evidence
- *   - ink grey      = self-reported
+ * Design tokens. Midnight navy ink on white and ice grey, Manrope headings over
+ * Inter text. Each colour has one job, everywhere in the product:
+ *   - teal          = something you can press: main buttons, links, chosen controls
+ *   - emerald       = confirmed by BOTH parties (never used for decoration)
+ *   - royal blue    = independently verified evidence
+ *   - slate         = self-reported, and secondary text
  *   - amber         = one key, delayed or a possible match
  *   - rust          = disputed or defaulted
+ * Teal and emerald are neighbours, so they never share a shape: teal is a solid
+ * control, emerald is a mark, a bar or a badge that also says "confirmed".
  * Colour is never the only cue: every status also has a text label and icon.
- * The "brick" tokens are a second navy, kept by name for existing classes.
+ * The brand amber (#B7791F) is too pale for small text on white, so amber-700 is
+ * the text version and the brand shade is used for icons, bars and marks.
  */
 @theme {
-  --color-ink-950: #0f1a2e;
-  --color-ink-900: #14213a;
-  --color-ink-800: #22304b;
-  --color-ink-700: #3a4558;
-  --color-ink-600: #4a5568;
-  --color-ink-500: #5b6678;
-  --color-ink-400: #7f8898;
-  --color-ink-300: #aab2bf;
-  --color-ink-200: #d3d8e0;
-  --color-ink-100: #eceff3;
-  --color-paper: #f7f8fa;
-  --color-paper-2: #eef1f5;
-  --color-line: #e2e6ec;
-  --color-night: #101b31;
-  --color-night-2: #1a2843;
+  --color-ink-950: #0a1730;
+  --color-ink-900: #10213d;
+  --color-ink-800: #1f3252;
+  --color-ink-700: #3a4a63;
+  --color-ink-600: #526176;
+  --color-ink-500: #5c6a7f;
+  --color-ink-400: #7e8a9c;
+  --color-ink-300: #a9b3c1;
+  --color-ink-200: #d0d7e1;
+  --color-ink-100: #e9edf3;
+  --color-paper: #f5f7fa;
+  --color-paper-2: #ebeff5;
+  --color-line: #dfe5ec;
+  --color-night: #10213d;
+  --color-night-2: #1b3054;
 
-  --color-brick-700: #1d3a6b;
-  --color-brick-600: #29498a;
-  --color-brick-500: #9fb4dd;
-  --color-brick-100: #dce4f2;
-  --color-brick-50: #eef2f9;
+  --color-teal-700: #066459;
+  --color-teal-600: #087f73;
+  --color-teal-500: #4fb3a8;
+  --color-teal-100: #cbe9e5;
+  --color-teal-50: #e8f5f3;
 
-  --color-signal-700: #0b5a45;
-  --color-signal-600: #0e6a52;
-  --color-signal-400: #4a9a7f;
-  --color-signal-100: #d3ebe2;
-  --color-signal-50: #eaf5f0;
+  --color-signal-700: #0f6346;
+  --color-signal-600: #15865c;
+  --color-signal-400: #52a985;
+  --color-signal-100: #d2ecdf;
+  --color-signal-50: #eaf6f0;
 
-  --color-amber-700: #7f4a00;
-  --color-amber-600: #9a5b00;
-  --color-amber-500: #d89a1e;
-  --color-amber-100: #f7e3bd;
-  --color-amber-50: #fbf1e0;
+  --color-amber-700: #7d4e0b;
+  --color-amber-600: #a0660f;
+  --color-amber-500: #b7791f;
+  --color-amber-100: #f4e2c0;
+  --color-amber-50: #fcf5e8;
 
   --color-rust-700: #8a2c14;
   --color-rust-600: #a3361a;
   --color-rust-50: #fbece6;
 
-  --color-sky-700: #2457b3;
-  --color-sky-600: #2f6bd6;
-  --color-sky-100: #d9e5fa;
-  --color-sky-50: #eef3fc;
+  --color-sky-700: #2350ab;
+  --color-sky-600: #316bda;
+  --color-sky-100: #d7e3fa;
+  --color-sky-50: #edf3fd;
 
-  --font-sans: var(--font-mona), ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+  --font-display: var(--font-manrope), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
   --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
 
-  --radius-card: 10px;
+  /* Nothing on a page is smaller than 14px. */
+  --text-xs: 0.875rem;
+  --text-xs--line-height: 1.25rem;
 
-  --shadow-card: 0 1px 2px rgba(15, 26, 46, 0.04);
-  --shadow-lift: 0 1px 2px rgba(15, 26, 46, 0.06), 0 12px 32px -12px rgba(15, 26, 46, 0.22);
-  --shadow-window: 0 0 0 1px rgba(15, 26, 46, 0.08), 0 2px 6px rgba(15, 26, 46, 0.06), 0 40px 80px -28px rgba(15, 26, 46, 0.45);
+  --radius-card: 14px;
+
+  --shadow-card: 0 1px 2px rgba(16, 33, 61, 0.04);
+  --shadow-lift: 0 1px 2px rgba(16, 33, 61, 0.06), 0 12px 32px -12px rgba(16, 33, 61, 0.22);
+  --shadow-window: 0 0 0 1px rgba(16, 33, 61, 0.08), 0 2px 6px rgba(16, 33, 61, 0.06), 0 24px 48px -28px rgba(16, 33, 61, 0.28);
 }
 
 /* The one page container. Header, content and footer all use it, so every left edge lines up. */
@@ -102,7 +109,7 @@
     appearance: none;
     padding-right: 2.25rem;
     text-overflow: ellipsis;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%235b6678' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E");
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%235c6a7f' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E");
     background-repeat: no-repeat;
     background-position: right 0.625rem center;
   }
@@ -200,11 +207,12 @@ body {
   font-family: var(--font-sans);
 }
 
-/* Headings: the same family, a little wider and tighter. */
+/* Headings are set in Manrope, tightened as they grow. */
 .font-display {
-  font-weight: 600;
-  font-stretch: 108%;
-  letter-spacing: -0.025em;
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: -0.022em;
+  word-spacing: 0.06em;
 }
 
 /* Cards that open something: the border and shadow deepen on hover. No movement. */
@@ -269,12 +277,12 @@ p, li, dd, figcaption {
 .panel-in { animation: panel-in 160ms cubic-bezier(.2,.8,.2,1); }
 
 dialog::backdrop {
-  background: rgba(16, 27, 49, 0.45);
+  background: rgba(16, 33, 61, 0.5);
 }
 
-/* The typeface's tabular digits are slashed and look like code, so amounts use its normal lining figures. */
+/* Every digit takes the same width, so amounts line up in columns. */
 .num {
-  font-variant-numeric: lining-nums;
+  font-variant-numeric: lining-nums tabular-nums;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -323,4 +331,33 @@ dialog::backdrop {
     color: var(--color-ink-600);
     font-weight: 400;
   }
+}
+
+/* The answer to a press on a face or a photo: the new one settles in. */
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.fade-in { animation: fade-in 260ms ease-out; }
+
+/* Room for the bar at the bottom of a phone, so nothing floats over it. */
+@media (max-width: 63.99rem) {
+  :root:has([data-phone-bar]) { --phone-bar: 4.25rem; }
+}
+
+/*
+ * The comparison table. On a phone each fact becomes a full-width label with
+ * the answers side by side under it, so two or three fit without scrolling.
+ */
+.compare table { min-width: var(--wide); }
+@media (max-width: 39.99rem) {
+  .compare table { display: block; min-width: calc(var(--n) * 8.5rem); }
+  .compare thead,
+  .compare tbody { display: block; }
+  .compare tr { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); }
+  .compare th, .compare td { width: auto; min-width: 0; }
+  .compare tbody th { position: static; grid-column: 1 / -1; padding-bottom: 0; }
+  .compare td { padding-top: 0.125rem; font-weight: 600; overflow-wrap: anywhere; }
+  .compare td[data-slot], .compare [data-corner] { display: none; }
+  .compare th[data-slot] { grid-column: 1 / -1; width: 100%; }
 }

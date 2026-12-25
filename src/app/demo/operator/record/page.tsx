@@ -10,7 +10,7 @@ import { operatorBySlug } from "@/lib/marketplace";
 
 export const metadata: Metadata = {
   title: "Dated track record (demonstration)",
-  description: "A made-up track record to print, with the date it was made, the date it stops being current and a code to check it. Fictional data only.",
+  description: "An example track record to print, with the date it was made, the date it stops being current and a code to check it. Fictional data only.",
 };
 
 export default function DatedRecordPage() {
@@ -31,7 +31,7 @@ export default function DatedRecordPage() {
   return (
     <PublicPage>
       <div className="wrap max-w-4xl pb-16 pt-8">
-        <Link href="/demo/operator" className="text-sm font-semibold text-brick-600 hover:underline print:hidden">
+        <Link href="/demo/operator" className="text-sm font-semibold text-teal-600 hover:underline print:hidden">
           Back to the operator dashboard
         </Link>
         <div className="mt-4 flex flex-wrap items-end justify-between gap-4">

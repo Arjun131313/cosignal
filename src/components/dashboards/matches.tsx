@@ -22,7 +22,7 @@ import { Panel } from "@/components/market/dashboard";
 import { buttonClass } from "@/components/ui";
 import { savePreferences, usePreferences } from "./preferences-store";
 
-const LINK = "text-sm font-semibold text-brick-600 hover:underline";
+const LINK = "text-sm font-semibold text-teal-600 hover:underline";
 
 /** The live text of what the investor asked for, wherever it is quoted. */
 export function PreferencesText() {

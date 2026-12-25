@@ -8,10 +8,10 @@ export function isNavActive(href: string, pathname: string): boolean {
 
 /** Public navigation, on every screen size. Kept outside "use client" files so server components can read it too. */
 export const PUBLIC_NAV = [
+  { href: "/marketplace", label: "Marketplace" },
   { href: "/#how", label: "How it works" },
   { href: "/for-lenders", label: "For investors" },
   { href: "/for-operators", label: "For operators" },
-  { href: "/marketplace", label: "Marketplace" },
   { href: "/pricing", label: "Pricing" },
 ] as const;
 

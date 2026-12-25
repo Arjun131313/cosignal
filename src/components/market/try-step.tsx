@@ -34,7 +34,7 @@ export function TryStep() {
   return (
     <figure data-testid="try-step" className="overflow-hidden rounded-xl border border-line bg-white text-ink-900 shadow-[var(--shadow-window)]">
       <figcaption className="border-b border-line px-5 py-5 sm:px-7">
-        <p className="text-sm text-ink-600">Try it. You are the investor on this made-up loan.</p>
+        <p className="text-sm text-ink-600">Demonstration loan. You are the investor.</p>
         <p className="mt-1 text-lg font-semibold leading-snug">
           {formatPounds(LOAN.capital)}, due back on {formatDate(LOAN.due)}
         </p>

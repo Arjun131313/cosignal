@@ -30,7 +30,7 @@ test("filters show as chips, and nothing is loosened without being asked", async
 });
 
 test("a search can be saved, reopened and removed, and Back keeps the filters", async ({ page }) => {
-  await open(page, "/marketplace?strategies=HMO", true);
+  await open(page, "/marketplace?tab=developments&strategies=HMO", true);
   await main(page).getByRole("button", { name: "Save this search" }).click();
   await main(page).locator('a[href="/marketplace/developments/sneinton-seven-bed-hmo"]').first().click();
   await expect(page.getByRole("heading", { level: 1, name: "Seven-bed HMO conversion" })).toBeVisible();

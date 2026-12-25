@@ -5,6 +5,7 @@ import { FOOTER_NAV, TRY_DEMO } from "@/lib/site-nav";
 import { Logo, buttonClass } from "./ui";
 import { PublicNav } from "./public-nav";
 import { MobileMenu } from "./mobile-menu";
+import { BottomNav } from "./market/phone-bar";
 import { QuickSearch } from "./quick-search";
 
 /**
@@ -60,8 +61,8 @@ export function PublicHeader() {
   );
 }
 
-/** Banner, header, page body and footer for every public page. */
-export function PublicPage({ children }: { children: React.ReactNode }) {
+/** Banner, header, page body and footer for every public page. A page with its own actions passes its own bar for phones. */
+export function PublicPage({ children, phoneBar = <BottomNav /> }: { children: React.ReactNode; phoneBar?: React.ReactNode }) {
   return (
     <div className="flex min-h-screen flex-col bg-white">
       <DemoBanner />
@@ -70,6 +71,8 @@ export function PublicPage({ children }: { children: React.ReactNode }) {
         {children}
       </main>
       <SiteFooter />
+      <div aria-hidden="true" className="h-[var(--phone-bar,0px)] bg-paper" />
+      {phoneBar}
     </div>
   );
 }
@@ -108,7 +111,7 @@ export function SiteFooter() {
             <Logo />
             <span className="font-display text-[1.2rem]">{BRAND}</span>
           </Link>
-          <p className="mt-3 max-w-xs text-sm leading-relaxed">Connecting property expertise with private capital, on a record both sides confirm.</p>
+          <p className="mt-3 max-w-xs text-sm leading-relaxed">Get to know property operators and the evidence behind their record. Every one shown is fictional.</p>
         </div>
         <nav aria-label="Footer" className="grid grid-cols-2 gap-8 text-sm">
           {FOOTER_NAV.map((g) => (
@@ -130,7 +133,7 @@ export function SiteFooter() {
       <div className="wrap">
         <div className="space-y-4 border-t border-line py-8 text-xs leading-relaxed">
           <Disclaimer />
-          <p>Working name &ldquo;{BRAND}&rdquo; is a placeholder pending trade mark checks. Photographs from Unsplash: see photo credits.</p>
+          <p>Working name &ldquo;{BRAND}&rdquo; is a placeholder pending trade mark checks. Property photographs are from Unsplash. The portraits are computer-generated and show nobody real.</p>
         </div>
       </div>
     </footer>

@@ -47,7 +47,7 @@ export default function ForInvestorsPage() {
 
       <section aria-labelledby="h-record" className="border-y border-line bg-paper py-12 lg:py-20">
         <div className="wrap">
-          <PageH2 id="h-record" sub={`Four of the ${EXAMPLE_LOANS.length} loans on the record of ${EXAMPLE_OPERATOR.name}, a made-up operator.`}>
+          <PageH2 id="h-record" sub={`Four of the ${EXAMPLE_LOANS.length} loans on the record of ${EXAMPLE_OPERATOR.name}, a fictional operator.`}>
             The late one stays on the list
           </PageH2>
           <table className="stack w-full text-left">

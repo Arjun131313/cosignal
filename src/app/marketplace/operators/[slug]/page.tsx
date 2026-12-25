@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { AlertTriangle, BadgeCheck, CalendarDays, CheckCircle2, ChevronLeft, Clock, Lock, MessageSquareQuote, Users } from "lucide-react";
+import { AlertTriangle, BadgeCheck, CheckCircle2, ChevronLeft, Clock, MapPin, MessageSquareQuote, ShieldCheck } from "lucide-react";
 import { PublicPage } from "@/components/site-chrome";
-import { PageSkeleton, cx } from "@/components/ui";
+import { PageSkeleton, buttonClass, cx } from "@/components/ui";
 import { formatDate } from "@/lib/format";
 import {
   FERNHOLLOW_LOANS,
@@ -22,9 +22,13 @@ import {
   type Evidence,
   type Operator,
 } from "@/lib/marketplace";
-import { Avatar, EVIDENCE, EvidenceBadge, EvidenceLegend, Stars, Tag } from "@/components/market/primitives";
-import { DevelopmentCard, OperatorFlags } from "@/components/market/cards";
+import { Avatar, CompanyMark, DemoLabel, EVIDENCE, EvidenceLegend, Photo, Portrait, RepaymentStrip, Stars, Tag } from "@/components/market/primitives";
+import { DevelopmentCard } from "@/components/market/cards";
+import { exceptionsFor } from "@/components/market/operator-facts";
 import { CompareButton, CompareTray, DemoActionButton, SaveButton } from "@/components/market/actions";
+import { ActionBar } from "@/components/market/phone-bar";
+import { PhoneFold } from "@/components/market/phone-fold";
+import { SectionNav } from "@/components/market/section-nav";
 import { LoanBreakdown } from "@/components/market/loan-breakdown";
 import { ShareButton } from "@/components/market/share-button";
 import { MIN_SCORED, pointAverages } from "@/lib/review-points";
@@ -43,7 +47,7 @@ export async function generateMetadata({ params }: PageProps<"/marketplace/opera
 
 export default function OperatorPage({ params }: PageProps<"/marketplace/operators/[slug]">) {
   return (
-    <PublicPage>
+    <PublicPage phoneBar={null}>
       <Suspense fallback={<PageSkeleton label="Loading the profile" />}>
         <Content params={params} />
       </Suspense>
@@ -52,9 +56,9 @@ export default function OperatorPage({ params }: PageProps<"/marketplace/operato
 }
 
 const SECTIONS = [
-  ["overview", "Overview"],
   ["track-record", "Track record"],
   ["developments", "Developments"],
+  ["overview", "About"],
   ["reviews", "Reviews"],
   ["checks", "Checks"],
   ["company", "Company"],
@@ -65,111 +69,237 @@ async function Content({ params }: { params: PageProps<"/marketplace/operators/[
   const o = operatorBySlug(slug);
   if (!o) notFound();
   const devs = developmentsFor(o.slug);
-  const rating = averageRating(o);
-  const level = verificationLevel(o);
-  const lastChecked = o.checks.map((c) => c.checkedOn ?? "").sort().at(-1);
 
   return (
     <>
       <TrackView kind="operators" slug={o.slug} />
-      {/* Header */}
-      <section className="border-b border-line bg-white">
-        <div className="wrap pb-8 pt-5">
-          <Link href="/marketplace?tab=operators" className="inline-flex items-center gap-1 text-sm text-ink-600 hover:text-ink-900">
-            <ChevronLeft size={16} aria-hidden="true" /> All operators
-          </Link>
-          <div className="mt-6 grid gap-6 md:grid-cols-[minmax(0,1fr)_auto] md:items-end">
-            <div className="flex items-start gap-5">
-              <Avatar operator={o} size={72} />
-              <div className="min-w-0">
-                <h1 className="font-display text-[2rem] leading-tight text-ink-900 sm:text-[2.5rem]">{o.company}</h1>
-                <p className="mt-1 text-ink-700">
-                  {o.lead.name}, {o.lead.role.toLowerCase()}. Based in {o.base.town}, {o.base.region}.
-                </p>
-                <dl className="mt-4 flex flex-wrap gap-x-8 gap-y-3 text-sm">
-                  <div>
-                    <dt className="text-ink-500">Checks</dt>
-                    <dd className="font-medium text-ink-900">{level}</dd>
-                    {lastChecked && <dd className="text-ink-600">Latest {formatDate(lastChecked)}</dd>}
-                  </div>
-                  <div>
-                    <dt className="text-ink-500">Reviews</dt>
-                    <dd>
-                      <Stars value={rating} count={o.reviews.length} />
-                    </dd>
-                  </div>
-                  <div>
-                    <dt className="text-ink-500">Member</dt>
-                    <dd className="text-ink-900">
-                      {o.plan}, since {formatDate(o.memberSince)}
-                    </dd>
-                  </div>
-                  <div>
-                    <dt className="text-ink-500">Status</dt>
-                    <dd className="text-ink-900">Fictional example</dd>
-                  </div>
-                </dl>
-              </div>
-            </div>
-            <div className="flex flex-wrap gap-2">
-              <DemoActionButton
-                what="Requesting an introduction"
-                simulate={devs.find((d) => d.status === "Seeking capital") ? { href: `/demo/introductions?start=${devs.find((d) => d.status === "Seeking capital")!.slug}`, label: "Try it in the simulation" } : undefined}
-                className="h-10 rounded-md bg-night px-5 text-sm font-semibold text-white hover:bg-ink-800">
-                Request an introduction
-              </DemoActionButton>
-              <SaveButton kind="operators" slug={o.slug} name={o.company} variant="full" />
-              <CompareButton slug={o.slug} name={o.company} variant="full" />
-              <ShareButton path={`/marketplace/operators/${o.slug}`} />
+      <div className="wrap pb-16 lg:pt-5">
+        <Link href="/marketplace" className="inline-flex items-center gap-1 text-sm text-ink-600 hover:text-ink-900 max-lg:hidden">
+          <ChevronLeft size={16} aria-hidden="true" /> All operators
+        </Link>
+        <Cover o={o} />
+        <div className="grid gap-x-14 lg:grid-cols-[minmax(0,1fr)_21rem]">
+          <div className="min-w-0">
+            <Identity o={o} />
+            <KeyFigures o={o} />
+            <Exceptions o={o} />
+            <SectionNav sections={SECTIONS} className="mt-8 max-lg:-mx-5 max-lg:sm:-mx-8" />
+            <div className="space-y-14 pt-9 lg:space-y-16">
+              <TrackRecord o={o} />
+              <section id="developments" aria-labelledby="h-devs" className="scroll-mt-32">
+                <H2 id="h-devs" sub={`${o.current} live, ${o.completed} completed in total. Listed here: ${devs.length}.`}>
+                  Developments
+                </H2>
+                <ul className="grid gap-5 sm:grid-cols-2">
+                  {devs.map((d) => (
+                    <li key={d.slug}>
+                      <DevelopmentCard d={d} />
+                    </li>
+                  ))}
+                </ul>
+              </section>
+              <Overview o={o} />
+              <Reviews o={o} />
+              <Checks o={o} />
+              <Company o={o} />
             </div>
           </div>
+          <Meet o={o} />
         </div>
-      </section>
-
-      {/* Section nav */}
-      <nav aria-label="On this page" className="sticky top-16 z-20 border-b border-line bg-white/95 backdrop-blur">
-        <ul className="no-scrollbar wrap flex gap-6 overflow-x-auto text-sm">
-          {SECTIONS.map(([id, label]) => (
-            <li key={id}>
-              <a href={`#${id}`} className="block whitespace-nowrap border-b-2 border-transparent py-3 text-ink-700 hover:border-ink-400 hover:text-ink-900">
-                {label}
-              </a>
-            </li>
-          ))}
-        </ul>
-      </nav>
-
-      <div className="wrap grid gap-10 py-10 lg:grid-cols-[1fr_20rem]">
-        <div className="min-w-0 space-y-14">
-          <Overview o={o} />
-          <TrackRecord o={o} />
-          <section id="developments" aria-labelledby="h-devs" className="scroll-mt-12">
-            <H2 id="h-devs" sub={`${o.current} live, ${o.completed} completed in total. Listed here: ${devs.length}.`}>
-              Developments
-            </H2>
-            <ul className="grid gap-5 sm:grid-cols-2">
-              {devs.map((d) => (
-                <li key={d.slug}>
-                  <DevelopmentCard d={d} />
-                </li>
-              ))}
-            </ul>
-          </section>
-          <Reviews o={o} />
-          <Checks o={o} />
-          <Company o={o} />
-        </div>
-        <Sidebar o={o} />
       </div>
-      <CompareTray names={Object.fromEntries(OPERATORS.map((x) => [x.slug, x.company]))} />
+      <CompareTray />
+      <ActionBar>
+        <SaveButton kind="operators" slug={o.slug} name={o.company} variant="bar" />
+        <CompareButton slug={o.slug} name={o.company} variant="bar" />
+        <Introduce o={o} className="ml-1 flex-1 max-[359px]:px-1.5 max-[359px]:text-[0.8125rem]" />
+      </ActionBar>
     </>
+  );
+}
+
+/** Asking to meet. Always the demonstration dialog: nothing is sent. */
+function Introduce({ o, className }: { o: Operator; className?: string }) {
+  const open = developmentsFor(o.slug).find((d) => d.status === "Seeking capital");
+  return (
+    <DemoActionButton
+      what="Requesting an introduction"
+      simulate={open && { href: `/demo/introductions?start=${open.slug}`, label: "Try it in the simulation" }}
+      className={buttonClass("primary", "lg", cx("max-sm:px-3", className))}
+    >
+      Request an introduction
+    </DemoActionButton>
+  );
+}
+
+/** Their buildings, edge to edge. A phone swipes through them; a larger screen sees up to three at once. */
+function Cover({ o }: { o: Operator }) {
+  const shots = developmentsFor(o.slug)
+    .flatMap((d) => Array.from(new Set(d.photos)).map((stem, i) => ({ stem, d, i })))
+    .filter((s, n, all) => all.findIndex((x) => x.stem === s.stem) === n)
+    // The front of every building comes before the second photo of any of them.
+    .sort((a, b) => a.i - b.i)
+    .slice(0, 5);
+  const three = shots.length >= 3;
+  return (
+    <div role="group" aria-label={`Photos of developments by ${o.company}`} className="max-lg:-mx-5 max-lg:sm:-mx-8 lg:mt-4">
+      <ul tabIndex={0} aria-label="Photos" className={cx("no-scrollbar flex h-56 snap-x snap-mandatory overflow-x-auto bg-paper-2 sm:h-80 lg:grid lg:h-[23rem] lg:gap-2 lg:overflow-hidden lg:rounded-2xl", three && "lg:grid-cols-[2fr_1fr] lg:grid-rows-2")}>
+        {shots.map(({ stem, d }, n) => (
+          <li key={stem} className={cx("relative h-full w-full shrink-0 snap-center overflow-hidden lg:h-auto lg:min-h-0", n === 0 && three && "lg:row-span-2", n > (three ? 2 : 0) && "lg:hidden")}>
+            <Photo stem={stem} alt={`${d.title}, ${d.place.town}`} size="lg" priority={n === 0} sizes="(min-width: 1024px) 55rem, 100vw" className="absolute inset-0" />
+            <span className="absolute right-3 top-3 max-w-[70%] lg:bottom-3 lg:top-auto rounded-md bg-night/75 px-2 py-0.5 text-right text-xs text-white [text-wrap:balance]">
+              {d.title}
+              {shots.length > 1 && (
+                <span className="num lg:hidden">
+                  , {n + 1} of {shots.length}
+                </span>
+              )}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+function Identity({ o }: { o: Operator }) {
+  const level = verificationLevel(o);
+  const lastChecked = o.checks.map((c) => c.checkedOn ?? "").sort().at(-1);
+  return (
+    <header>
+      <div className="flex items-end justify-between gap-4">
+        <Portrait slug={o.slug} name={o.lead.name} priority className="relative -mt-14 size-28 rounded-2xl ring-4 ring-white sm:-mt-20 sm:size-40" />
+        <span className="pb-1 lg:hidden">
+          <ShareButton path={`/marketplace/operators/${o.slug}`} title={o.company} />
+        </span>
+      </div>
+      <div className="mt-4 flex items-center gap-3">
+        <CompanyMark operator={o} size={44} className="max-sm:hidden" />
+        <h1 className="font-display text-[1.9rem] leading-[1.1] text-ink-900 sm:text-[2.6rem]">{o.company}</h1>
+      </div>
+      <p className="mt-2 text-lg text-ink-700">
+        Led by {o.lead.name}, {o.lead.role.toLowerCase()}
+      </p>
+      <ul className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-ink-700">
+        <li className="flex items-center gap-1.5">
+          <MapPin size={16} aria-hidden="true" className="text-ink-500" /> {o.base.town}, {o.base.region}
+        </li>
+        <li>
+          <a href="#checks" className={cx("flex items-center gap-1.5 font-medium underline-offset-4 hover:underline", level === "All checks passed" ? "text-sky-700" : "text-amber-700")}>
+            <ShieldCheck size={16} aria-hidden="true" /> {level}
+          </a>
+          <span className="block text-sm text-ink-600">Simulated{lastChecked && `, latest ${formatDate(lastChecked)}`}</span>
+        </li>
+        <li>
+          <Stars value={averageRating(o)} count={o.reviews.length} />
+        </li>
+        <li>
+          <DemoLabel />
+        </li>
+      </ul>
+      <p className="mt-5 max-w-[42rem] text-xl leading-snug text-ink-900">{o.headline}</p>
+      <ul aria-label="Specialisms" className="mt-4 flex flex-wrap gap-2">
+        {o.strategies.map((s) => (
+          <li key={s} className="rounded-lg bg-paper-2 px-3 py-1 text-[0.9375rem] text-ink-800">
+            {s}
+          </li>
+        ))}
+      </ul>
+    </header>
+  );
+}
+
+function KeyFigures({ o }: { o: Operator }) {
+  return (
+    <section aria-label="Key figures" className="mt-7">
+      <dl className="grid grid-cols-3 gap-x-4 gap-y-5 border-t border-line pt-6 md:grid-cols-[auto_auto_1fr_auto] md:gap-x-10">
+        <Key label="Years in property" value={o.yearsExperience} evidence="self" />
+        <Key label="Projects completed" value={o.completed} evidence="self" />
+        <Key label="Loans repaid on time" value={o.loansDue ? `${o.repaidOnTime} of ${o.loansDue}` : "None due"} evidence={o.loansDue ? "both" : undefined} className="max-md:order-first max-md:col-span-3">
+          <RepaymentStrip o={o} size="lg" />
+        </Key>
+        <Key label="Investors who came back" value={`${o.repeatInvestors} of ${o.totalInvestors}`} evidence="self" />
+      </dl>
+    </section>
+  );
+}
+
+function Key({ label, value, evidence, className, children }: { label: string; value: React.ReactNode; evidence?: Evidence; className?: string; children?: React.ReactNode }) {
+  return (
+    <div className={cx("flex flex-col", className)}>
+      <dt className="text-ink-600 max-md:text-sm">{label}</dt>
+      <dd className="num mt-0.5 font-display text-[1.6rem] leading-tight text-ink-900 sm:text-[2.25rem]">{value}</dd>
+      {children && <dd className="my-2.5">{children}</dd>}
+      {evidence && (
+        <dd className="mt-1.5 flex items-center gap-1.5 text-sm text-ink-600">
+          <span className={cx("size-2 shrink-0 rounded-full", EVIDENCE[evidence].dot)} aria-hidden="true" />
+          {EVIDENCE[evidence].label}
+        </dd>
+      )}
+    </div>
+  );
+}
+
+/** Directly under the figures, on every profile, at every size. */
+function Exceptions({ o }: { o: Operator }) {
+  const list = exceptionsFor(o);
+  if (list.length === 0) {
+    return (
+      <p data-testid="exceptions" className="mt-6 rounded-xl bg-paper px-4 py-3 text-ink-700">
+        {o.loansDue ? "No late repayments, defaults or open disputes on the loans recorded here. They may have borrowed elsewhere, so ask." : "No loan has reached its due date, so there is no repayment history to judge yet."}
+      </p>
+    );
+  }
+  return (
+    <section data-testid="exceptions" aria-labelledby="h-exceptions" className="mt-6 rounded-xl border border-amber-600/30 bg-amber-50 p-4 sm:px-5">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+        <h2 id="h-exceptions" className="font-semibold text-ink-900">
+          Ask about these before you go further
+        </h2>
+        <a href="#track-record" className="font-medium text-ink-900 underline decoration-ink-300 underline-offset-4 hover:decoration-ink-900">
+          See the record
+        </a>
+      </div>
+      <ul className="mt-2.5 grid gap-x-8 gap-y-2.5 sm:grid-cols-2">
+        {list.map((x) => (
+          <li key={x.text} className="flex gap-2.5">
+            <AlertTriangle size={18} aria-hidden="true" className={cx("mt-0.5 shrink-0", x.tone === "bad" ? "text-rust-700" : "text-amber-700")} />
+            <span>
+              <span className={cx("block font-semibold", x.tone === "bad" ? "text-rust-700" : "text-amber-700")}>{x.text}</span>
+              <span className="text-sm text-ink-700">{x.detail}</span>
+            </span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+/** Stays beside the page on a large screen. A phone has the bar at the bottom instead. */
+function Meet({ o }: { o: Operator }) {
+  return (
+    <aside aria-label={`Meet ${o.lead.name}`} className="mt-8 self-start max-lg:hidden lg:sticky lg:top-24">
+      <div className="rounded-2xl border border-line bg-white p-6 shadow-[var(--shadow-lift)]">
+        <p className="font-display text-xl text-ink-900">Meet {o.lead.name}</p>
+        <p className="mt-1.5 text-ink-600">{o.lead.name.split(" ")[0]} would see which checks you have passed, never your documents or balances.</p>
+        <Introduce o={o} className="mt-5 w-full" />
+        <div className="mt-3 grid grid-cols-2 gap-2">
+          <SaveButton kind="operators" slug={o.slug} name={o.company} variant="full" />
+          <CompareButton slug={o.slug} name={o.company} variant="full" />
+          <ShareButton path={`/marketplace/operators/${o.slug}`} title={o.company} className="col-span-2 w-full" />
+        </div>
+        <p className="mt-4 text-sm text-ink-600">This operator is fictional, so nothing is sent. Lending puts your capital at risk.</p>
+      </div>
+      <p className="mt-4 px-1 text-sm text-ink-600">
+        Member since {formatDate(o.memberSince)}, {o.plan} plan. Profile data last refreshed 1 December 2026.
+      </p>
+    </aside>
   );
 }
 
 function H2({ id, children, sub }: { id: string; children: React.ReactNode; sub?: string }) {
   return (
     <div className="mb-5">
-      <h2 id={id} className="font-display text-[1.6rem] leading-tight text-ink-900">
+      <h2 id={id} className="font-display text-[1.75rem] leading-tight text-ink-900">
         {children}
       </h2>
       {sub && <p className="mt-1 max-w-[70ch] text-sm text-ink-600">{sub}</p>}
@@ -179,20 +309,11 @@ function H2({ id, children, sub }: { id: string; children: React.ReactNode; sub?
 
 function Overview({ o }: { o: Operator }) {
   return (
-    <section id="overview" aria-labelledby="h-overview" className="scroll-mt-12">
-      <H2 id="h-overview">Overview</H2>
-      <p className="max-w-[65ch] text-lg leading-relaxed text-ink-800">{o.headline}</p>
-      <p className="mt-4 max-w-[70ch] leading-relaxed text-ink-700">{o.bio}</p>
-      <p className="mt-3 max-w-[70ch] leading-relaxed text-ink-700">{o.background}</p>
+    <section id="overview" aria-labelledby="h-overview" className="scroll-mt-32">
+      <H2 id="h-overview">About {o.lead.name.split(" ")[0]} and the team</H2>
+      <p className="max-w-[65ch] text-lg leading-relaxed text-ink-800">{o.bio}</p>
+      <p className="mt-3 max-w-[65ch] leading-relaxed text-ink-700">{o.background}</p>
       <dl className="mt-6 grid gap-4 rounded-[var(--radius-card)] border border-line bg-white p-5 sm:grid-cols-2">
-        <div>
-          <dt className="text-xs text-ink-500">Strategies</dt>
-          <dd className="mt-1.5 flex flex-wrap gap-1.5">
-            {o.strategies.map((s) => (
-              <Tag key={s}>{s}</Tag>
-            ))}
-          </dd>
-        </div>
         <div>
           <dt className="text-xs text-ink-500">Property types</dt>
           <dd className="mt-1.5 flex flex-wrap gap-1.5">
@@ -205,21 +326,17 @@ function Overview({ o }: { o: Operator }) {
           <dt className="text-xs text-ink-500">Areas</dt>
           <dd className="mt-1.5 text-sm text-ink-800">{o.areas.join(", ")}</dd>
         </div>
-        <div>
-          <dt className="text-xs text-ink-500">Experience</dt>
-          <dd className="mt-1.5 text-sm text-ink-800">
-            {o.yearsExperience} years <EvidenceBadge evidence="self" compact />
-          </dd>
-        </div>
       </dl>
-      <h3 className="mt-8 font-semibold text-ink-900">Team</h3>
+      <h3 className="mt-8 text-lg font-semibold text-ink-900">Team</h3>
       <ul className="mt-3 grid gap-x-6 sm:grid-cols-2">
         {[o.lead, ...o.team].map((p, i) => (
           <li key={p.name} className="flex items-center gap-3 border-t border-line py-3">
             {i === 0 ? (
-              <Avatar operator={o} size={44} />
+              <Avatar operator={o} size={56} />
+            ) : p.name === "Aisha Rahman" ? (
+              <Portrait slug="aisha-rahman" className="size-14 shrink-0 rounded-full" />
             ) : (
-              <span aria-hidden="true" className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-paper-2 text-sm font-semibold text-ink-700">
+              <span aria-hidden="true" className="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-paper-2 text-sm font-semibold text-ink-700">
                 {p.name
                   .split(" ")
                   .map((w) => w[0])
@@ -269,25 +386,19 @@ function TrackRecord({ o }: { o: Operator }) {
   const rate = onTimeRate(o);
   const ds = disclosureScore(o);
   return (
-    <section id="track-record" aria-labelledby="h-track" className="scroll-mt-12">
-      <H2 id="h-track" sub="Each figure is split by how we know it. Nothing is blended.">
+    <section id="track-record" aria-labelledby="h-track" className="scroll-mt-32">
+      <H2 id="h-track" sub="Repayments, defaults and disputes count only loans both sides confirmed. Amounts are split by how we know them.">
         Track record
       </H2>
-      <EvidenceLegend className="mb-5" />
-      <div className="grid gap-5 rounded-[var(--radius-card)] border border-line bg-white p-5 sm:grid-cols-2 sm:p-6">
-        <EvidenceBar r={o.raised} label="Capital borrowed" />
-        <EvidenceBar r={o.repaid} label="Capital repaid" />
-      </div>
-
-      <dl className="mt-5 grid grid-cols-2 gap-px overflow-hidden rounded-[var(--radius-card)] border border-line bg-line sm:grid-cols-4">
+      <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-[var(--radius-card)] border border-line bg-line sm:grid-cols-4">
         <Stat label="Repaid on time" value={rate === null ? "None due yet" : `${o.repaidOnTime} of ${o.loansDue}`} note={rate === null ? undefined : percent(rate)} tone={rate !== null && rate >= 0.95 ? "good" : undefined} />
         <Stat label="Late repayments" value={String(o.lateRepayments)} tone={o.lateRepayments ? "warn" : undefined} />
         <Stat label="Defaults" value={String(o.defaults)} tone={o.defaults ? "bad" : undefined} />
         <Stat label="Disputes" value={`${o.disputes.open} open`} note={`${o.disputes.resolved} resolved`} tone={o.disputes.open ? "bad" : undefined} />
-        <Stat label="Outstanding now" value={compactPounds(o.outstanding)} />
-        <Stat label="Repeat investors" value={`${o.repeatInvestors} of ${o.totalInvestors}`} />
-        <Stat label="Completed" value={String(o.completed)} note="developments" />
-        <Stat label="Live now" value={String(o.current)} note="developments" />
+        <Stat label="Outstanding now" value={compactPounds(o.outstanding)} note="self-reported" />
+        <Stat label="Repeat investors" value={`${o.repeatInvestors} of ${o.totalInvestors}`} note="self-reported" />
+        <Stat label="Completed" value={String(o.completed)} note="developments, self-reported" />
+        <Stat label="Live now" value={String(o.current)} note="developments, self-reported" />
       </dl>
       <p className="mt-2 text-xs text-ink-500">Repayment counts include only loans both parties confirmed on the platform. Delays, defaults and disputes can never be deleted or hidden by the operator.</p>
 
@@ -303,7 +414,14 @@ function TrackRecord({ o }: { o: Operator }) {
         </p>
       )}
 
-      <div className="mt-6 rounded-[var(--radius-card)] border border-line bg-white p-5 sm:p-6">
+      <PhoneFold label="Show amounts borrowed and repaid" className="mt-8">
+      <h3 className="mb-3 text-lg font-semibold text-ink-900 max-md:hidden">Amounts borrowed and repaid</h3>
+      <EvidenceLegend className="mb-4" />
+      <div className="grid gap-5 rounded-[var(--radius-card)] border border-line bg-white p-5 sm:grid-cols-2 sm:p-6">
+        <EvidenceBar r={o.raised} label="Capital borrowed" />
+        <EvidenceBar r={o.repaid} label="Capital repaid" />
+      </div>
+      <div className="mt-5 rounded-[var(--radius-card)] border border-line bg-white p-5 sm:p-6">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <h3 className="font-semibold text-ink-900">Borrowed and repaid each year</h3>
           <ul className="flex gap-4 text-xs text-ink-600" aria-hidden="true">
@@ -311,7 +429,7 @@ function TrackRecord({ o }: { o: Operator }) {
               <span className="h-2 w-2 rounded-sm bg-ink-300" /> Borrowed
             </li>
             <li className="flex items-center gap-1.5">
-              <span className="h-2 w-2 rounded-sm bg-signal-600" /> Repaid
+              <span className="h-2 w-2 rounded-sm bg-ink-800" /> Repaid
             </li>
           </ul>
         </div>
@@ -338,6 +456,7 @@ function TrackRecord({ o }: { o: Operator }) {
           </tbody>
         </table>
       </div>
+      </PhoneFold>
 
       <div className={cx("mt-6 flex gap-4 rounded-[var(--radius-card)] border p-5", ds !== null && ds < 1 ? "border-amber-600/30 bg-amber-50" : "border-sky-700/20 bg-sky-50")}>
         <span className={cx("mt-0.5 shrink-0", ds !== null && ds < 1 ? "text-amber-700" : "text-sky-700")} aria-hidden="true">
@@ -373,8 +492,8 @@ function Reviews({ o }: { o: Operator }) {
   const points = pointAverages(o.reviews);
   const dist = [5, 4, 3, 2, 1].map((s) => ({ s, n: o.reviews.filter((r) => r.rating === s).length }));
   return (
-    <section id="reviews" aria-labelledby="h-reviews" className="scroll-mt-12">
-      <H2 id="h-reviews" sub="These reviews are made up for the demonstration. Only the other side of a loan both parties confirmed can leave a review. Operators can reply but cannot remove a review.">
+    <section id="reviews" aria-labelledby="h-reviews" className="scroll-mt-32">
+      <H2 id="h-reviews" sub="Demonstration reviews. Only the other side of a loan both parties confirmed can leave a review. Operators can reply but cannot remove a review.">
         Reviews
       </H2>
       {o.reviews.length === 0 ? (
@@ -421,7 +540,7 @@ function Reviews({ o }: { o: Operator }) {
                 <p className="mt-2 max-w-[65ch] leading-relaxed text-ink-800">&ldquo;{r.text}&rdquo;</p>
                 <p className="mt-3 flex flex-wrap items-center gap-2 text-xs text-ink-500">
                   <span>{r.author}</span>
-                  <EvidenceBadge evidence="both" compact />
+                  <span>Loan confirmed by both sides</span>
                 </p>
                 <ReviewChallenge id={r.id} />
                 {r.reply && (
@@ -449,40 +568,54 @@ const STATE: Record<CheckState, { label: string; cls: string; icon: React.ReactN
 };
 
 function Checks({ o }: { o: Operator }) {
+  // Anything not passed comes first and is never folded away.
+  const open = o.checks.filter((c) => c.state !== "passed");
+  const passed = o.checks.filter((c) => c.state === "passed");
   return (
-    <section id="checks" aria-labelledby="h-checks" className="scroll-mt-12">
+    <section id="checks" aria-labelledby="h-checks" className="scroll-mt-32">
       <H2 id="h-checks" sub="Every check says what was looked at, when, from where, and what it does not tell you. No check is a credit check, a guarantee or an audit.">
         Checks
       </H2>
-      <ul className="border-b border-line">
-        {o.checks.map((c) => {
-          const s = STATE[c.state];
-          return (
-            <li key={c.key} className="grid gap-x-6 gap-y-1 border-t border-line py-4 sm:grid-cols-[12rem_minmax(0,1fr)]" data-testid="scoped-badge">
-              <div>
-                <p className="font-medium text-ink-900">{c.label}</p>
-                <p className={cx("mt-0.5 inline-flex items-center gap-1 text-sm font-medium", s.cls)}>
-                  {s.icon}
-                  {s.label}
-                </p>
-              </div>
-              <div className="max-w-[65ch]">
-                <p className="text-sm text-ink-700">{c.detail}</p>
-                <p className="mt-1 text-xs text-ink-500">
-                  {c.checkedOn ? `Checked ${formatDate(c.checkedOn)}. ` : ""}Limits: {c.limit}
-                </p>
-              </div>
-            </li>
-          );
-        })}
-      </ul>
+      {open.length > 0 && <CheckRows checks={open} />}
+      {passed.length > 0 && (
+        <PhoneFold label={`Show the ${passed.length} checks that passed`} className={open.length > 0 ? "-mt-px max-md:mt-4" : undefined}>
+          <CheckRows checks={passed} />
+        </PhoneFold>
+      )}
     </section>
+  );
+}
+
+function CheckRows({ checks }: { checks: Operator["checks"] }) {
+  return (
+    <ul className="border-b border-line">
+      {checks.map((c) => {
+        const s = STATE[c.state];
+        return (
+          <li key={c.key} className="grid gap-x-6 gap-y-1 border-t border-line py-4 sm:grid-cols-[12rem_minmax(0,1fr)]" data-testid="scoped-badge">
+            <div>
+              <p className="font-medium text-ink-900">{c.label}</p>
+              <p className={cx("mt-0.5 inline-flex items-center gap-1 text-sm font-medium", s.cls)}>
+                {s.icon}
+                {s.label}
+              </p>
+            </div>
+            <div className="max-w-[65ch]">
+              <p className="text-sm text-ink-700">{c.detail}</p>
+              <p className="mt-1 text-xs text-ink-500">
+                {c.checkedOn ? `Checked ${formatDate(c.checkedOn)}. ` : ""}Limits: {c.limit}
+              </p>
+            </div>
+          </li>
+        );
+      })}
+    </ul>
   );
 }
 
 function Company({ o }: { o: Operator }) {
   return (
-    <section id="company" aria-labelledby="h-company" className="scroll-mt-12">
+    <section id="company" aria-labelledby="h-company" className="scroll-mt-32">
       <H2 id="h-company" sub="From Companies House. Fictional company numbers start ZZ, a prefix Companies House does not issue.">
         Company and director history
       </H2>
@@ -500,7 +633,8 @@ function Company({ o }: { o: Operator }) {
           <dd className="num font-semibold">{o.chargesRegistered}</dd>
         </div>
       </dl>
-      <div className="relative mt-4 overflow-x-auto rounded-[var(--radius-card)] border border-line bg-white" role="region" aria-label="Director history table" tabIndex={0}>
+      <PhoneFold label="Show director history" className="mt-4">
+      <div className="relative overflow-x-auto rounded-[var(--radius-card)] border border-line bg-white" role="region" aria-label="Director history table" tabIndex={0}>
         <table className="w-full text-left text-sm">
           <caption className="sr-only">Directorships held by the lead director</caption>
           <thead className="bg-paper text-xs text-ink-500">
@@ -527,56 +661,7 @@ function Company({ o }: { o: Operator }) {
           </tbody>
         </table>
       </div>
+      </PhoneFold>
     </section>
-  );
-}
-
-function Sidebar({ o }: { o: Operator }) {
-  return (
-    <aside className="space-y-4 lg:sticky lg:top-32 lg:self-start" aria-label="Summary">
-      <div className="rounded-[var(--radius-card)] border border-line bg-white p-5">
-        <p className="text-xs text-ink-500">At a glance</p>
-        <dl className="mt-3 space-y-2.5 text-sm">
-          <Row k="Repaid, confirmed by both" v={compactPounds(o.repaid.both)} />
-          <Row k="Repaid, independently verified" v={compactPounds(o.repaid.verified)} />
-          <Row k="Repaid, self-reported" v={compactPounds(o.repaid.self)} />
-          <Row k="On time" v={o.loansDue ? `${o.repaidOnTime} of ${o.loansDue}` : "None due yet"} />
-          <Row k="Investors" v={`${o.totalInvestors}, ${o.repeatInvestors} came back`} />
-        </dl>
-        <div className="mt-4">
-          <OperatorFlags o={o} />
-        </div>
-      </div>
-      <div className="rounded-[var(--radius-card)] border border-line bg-white p-5 text-sm text-ink-700">
-        <p className="flex items-center gap-2 font-semibold text-ink-900">
-          <Lock size={15} aria-hidden="true" /> How this profile stays honest
-        </p>
-        <ul className="mt-2 list-disc space-y-1 pl-5">
-          <li>Reviews only from the other side of a confirmed loan.</li>
-          <li>Registered charges are compared with recorded loans.</li>
-          <li>Loans between related people are flagged and left out of totals.</li>
-          <li>Delays, defaults and disputes can never be deleted.</li>
-          <li>Nobody can pay to change a check or a score.</li>
-        </ul>
-      </div>
-      <div className="rounded-[var(--radius-card)] bg-night p-5 text-sm text-white/80">
-        <p className="flex items-center gap-2 font-semibold text-white">
-          <Users size={15} aria-hidden="true" /> Investor privacy
-        </p>
-        <p className="mt-2">Operators never see an investor&rsquo;s documents, balances or proof of funds. They see only that a check passed.</p>
-        <p className="mt-3 flex items-center gap-2 text-xs text-white/60">
-          <CalendarDays size={13} aria-hidden="true" /> Profile data last refreshed 1 December 2026
-        </p>
-      </div>
-    </aside>
-  );
-}
-
-function Row({ k, v }: { k: string; v: string }) {
-  return (
-    <div className="flex items-baseline justify-between gap-3">
-      <dt className="text-ink-600">{k}</dt>
-      <dd className="num text-right font-semibold text-ink-900">{v}</dd>
-    </div>
   );
 }

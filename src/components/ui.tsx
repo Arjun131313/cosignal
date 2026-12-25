@@ -23,7 +23,7 @@ type Variant = "primary" | "secondary" | "ghost" | "danger";
 
 export function buttonClass(variant: Variant = "primary", size: "sm" | "md" | "lg" = "md", className?: string) {
   const v = {
-    primary: "bg-ink-900 text-white shadow-[0_1px_2px_rgba(15,26,46,0.25),inset_0_1px_0_rgba(255,255,255,0.12)] hover:bg-ink-700 disabled:bg-ink-300",
+    primary: "bg-teal-600 text-white shadow-[var(--shadow-card)] hover:bg-teal-700 disabled:bg-ink-300",
     secondary: "bg-white text-ink-900 shadow-[var(--shadow-card)] ring-1 ring-inset ring-ink-200 hover:bg-paper hover:ring-ink-300 disabled:text-ink-400",
     ghost: "text-ink-700 hover:bg-ink-100",
     danger: "bg-white text-rust-700 ring-1 ring-rust-600/40 hover:bg-rust-50",

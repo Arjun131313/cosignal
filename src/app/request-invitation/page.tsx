@@ -61,7 +61,7 @@ export default function RequestInvitationPage() {
           <Bullets
             items={[
               "It keeps a record of a private loan you have already agreed, which both sides confirm.",
-              "It does not introduce investors to operators. The marketplace is a demonstration with made-up people and projects.",
+              "It does not introduce investors to operators. The marketplace is a demonstration with fictional people and projects.",
               "We never hold or move money. Lending to property projects can lose some or all of your money.",
             ]}
           />

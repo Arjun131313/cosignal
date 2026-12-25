@@ -4,8 +4,9 @@ import type { DirectorRecord, Operator, Person, Review, VerificationCheck, YearP
 /**
  * FICTIONAL property operators for the marketplace demonstration. None of
  * these people or companies is real. Company numbers use the ZZ prefix, which
- * Companies House does not issue. They have no portraits,
- * because a stock photograph would show a real stranger.
+ * Companies House does not issue. Their portraits
+ * (public/people) are computer-generated, because a stock photograph would show
+ * a real stranger.
  */
 
 const k = 1000;

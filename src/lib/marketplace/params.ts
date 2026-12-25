@@ -41,6 +41,16 @@ export function filterParams(f: Filters): URLSearchParams {
   return q;
 }
 
+/** Filters that only a development can match. */
+const DEVELOPMENT_PARAMS = ["stages", "security", "exits", "maxMinimum", "maxDuration", "minDuration", "maxLtgdv", "open"];
+
+/** Operators come first. An address with no tab opens developments only when it filters on something operators do not have. */
+export function tabFromParams(p: Params): "developments" | "operators" {
+  const t = paramOne(p, "tab");
+  if (t === "developments" || t === "operators") return t;
+  return DEVELOPMENT_PARAMS.some((k) => paramOne(p, k)) ? "developments" : "operators";
+}
+
 export function paramOne(p: Params, k: string): string | undefined {
   const v = p[k];
   return Array.isArray(v) ? v[0] : v;

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, MoveHorizontal } from "lucide-react";
 import { Photo } from "./primitives";
 import { cx } from "../ui";
@@ -8,16 +8,26 @@ import { cx } from "../ui";
 export function Gallery({ photos, title }: { photos: string[]; title: string }) {
   const [i, setI] = useState(0);
   const go = (d: number) => setI((v) => (v + d + photos.length) % photos.length);
+  const from = useRef<number | null>(null);
   return (
     <div className="grid gap-2 md:grid-cols-[1fr_9rem]">
-      <div className="group relative aspect-[16/10] overflow-hidden rounded-[var(--radius-card)] bg-paper-2">
-        <Photo key={photos[i]} stem={photos[i]} alt={`${title}, photo ${i + 1} of ${photos.length}`} size="lg" priority={i === 0} className="rise" />
+      <div
+        className="group relative aspect-[4/3] touch-pan-y overflow-hidden bg-paper-2 max-sm:-mx-5 sm:aspect-[16/10] sm:rounded-2xl"
+        // A sideways swipe turns the page. The buttons and pictures below do the same without one.
+        onTouchStart={(e) => (from.current = e.touches[0].clientX)}
+        onTouchEnd={(e) => {
+          const moved = from.current === null ? 0 : e.changedTouches[0].clientX - from.current;
+          from.current = null;
+          if (photos.length > 1 && Math.abs(moved) > 40) go(moved < 0 ? 1 : -1);
+        }}
+      >
+        <Photo key={photos[i]} stem={photos[i]} alt={`${title}, photo ${i + 1} of ${photos.length}`} size="lg" priority={i === 0} className="fade-in" />
         {photos.length > 1 && (
           <>
-            <button type="button" aria-label="Previous photo" onClick={() => go(-1)} className="absolute left-3 top-1/2 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-md bg-white/90 text-ink-900 shadow-[var(--shadow-card)] hover:bg-white">
+            <button type="button" aria-label="Previous photo" onClick={() => go(-1)} className="absolute left-3 top-1/2 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full bg-white/90 text-ink-900 shadow-[var(--shadow-card)] hover:bg-white max-sm:hidden">
               <ChevronLeft size={18} aria-hidden="true" />
             </button>
-            <button type="button" aria-label="Next photo" onClick={() => go(1)} className="absolute right-3 top-1/2 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-md bg-white/90 text-ink-900 shadow-[var(--shadow-card)] hover:bg-white">
+            <button type="button" aria-label="Next photo" onClick={() => go(1)} className="absolute right-3 top-1/2 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full bg-white/90 text-ink-900 shadow-[var(--shadow-card)] hover:bg-white max-sm:hidden">
               <ChevronRight size={18} aria-hidden="true" />
             </button>
             <p className="num absolute bottom-3 right-3 rounded-md bg-night/70 px-2.5 py-1 text-xs text-white" aria-live="polite">

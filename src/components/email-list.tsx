@@ -69,7 +69,7 @@ async function Join({ side }: { side: ListSide }) {
     return (
       <div>
         <h2 className="text-lg font-semibold text-ink-900">The email list is not open yet</h2>
-        <p className="mt-2 text-ink-600">We are not collecting email addresses at the moment. You can try the whole site with made-up people, without giving us yours.</p>
+        <p className="mt-2 text-ink-600">We are not collecting email addresses at the moment. You can try the whole site with example people, without giving us yours.</p>
         <Link href={page.demo} className={buttonClass("primary", "lg", "mt-5")}>
           Try the demo
         </Link>
@@ -121,7 +121,7 @@ function LateLoan() {
         </dl>
         <p className="mt-5 text-ink-700">Both sides confirmed it, so it stays on the operator&rsquo;s record. Neither of them can take it off.</p>
       </div>
-      <figcaption className="mt-3 text-sm text-ink-600">A made-up loan to {EXAMPLE_OPERATOR.name}, a made-up operator.</figcaption>
+      <figcaption className="mt-3 text-sm text-ink-600">Demonstration loan to {EXAMPLE_OPERATOR.name}, a fictional operator.</figcaption>
     </figure>
   );
 }

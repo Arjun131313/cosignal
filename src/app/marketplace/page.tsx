@@ -3,9 +3,8 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { PublicPage } from "@/components/site-chrome";
 import { MarketplaceExplorer, type Tab, type View } from "@/components/market/explorer";
-import { EvidenceLegend } from "@/components/market/primitives";
 import { PageSkeleton } from "@/components/ui";
-import { filtersFromParams, paramOne } from "@/lib/marketplace";
+import { filtersFromParams, paramOne, tabFromParams } from "@/lib/marketplace";
 
 export const metadata: Metadata = {
   title: "Marketplace (demonstration)",
@@ -15,19 +14,18 @@ export const metadata: Metadata = {
 export default function MarketplacePage(props: PageProps<"/marketplace">) {
   return (
     <PublicPage>
-      <section className="border-b border-line bg-white">
-        <div className="wrap flex flex-col gap-6 py-8 lg:flex-row lg:items-end lg:justify-between">
+      <section className="bg-paper">
+        <div className="wrap flex flex-wrap items-end justify-between gap-x-8 gap-y-3 pb-5 pt-7 sm:pt-10">
           <div>
-            <h1 className="font-display text-[2rem] leading-tight text-ink-900 sm:text-[2.5rem]">Browse projects and the people behind them</h1>
-            <p className="mt-2 max-w-2xl text-lg text-ink-600">Pick a project to see its costs, its risks and who runs it. All made up.</p>
-            <EvidenceLegend className="mt-4" />
+            <h1 className="font-display text-[2rem] leading-[1.1] text-ink-900 sm:text-[2.75rem]">Find the people behind the projects</h1>
+            <p className="mt-2 max-w-2xl text-lg text-ink-600 max-sm:hidden">See who runs each development, what they have built and whether their loans were repaid on time.</p>
           </div>
-          <p className="flex gap-5 text-sm font-medium">
-            <Link href="/marketplace/saved" className="underline underline-offset-4">
-              Saved
+          <p className="flex gap-5 font-medium max-lg:hidden">
+            <Link href="/marketplace/saved" className="underline decoration-ink-300 underline-offset-4 hover:decoration-ink-900">
+              Shortlist
             </Link>
-            <Link href="/marketplace/compare" className="underline underline-offset-4">
-              Compare operators
+            <Link href="/marketplace/compare" className="underline decoration-ink-300 underline-offset-4 hover:decoration-ink-900">
+              Compare
             </Link>
           </p>
         </div>
@@ -41,7 +39,7 @@ export default function MarketplacePage(props: PageProps<"/marketplace">) {
 
 async function Explorer({ searchParams }: { searchParams: PageProps<"/marketplace">["searchParams"] }) {
   const p = await searchParams;
-  const tab: Tab = paramOne(p, "tab") === "operators" ? "operators" : "developments";
+  const tab: Tab = tabFromParams(p);
   const v = paramOne(p, "view");
   const view: View = v === "list" || v === "map" ? v : "grid";
   return <MarketplaceExplorer initialTab={tab} initialView={view} initialSort={paramOne(p, "sort")} initialFilters={filtersFromParams(p)} />;
