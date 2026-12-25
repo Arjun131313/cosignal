@@ -8,10 +8,11 @@ import { REGIONS } from "@/lib/marketplace/types";
 import { firstPicture } from "@/lib/showcase";
 import { requireMember } from "@/lib/session";
 import { ActionForm } from "@/components/action-form";
+import { CompareTray } from "@/components/compare-table";
 import { DiscoverNotices, discoverGate } from "@/components/discover-gate";
 import { Pages, ProjectCard } from "@/components/found-projects";
 import { RegionMap } from "@/components/region-map";
-import { Button, Card, Field, Notice, PageHeader, PageSkeleton, Select, buttonClass } from "@/components/ui";
+import { Button, Card, Field, Notice, PageHeader, PageSkeleton, Select } from "@/components/ui";
 import { saveSearchAction } from "./actions";
 
 export const metadata: Metadata = { title: "Projects" };
@@ -184,19 +185,7 @@ async function Content({ searchParams }: Pick<PageProps<"/app/discover">, "searc
           </ActionForm>
         </details>
       </Card>
-      {compare.length > 0 && (
-        <div role="region" aria-label="Comparing" className="sticky bottom-4 z-10 flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-card)] border border-line bg-white p-3 shadow-lg max-lg:bottom-20">
-          <p className="text-sm font-semibold text-ink-900">{`${compare.length} of ${COMPARE_MAX} chosen to compare`}</p>
-          <div className="flex gap-2">
-            <Link href={searchHref({ filters, sort, page })} scroll={false} className={buttonClass("ghost", "sm")}>
-              Clear
-            </Link>
-            <Link href={`/app/discover/compare?ids=${compare.join(",")}`} className={buttonClass("primary", "sm")}>
-              Compare
-            </Link>
-          </div>
-        </div>
-      )}
+      <CompareTray count={compare.length} most={COMPARE_MAX} clearHref={searchHref({ filters, sort, page })} compareHref={`/app/discover/compare?ids=${compare.join(",")}`} />
     </div>
   );
 }

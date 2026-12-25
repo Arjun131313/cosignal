@@ -41,7 +41,7 @@ export default function SampleProfilePage() {
             </p>
           </div>
           <div className="w-full max-w-sm">
-            <p className="mb-2 text-sm font-semibold text-ink-900">How we know about each loan</p>
+            <p className="mb-2 text-sm font-semibold text-ink-900">Who confirmed each loan</p>
             <BasisBar loans={EXAMPLE_LOANS} />
           </div>
         </header>

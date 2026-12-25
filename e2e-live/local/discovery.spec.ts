@@ -1,5 +1,6 @@
 import { execFileSync } from "node:child_process";
 import { expect, test, type Page } from "@playwright/test";
+import { sharedLoan } from "./loan";
 import { approveTestLogins, isLocal, noA11yProblems, person } from "./people";
 
 /** Finding, matching, saving and comparing projects, with made-up people on the LOCAL copy. */
@@ -122,6 +123,45 @@ test("saves with a private note, shortlists and compares", async () => {
   await noA11yProblems(isla);
 });
 
+test("an operator's loan record is on the profile, filters the list, and compares", async ({ browser }) => {
+  test.setTimeout(180_000);
+  await person(browser, "Nora Norecord", { roles: ["operator"], sandbox: true });
+  const lena = await person(browser, "Lena Lender", { roles: ["investor"], sandbox: true });
+  approveTestLogins("Nora Norecord");
+  // Due back in March 2025, and nobody has confirmed a repayment.
+  await sharedLoan(dora, lena, "Private name of a loan DT", "2024-03-04");
+
+  await isla.goto("/app/discover/operators", { waitUntil: "networkidle" });
+  const card = (name: string) => isla.getByRole("list", { name: "Operators" }).getByRole("listitem").filter({ hasText: name }).first();
+  await expect(card("Dora Discoverable")).toContainText("1 loan recorded, 0 confirmed by both, 0 repaid on time, 1 past the due date, repayment not confirmed.");
+  await expect(card("Nora Norecord")).toContainText("No loans recorded yet.");
+  await isla.getByLabel("Loan record").selectOption("Loans recorded, none late, overdue, delayed or ever disputed");
+  await isla.getByRole("button", { name: "Show operators" }).click();
+  await expect(isla).toHaveURL(/record=no_problems/);
+  await expect(isla.getByRole("link", { name: "Dora Discoverable", exact: true })).toHaveCount(0);
+
+  await isla.goto("/app/discover/operators?q=o", { waitUntil: "networkidle" });
+  await isla.getByRole("link", { name: "Compare: Dora Discoverable" }).first().click();
+  await expect(isla.getByText("1 of 4 chosen to compare")).toBeVisible();
+  await isla.getByRole("link", { name: "Compare: Nora Norecord" }).first().click();
+  await expect(isla.getByText("2 of 4 chosen to compare")).toBeVisible();
+  await noA11yProblems(isla);
+  await isla.getByRole("region", { name: "Comparing" }).getByRole("link", { name: "Compare" }).click();
+  await expect(isla.getByRole("heading", { level: 1, name: "Compare operators" })).toBeVisible();
+  await expect(isla.getByRole("row", { name: /^Past the due date, repayment not confirmed Differs/ })).toContainText("1 of 1");
+  await noA11yProblems(isla);
+
+  await isla.getByRole("link", { name: "Dora Discoverable", exact: true }).click();
+  const record = isla.getByRole("region", { name: "Loan record", exact: true });
+  await expect(record.getByText("Loan started March 2024")).toBeVisible();
+  await expect(isla.getByText("Private name of a loan DT")).toHaveCount(0);
+  await expect(isla.getByText("Lena Lender")).toHaveCount(0);
+  await noA11yProblems(isla);
+  // The lender is not approved, so the profile's record is not theirs to read.
+  await lena.goto(new URL(isla.url()).pathname);
+  await expect(lena.getByRole("region", { name: "Loan record", exact: true })).toHaveCount(0);
+});
+
 test("a saved operator, and a saved project that goes away", async () => {
   await isla.goto("/app/discover/operators?q=dora", { waitUntil: "networkidle" });
   await isla.getByRole("button", { name: "Save: Dora Discoverable" }).first().click();
@@ -144,7 +184,7 @@ test("a saved operator, and a saved project that goes away", async () => {
 
 test("no page is wider than a small phone", async () => {
   await isla.setViewportSize({ width: 320, height: 720 });
-  for (const path of ["/app/discover?q=DT", "/app/discover/operators", "/app/saved", "/app/preferences"]) {
+  for (const path of ["/app/discover?q=DT", "/app/discover/operators", "/app/discover/operators/compare", "/app/saved", "/app/preferences"]) {
     await isla.goto(path);
     await expect(isla.getByRole("heading", { level: 1 })).toBeVisible();
     await isla.waitForLoadState("networkidle");

@@ -36,7 +36,7 @@ async function Content() {
     <>
       <PageHeader
         title="Your track record"
-        sub="Lenders see a version with rounded amounts and no loan names when you share it. Delays and disputes stay on it for good. Past loans you typed in are kept apart."
+        sub="Once listings are open, investors we have approved will see it on your profile, with rounded amounts and no lenders or loan names. You can also share it by link. Recorded delays and disputes stay on it for good. Past loans you typed in are kept apart."
         actions={
           loans.length || past.length ? (
             <>
@@ -67,7 +67,7 @@ async function Content() {
           <div className="grid gap-6">
             <GapsNotice loans={loans} gaps={recordGaps(rows ?? [])} />
             <Card>
-              <SectionTitle>How we know about each loan</SectionTitle>
+              <SectionTitle>Who confirmed each loan</SectionTitle>
               <BasisBar loans={loans} />
               <p className="mt-4 text-sm text-ink-600">A loan is confirmed by both only when the investor has joined, recorded the same terms, and you have both confirmed the funds were transferred.</p>
             </Card>

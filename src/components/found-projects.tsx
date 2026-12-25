@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Bookmark } from "lucide-react";
-import type { FoundListingRow, FoundOperatorRow, ShownPicture } from "@/lib/database.types";
-import { borrowingPercent, explainFit, freshness } from "@/lib/discover";
+import type { FoundListingRow, FoundOperatorRow, OperatorRecordRow, ShownPicture } from "@/lib/database.types";
+import { borrowingPercent, explainFit, freshness, recordLine } from "@/lib/discover";
 import { formatDate, formatPounds } from "@/lib/format";
 import { saveAction, unsaveAction } from "@/app/app/discover/actions";
 import { ActionForm } from "./action-form";
@@ -38,6 +38,14 @@ export function SaveButton({ kind, id, savedId, name }: { kind: "project" | "ope
         {savedId ? "Saved" : "Save"}
       </Button>
     </ActionForm>
+  );
+}
+
+function CompareLink({ href, on, name }: { href: string; on: boolean; name: string }) {
+  return (
+    <Link href={href} scroll={false} className="inline-flex min-h-8 items-center px-1 text-sm font-semibold text-ink-700 underline underline-offset-4" aria-label={`${on ? "Remove from compare" : "Compare"}: ${name}`}>
+      {on ? "Remove from compare" : "Compare"}
+    </Link>
   );
 }
 
@@ -78,12 +86,7 @@ export function ProjectCard({ project: l, now, compare, picture }: { picture?: S
       <div className="mt-auto flex flex-wrap items-center justify-between gap-3">
         <p className="text-xs text-ink-500">Self-reported. Published {formatDate(l.published_at)}.</p>
         <div className="flex flex-wrap items-center gap-2">
-          {compare && (
-            <Link href={compare.href} scroll={false} className="inline-flex min-h-8 items-center px-1 text-sm font-semibold text-ink-700 underline underline-offset-4">
-              {compare.on ? "Remove from compare" : "Compare"}
-              <span className="sr-only">: {l.title}</span>
-            </Link>
-          )}
+          {compare && <CompareLink {...compare} name={l.title} />}
           <SaveButton kind="project" id={l.id} savedId={l.saved_id} name={l.title} />
         </div>
       </div>
@@ -91,7 +94,7 @@ export function ProjectCard({ project: l, now, compare, picture }: { picture?: S
   );
 }
 
-export function OperatorCard({ operator: o, portrait }: { operator: FoundOperatorRow; portrait?: ShownPicture }) {
+export function OperatorCard({ operator: o, portrait, record, compare }: { operator: FoundOperatorRow; portrait?: ShownPicture; record?: OperatorRecordRow; compare?: { href: string; on: boolean } }) {
   const name = o.full_name ?? "Operator";
   const count = (n: number, what: string) => `${n} ${what}${n === 1 ? "" : "s"}`;
   return (
@@ -114,12 +117,21 @@ export function OperatorCard({ operator: o, portrait }: { operator: FoundOperato
           <dt className="text-ink-500">Kinds of project</dt>
           <dd className="text-ink-900">{o.strategies.join(", ") || "Nothing listed yet"}</dd>
         </div>
+        {record && (
+          <div>
+            <dt className="text-ink-500">Loan record</dt>
+            <dd className="text-ink-900">{recordLine(record)}</dd>
+          </div>
+        )}
       </dl>
       <div className="mt-auto flex flex-wrap items-center justify-between gap-3">
         <p className="text-xs text-ink-500">
-          {count(o.open_projects, "open project")}, {count(o.past_projects, "past project")}. Self-reported.
+          {count(o.open_projects, "open project")}, {count(o.past_projects, "past project")}, self-reported.
         </p>
-        <SaveButton kind="operator" id={o.id} savedId={o.saved_id} name={name} />
+        <div className="flex flex-wrap items-center gap-2">
+          {compare && <CompareLink {...compare} name={name} />}
+          <SaveButton kind="operator" id={o.id} savedId={o.saved_id} name={name} />
+        </div>
       </div>
     </Card>
   );

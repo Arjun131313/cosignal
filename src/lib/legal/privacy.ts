@@ -52,7 +52,7 @@ export const PRIVACY: LegalDocument = {
           bullets: [
             "Other members can see an operator's name, town, bio, pictures and business facts, once they have been approved or already deal with them. They do not see an investor's profile.",
             "The other side of a loan sees your name, any earlier name you used while the loan was on record, the record you share and your messages to them. If we suspend your account, they are told that it is paused, but not why.",
-            "A signed-in member who has a track record link from an operator sees rounded amounts and dates. Lenders are never named.",
+            "Once listings are open, investors we have approved can see an operator's loan record and past loans on the operator's profile, with rounded amounts and months, and counts from them when they search for or compare operators. A signed-in member with a track record link from the operator can see the record too. Lenders are never named.",
             "Our staff can see profiles, loan records, checks, and what you send to us, when they need to. Opening a member or a loan is logged. They cannot open your private messages, except one that somebody in the conversation reports.",
             "Companies that work for us: Supabase (database and sign-in, stored in London), Netlify (website hosting) and Resend (sends our emails).",
             "Authorities, where the law requires it.",

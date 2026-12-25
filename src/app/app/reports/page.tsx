@@ -9,7 +9,7 @@ import { monthLabel } from "@/lib/track-record";
 import { RECORD_ONLY_NOTE, TonePill } from "@/components/deal-ui";
 import { outcomeTone, sideLabel } from "@/components/repayment-ui";
 import { Card, Notice, PageHeader, PageSkeleton, buttonClass } from "@/components/ui";
-import { PrintButton } from "./print-button";
+import { PrintButton } from "@/components/print-button";
 
 export const metadata: Metadata = { title: "Monthly report" };
 

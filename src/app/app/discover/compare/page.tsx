@@ -8,7 +8,9 @@ import { rowToDraft } from "@/lib/listings";
 import { draftDownside } from "@/lib/marketplace/listing-draft";
 import { requireMember } from "@/lib/session";
 import { DiscoverNotices, discoverGate } from "@/components/discover-gate";
-import { Card, Notice, PageHeader, PageSkeleton, buttonClass, cx } from "@/components/ui";
+import { CompareTable } from "@/components/compare-table";
+import { Card, Notice, PageHeader, PageSkeleton, buttonClass } from "@/components/ui";
+import { PrintButton } from "@/components/print-button";
 
 export const metadata: Metadata = { title: "Compare projects" };
 
@@ -61,48 +63,14 @@ async function Content({ searchParams }: Pick<PageProps<"/app/discover/compare">
       <DiscoverNotices sandbox={sandbox} />
       {gone > 0 && <Notice kind="warn">{gone === 1 ? "One project you chose is" : `${gone} projects you chose are`} no longer available, so not shown.</Notice>}
       <p className="text-sm text-ink-700">Rows with different answers are marked “Differs”. To keep this comparison, save the projects and put them on a shortlist.</p>
-      <Card flush>
-        <div tabIndex={0} role="region" aria-label="Comparison table, scrolls sideways" className="overflow-x-auto">
-          <table className="w-full min-w-[40rem] text-left text-sm">
-            <thead>
-              <tr className="border-b border-line align-top">
-                <th scope="col" className="sticky left-0 bg-white p-3 font-normal text-ink-500">Self-reported</th>
-                {found.map((l) => (
-                  <th key={l.id} scope="col" className="p-3 font-semibold">
-                    <Link href={`/app/discover/${l.id}`} className="break-words underline underline-offset-4">
-                      {l.title}
-                    </Link>
-                    <Link href={`/app/discover/compare?ids=${found.filter((x) => x.id !== l.id).map((x) => x.id).join(",")}`} className="mt-1 block text-xs font-normal text-ink-600 underline underline-offset-4">
-                      Remove<span className="sr-only"> {l.title}</span>
-                    </Link>
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {ROWS.map(([label, value]) => {
-                const values = found.map(value);
-                const differs = new Set(values).size > 1;
-                return (
-                  <tr key={label} className="border-b border-line align-top last:border-0">
-                    <th scope="row" className="sticky left-0 w-40 bg-white p-3 font-normal text-ink-600">
-                      {label}
-                      {differs && <span className="mt-0.5 block text-xs font-semibold text-ink-900">Differs</span>}
-                    </th>
-                    {values.map((v, i) => (
-                      <td key={found[i].id} className={cx("num p-3 text-ink-900", differs && "font-semibold")}>
-                        {v}
-                      </td>
-                    ))}
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
-      </Card>
+      <CompareTable
+        corner="Self-reported"
+        columns={found.map((l) => ({ id: l.id, name: l.title, href: `/app/discover/${l.id}`, removeHref: `/app/discover/compare?ids=${found.filter((x) => x.id !== l.id).map((x) => x.id).join(",")}` }))}
+        rows={ROWS.map(([label, value]) => [label, found.map(value)])}
+      />
       <p className="text-xs text-ink-500">Worked out from the operators&apos; own figures. Interest, fees and delays are left out. Not a forecast. You could lose some or all of the money you lend. Get independent legal and financial advice first.</p>
-      <div>
+      <div className="flex flex-wrap gap-2 print:hidden">
+        <PrintButton />
         <Link href={`/app/discover?compare=${found.map((l) => l.id).join(",")}`} className={buttonClass("secondary")}>
           {found.length < COMPARE_MAX ? "Add another project" : "Back to projects"}
         </Link>
