@@ -34,7 +34,7 @@ const FAQ = [
   },
   {
     q: "Can I cancel?",
-    a: "Yes, at any time. Nobody is charged during the test version, and the full terms will be here before anybody pays.",
+    a: "Yes, at any time. Nobody is charged yet, because billing is not built. The full terms will be here before anybody pays.",
   },
   {
     q: "How does the free trial work?",
