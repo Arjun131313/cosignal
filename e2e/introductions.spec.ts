@@ -150,3 +150,37 @@ test("a request from an operator's profile is about a project the visitor chose"
   await page.getByRole("button", { name: "Send the request (simulated)" }).click();
   await expect(page.locator("#h-room")).toContainText(/twelve/i);
 });
+
+test("a question first, a visit, a pause and a close all stay on the introduction", async ({ page }) => {
+  await fresh(page, "/demo/introductions?as=operator&id=INT-101");
+  await page.waitForLoadState("networkidle");
+  await page.getByText("Ask a question first").click();
+  await page.getByLabel("Your question").fill("Ring me on 07700 900123 to talk");
+  await page.getByRole("button", { name: "Send the question" }).click();
+  await expect(alert(page, "Leave out email addresses")).toBeVisible();
+  await page.getByLabel("Your question").fill("Have you lent to a project like this before?");
+  await page.getByRole("button", { name: "Send the question" }).click();
+  await expect(status(page)).toHaveText("More information requested");
+  await page.getByRole("button", { name: "Accept the introduction" }).click();
+
+  await page.getByText("Suggest a date", { exact: true }).click();
+  await page.getByLabel("Date", { exact: true }).fill("2030-01-08");
+  await page.getByRole("button", { name: "Suggest this date" }).click();
+  await expect(page.getByTestId("meeting")).toContainText("Site visit on 8 January 2030. Suggested by the operator, not agreed yet.");
+  await expect(page.getByRole("button", { name: "Agree to this date" })).toHaveCount(0);
+
+  await page.getByText("Pause or close this introduction").click();
+  await page.getByRole("button", { name: "Pause", exact: true }).click();
+  await expect(status(page)).toHaveText("Paused");
+  await expect(page.getByLabel("Write to the investor")).toHaveCount(0);
+  await page.getByRole("button", { name: "Start it again" }).click();
+  await expect(page.getByLabel("Write to the investor")).toBeVisible();
+
+  await page.getByRole("button", { name: "Close the introduction" }).click();
+  await expect(alert(page, "Choose a reason first")).toBeVisible();
+  await page.getByLabel(/Reason for closing/).selectOption("The timing does not work");
+  await page.getByRole("button", { name: "Close the introduction" }).click();
+  await expect(status(page)).toHaveText("Closed");
+  await expect(page.getByRole("region", { name: "History" })).toContainText("closed the introduction. Reason: the timing does not work.");
+  await noDisabledButtons(page);
+});

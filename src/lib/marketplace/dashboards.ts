@@ -5,7 +5,7 @@
  * confirm. Amounts are capital lent.
  */
 
-import { DEMO_PREFERENCES_TEXT } from "./matching";
+import { DEMO_PREFERENCES, describePreferences } from "./matching";
 import { FERNHOLLOW_LOANS, investorLabel } from "./loan-book";
 
 export type DemoLoan = {
@@ -83,7 +83,7 @@ export const INVESTOR_CHECKS: InvestorCheck[] = [
   { label: "Country of residence", group: "checked", state: "verified", detail: "United Kingdom, from the identity check and address." },
   { label: "Proof of funds", group: "checked", state: "under_review", detail: "With the specialist provider since 2 December 2026. Operators will only ever see that it passed, never the documents." },
   { label: "Capital available to lend", group: "declared", state: "self_declared", detail: "£100,000 to £250,000. You told us this. Nobody has checked it." },
-  { label: "What you are looking for", group: "declared", state: "self_declared", detail: DEMO_PREFERENCES_TEXT },
+  { label: "What you are looking for", group: "declared", state: "self_declared", detail: describePreferences(DEMO_PREFERENCES) },
   { label: "Eligibility", group: "eligibility", state: "not_started", detail: "The questions depend on the regulatory advice we are waiting for, so nobody can complete this yet." },
 ];
 

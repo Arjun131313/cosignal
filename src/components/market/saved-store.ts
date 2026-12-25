@@ -6,13 +6,16 @@ import { useSyncExternalStore } from "react";
  * Saved operators, favourite developments and the comparison list. Demo only:
  * kept in this browser's localStorage, never sent to our servers.
  */
-export type SavedKind = "operators" | "developments" | "compare";
+export type SavedKind = "operators" | "developments" | "compare" | "compareDevs" | "searches" | "viewed";
+const KINDS: SavedKind[] = ["operators", "developments", "compare", "compareDevs", "searches", "viewed"];
+/** How many of each we keep. Recently viewed drops the oldest; the others refuse and say so. */
+const LIMITS: Partial<Record<SavedKind, number>> = { compare: 4, compareDevs: 4, searches: 20, viewed: 12 };
 
 const KEY = "cosignal.market.v1";
-export const COMPARE_LIMIT = 4;
+export const COMPARE_LIMIT = LIMITS.compare!;
 
 type State = Record<SavedKind, string[]>;
-const EMPTY: State = { operators: [], developments: [], compare: [] };
+const EMPTY: State = { operators: [], developments: [], compare: [], compareDevs: [], searches: [], viewed: [] };
 
 let state: State = EMPTY;
 let loaded = false;
@@ -25,11 +28,8 @@ function load() {
     const raw = window.localStorage.getItem(KEY);
     if (raw) {
       const p = JSON.parse(raw) as Partial<State>;
-      state = {
-        operators: Array.isArray(p.operators) ? p.operators.filter((s) => typeof s === "string") : [],
-        developments: Array.isArray(p.developments) ? p.developments.filter((s) => typeof s === "string") : [],
-        compare: Array.isArray(p.compare) ? p.compare.filter((s) => typeof s === "string").slice(0, COMPARE_LIMIT) : [],
-      };
+      const read = (k: SavedKind) => (Array.isArray(p[k]) ? p[k].filter((x) => typeof x === "string").slice(0, LIMITS[k]) : []);
+      state = Object.fromEntries(KINDS.map((k) => [k, read(k)])) as State;
     }
   } catch {
     state = EMPTY;
@@ -78,7 +78,7 @@ export function toggleSaved(kind: SavedKind, slug: string): "added" | "removed" 
     emit({ ...state, [kind]: list.filter((s) => s !== slug) });
     return "removed";
   }
-  if (kind === "compare" && list.length >= COMPARE_LIMIT) return "full";
+  if (list.length >= (LIMITS[kind] ?? Infinity)) return "full";
   emit({ ...state, [kind]: [...list, slug] });
   return "added";
 }
@@ -86,4 +86,17 @@ export function toggleSaved(kind: SavedKind, slug: string): "added" | "removed" 
 export function clearSaved(kind: SavedKind) {
   load();
   emit({ ...state, [kind]: [] });
+}
+
+/** Replaces a whole list, for a comparison opened from a link. */
+export function setSaved(kind: SavedKind, slugs: string[]) {
+  load();
+  emit({ ...state, [kind]: Array.from(new Set(slugs)).slice(0, LIMITS[kind]) });
+}
+
+/** Newest first. Looking at the same page again moves it to the front. */
+export function recordViewed(item: string) {
+  load();
+  if (state.viewed[0] === item) return;
+  emit({ ...state, viewed: [item, ...state.viewed.filter((x) => x !== item)].slice(0, LIMITS.viewed) });
 }

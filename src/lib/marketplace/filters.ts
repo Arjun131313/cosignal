@@ -1,6 +1,6 @@
 import { DEVELOPMENTS } from "./developments";
 import { OPERATORS, operatorBySlug } from "./operators";
-import type { Development, Evidence, Operator, PropertyType, Region, Security, Stage, Strategy } from "./types";
+import type { Development, Evidence, ExitRoute, Operator, PropertyType, Region, Security, Stage, Strategy } from "./types";
 
 /* ------------------------------------------------------------------ */
 /* Derived figures. Pure functions so pages and tests agree.           */
@@ -173,6 +173,9 @@ export type Filters = {
   verification: VerificationFilter;
   minRating: number;
   openOnly: boolean;
+  /** Most borrowing accepted, as a percentage of the finished value. 0 means any. */
+  maxLtgdv: number;
+  exits: ExitRoute[];
 };
 
 export const EMPTY_FILTERS: Filters = {
@@ -191,7 +194,10 @@ export const EMPTY_FILTERS: Filters = {
   verification: "any",
   minRating: 0,
   openOnly: false,
+  maxLtgdv: 0,
+  exits: [],
 };
+
 
 export function activeFilterCount(f: Filters): number {
   let n = 0;
@@ -206,6 +212,8 @@ export function activeFilterCount(f: Filters): number {
   if (f.verification !== "any") n++;
   if (f.minRating) n++;
   if (f.openOnly) n++;
+  if (f.maxLtgdv) n++;
+  n += f.exits.length;
   return n;
 }
 
@@ -242,6 +250,8 @@ export function filterDevelopments(f: Filters, list: Development[] = DEVELOPMENT
     if (f.maxDuration && d.durationMonths > f.maxDuration) return false;
     if (f.minDuration && d.durationMonths < f.minDuration) return false;
     if (f.openOnly && d.status !== "Seeking capital") return false;
+    if (f.maxLtgdv && loanToGdv(d) * 100 > f.maxLtgdv) return false;
+    if (!has(f.exits, d.exit.route)) return false;
     return operatorPasses(o, f);
   });
 }

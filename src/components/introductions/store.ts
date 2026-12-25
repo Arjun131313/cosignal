@@ -1,7 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { DILIGENCE, DILIGENCE_ANSWERS, seededIntroductions, type DiligenceAnswer, type Introduction, type RecordedTerms, type Side } from "@/lib/introductions";
+import { DILIGENCE, DILIGENCE_ANSWERS, MEETING_KINDS, seededIntroductions, type DiligenceAnswer, type Introduction, type RecordedTerms, type Side } from "@/lib/introductions";
 
 /**
  * The demonstration's introductions, kept only in this browser's
@@ -39,6 +39,9 @@ function clean(i: Introduction): Introduction {
     status: i.status,
     requestedOn: String(i.requestedOn),
     respondedOn: i.respondedOn ? String(i.respondedOn) : undefined,
+    ask: i.ask ? { text: String(i.ask.text), at: String(i.ask.at), answer: i.ask.answer ? { text: String(i.ask.answer.text), at: String(i.ask.answer.at) } : undefined } : undefined,
+    meeting: i.meeting && MEETING_KINDS.includes(i.meeting.kind) ? { kind: i.meeting.kind, date: String(i.meeting.date), by: side(i.meeting.by), agreed: i.meeting.agreed === true } : undefined,
+    events: list(i.events).map((e) => ({ by: side(e.by), at: String(e.at), text: String(e.text) })),
     messages: Array.isArray(i.messages) ? i.messages.map((m) => ({ id: String(m.id), from: m.from === "operator" ? "operator" : "investor", at: String(m.at), text: String(m.text), scripted: m.scripted === true })) : [],
     docViews: Array.isArray(i.docViews) ? i.docViews.map((v) => ({ doc: String(v.doc), at: String(v.at) })) : [],
     docsReviewed: list(i.docsReviewed).map(String),
@@ -46,7 +49,7 @@ function clean(i: Introduction): Introduction {
     diligence: answers(i.diligence),
     terms: i.terms ? terms(i.terms) : undefined,
     termsConfirmedBy: Array.isArray(i.termsConfirmedBy) ? i.termsConfirmedBy.filter((s) => s === "investor" || s === "operator") : [],
-    termsHistory: list(i.termsHistory).map((h) => ({ by: side(h.by), at: String(h.at), terms: terms(h.terms) })),
+    termsHistory: list(i.termsHistory).map((h) => ({ by: side(h.by), at: String(h.at), terms: terms(h.terms), ...(h.why ? { why: String(h.why) } : {}) })),
     loanEvents: list(i.loanEvents)
       .filter((e) => ["confirm", "dispute", "delay", "evidence"].includes(e.kind))
       .map((e) => ({ id: Number(e.id), milestone: Number(e.milestone), party: side(e.party), kind: e.kind, note: e.note ? String(e.note) : undefined })),

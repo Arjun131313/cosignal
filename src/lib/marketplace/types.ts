@@ -135,6 +135,9 @@ export type Risk = { title: string; detail: string; mitigation: string };
 /** How private capital is repaid. A refinance releases a share (ltv) of the finished value; a sale releases the price less selling costs. */
 export type Exit = { route: "Refinance"; ltv: number; detail: string } | { route: "Sale"; detail: string };
 
+export const EXIT_ROUTES = ["Refinance", "Sale"] as const satisfies readonly Exit["route"][];
+export type ExitRoute = (typeof EXIT_ROUTES)[number];
+
 export type Development = {
   slug: string;
   title: string;

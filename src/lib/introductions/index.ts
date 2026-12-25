@@ -1,5 +1,5 @@
 import { DEVELOPMENTS, fundingLedger, type DevDocument, type Development, type Security } from "@/lib/marketplace";
-import { formatPounds } from "@/lib/format";
+import { formatDate, formatPounds } from "@/lib/format";
 import type { DealParty, MilestoneEventKind } from "@/lib/database.types";
 import { INVESTOR_PROFILES } from "@/lib/marketplace/investors";
 
@@ -19,7 +19,19 @@ import { INVESTOR_PROFILES } from "@/lib/marketplace/investors";
 
 export type Side = "investor" | "operator";
 
-export type IntroStatus = "requested" | "accepted" | "declined" | "withdrawn" | "terms_recorded";
+export type IntroStatus = "requested" | "accepted" | "paused" | "declined" | "withdrawn" | "closed" | "terms_recorded";
+
+/** One question the side that was asked can put before deciding. */
+export type Ask = { text: string; at: string; answer?: { text: string; at: string } };
+
+export type Meeting = { kind: MeetingKind; date: string; by: Side; agreed: boolean };
+export const MEETING_KINDS = ["Site visit", "Phone or video call"] as const;
+export type MeetingKind = (typeof MEETING_KINDS)[number];
+
+/** Pausing, closing and meetings, in order. Never edited or removed. */
+export type IntroEvent = { by: Side; at: string; text: string };
+
+export const CLOSE_REASONS = ["Not the right project", "The timing does not work", "We could not agree terms", "Found what was needed elsewhere", "I would rather not say"] as const;
 
 export type Message = { id: string; from: Side; at: string; text: string; scripted?: boolean };
 
@@ -51,7 +63,7 @@ export type RecordedTerms = {
 };
 
 /** One entry each time a side puts forward different terms. Never edited or removed. */
-export type TermsChange = { by: Side; at: string; terms: RecordedTerms };
+export type TermsChange = { by: Side; at: string; terms: RecordedTerms; why?: string };
 
 /** A step pressed on the loan record this introduction became. */
 export type LoanEvent = { id: number; milestone: number; party: DealParty; kind: MilestoneEventKind; note?: string };
@@ -66,6 +78,9 @@ export type Introduction = {
   status: IntroStatus;
   requestedOn: string;
   respondedOn?: string;
+  ask?: Ask;
+  meeting?: Meeting;
+  events: IntroEvent[];
   messages: Message[];
   docViews: DocView[];
   /** Names of documents the investor marked as reviewed. */
@@ -107,6 +122,15 @@ export function openingNote(startedBy: Side, dev: Development): string {
     : `Hello. Your stated preferences include this kind of project: ${midSentence(dev.title)} in ${dev.place.town}. Would you like an introduction? There is no obligation.`;
 }
 
+/** An email address, a web address or a UK phone number. Kept out until both sides have said yes. */
+const CONTACT = /[\w.+-]+@[\w-]+\.\w+|https?:\/\/|www\.|(?:\+44|\b0)(?:[\s-]?\d){9,10}\b/i;
+const NO_CONTACT = "Leave out email addresses, links and phone numbers. You can share them once both sides have accepted.";
+
+/** Requests one side can have waiting at a time, so nobody can message every listing at once. */
+export const MAX_WAITING = 5;
+
+const LIVE: IntroStatus[] = ["requested", "accepted", "paused", "terms_recorded"];
+
 export function startIntroduction(args: {
   id: string;
   dev: Development;
@@ -121,10 +145,14 @@ export function startIntroduction(args: {
   const note = args.note.trim();
   if (!note) return { ok: false, reason: "Write a short note so the other side knows why you are asking." };
   if (note.length > 1000) return { ok: false, reason: "Keep the note under 1,000 characters." };
+  if (CONTACT.test(note)) return { ok: false, reason: NO_CONTACT };
   const open = args.existing.find(
-    (x) => x.developmentSlug === args.dev.slug && x.investorRef === args.investorRef && (x.status === "requested" || x.status === "accepted" || x.status === "terms_recorded"),
+    (x) => x.developmentSlug === args.dev.slug && x.investorRef === args.investorRef && LIVE.includes(x.status),
   );
   if (open) return { ok: false, reason: `There is already an introduction about this development (${open.id}). Open it instead.` };
+  const sender = (x: Introduction) => x.startedBy === args.startedBy && (args.startedBy === "investor" ? x.investorRef === args.investorRef : x.operatorSlug === args.dev.operatorSlug);
+  if (args.existing.filter((x) => x.status === "requested" && sender(x)).length >= MAX_WAITING)
+    return { ok: false, reason: `You already have ${MAX_WAITING} requests waiting for an answer. Withdraw one, or wait for a reply, before you ask again.` };
   return {
     ok: true,
     intro: {
@@ -135,6 +163,7 @@ export function startIntroduction(args: {
       startedBy: args.startedBy,
       status: "requested",
       requestedOn: args.now,
+      events: [],
       messages: [{ id: `${args.id}-m1`, from: args.startedBy, at: args.now, text: note }],
       docViews: [],
       docsReviewed: [],
@@ -155,10 +184,70 @@ export function respond(i: Introduction, by: Side, accept: boolean, now: string)
   return { ok: true, intro: { ...i, status: accept ? "accepted" : "declined", respondedOn: now } };
 }
 
+/** The side that was asked can put one question before it decides. */
+export function askFirst(i: Introduction, by: Side, text: string, now: string): Result {
+  if (i.status !== "requested") return { ok: false, reason: "This introduction has already been answered." };
+  if (by === i.startedBy) return { ok: false, reason: "Only the side that was asked can put a question first." };
+  if (i.ask) return { ok: false, reason: "You have already asked your question. Accept or decline once you have the answer." };
+  const t = text.trim();
+  if (t.length < 10) return { ok: false, reason: "Write your question in a sentence (at least 10 characters)." };
+  if (t.length > 500) return { ok: false, reason: "Keep the question under 500 characters." };
+  if (CONTACT.test(t)) return { ok: false, reason: NO_CONTACT };
+  return { ok: true, intro: { ...i, ask: { text: t, at: now } } };
+}
+
+export function answerAsk(i: Introduction, by: Side, text: string, now: string): Result {
+  if (i.status !== "requested" || !i.ask || i.ask.answer) return { ok: false, reason: "There is no question waiting for an answer." };
+  if (by !== i.startedBy) return { ok: false, reason: `${by === "investor" ? "The operator" : "The investor"} answers this one.` };
+  const t = text.trim();
+  if (t.length < 10) return { ok: false, reason: "Write an answer of at least 10 characters." };
+  if (t.length > 500) return { ok: false, reason: "Keep the answer under 500 characters." };
+  if (CONTACT.test(t)) return { ok: false, reason: NO_CONTACT };
+  return { ok: true, intro: { ...i, ask: { ...i.ask, answer: { text: t, at: now } } } };
+}
+
+/** Either side can pause, and either can start again. Nothing is lost in between. */
+export function pause(i: Introduction, by: Side, now: string): Result {
+  if (i.status !== "accepted") return { ok: false, reason: "Only an open introduction can be paused." };
+  return { ok: true, intro: { ...i, status: "paused", events: [...i.events, { by, at: now, text: "paused the introduction" }] } };
+}
+
+export function resume(i: Introduction, by: Side, now: string): Result {
+  if (i.status !== "paused") return { ok: false, reason: "This introduction is not paused." };
+  return { ok: true, intro: { ...i, status: "accepted", events: [...i.events, { by, at: now, text: "started it again" }] } };
+}
+
+/** Ends an accepted introduction. The record stays; a loan already recorded cannot be closed this way. */
+export function close(i: Introduction, by: Side, why: string, now: string): Result {
+  if (i.status === "terms_recorded") return { ok: false, reason: "The terms are recorded, so this is a loan now. Carry on in the loan record." };
+  if (i.status !== "accepted" && i.status !== "paused") return { ok: false, reason: "Only an accepted introduction can be closed." };
+  if (!(CLOSE_REASONS as readonly string[]).includes(why)) return { ok: false, reason: "Choose a reason first." };
+  return { ok: true, intro: { ...i, status: "closed", events: [...i.events, { by, at: now, text: `closed the introduction. Reason: ${why.toLowerCase().replace(/^i /, "I ")}` }] } };
+}
+
+/** One side suggests a date, the other agrees. Like everything else, it counts once both have said yes. */
+export function suggestMeeting(i: Introduction, by: Side, kind: MeetingKind, date: string, now: string): Result {
+  if (!isOpen(i)) return { ok: false, reason: "Meetings can be arranged once both sides have accepted the introduction." };
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || Number.isNaN(Date.parse(date))) return { ok: false, reason: "Choose a date." };
+  if (date < now) return { ok: false, reason: "Choose a date that has not passed." };
+  return { ok: true, intro: { ...i, meeting: { kind, date, by, agreed: false }, events: [...i.events, { by, at: now, text: `suggested a ${kind.toLowerCase()} on ${formatDate(date)}` }] } };
+}
+
+export function agreeMeeting(i: Introduction, by: Side, now: string): Result {
+  if (!isOpen(i) || !i.meeting || i.meeting.agreed) return { ok: false, reason: "There is no date waiting for an answer." };
+  if (by === i.meeting.by) return { ok: false, reason: `You suggested this date, so ${SIDE_NAME[other(by)]} has to agree to it.` };
+  return { ok: true, intro: { ...i, meeting: { ...i.meeting, agreed: true }, events: [...i.events, { by, at: now, text: `agreed the ${i.meeting.kind.toLowerCase()} on ${formatDate(i.meeting.date)}` }] } };
+}
+
 export function withdraw(i: Introduction, by: Side, now: string): Result {
   if (i.status !== "requested") return { ok: false, reason: "Only an introduction still waiting for an answer can be withdrawn." };
   if (by !== i.startedBy) return { ok: false, reason: "Only the side that asked can withdraw. You can decline instead." };
   return { ok: true, intro: { ...i, status: "withdrawn", respondedOn: now } };
+}
+
+/** Both sides said yes at some point, whatever happened since. */
+export function wasAccepted(i: Introduction): boolean {
+  return i.status !== "requested" && i.status !== "declined" && i.status !== "withdrawn";
 }
 
 export function isOpen(i: Introduction): boolean {
@@ -271,7 +360,7 @@ export function diligenceDone(i: Introduction): boolean {
  * first side to confirm again, so nothing counts until both agree. Every
  * version stays in the history.
  */
-export function recordTerms(i: Introduction, by: Side, terms: RecordedTerms, now: string): Result {
+export function recordTerms(i: Introduction, by: Side, terms: RecordedTerms, now: string, changeReason = ""): Result {
   if (i.status !== "accepted") return { ok: false, reason: i.status === "terms_recorded" ? "Both sides have already confirmed the terms." : "Terms can be recorded once both sides have accepted the introduction." };
   if (!diligenceDone(i)) return { ok: false, reason: "The investor needs to finish their due diligence list first." };
   const dev = developmentFor(i);
@@ -285,6 +374,9 @@ export function recordTerms(i: Introduction, by: Side, terms: RecordedTerms, now
   if (small && (!why || why.length < 10)) return { ok: false, reason: `The listing asks for at least ${formatPounds(dev!.minimumParticipation)}. Say why you agreed a smaller loan (at least 10 characters).` };
   const kept: RecordedTerms = { amount: terms.amount, months: terms.months, security: terms.security, ...(why ? { belowMinimum: why.slice(0, 500) } : {}) };
   const same = i.terms && i.terms.amount === kept.amount && i.terms.months === kept.months && i.terms.security === kept.security && i.terms.belowMinimum === kept.belowMinimum;
+  const changed = !!i.terms && !same;
+  const whyChanged = changeReason.trim();
+  if (changed && whyChanged.length < 10) return { ok: false, reason: "These are different from the terms on record. Say why they changed (at least 10 characters)." };
   const confirmed: Side[] = same ? Array.from(new Set([...i.termsConfirmedBy, by])) : [by];
   const both = confirmed.includes("investor") && confirmed.includes("operator");
   return {
@@ -293,7 +385,7 @@ export function recordTerms(i: Introduction, by: Side, terms: RecordedTerms, now
       ...i,
       terms: kept,
       termsConfirmedBy: confirmed,
-      termsHistory: same ? i.termsHistory : [...i.termsHistory, { by, at: now, terms: kept }],
+      termsHistory: same ? i.termsHistory : [...i.termsHistory, { by, at: now, terms: kept, ...(changed ? { why: whyChanged.slice(0, 500) } : {}) }],
       status: both ? "terms_recorded" : "accepted",
       // Both sides have just confirmed the first step of the loan. Nothing after it has happened yet.
       loanEvents: both ? [{ id: 1, milestone: 0, party: "operator", kind: "confirm" }, { id: 2, milestone: 0, party: "investor", kind: "confirm" }] : i.loanEvents,
@@ -312,17 +404,36 @@ export const loanRefFor = (introId: string) => `L-${1000 + Number(introId.replac
 export const STATUS_LABEL: Record<IntroStatus, string> = {
   requested: "Waiting for an answer",
   accepted: "Accepted by both",
+  paused: "Paused",
   declined: "Declined",
   withdrawn: "Withdrawn",
+  closed: "Closed",
   terms_recorded: "Terms recorded by both",
 };
+
+/** Where an introduction has got to, worked out from what each side has actually done. */
+export function statusText(i: Introduction): string {
+  if (i.status === "requested" && i.ask && !i.ask.answer) return "More information requested";
+  if (i.status !== "accepted") return STATUS_LABEL[i.status];
+  if (i.docViews.length || Object.keys(i.diligence).length) return "Due diligence";
+  return i.messages.length > 1 ? "In discussion" : STATUS_LABEL.accepted;
+}
+
+/** Whose turn it is, for the list. Null when neither side is waiting on the other. */
+export function waitingOn(i: Introduction): Side | null {
+  if (i.status === "requested") return i.ask && !i.ask.answer ? i.startedBy : other(i.startedBy);
+  if (!isOpen(i)) return null;
+  if (i.termsConfirmedBy.length === 1) return other(i.termsConfirmedBy[0]);
+  if (i.meeting && !i.meeting.agreed) return other(i.meeting.by);
+  return i.docQuestions.some((q) => !q.answer) ? "operator" : null;
+}
 
 /** Steps shown along the top of the room, matching the journey in the programme. */
 export function stepsFor(i: Introduction): { label: string; done: boolean }[] {
   const docs = docSummary(i);
   return [
     { label: "Introduction requested", done: true },
-    { label: "Accepted by both", done: isOpen(i) },
+    { label: "Accepted by both", done: wasAccepted(i) },
     { label: `Documents reviewed: ${docs.reviewed} of ${docs.total}`, done: docs.total > 0 && docs.reviewed === docs.total },
     { label: "Investor's due diligence", done: diligenceDone(i) },
     { label: "Terms agreed privately and recorded", done: i.status === "terms_recorded" },

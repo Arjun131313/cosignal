@@ -40,7 +40,7 @@ export function summariseLoanBook(loans: readonly ExampleLoan[]): LoanBookSummar
     if (l.repaidPounds > 0) year(Number(l.due.slice(0, 4))).repaid += l.repaidPounds;
   }
 
-  const confirmedDue = loans.filter((l) => l.basis !== "self_reported" && l.outcome !== "outstanding");
+  const confirmedDue = loans.filter(confirmedAndDue);
   const outstanding = loans.reduce((s, l) => s + l.amountPounds - l.repaidPounds, 0);
   const first = Math.min(...years.keys());
   const last = Math.max(...years.keys());
@@ -62,6 +62,20 @@ export function summariseLoanBook(loans: readonly ExampleLoan[]): LoanBookSummar
 }
 
 export const FERNHOLLOW_SUMMARY = summariseLoanBook(FERNHOLLOW_LOANS);
+
+/** The same tests summariseLoanBook uses, so each list has as many loans as the headline says. */
+export const LOAN_VIEWS = {
+  due: { label: "Reached their due date", keep: (l: ExampleLoan) => confirmedAndDue(l), explain: "Loans both sides confirmed that have reached their due date. This is the second number in the on-time figure." },
+  onTime: { label: "Repaid on time", keep: (l: ExampleLoan) => confirmedAndDue(l) && l.outcome === "repaid_on_time", explain: "Both sides confirmed the loan, and that it was repaid by the date first agreed." },
+  late: { label: "Repaid late", keep: (l: ExampleLoan) => l.outcome === "repaid_late", explain: "Repaid after the date first agreed. These stay on the record for good." },
+  outstanding: { label: "Not due yet", keep: (l: ExampleLoan) => l.outcome === "outstanding", explain: "Still being used. Nobody knows yet how these will end." },
+  self: { label: "Self-reported", keep: (l: ExampleLoan) => l.basis === "self_reported", explain: "Only the operator entered these. They never count towards the on-time figure." },
+} as const;
+export type LoanView = keyof typeof LOAN_VIEWS;
+
+function confirmedAndDue(l: ExampleLoan) {
+  return l.basis !== "self_reported" && l.outcome !== "outstanding";
+}
 
 /** Fewest investors before a count is shown: with one or two, the total would give away an individual's amount. */
 export const MIN_INVESTORS_SHOWN = 3;

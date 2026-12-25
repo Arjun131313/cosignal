@@ -8,8 +8,8 @@
 import { BRAND } from "./brand";
 
 export const PROPOSITION = {
-  headline: "Check a property operator\u2019s track record before you lend.",
-  lede: `Property operators borrow privately to buy and improve buildings. ${BRAND} keeps one shared record of each loan, and a step counts only when the operator and the investor both confirm it.`,
+  headline: "Find property operators you can properly assess.",
+  lede: `Look through their projects and see the evidence behind each track record before you ask to meet. On ${BRAND}, a loan counts only when the operator and the investor both confirm it.`,
   /** One sentence used in sign-up. */
   short: "One shared record of each private property loan, confirmed by both the operator who borrows and the investor who lends.",
 } as const;
@@ -20,6 +20,15 @@ export const JOURNEY = [
   { t: "When you agree a loan", d: "Settle the terms with your own solicitors. The money goes straight from investor to operator. One of you writes the loan down here and the other checks it." },
   { t: "While the work goes on", d: "The operator posts updates and photos. Each step waits until you have both confirmed it." },
   { t: "When repayment is due", d: "You each confirm whether the money came back. The due date, any delay and any disagreement stay on the record." },
+] as const;
+
+/** Questions people ask before looking further. Longer answers are on the trust page. */
+export const HOME_QUESTIONS = [
+  { q: "Do you check that an operator is good to lend to?", a: "No. We check who they are and that the company exists, and we show which loans both sides confirmed. None of that says a future loan will be repaid. Take your own legal and financial advice." },
+  { q: "Can an operator hide a late repayment?", a: "Not one recorded here. The first due date stays on the record, even after an extension. They may have borrowed elsewhere, so ask." },
+  { q: "What happens when the two sides disagree?", a: "Say the operator records the money as repaid and the investor says only half arrived. It shows as disputed on the operator\u2019s record, with both accounts, until they settle it between them. We do not decide who is right." },
+  { q: "Do you handle the money?", a: "Never. It goes straight from investor to operator, under an agreement your own solicitors write." },
+  { q: "Is lending like this protected?", a: "No. Private loans like these are not covered by the Financial Services Compensation Scheme, and you could lose everything you lend." },
 ] as const;
 
 /** What a member can do for real today, on their own loans. */

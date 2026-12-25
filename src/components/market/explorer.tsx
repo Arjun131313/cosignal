@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { LayoutGrid, List, Map as MapIcon, Search, SlidersHorizontal, X } from "lucide-react";
 import {
@@ -14,7 +15,6 @@ import {
   SECURITY,
   STAGES,
   STRATEGIES,
-  activeFilterCount,
   filterDevelopments,
   filterOperators,
   sortDevelopments,
@@ -22,7 +22,11 @@ import {
   filterParams,
   filtersFromParams,
   postcodeDistrict,
+  EXIT_ROUTES,
   MULTI_FILTERS as MULTI,
+  filterChips,
+  searchQuery,
+  suggestions,
   type DevelopmentSort,
   type Filters,
   type OperatorSort,
@@ -30,6 +34,8 @@ import {
 import { DevelopmentCard, OperatorCard } from "./cards";
 import { UkMap } from "./uk-map";
 import { CompareTray } from "./actions";
+import { RecentlyViewed } from "./recently-viewed";
+import { toggleSaved, useSaved } from "./saved-store";
 import { cx } from "../ui";
 
 export type Tab = "developments" | "operators";
@@ -38,6 +44,7 @@ export type View = "grid" | "list" | "map";
 /** How many results a phone shows before "Show all". */
 const PHONE_FIRST = 6;
 
+const TITLES = Object.fromEntries(DEVELOPMENTS.map((d) => [d.slug, d.title]));
 const NAMES = Object.fromEntries(OPERATORS.map((o) => [o.slug, o.company]));
 
 function toQuery(tab: Tab, view: View, sort: string, f: Filters): string {
@@ -86,7 +93,8 @@ export function MarketplaceExplorer({ initialTab, initialView, initialSort, init
   const ops = useMemo(() => sortOperators(filterOperators(f), opSort), [f, opSort]);
   const mapDevs = useMemo(() => (tab === "developments" ? devs : DEVELOPMENTS.filter((d) => ops.some((o) => o.slug === d.operatorSlug))), [tab, devs, ops]);
   const district = postcodeDistrict(f.q);
-  const n = activeFilterCount(f);
+  const chips = filterChips(f, tab);
+  const n = chips.length;
   const count = tab === "developments" ? devs.length : ops.length;
   const phoneHidden = (i: number) => (i >= PHONE_FIRST && !allOnPhone ? "max-sm:hidden" : undefined);
 
@@ -250,6 +258,21 @@ export function MarketplaceExplorer({ initialTab, initialView, initialSort, init
                 <Group title="Development stage">
                   <Chips options={STAGES} selected={f.stages} onToggle={(v) => toggle("stages", v)} />
                 </Group>
+                <Group title="Borrowing and repayment">
+                  <Select
+                    label="Borrowing, as a share of end value"
+                    value={f.maxLtgdv}
+                    onChange={(v) => set("maxLtgdv", v)}
+                    options={[
+                      [0, "Any"],
+                      [60, "Up to 60%"],
+                      [65, "Up to 65%"],
+                      [70, "Up to 70%"],
+                    ]}
+                  />
+                  <p className="text-sm text-ink-700">Plans to repay by</p>
+                  <Chips options={EXIT_ROUTES} selected={f.exits} onToggle={(v) => toggle("exits", v)} />
+                </Group>
                 <Group title="Security offered">
                   <Checks options={SECURITY} selected={f.security} onToggle={(v) => toggle("security", v)} name="security" />
                 </Group>
@@ -323,17 +346,32 @@ export function MarketplaceExplorer({ initialTab, initialView, initialSort, init
         {/* Results */}
         <section aria-label="Results" className="min-w-0">
           <h2 className="sr-only">Results</h2>
-          <p className="mb-4 text-sm text-ink-600" aria-live="polite" data-testid="result-count">
-            <span className="num font-semibold text-ink-900">{count}</span> {tab === "developments" ? (count === 1 ? "development" : "developments") : count === 1 ? "operator" : "operators"}
-          </p>
+          <div className="mb-3 flex min-h-9 flex-wrap items-center justify-between gap-x-4 gap-y-1">
+            <p className="text-sm text-ink-600" aria-live="polite" data-testid="result-count">
+              <span className="num font-semibold text-ink-900">{count}</span> {tab === "developments" ? (count === 1 ? "development" : "developments") : count === 1 ? "operator" : "operators"}
+            </p>
+            {n > 0 && <SaveSearch query={searchQuery(f, tab)} />}
+          </div>
+          {n > 0 && (
+            <ul className="mb-5 flex flex-wrap items-center gap-2" aria-label="Filters in use">
+              {chips.map((c) => (
+                <li key={c.key}>
+                  <button type="button" onClick={() => setF(c.without)} className="inline-flex min-h-9 items-center gap-1.5 rounded-md bg-paper-2 px-2.5 text-sm text-ink-900 hover:bg-ink-100">
+                    <span className="sr-only">Remove filter: </span>
+                    {c.label}
+                    <X size={14} aria-hidden="true" className="text-ink-500" />
+                  </button>
+                </li>
+              ))}
+              <li>
+                <button type="button" onClick={() => setF(EMPTY_FILTERS)} className="min-h-9 px-1 text-sm text-ink-600 underline underline-offset-2 hover:text-ink-900">
+                  Clear all filters
+                </button>
+              </li>
+            </ul>
+          )}
           {count === 0 ? (
-            <div className="rounded-[var(--radius-card)] border border-dashed border-ink-300 bg-white p-10 text-center">
-              <p className="font-semibold text-ink-900">Nothing matches those filters</p>
-              <p className="mt-1 text-sm text-ink-600">{district ? `Nothing here is in ${district}. Try the town instead, or remove a filter.` : "Try removing a filter or two."}</p>
-              <button type="button" onClick={() => setF(EMPTY_FILTERS)} className="mt-4 rounded-md bg-ink-900 px-4 py-2 text-sm font-semibold text-white">
-                Clear all filters
-              </button>
-            </div>
+            <Nothing f={f} tab={tab} district={district} onPick={setF} />
           ) : view === "map" ? (
             <UkMap developments={mapDevs} />
           ) : tab === "developments" ? (
@@ -363,10 +401,59 @@ export function MarketplaceExplorer({ initialTab, initialView, initialSort, init
               {allOnPhone ? `Show the first ${PHONE_FIRST} only` : `Show all ${count} ${tab}`}
             </button>
           )}
+          <div className="mt-12">
+            <RecentlyViewed />
+          </div>
         </section>
       </div>
-      <CompareTray names={NAMES} />
+      <CompareTray names={tab === "operators" ? NAMES : TITLES} kind={tab} />
     </div>
+  );
+}
+
+/** Nothing matched. Offers what each single change would bring back, and changes nothing itself. */
+function Nothing({ f, tab, district, onPick }: { f: Filters; tab: Tab; district: string | null; onPick: (f: Filters) => void }) {
+  const ideas = suggestions(f, tab);
+  return (
+    <div className="rounded-[var(--radius-card)] border border-line bg-white p-6">
+      <p className="font-semibold text-ink-900">Nothing matches all of those filters</p>
+      <p className="mt-1 text-sm text-ink-700">
+        {district ? `Nothing here is in ${district}. Try the town instead, or remove a filter. ` : ""}
+        {ideas.length ? "We have not loosened anything for you. Removing one of these would show results:" : "No single filter is the cause, so more than one has to go."}
+      </p>
+      {ideas.length > 0 && (
+        <ul className="mt-3 divide-y divide-line border-y border-line">
+          {ideas.map((c) => (
+            <li key={c.key}>
+              <button type="button" onClick={() => onPick(c.without(f))} className="flex min-h-11 w-full items-center justify-between gap-4 text-left text-sm hover:underline">
+                <span className="text-ink-900">Remove &ldquo;{c.label.replace(/[“”]/g, "")}&rdquo;</span>
+                <span className="num shrink-0 text-ink-600">
+                  {c.count} {c.count === 1 ? "result" : "results"}
+                </span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
+function SaveSearch({ query }: { query: string }) {
+  const saved = useSaved().searches.includes(query);
+  const [full, setFull] = useState(false);
+  return (
+    <p className="flex items-center gap-3 text-sm">
+      {saved && (
+        <Link href="/marketplace/saved" className="text-ink-600 underline underline-offset-2 hover:text-ink-900">
+          See saved searches
+        </Link>
+      )}
+      <button type="button" aria-pressed={saved} onClick={() => setFull(toggleSaved("searches", query) === "full")} className="min-h-9 font-medium text-ink-900 underline underline-offset-2">
+        {saved ? "Search saved" : "Save this search"}
+      </button>
+      <span role="status">{full && !saved ? "You have saved 20 searches. Remove one first." : ""}</span>
+    </p>
   );
 }
 

@@ -45,12 +45,16 @@ export default function TrustPage() {
             ]}
           />
         </InfoSection>
-        <InfoSection id="evidence" title="Three kinds of evidence">
+        <InfoSection id="evidence" title="How we know each figure">
           <Bullets
             items={[
               "Self-reported: entered by the operator only, or the two sides recorded different terms or have not both confirmed the funds were transferred, or under staff review.",
               "Confirmed by both: the investor joined the record, recorded the same terms, and both sides confirmed the funds were transferred.",
               "Independently verified: confirmed by both, and staff checked a supporting document. This is not an audit. It appears only in the demonstration: we do not check loan documents yet.",
+              "Under review: staff are looking at it. Until they finish, it counts only as self-reported.",
+              "Disputed: the two sides say different things. Both accounts are shown, and that step does not count as confirmed.",
+              "Out of date: a check that was true on the day, such as a company search, but is now old. The date is always shown so you can judge.",
+              "No evidence: nobody has supplied any. We say so rather than leave a gap.",
             ]}
           />
         </InfoSection>

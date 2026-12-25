@@ -7,7 +7,7 @@ import { COMPARE_LIMIT, toggleSaved, useSaved, type SavedKind } from "./saved-st
 import { cx } from "../ui";
 
 /** Save an operator or favourite a development. Stored in this browser only. */
-export function SaveButton({ kind, slug, name, variant = "icon" }: { kind: Exclude<SavedKind, "compare">; slug: string; name: string; variant?: "icon" | "full" }) {
+export function SaveButton({ kind, slug, name, variant = "icon" }: { kind: Extract<SavedKind, "operators" | "developments">; slug: string; name: string; variant?: "icon" | "full" }) {
   const saved = useSaved()[kind].includes(slug);
   const verb = kind === "operators" ? "Save" : "Favourite";
   const Icon = kind === "operators" ? (saved ? BookmarkCheck : Bookmark) : Heart;
@@ -35,8 +35,12 @@ export function SaveButton({ kind, slug, name, variant = "icon" }: { kind: Exclu
   );
 }
 
-export function CompareButton({ slug, name, variant = "chip" }: { slug: string; name: string; variant?: "chip" | "full" }) {
-  const list = useSaved().compare;
+/** Operators and developments are compared separately: their facts are not alike. */
+export type CompareKind = "operators" | "developments";
+const LIST = { operators: "compare", developments: "compareDevs" } as const;
+
+export function CompareButton({ slug, name, variant = "chip", kind = "operators" }: { slug: string; name: string; variant?: "chip" | "full"; kind?: CompareKind }) {
+  const list = useSaved()[LIST[kind]];
   const on = list.includes(slug);
   const [refused, setRefused] = useState(false);
   return (
@@ -47,7 +51,7 @@ export function CompareButton({ slug, name, variant = "chip" }: { slug: string; 
       onClick={(e) => {
         e.preventDefault();
         e.stopPropagation();
-        setRefused(toggleSaved("compare", slug) === "full");
+        setRefused(toggleSaved(LIST[kind], slug) === "full");
       }}
       className={cx(
         "inline-flex items-center gap-1.5 rounded-md font-medium ring-1 ring-inset transition",
@@ -59,14 +63,14 @@ export function CompareButton({ slug, name, variant = "chip" }: { slug: string; 
       <span>{on ? "Comparing" : refused && list.length >= COMPARE_LIMIT ? `${COMPARE_LIMIT} chosen, remove one first` : "Compare"}</span>
       <span className="sr-only"> {name}</span>
     </button>
-    <span role="status" className="sr-only">{refused && !on ? `You can compare ${COMPARE_LIMIT} operators. Remove one first.` : ""}</span>
+    <span role="status" className="sr-only">{refused && !on ? `You can compare ${COMPARE_LIMIT} ${kind}. Remove one first.` : ""}</span>
     </>
   );
 }
 
 /** Floating tray once something is in the comparison list. */
-export function CompareTray({ names }: { names: Record<string, string> }) {
-  const list = useSaved().compare;
+export function CompareTray({ names, kind = "operators" }: { names: Record<string, string>; kind?: CompareKind }) {
+  const list = useSaved()[LIST[kind]];
   if (list.length === 0) return null;
   return (
     <div className="pointer-events-none fixed inset-x-0 bottom-4 z-30 flex justify-center px-4">
@@ -75,7 +79,7 @@ export function CompareTray({ names }: { names: Record<string, string> }) {
         <span className="truncate">
           {list.length} of {COMPARE_LIMIT}: {list.map((s) => names[s] ?? s).join(", ")}
         </span>
-        <Link href="/marketplace/compare" className="shrink-0 rounded-md bg-white px-3 py-1.5 font-semibold text-night hover:bg-paper">
+        <Link href={kind === "operators" ? "/marketplace/compare" : "/marketplace/compare?show=developments"} className="shrink-0 rounded-md bg-white px-3 py-1.5 font-semibold text-night hover:bg-paper">
           Compare
         </Link>
       </div>

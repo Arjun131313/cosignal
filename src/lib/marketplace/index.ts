@@ -7,3 +7,4 @@ export * from "./dashboards";
 export * from "./loan-book";
 export * from "./sensitivity";
 export * from "./matching";
+export * from "./search";

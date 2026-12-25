@@ -18,7 +18,17 @@ import {
   setReviewed,
   DILIGENCE,
   DILIGENCE_ANSWERS,
-  STATUS_LABEL,
+  CLOSE_REASONS,
+  MEETING_KINDS,
+  agreeMeeting,
+  answerAsk,
+  askFirst,
+  close,
+  pause,
+  resume,
+  statusText,
+  suggestMeeting,
+  waitingOn,
   developmentFor,
   documentsFor,
   investorShownToOperator,
@@ -35,6 +45,7 @@ import {
   withdraw,
   type DiligenceAnswer,
   type DocQuestion,
+  type MeetingKind,
   type Introduction,
   type Result,
   type Side,
@@ -109,8 +120,9 @@ export function IntroductionsApp() {
                     >
                       <span className="block font-medium text-ink-900">{d?.title ?? i.developmentSlug}</span>
                       <span className="block text-ink-600">
-                        {i.id}, {STATUS_LABEL[i.status].toLowerCase()}
+                        {i.id}, {statusText(i).toLowerCase()}
                       </span>
+                      {waitingOn(i) === side && <span className="block font-medium text-amber-700">Your turn</span>}
                     </Link>
                   </li>
                 );
@@ -326,7 +338,7 @@ function Room({ intro, side }: { intro: Introduction; side: Side }) {
           <div>
             <dt className="text-ink-500">Status</dt>
             <dd data-testid="intro-status" className="font-semibold text-ink-900">
-              {STATUS_LABEL[intro.status]}
+              {statusText(intro)}
             </dd>
           </div>
         </dl>
@@ -348,8 +360,23 @@ function Room({ intro, side }: { intro: Introduction; side: Side }) {
           new one later.
         </p>
       )}
+      {intro.status === "paused" && (
+        <section aria-labelledby="h-paused" className="border border-ink-900 bg-white p-5">
+          <h3 id="h-paused" className="font-semibold text-ink-900">
+            This introduction is paused
+          </h3>
+          <p className="mt-1 max-w-[65ch] text-sm text-ink-700">Messages and documents are closed for now. Everything already here is kept.</p>
+          <button type="button" className={cx(buttonClass("primary"), "mt-4")} onClick={() => { const r = resume(intro, side, today()); if (r.ok) replaceIntro(r.intro); }}>
+            Start it again
+          </button>
+        </section>
+      )}
+      {intro.status === "closed" && (
+        <p className="border-l-2 border-ink-300 pl-4 text-ink-700">This introduction is closed. The record stays here, and either side can start a new one later.</p>
+      )}
       {isOpen(intro) && (
         <>
+          <MeetingPanel intro={intro} side={side} />
           <div className="grid gap-8 xl:grid-cols-2">
             <Messages intro={intro} side={side} />
             <DocumentRoom intro={intro} side={side} />
@@ -358,8 +385,146 @@ function Room({ intro, side }: { intro: Introduction; side: Side }) {
           <Terms intro={intro} side={side} dev={dev} />
         </>
       )}
-      {intro.status === "requested" && <MessageList intro={intro} />}
+      {!isOpen(intro) && <MessageList messages={intro.messages} />}
+      {intro.events.length > 0 && (
+        <section aria-labelledby="h-events" className="border-t border-line pt-6">
+          <h3 id="h-events" className="font-display text-xl text-ink-900">
+            History
+          </h3>
+          <ol className="mt-2 space-y-1 text-sm text-ink-700">
+            {intro.events.map((e, n) => (
+              <li key={n}>
+                {formatDate(e.at)}: {e.by === "investor" ? "the investor" : "the operator"} {e.text}.
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
+      {(intro.status === "accepted" || intro.status === "paused") && <EndPanel intro={intro} side={side} />}
     </article>
+  );
+}
+
+function MeetingPanel({ intro, side }: { intro: Introduction; side: Side }) {
+  const [kind, setKind] = useState<MeetingKind>(MEETING_KINDS[0]);
+  const [date, setDate] = useState("");
+  const attempt = suggestMeeting(intro, side, kind, date, today());
+  const m = intro.meeting;
+  return (
+    <section aria-labelledby="h-meet" data-testid="meeting" className="border-b border-line pb-6">
+      <h3 id="h-meet" className="font-display text-xl text-ink-900">
+        Meet or visit
+      </h3>
+      {m && (
+        <p className="mt-1 text-sm text-ink-900" role="status">
+          {m.kind} on {formatDate(m.date)}. {m.agreed ? "Agreed by both sides." : `Suggested by ${m.by === "investor" ? "the investor" : "the operator"}, not agreed yet.`}
+        </p>
+      )}
+      {m && !m.agreed && m.by !== side && (
+        <button type="button" className={cx(buttonClass("primary"), "mt-3")} onClick={() => { const r = agreeMeeting(intro, side, today()); if (r.ok) replaceIntro(r.intro); }}>
+          Agree to this date
+        </button>
+      )}
+      <details className="fold mt-2">
+        <summary>{m ? "Suggest a different date" : "Suggest a date"}</summary>
+        <div className="mt-3 grid gap-4 sm:grid-cols-[14rem_12rem_auto] sm:items-end">
+          <div>
+            <label htmlFor="m-kind" className="block text-sm font-medium text-ink-900">
+              What kind
+            </label>
+            <select id="m-kind" className="control mt-1" value={kind} onChange={(e) => setKind(e.target.value as MeetingKind)}>
+              {MEETING_KINDS.map((k) => (
+                <option key={k}>{k}</option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label htmlFor="m-date" className="block text-sm font-medium text-ink-900">
+              Date
+            </label>
+            <input id="m-date" type="date" className="control mt-1" value={date} onChange={(e) => setDate(e.target.value)} />
+          </div>
+          <ExplainButton variant="secondary" missing={reason(attempt)} onClick={() => { if (attempt.ok) { replaceIntro(attempt.intro); setDate(""); } }}>
+            Suggest this date
+          </ExplainButton>
+        </div>
+      </details>
+    </section>
+  );
+}
+
+function EndPanel({ intro, side }: { intro: Introduction; side: Side }) {
+  const [why, setWhy] = useState("");
+  const attempt = close(intro, side, why, today());
+  return (
+    <details className="fold border-t border-line pt-4">
+      <summary>{intro.status === "paused" ? "Close this introduction" : "Pause or close this introduction"}</summary>
+      <div className="mt-3 grid max-w-xl gap-5 text-sm text-ink-700">
+        {intro.status === "accepted" && (
+          <div>
+            <p>Pausing closes messages and documents until either side starts it again.</p>
+            <button type="button" className={cx(buttonClass("secondary"), "mt-2")} onClick={() => { const r = pause(intro, side, today()); if (r.ok) replaceIntro(r.intro); }}>
+              Pause
+            </button>
+          </div>
+        )}
+        <div>
+          <label htmlFor="close-why" className="block font-medium text-ink-900">
+            Reason for closing, which the other side will see
+          </label>
+          <select id="close-why" className="control mb-2 mt-1" value={why} onChange={(e) => setWhy(e.target.value)}>
+            <option value="">Choose a reason</option>
+            {CLOSE_REASONS.map((r) => (
+              <option key={r}>{r}</option>
+            ))}
+          </select>
+          <ExplainButton variant="secondary" missing={reason(attempt)} onClick={() => { if (attempt.ok) replaceIntro(attempt.intro); }}>
+            Close the introduction
+          </ExplainButton>
+        </div>
+      </div>
+    </details>
+  );
+}
+
+/** One question before saying yes or no, and its answer. */
+function AskBox({ intro, side }: { intro: Introduction; side: Side }) {
+  const [text, setText] = useState("");
+  const now = today();
+  const asked = side !== intro.startedBy;
+  const ask = intro.ask;
+  if (ask && (ask.answer || asked))
+    return (
+      <div className="mt-4 border-l-2 border-ink-300 pl-3 text-sm">
+        <p className="text-ink-900">{ask.text}</p>
+        <p className={cx("mt-1", ask.answer ? "text-ink-700" : "text-amber-700")}>{ask.answer ? `Answered ${formatDate(ask.answer.at)}: ${ask.answer.text}` : `Asked ${formatDate(ask.at)}. Waiting for an answer.`}</p>
+      </div>
+    );
+  if (!ask && !asked) return null;
+  const attempt = ask ? answerAsk(intro, side, text, now) : askFirst(intro, side, text, now);
+  const form = (
+    <div className="mt-3 max-w-xl">
+      <label htmlFor="ask-first" className="block text-sm font-medium text-ink-900">
+        {ask ? "Your answer" : "Your question"}
+      </label>
+      <textarea id="ask-first" rows={2} className="control mb-2 mt-1" value={text} onChange={(e) => setText(e.target.value)} />
+      <ExplainButton variant="secondary" missing={reason(attempt)} onClick={() => { if (attempt.ok) { replaceIntro(attempt.intro); setText(""); } }}>
+        {ask ? "Send the answer" : "Send the question"}
+      </ExplainButton>
+    </div>
+  );
+  if (!ask)
+    return (
+      <details className="fold mt-3">
+        <summary>Ask a question first</summary>
+        {form}
+      </details>
+    );
+  return (
+    <div className="mt-4 border-l-2 border-amber-600 pl-3">
+      <p className="text-sm font-medium text-ink-900">They asked before deciding: {ask.text}</p>
+      {form}
+    </div>
   );
 }
 
@@ -384,6 +549,7 @@ function Answer({ intro, side }: { intro: Introduction; side: Side }) {
             Decline
           </ExplainButton>
         </div>
+        <AskBox intro={intro} side={side} />
       </section>
     );
   }
@@ -395,6 +561,7 @@ function Answer({ intro, side }: { intro: Introduction; side: Side }) {
       <p className="mt-1 max-w-[65ch] text-sm text-ink-700">
         Both sides have to accept before anything else opens. In this demonstration you can switch side above and answer as them.
       </p>
+      <AskBox intro={intro} side={side} />
       <div className="mt-4 flex flex-wrap gap-3">
         <button type="button" className={buttonClass("primary")} onClick={() => setIntros((s) => ({ ...s, side: side === "investor" ? "operator" : "investor" }))}>
           Switch side to answer
@@ -407,10 +574,10 @@ function Answer({ intro, side }: { intro: Introduction; side: Side }) {
   );
 }
 
-function MessageList({ intro }: { intro: Introduction }) {
+function MessageList({ messages }: { messages: Introduction["messages"] }) {
   return (
     <ul className="space-y-3" aria-label="Messages">
-      {intro.messages.map((m) => (
+      {messages.map((m) => (
         <li key={m.id} className={cx("max-w-[60ch] border-l-2 pl-3", m.from === "investor" ? "border-sky-600" : "border-ink-900")}>
           <p className="text-xs text-ink-500">
             {m.from === "investor" ? "Investor" : "Operator"}, {formatDate(m.at)}
@@ -425,6 +592,8 @@ function MessageList({ intro }: { intro: Introduction }) {
 
 function Messages({ intro, side }: { intro: Introduction; side: Side }) {
   const [text, setText] = useState("");
+  const [find, setFind] = useState("");
+  const found = intro.messages.filter((m) => m.text.toLowerCase().includes(find.trim().toLowerCase()));
   const pending = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => () => { if (pending.current) clearTimeout(pending.current); }, []);
   const attempt = sendMessage(intro, side, text, today());
@@ -434,8 +603,17 @@ function Messages({ intro, side }: { intro: Introduction; side: Side }) {
         Messages
       </h3>
       <p className="mt-1 text-sm text-ink-600">Private to the two sides. Our staff do not read them unless a dispute or review needs it. The other side&rsquo;s replies here are scripted.</p>
+      {intro.messages.length > 5 && (
+        <>
+          <label htmlFor="find-msg" className="mt-3 block text-sm font-medium text-ink-900">
+            Search these messages
+          </label>
+          <input id="find-msg" type="search" className="control mt-1" value={find} onChange={(e) => setFind(e.target.value)} />
+        </>
+      )}
       <div className="mt-4">
-        <MessageList intro={intro} />
+        <MessageList messages={found} />
+        {found.length === 0 && <p className="text-sm text-ink-700">No message contains “{find.trim()}”.</p>}
       </div>
       <label htmlFor="msg" className="mt-4 block text-sm font-medium text-ink-900">
         Write to {side === "investor" ? "the operator" : "the investor"}
@@ -663,10 +841,12 @@ function Terms({ intro, side, dev }: { intro: Introduction; side: Side; dev: Dev
   const [amount, setAmount] = useState(String(intro.terms?.amount ?? dev.minimumParticipation));
   const [months, setMonths] = useState(String(intro.terms?.months ?? dev.durationMonths));
   const [why, setWhy] = useState(intro.terms?.belowMinimum ?? "");
+  const [changeWhy, setChangeWhy] = useState("");
   const pounds = Number(amount.replace(/[£,\s]/g, ""));
   const small = pounds > 0 && isBelowMinimum(intro, pounds);
-  const attempt = recordTerms(intro, side, { amount: pounds, months: Number(months), security: dev.security, belowMinimum: small ? why : undefined }, today());
+  const attempt = recordTerms(intro, side, { amount: pounds, months: Number(months), security: dev.security, belowMinimum: small ? why : undefined }, today(), changeWhy);
   const done = intro.status === "terms_recorded";
+  const changed = !!intro.terms && (intro.terms.amount !== pounds || intro.terms.months !== Number(months));
   return (
     <section aria-labelledby="h-terms" className="border-t border-line pt-6">
       <h3 id="h-terms" className="font-display text-xl text-ink-900">
@@ -695,7 +875,7 @@ function Terms({ intro, side, dev }: { intro: Introduction; side: Side; dev: Dev
               <li key={h.at + n}>
                 {formatDate(h.at)}: {h.by === "investor" ? "the investor" : "the operator"} changed{" "}
                 {[was.amount !== h.terms.amount && `${formatPounds(was.amount)} to ${formatPounds(h.terms.amount)}`, was.months !== h.terms.months && `${was.months} months to ${h.terms.months} months`, was.belowMinimum !== h.terms.belowMinimum && "the reason for a small loan"].filter(Boolean).join(", ")}
-                . Both sides had to confirm again.
+                .{h.why && ` Reason: ${h.why.replace(/\.$/, "")}.`} Both sides had to confirm again.
               </li>
             );
           })}
@@ -725,6 +905,14 @@ function Terms({ intro, side, dev }: { intro: Introduction; side: Side; dev: Dev
             </label>
             <input id="t-months" inputMode="numeric" value={months} onChange={(e) => setMonths(e.target.value)} className="control mt-1" />
           </div>
+          {changed && (
+            <div className="sm:order-last sm:col-span-3">
+              <label htmlFor="t-change" className="block text-sm font-medium text-ink-900">
+                Why the terms changed
+              </label>
+              <input id="t-change" value={changeWhy} onChange={(e) => setChangeWhy(e.target.value)} className="control mt-1 max-w-xl" />
+            </div>
+          )}
           {small && (
             <div className="sm:order-last sm:col-span-3">
               <label htmlFor="t-why" className="block text-sm font-medium text-ink-900">

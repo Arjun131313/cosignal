@@ -7,7 +7,7 @@ import { expect, test } from "@playwright/test";
 
 test("landing page renders with the disclaimer and no return claims", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1, name: "Check a property operator’s track record before you lend." })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Find property operators you can properly assess." })).toBeVisible();
   await expect(page.getByTestId("demo-banner")).toContainText("Demo");
   await expect(page.getByTestId("demo-banner")).toContainText(/fictional/i);
   const disclaimer = page.getByTestId("disclaimer");
@@ -87,7 +87,7 @@ test("'Supabase not configured' notice appears without environment variables", a
 });
 
 test("the homepage asks which side you are on and sends you to the right page", async ({ page }) => {
-  for (const [name, path] of [["I lend money", "/for-lenders"], ["I run property projects", "/for-operators"]] as const) {
+  for (const [name, path] of [["I am an investor", "/for-lenders"], ["I am a property operator", "/for-operators"]] as const) {
     await page.goto("/");
     await expect(page.getByRole("heading", { name: "Which are you?" })).toBeInViewport();
     await page.getByRole("link", { name }).click();
@@ -302,7 +302,7 @@ test("one proposition on the homepage, investor, operator and sign-up pages", as
   await page.goto("/sign-up");
   await expect(page.getByRole("main").getByRole("link", { name: "Try the demo" })).toHaveAttribute("href", "/demo");
   await expect(page.getByText(/the marketplace is a demonstration with fictional data and introductions are not live yet/)).toBeVisible();
-  expect(lede).toContain("a step counts only when the operator and the investor both confirm it");
+  expect(lede).toContain("a loan counts only when the operator and the investor both confirm it");
 });
 
 test("every Fernhollow figure comes from one loan book", async ({ page }) => {
@@ -416,7 +416,7 @@ test("the investor page shows a late loan next to the ones repaid on time", asyn
 
 test("the Trust Centre separates the operator checks we have built from the planned ones", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("link", { name: "what we check, and what each check doesn\u2019t tell you" }).click();
+  await page.getByRole("link", { name: "what each check does not tell you" }).click();
   await expect(page).toHaveURL(/\/trust#checks$/);
   const list = (title: string) => page.locator("#checks div", { has: page.getByRole("heading", { name: title, exact: true }) }).last();
   const built = list("Operators, from Companies House");
@@ -432,8 +432,8 @@ test("the Trust Centre separates the operator checks we have built from the plan
 test("the homepage stays short on a phone and links to the common questions", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
-  // About 4,800 here, including the "not configured" notice. It was 8,400 before the page was cut down.
-  expect(await page.evaluate(() => document.body.scrollHeight)).toBeLessThan(5000);
+  // About 5,700 here with the operators and questions added, including the "not configured" notice. It was once 8,400.
+  expect(await page.evaluate(() => document.body.scrollHeight)).toBeLessThan(5800);
   await page.getByRole("link", { name: "common questions" }).click();
   await expect(page).toHaveURL(/\/trust#questions$/);
   await page.getByText("What stops an operator making up a track record?").click();
@@ -471,5 +471,19 @@ test("a full postcode finds the project in that district, and a miss says why", 
   await expect(page.getByRole("region", { name: "Results" }).getByRole("link", { name: "Seven-bed HMO conversion" })).toBeVisible();
   await expect(page.getByRole("region", { name: "Results" })).toContainText("61.6%");
   await page.goto("/marketplace?q=NG24%201AA");
-  await expect(page.getByText("Nothing here is in NG24. Try the town instead, or remove a filter.")).toBeVisible();
+  await expect(page.getByText("Nothing here is in NG24. Try the town instead, or remove a filter.", { exact: false })).toBeVisible();
+});
+
+test("the homepage shows good and bad records, both sides of a disagreement, and plain answers", async ({ page }) => {
+  await page.goto("/");
+  const table = page.getByRole("region", { name: "Some of the operators" });
+  await expect(table).toContainText("1 not repaid");
+  await expect(table).toContainText("1 disputed");
+  await expect(table).toContainText("None due yet");
+  await page.getByText("What happens when the two sides disagree?").click();
+  await expect(page.getByText("We do not decide who is right.")).toBeVisible();
+  await page.getByText("Can an operator hide a late repayment?").click();
+  await expect(page.getByText("The first due date stays on the record")).toBeVisible();
+  await page.getByRole("link", { name: "See an example track record" }).click();
+  await expect(page).toHaveURL(/operators\/fernhollow#track-record$/);
 });

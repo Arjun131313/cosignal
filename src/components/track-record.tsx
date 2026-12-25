@@ -202,7 +202,7 @@ export function LoanHistoryTable({ loans, monthOnly = false }: { loans: readonly
               <td data-label="Outcome" className="py-2.5 pr-4">
                 <TonePill tone={outcomeTone(l)}>
                   {OUTCOME_LABELS[l.outcome]}
-                  {l.monthsLate ? `, ${l.monthsLate} months` : ""}
+                  {l.monthsLate ? `, ${l.monthsLate} ${l.monthsLate === 1 ? "month" : "months"}` : ""}
                 </TonePill>
               </td>
               <td data-label="How we know" className="py-2.5">

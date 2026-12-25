@@ -2,6 +2,16 @@ import { describe, expect, it } from "vitest";
 import { DEVELOPMENTS } from "@/lib/marketplace";
 import {
   DILIGENCE,
+  MAX_WAITING,
+  agreeMeeting,
+  answerAsk,
+  askFirst,
+  close,
+  pause,
+  resume,
+  statusText,
+  suggestMeeting,
+  waitingOn,
   answerDocQuestion,
   askAboutDocument,
   docSummary,
@@ -101,7 +111,7 @@ describe("simulated introductions", () => {
     i = ok(recordTerms(i, "investor", terms, NOW));
     expect(i.status).toBe("accepted");
     // The operator records a different length: the record resets and needs the investor again.
-    const differs = ok(recordTerms(i, "operator", { ...terms, months: 18 }, NOW));
+    const differs = ok(recordTerms(i, "operator", { ...terms, months: 18 }, NOW, "The works will take longer."));
     expect(differs.termsConfirmedBy).toEqual(["operator"]);
     expect(differs.status).toBe("accepted");
     const both = ok(recordTerms(i, "operator", terms, NOW));
@@ -163,7 +173,7 @@ describe("simulated introductions", () => {
     for (const d of DILIGENCE) i = ok(setDiligence(i, "investor", d.key, "done"));
     const terms = { amount: 50_000, months: 12, security: dev.security };
     i = ok(recordTerms(i, "investor", terms, NOW));
-    i = ok(recordTerms(i, "operator", { ...terms, months: 18 }, "2026-12-20"));
+    i = ok(recordTerms(i, "operator", { ...terms, months: 18 }, "2026-12-20", "The works will take longer."));
     i = ok(recordTerms(i, "investor", { ...terms, months: 18 }, "2026-12-21"));
     expect(i.termsHistory.map((h) => [h.by, h.at, h.terms.months])).toEqual([["investor", NOW, 12], ["operator", "2026-12-20", 18]]);
     expect(i.developmentSlug).toBe(dev.slug);
@@ -180,5 +190,68 @@ describe("simulated introductions", () => {
   it("seeds one fictional request for the demonstration operator to answer", () => {
     const [s] = seededIntroductions(NOW);
     expect(s).toMatchObject({ operatorSlug: "fernhollow", startedBy: "investor", status: "requested", fictional: true });
+  });
+});
+
+describe("the rest of the introduction journey", () => {
+  it("lets the side that was asked put one question before deciding", () => {
+    const i = started();
+    expect(askFirst(i, "investor", "Is this your first project?", NOW).ok).toBe(false);
+    const asked = ok(askFirst(i, "operator", "Have you lent privately before?", NOW));
+    expect(statusText(asked)).toBe("More information requested");
+    expect(waitingOn(asked)).toBe("investor");
+    expect(askFirst(asked, "operator", "And one more question?", NOW).ok).toBe(false);
+    expect(answerAsk(asked, "operator", "I am answering myself.", NOW).ok).toBe(false);
+    const answered = ok(answerAsk(asked, "investor", "Yes, twice, both repaid.", NOW));
+    expect(statusText(answered)).toBe("Waiting for an answer");
+    expect(waitingOn(answered)).toBe("operator");
+    expect(respond(answered, "operator", true, NOW).ok).toBe(true);
+  });
+
+  it("keeps contact details out until both sides accept, and leaves ordinary figures alone", () => {
+    const start = (note: string) => startIntroduction({ id: "INT-201", dev, investorRef: "YOU", startedBy: "investor", note, now: NOW, existing: [] }).ok;
+    for (const bad of ["Email me at sam@example.com", "Ring 07700 900123 please", "Call +44 7700 900123", "See https://example.com"]) expect(start(bad), bad).toBe(false);
+    for (const fine of ["I could lend £25,000 for 12 months from 31/03/2027", "Is the GDV of £520,000 based on 7 rooms?"]) expect(start(fine), fine).toBe(true);
+    expect(sendMessage(accepted(), "investor", "Email me at sam@example.com", NOW).ok).toBe(true);
+  });
+
+  it("limits how many requests one side can have waiting", () => {
+    const waiting = DEVELOPMENTS.filter((d) => d.slug !== dev.slug).slice(0, MAX_WAITING).map((d) => ({ ...started(), developmentSlug: d.slug }));
+    const again = (existing: Introduction[]) => startIntroduction({ id: "INT-202", dev, investorRef: "YOU", startedBy: "investor", note: "Hello", now: NOW, existing });
+    expect(again(waiting).ok).toBe(false);
+    expect(again(waiting.slice(1)).ok).toBe(true);
+  });
+
+  it("pauses, resumes and closes, keeping the whole history", () => {
+    let i = ok(pause(accepted(), "investor", NOW));
+    expect(sendMessage(i, "operator", "Hello?", NOW).ok).toBe(false);
+    expect(stepsFor(i)[1].done).toBe(true);
+    i = ok(resume(i, "operator", NOW));
+    expect(sendMessage(i, "operator", "Hello?", NOW).ok).toBe(true);
+    expect(close(i, "investor", "", NOW).ok).toBe(false);
+    i = ok(close(i, "investor", "I would rather not say", NOW));
+    expect(i.events.map((e) => e.text)).toEqual(["paused the introduction", "started it again", "closed the introduction. Reason: I would rather not say"]);
+    expect(resume(i, "investor", NOW).ok).toBe(false);
+    // Closing does not stop a new request about the same project.
+    expect(startIntroduction({ id: "INT-203", dev, investorRef: "YOU", startedBy: "investor", note: "Hello again", now: NOW, existing: [i] }).ok).toBe(true);
+  });
+
+  it("agrees a visit only when the other side says yes", () => {
+    const i = accepted();
+    expect(suggestMeeting(i, "investor", "Site visit", "2026-12-18", NOW).ok).toBe(false);
+    const s = ok(suggestMeeting(i, "investor", "Site visit", "2027-01-08", NOW));
+    expect(agreeMeeting(s, "investor", NOW).ok).toBe(false);
+    expect(ok(agreeMeeting(s, "operator", NOW)).meeting?.agreed).toBe(true);
+  });
+
+  it("asks why when terms already on record change", () => {
+    let i = accepted();
+    for (const d of DILIGENCE) i = ok(setDiligence(i, "investor", d.key, "done"));
+    const terms = { amount: 50_000, months: 12, security: dev.security };
+    i = ok(recordTerms(i, "investor", terms, NOW));
+    const r = recordTerms(i, "operator", { ...terms, months: 15 }, NOW);
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.reason).toContain("Say why they changed");
+    expect(ok(recordTerms(i, "operator", { ...terms, months: 15 }, NOW, "Planning took longer.")).termsHistory[1].why).toBe("Planning took longer.");
   });
 });

@@ -32,10 +32,11 @@ import {
 } from "@/lib/marketplace";
 import { Avatar, EvidenceBadge, EvidenceLegend, Stars, Tag } from "@/components/market/primitives";
 import { BeforeAfter, Gallery } from "@/components/market/gallery";
-import { DemoActionButton, SaveButton } from "@/components/market/actions";
+import { CompareButton, DemoActionButton, SaveButton } from "@/components/market/actions";
 import { DonutChart, ProgressChart } from "@/components/market/charts";
 import { OperatorFlags, statusTone } from "@/components/market/cards";
 import { UkMap } from "@/components/market/uk-map";
+import { TrackView } from "@/components/market/track-view";
 import { SensitivityPanel } from "@/components/market/sensitivity-panel";
 
 export function generateStaticParams() {
@@ -68,6 +69,7 @@ async function Content({ params }: { params: PageProps<"/marketplace/development
 
   return (
     <div className="wrap pb-20 pt-6">
+      <TrackView kind="developments" slug={d.slug} />
       <Link href="/marketplace" className="inline-flex items-center gap-1 text-sm text-ink-600 hover:text-ink-900">
         <ChevronLeft size={16} aria-hidden="true" /> All developments
       </Link>
@@ -85,7 +87,10 @@ async function Content({ params }: { params: PageProps<"/marketplace/development
             <MapPin size={15} aria-hidden="true" /> {placeLabel(d.place, true)}, {d.place.district}
           </p>
         </div>
-        <SaveButton kind="developments" slug={d.slug} name={d.title} variant="full" />
+        <div className="flex flex-wrap gap-2">
+          <SaveButton kind="developments" slug={d.slug} name={d.title} variant="full" />
+          <CompareButton kind="developments" slug={d.slug} name={d.title} variant="full" />
+        </div>
       </div>
 
       <div className="mt-6">
