@@ -1,5 +1,6 @@
 -- LOCAL TESTING ONLY. Runs inside a transaction that run.sh rolls back.
 -- Share links: operators only, signed-in viewers only, rounded figures, no lender or title, can be turned off, never deleted.
+select tests.approve('00000000-0000-0000-0000-0000000000b2', 'investor');
 set local role authenticated;
 set local request.jwt.claim.sub = '00000000-0000-0000-0000-0000000000c3';
 select set_config('t.c1', (select invite_code from public.create_deal('Loan at 12 Secret Road for Alice', 'operator', 62400, 9.5, 12, '2026-03-17')), true);

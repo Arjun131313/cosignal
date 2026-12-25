@@ -25,6 +25,12 @@ select tests.throws('select public.save_operator_business(''sole_trader'', ''Oli
 select public.save_operator_business('sole_trader', 'Olivia Builds', '1 Made Up Street, Leeds', 2015);
 select public.change_listing('00000000-0000-0000-0000-00000000aaaa', 'submit');
 select tests.throws('insert into public.operator_businesses (user_id, business_type) values (''00000000-0000-0000-0000-0000000000c3'', ''limited_company'')', 'only through the function', '42501');
+reset role;
+update public.platform_switches set enabled = true where key = 'listings';
+select tests.approve('00000000-0000-0000-0000-0000000000a1', 'investor'), tests.approve('00000000-0000-0000-0000-0000000000c3', 'operator');
+delete from public.investor_profiles;
+insert into public.investor_profiles (user_id, experience, category, capital_band) values ('00000000-0000-0000-0000-0000000000a1', 'some', 'unsure', '10-50');
+set local role authenticated;
 select pg_temp.act('a1');
 select tests.ok((select business_type = 'sole_trader' and trading_name = 'Olivia Builds' and trading_since = 2015 from public.operator_public_profiles where id = :'OLIVIA'), 'members see the type and trading name');
 select tests.ok(tests.count_rows('select * from public.operator_businesses') = 0, 'but never the address');
@@ -79,6 +85,9 @@ select tests.throws('delete from public.past_project_events', 'history closed to
 set local role authenticated;
 
 -- Investors see it only where listings are open to them. Off for real members.
+reset role;
+update public.platform_switches set enabled = false where key = 'listings';
+set local role authenticated;
 select pg_temp.act('a1');
 select tests.ok(tests.count_rows('select * from public.operator_past_projects(''00000000-0000-0000-0000-0000000000c3'')') = 0, 'switched off');
 select tests.ok(public.open_project_picture(current_setting('t.pic')::uuid) is null, 'photo too');

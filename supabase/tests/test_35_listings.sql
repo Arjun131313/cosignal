@@ -1,5 +1,6 @@
 -- LOCAL TESTING ONLY. Runs inside a transaction that run.sh rolls back.
 -- Listings: private drafts, staff checks, permanent history, and OFF for real members until the switch is on.
+select tests.approve('00000000-0000-0000-0000-0000000000a1', 'investor'), tests.approve('00000000-0000-0000-0000-0000000000b2', 'investor'), tests.approve('00000000-0000-0000-0000-0000000000c3', 'operator');
 set local role authenticated;
 set local request.jwt.claim.sub = '00000000-0000-0000-0000-0000000000c3';
 set local request.jwt.claims = '{"aal":"aal1"}';
