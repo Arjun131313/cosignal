@@ -282,6 +282,8 @@ export type RepaymentRow = {
   next_step_status: MilestoneStatus | null;
   delay_reported: boolean;
   disputed: boolean;
+  /** Both sides confirmed the money was paid over. Without it a repayment is an exception. */
+  transfer_confirmed: boolean;
 };
 
 export type MonthlyReportRow = {
@@ -767,6 +769,8 @@ export type MonthlyFacts = {
   due_on: string | null;
   first_due_on: string | null;
   repaid: boolean;
+  /** Missing on updates sent before 20261225000540. */
+  transfer_confirmed?: boolean;
   repaid_on: string | null;
   disputed: string[];
   delayed: string[];

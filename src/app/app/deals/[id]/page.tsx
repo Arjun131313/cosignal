@@ -101,7 +101,7 @@ async function Content({ params, searchParams }: PageProps<"/app/deals/[id]">) {
             <>
               {quick && <ConfirmStepForm dealId={id} milestoneId={m.id} title={m.title} warning={warning} />}
               <details className="fold mt-1 text-sm [&>summary]:font-medium [&>summary]:text-ink-600">
-                <summary>{quick ? "Disagree, ask for evidence or report a delay" : "Update this step"}</summary>
+                <summary>{quick ? (actions.some((a) => a.kind === "more_evidence") ? "Dispute it, ask for more evidence or report a delay" : "Dispute it, report a delay or add a note") : "Update this step"}</summary>
                 {form}
               </details>
             </>

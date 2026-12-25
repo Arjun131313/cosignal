@@ -100,7 +100,7 @@ async function Content() {
           </KpiStrip>
           {together.map((g) => (
             <Notice key={g.side} title={`${loans(g.ids.length)} you ${g.side === "operator" ? "owe" : "made"} fall due close together`}>
-              {formatPounds(g.pounds)} is due between {formatDate(g.from)} and {formatDate(g.to)}. {g.side === "operator" ? "Check your plan covers all of them, not each on its own." : "This is only your own dates added up."}
+              Loans of {formatPounds(g.pounds)} in total, before any interest, are due between {formatDate(g.from)} and {formatDate(g.to)}. {g.side === "operator" ? "Check your plan covers all of them, not each on its own." : "This is only your own dates added up."}
             </Notice>
           ))}
           {prepare.length > 0 && (
@@ -112,7 +112,7 @@ async function Content() {
                     <div>
                       <p className="font-semibold text-ink-900">{r.title}</p>
                       <p className="mt-0.5 text-ink-700">
-                        {formatPounds(r.amount_pounds)}, {r.dueNow < today ? `was due ${formatDate(r.dueNow)}` : `due ${formatDate(r.dueNow)}, in ${daysUntil(r.dueNow, today)} days`}
+                        {formatPounds(r.amount_pounds)}, {r.dueNow !== r.due_on ? `first due ${formatDate(r.due_on)}. With the later date the lender accepted, it ` : ""}{r.dueNow < today ? `was due ${formatDate(r.dueNow)}` : `${r.dueNow !== r.due_on ? "is due" : "due"} ${formatDate(r.dueNow)}, in ${daysUntil(r.dueNow, today)} days`}
                         {r.plan ? `. ${ROUTES[r.plan.route].label}, ${r.plan.done} of ${r.plan.steps.length} steps ticked` : ""}
                       </p>
                       <p className="mt-1 text-ink-700">{r.left.length ? `Still to do: ${r.left.join(", ")}.` : "Every step in your plan is ticked. Confirm the repayment once it has been made."}</p>

@@ -14,11 +14,11 @@ export type Slice = { name: string; pounds: number; share: number; loans: number
 export type Portfolio = {
   /** Lent on open loans, less any capital the investor noted as received on them. */
   outstanding: number;
-  /** Loans both sides confirmed as repaid, plus capital noted as received on open ones. */
+  /** Loans both sides confirmed as paid over and repaid, plus capital noted as received on open ones. */
   returned: number;
   views: { key: string; title: string; slices: Slice[]; unlabelled: boolean }[];
   /** Outcomes of finished loans, and open ones past their date. */
-  history: { onTime: number; late: number; repaid: number; overdue: number };
+  history: { onTime: number; late: number; repaid: number; unsupported: number; overdue: number };
 };
 
 export const NOT_SAID = "Not labelled";
@@ -64,18 +64,19 @@ export function portfolio(
 
   return {
     outstanding,
-    returned: rows.filter(repaid).reduce((t, r) => t + r.amount_pounds, 0) + open.reduce((t, o) => t + o.back, 0),
+    returned: rows.filter((r) => repaid(r) && r.transfer_confirmed).reduce((t, r) => t + r.amount_pounds, 0) + open.reduce((t, o) => t + o.back, 0),
     views: [
       view("operator", "Operator", split((o) => about(o.r.deal_id).operator ?? NOT_SAID)),
       view("project", "Project", split((o) => label.get(o.r.deal_id)?.project ?? NOT_SAID)),
       view("area", "Area", split((o) => label.get(o.r.deal_id)?.region ?? NOT_SAID)),
       view("strategy", "Strategy", split((o) => label.get(o.r.deal_id)?.strategy ?? NOT_SAID)),
-      view("due", "When it is due", due),
+      view("due", "When it is due, counting any later date you accepted", due),
     ],
     history: {
       onTime: rows.filter((r) => r.outcome === "repaid_on_time").length,
       late: rows.filter((r) => r.outcome === "repaid_late").length,
-      repaid: rows.filter((r) => r.outcome === "repaid").length,
+      repaid: rows.filter((r) => r.outcome === "repaid" && r.transfer_confirmed).length,
+      unsupported: rows.filter((r) => repaid(r) && !r.transfer_confirmed).length,
       overdue: rows.filter((r) => r.outcome === "overdue").length,
     },
   };

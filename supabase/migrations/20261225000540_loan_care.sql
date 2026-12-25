@@ -4,9 +4,9 @@
 --   1. A repayment cannot be confirmed before both sides have confirmed the
 --      money was transferred. The exception, for a loan repaid before it was
 --      written down here: a side that has first described its evidence may
---      confirm. That repayment stays on the record as an exception. It is
---      never "on time", never counts as confirmed by both on a track record,
---      and never opens reviews. Loans that ended before the operator joined
+--      confirm. Until both have also confirmed the transfer, that repayment is
+--      an exception: not "on time", not confirmed by both on a track record,
+--      and no reviews. Loans that ended before the operator joined
 --      belong in past loans (20261223000110), which are kept apart.
 --   2. Two more answers to a step the other side confirmed: "I have seen
 --      this" and "I need more evidence". Neither is a key: a step is still
@@ -149,10 +149,55 @@ begin
     raise exception 'choose an area from the list' using errcode = '22023';
   end if;
   if v_strategy is not null and v_strategy not in ('HMO', 'BRRR', 'Refurbishment', 'Commercial conversion', 'New build', 'Buy-to-let') then raise exception 'choose a strategy from the list' using errcode = '22023'; end if;
+  if v_project is null and p_region is null and v_strategy is null then
+    delete from public.lender_loan_labels x where x.deal_id = p_deal_id and x.lender_id = auth.uid();
+    return;
+  end if;
   insert into public.lender_loan_labels as x (deal_id, lender_id, project, region, strategy) values (p_deal_id, auth.uid(), v_project, p_region, v_strategy)
   on conflict (deal_id) do update set project = excluded.project, region = excluded.region, strategy = excluded.strategy;
 end;
 $$;
+
+-- Gone with a record that was withdrawn before anybody joined.
+create function public.forget_loan_label()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  delete from public.lender_loan_labels x where x.deal_id = new.id;
+  return null;
+end;
+$$;
+revoke all on function public.forget_loan_label() from public, anon, authenticated, service_role;
+create trigger deals_forget_loan_label after update of status on public.deals
+  for each row when (new.status = 'withdrawn') execute function public.forget_loan_label();
+
+-- What a project page said when the introduction began. An operator can take a
+-- listing down and rewrite it as something else: an introduction must never
+-- turn into a different project, or show the other side a private draft.
+alter table public.introductions add column project_title text, add column project_region text, add column project_strategy text;
+update public.introductions i set project_title = l.title, project_region = l.region, project_strategy = l.strategy from public.listings l where l.id = i.listing_id;
+create function public.keep_introduction_project()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if tg_op = 'INSERT' then
+    select l.title, l.region, l.strategy into new.project_title, new.project_region, new.project_strategy from public.listings l where l.id = new.listing_id;
+  else
+    new.project_title := old.project_title;
+    new.project_region := old.project_region;
+    new.project_strategy := old.project_strategy;
+  end if;
+  return new;
+end;
+$$;
+revoke all on function public.keep_introduction_project() from public, anon, authenticated, service_role;
+create trigger introductions_keep_project before insert or update on public.introductions for each row execute function public.keep_introduction_project();
 
 -- What the investor wrote, or what the project page said if the loan began with an introduction.
 create function public.my_loan_labels()
@@ -162,16 +207,15 @@ stable
 security definer
 set search_path = ''
 as $$
-  select d.id, case when x.deal_id is null then nullif(l.title, '') else x.project end,
-         case when x.deal_id is null then l.region else x.region end,
-         case when x.deal_id is null then l.strategy else x.strategy end,
+  select d.id, case when x.deal_id is null then i.project_title else x.project end,
+         case when x.deal_id is null then i.project_region else x.region end,
+         case when x.deal_id is null then i.project_strategy else x.strategy end,
          x.deal_id is not null
     from public.deals d
     left join public.lender_loan_labels x on x.deal_id = d.id and x.lender_id = d.investor_id
     left join public.introductions i on i.id = d.introduction_id and i.investor_id = d.investor_id
-    left join public.listings l on l.id = i.listing_id
    where public.strong_session() and d.investor_id = auth.uid() and d.status in ('invited', 'active')
-     and (x.deal_id is not null or l.id is not null);
+     and (x.deal_id is not null or i.id is not null);
 $$;
 revoke all on function public.label_my_loan(uuid, text, text, text), public.my_loan_labels() from public, anon, authenticated, service_role;
 grant execute on function public.label_my_loan(uuid, text, text, text), public.my_loan_labels() to authenticated;
@@ -192,7 +236,7 @@ begin
     ('public.record_milestone_event(uuid, text, text)', '  if p_kind = ''dispute'' and my_pos = ''dispute'' then', '  -- Money steps have an order. The exception: a side that has described its evidence.
   if p_kind = ''confirm'' and m.pos = 9 and not public.funds_confirmed(m.deal_id)
      and not exists (select 1 from public.milestone_events e where e.milestone_id = m.id and e.party = my_side and e.kind = ''evidence'') then
-    raise exception ''confirm the transfer of the money first, or describe the evidence you hold for the repayment'' using errcode = ''22023'';
+    raise exception ''you both need to confirm the money was transferred first, or describe the evidence you hold for the repayment'' using errcode = ''22023'';
   end if;
   -- An answer to the other side''s confirmation, not a key of its own.
   if p_kind in (''seen'', ''more_evidence'') then
@@ -210,6 +254,11 @@ begin
     ('public.write_deal_review(uuid, integer, text, jsonb)', '  if p_rating is null or', '  if not public.funds_confirmed(p_deal_id) then raise exception ''reviews need both of you to confirm the money was transferred'' using errcode = ''22023''; end if;
   if p_rating is null or'),
     ('public.can_review_deal(uuid)', 'public.deal_repaid(p_deal_id)', 'public.deal_repaid(p_deal_id) and public.funds_confirmed(p_deal_id)'),
+    ('public.my_introductions()', 'then ''A development'' else l.title end', 'then ''A development'' else i.project_title end'),
+    ('public.export_my_data()', '''development'', case when s.shown or s.side = ''operator'' then l.title end', '''development'', case when s.shown or s.side = ''operator'' then i.project_title end'),
+    ('public.monthly_facts(uuid, date)', '''repaid'', public.deal_repaid(p_deal_id),', '''repaid'', public.deal_repaid(p_deal_id), ''transfer_confirmed'', public.funds_confirmed(p_deal_id),'),
+    -- Kept like any other loan with something unusual on its record.
+    ('public.loan_has_negative_history(uuid)', 'select not public.deal_repaid(p_deal_id)', 'select not public.deal_repaid(p_deal_id) or not public.funds_confirmed(p_deal_id)'),
     ('public.alert_group(text)', 'p_kind like ''loan\_step\_%'' or', 'p_kind like ''loan\_step\_%'' or p_kind like ''repayment\_due\_%'' or p_kind = ''repayment_overdue'' or'),
     ('public.lending_on_close()', '  delete from public.lender_loan_names where lender_id = new.user_id;', '  delete from public.lender_loan_names where lender_id = new.user_id;
   delete from public.lender_loan_labels where lender_id = new.user_id;'),
@@ -222,4 +271,19 @@ begin
     if (length(src) - length(replace(src, p.find, ''))) / length(p.find) <> 1 then raise exception '% has changed near %', p.fn, left(p.find, 60); end if;
     execute replace(src, p.find, p.put);
   end loop;
+end $$;
+
+-- One more column: whether both sides confirmed the transfer.
+do $$
+declare
+  src text := pg_get_functiondef('public.my_repayments()'::regprocedure);
+  was text := src;
+begin
+  src := replace(src, 'delay_reported boolean, disputed boolean)', 'delay_reported boolean, disputed boolean, transfer_confirmed boolean)');
+  src := replace(src, 'exists (select 1 from ms x where x.deal_id = d.id and x.status = ''disputed'')', 'exists (select 1 from ms x where x.deal_id = d.id and x.status = ''disputed''), public.funds_confirmed(d.id)');
+  if length(src) - length(was) <> length(', transfer_confirmed boolean, public.funds_confirmed(d.id)') then raise exception 'my_repayments has changed'; end if;
+  drop function public.my_repayments();
+  execute src;
+  revoke all on function public.my_repayments() from public, anon, authenticated, service_role;
+  grant execute on function public.my_repayments() to authenticated;
 end $$;

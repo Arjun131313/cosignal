@@ -159,6 +159,8 @@ export function TermsCorrectionForm({ dealId, defaults }: { dealId: string; defa
   );
 }
 
+const SAME_TERMS = "Recorded the same terms as the other side.";
+
 /** Records the other side's changed terms as your own, in one press. */
 export function SameTermsForm({ dealId, terms, words }: { dealId: string; terms: { amount: string; rate: string; termMonths: string; startOn: string }; words: string }) {
   const [state, action, pending] = useActionState(recordTermsAction, initial);
@@ -168,9 +170,10 @@ export function SameTermsForm({ dealId, terms, words }: { dealId: string; terms:
       {Object.entries(terms).map(([name, value]) => (
         <input key={name} type="hidden" name={name} value={value} />
       ))}
-      <input type="hidden" name="reason" value="Agrees with the other side's change." />
+      <input type="hidden" name="reason" value={SAME_TERMS} />
       {!state.ok && <FormMessage ok={false} message={state.message} />}
       <p>{words}</p>
+      <p className="text-ink-500">The history will say: “{SAME_TERMS}”</p>
       <Button type="submit" variant="secondary" size="sm" disabled={pending}>
         {pending ? "Recording…" : "Yes, record the same terms"}
       </Button>

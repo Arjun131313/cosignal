@@ -13,7 +13,7 @@ const step = (o: Partial<MilestoneStateRow>): MilestoneStateRow => ({
 });
 const repay = (o: Partial<RepaymentRow>): RepaymentRow => ({
   deal_id: "d1", title: "Loan", my_side: "investor", deal_status: "active", amount_pounds: 50000, start_on: "2026-01-01", due_on: "2027-06-01",
-  terms_match: true, outcome: "outstanding", next_step_pos: null, next_step_title: null, next_step_status: null, delay_reported: false, disputed: false, ...o,
+  terms_match: true, outcome: "outstanding", next_step_pos: null, next_step_title: null, next_step_status: null, delay_reported: false, disputed: false, transfer_confirmed: true, ...o,
 });
 
 describe("attentionItems", () => {

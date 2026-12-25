@@ -96,6 +96,28 @@ select tests.ok((select count(*) from public.my_loan_labels()) = 0, 'the operato
 select tests.throws(format('select public.label_my_loan(%L, ''Mine'', null, null)', current_setting('t.e')), 'nor can write one', '42501');
 select tests.throws('select * from public.lender_loan_labels', 'the table is closed', '42501');
 select tests.ok(public.export_my_data()::text not like '%Mill Lane%', 'nor finds it in their copy');
+-- An empty label is taken away, and one on a withdrawn record goes with it
+select pg_temp.act('a1', 'aal1');
+select public.label_my_loan(current_setting('t.own')::uuid, 'Quay', null, null);
+select public.withdraw_deal_invite(current_setting('t.own')::uuid);
+select tests.ok(public.export_my_data()::text not like '%"Quay"%', 'withdrawn, so forgotten');
+select public.label_my_loan(current_setting('t.e')::uuid, '', null, '');
+select tests.ok((select count(*) from public.my_loan_labels()) = 0, 'cleared');
+select public.label_my_loan(current_setting('t.e')::uuid, 'Mill Lane', null, null);
+reset role;
+
+-- An introduction, and a loan that began with it, keep the project they were about
+update public.platform_switches set enabled = true where key in ('listings', 'introductions');
+select tests.approve('00000000-0000-0000-0000-0000000000a1', 'investor');
+insert into public.listings (id, operator_id, status, title, region, strategy) values ('00000000-0000-0000-0000-00000000aa09', '00000000-0000-0000-0000-0000000000c3', 'published', 'Seven-bed HMO', 'East Midlands', 'HMO');
+insert into public.introductions (listing_id, investor_id, operator_id, investor_ref, started_by, status, accepted_at) values ('00000000-0000-0000-0000-00000000aa09', '00000000-0000-0000-0000-0000000000a1', '00000000-0000-0000-0000-0000000000c3', 'INV-SEVEN', 'investor', 'accepted', now());
+update public.deals set introduction_id = (select id from public.introductions where investor_ref = 'INV-SEVEN') where id = current_setting('t.s')::uuid;
+update public.listings set status = 'draft', title = 'Six-bed in Cardiff', region = 'Wales', strategy = 'New build' where id = '00000000-0000-0000-0000-00000000aa09';
+set local role authenticated;
+select pg_temp.act('a1', 'aal1');
+select tests.ok((select project = 'Seven-bed HMO' and region = 'East Midlands' and strategy = 'HMO' and not mine from public.my_loan_labels() where deal_id = current_setting('t.s')::uuid), 'the loan keeps its project');
+select tests.ok((select listing_title from public.my_introductions() where investor_ref = 'INV-SEVEN') = 'Seven-bed HMO', 'and so does the introduction');
+select tests.ok(public.export_my_data()::text not like '%Cardiff%', 'the rewritten draft shows nowhere');
 reset role;
 select public.close_account('00000000-0000-0000-0000-0000000000a1');
 select tests.ok(not exists (select 1 from public.lender_loan_labels), 'closing an account deletes them');

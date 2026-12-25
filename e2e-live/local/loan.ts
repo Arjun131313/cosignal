@@ -33,6 +33,6 @@ export async function openStep(page: Page, pos: number) {
   await expect(step).toBeAttached();
   const list = step.locator("xpath=ancestor::details[1]");
   if ((await list.count()) && !(await list.evaluate((d) => (d as HTMLDetailsElement).open))) await list.locator("> summary").click();
-  await step.getByText(/^(Update this step|Disagree, ask for evidence or report a delay)$/).click();
+  await step.getByText(/^(Update this step|Dispute it, .*)$/).click();
   return step;
 }

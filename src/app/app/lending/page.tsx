@@ -152,13 +152,14 @@ async function Content() {
                 {[
                   `${spread.history.onTime} repaid on time`,
                   `${spread.history.late} repaid late`,
-                  ...(spread.history.repaid ? [`${spread.history.repaid} repaid, timing not confirmed`] : []),
+                  ...(spread.history.repaid ? [`${spread.history.repaid} repaid, not confirmed as on time`] : []),
+                  ...(spread.history.unsupported ? [`${spread.history.unsupported} marked repaid, transfer not confirmed`] : []),
                   `${spread.history.overdue} past due`,
                 ].join(", ")}
               </dd>
             </div>
           </dl>
-          <p className="mt-3 max-w-2xl text-sm text-ink-600">Capital you noted as received below is taken off, even if the operator has not confirmed it. A larger share in one place means more depends on it. This adds up your own records and is not advice.</p>
+          <p className="mt-3 max-w-2xl text-sm text-ink-600">Capital you noted as received below is taken off, even if the operator has not confirmed it. Past due is counted from the date first agreed. This adds up your own records and is not advice.</p>
           {spread.outstanding > 0 && (
             <div className="mt-5 grid gap-x-10 gap-y-6 lg:grid-cols-2">
               {spread.views
@@ -190,7 +191,7 @@ async function Content() {
           {openRows.length > 0 && (
             <details className="fold mt-5 text-sm">
               <summary>Label your loans by project, area and strategy</summary>
-              <p className="mt-2 text-ink-600">Only you see these. A loan that began with an introduction starts with what the project page said.</p>
+              <p className="mt-2 text-ink-600">Only you see these. If a loan began with an introduction, we fill these in from the operator’s project page. They are the operator’s own words, so change anything that is wrong.</p>
               {openRows.map((r) => {
                 const l = labelOf.get(r.deal_id);
                 return (

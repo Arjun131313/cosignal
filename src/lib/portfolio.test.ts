@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { RepaymentRow } from "./database.types";
 import { NOT_SAID, dueTogether, portfolio } from "./portfolio";
 
-const row = (deal_id: string, amount_pounds: number, due_on: string, outcome: RepaymentRow["outcome"] = "outstanding") => ({ deal_id, amount_pounds, due_on, outcome, my_side: "investor", deal_status: "active" }) as RepaymentRow;
+const row = (deal_id: string, amount_pounds: number, due_on: string, outcome: RepaymentRow["outcome"] = "outstanding") => ({ deal_id, amount_pounds, due_on, outcome, my_side: "investor", deal_status: "active", transfer_confirmed: deal_id !== "z" }) as RepaymentRow;
 const paid = (deal_id: string, capital_pence: number) => ({ id: deal_id, deal_id, lender_id: "me", received_on: "2026-12-01", capital_pence, interest_pence: 500, created_at: "" });
 const about = (id: string) => ({ title: id, operator: id === "c" ? null : "Olga" });
 
@@ -24,7 +24,12 @@ describe("portfolio", () => {
   it("keeps due dates in time order, past due first", () => {
     expect(view("due").slices.map((s) => s.name)).toEqual(["Past the due date", "Within 3 months", "More than a year away"]);
   });
-  it("counts how finished loans ended, and never hides an overdue one", () => expect(p.history).toEqual({ onTime: 1, late: 0, repaid: 0, overdue: 1 }));
+  it("counts how finished loans ended, and never hides an overdue one", () => expect(p.history).toEqual({ onTime: 1, late: 0, repaid: 0, unsupported: 0, overdue: 1 }));
+  it("keeps a repayment without a confirmed transfer apart", () => {
+    const odd = portfolio([row("z", 5_000, "2026-06-01", "repaid")], [], [], [], about, "2026-12-25");
+    expect(odd.returned).toBe(0);
+    expect(odd.history).toMatchObject({ repaid: 0, unsupported: 1 });
+  });
   it("never takes off more capital than was lent", () => expect(portfolio([row("a", 100, "2027-02-01")], [paid("a", 9_999_999)], [], [], about, "2026-12-25").outstanding).toBe(0));
 });
 
