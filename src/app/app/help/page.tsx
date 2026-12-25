@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { formatDateTime } from "@/lib/format";
-import { HELP_KINDS } from "@/lib/help";
+import { HELP_KINDS, isHelpKind } from "@/lib/help";
 import { requireMember } from "@/lib/session";
 import { ActionForm } from "@/components/action-form";
 import { Button, Card, Field, Notice, PageHeader, PageSkeleton, SectionTitle } from "@/components/ui";
@@ -14,10 +14,10 @@ const SELECT = "control";
 
 async function Content({ searchParams }: PageProps<"/app/help">) {
   const { supabase } = await requireMember("/app/help");
-  const { loan } = await searchParams;
+  const { loan, about } = await searchParams;
   const [{ data: loans }, { data: requests, error }] = await Promise.all([
     supabase.from("my_deals").select("id, title").eq("status", "active").order("created_at", { ascending: false }),
-    supabase.from("help_requests").select("id, kind, deal_id, body, created_at, answer, answered_at").order("created_at", { ascending: false }).limit(50),
+    supabase.from("help_requests").select("id, ref, kind, deal_id, body, created_at, answer, answered_at").order("created_at", { ascending: false }).limit(50),
   ]);
   const chosen = loans?.find((l) => l.id === loan);
   const titleOf = new Map(loans?.map((l) => [l.id, l.title]));
@@ -31,7 +31,7 @@ async function Content({ searchParams }: PageProps<"/app/help">) {
         <ActionForm action={askForHelpAction} label="Write to our staff" className="max-w-xl">
           <div className="grid gap-1.5 text-sm font-semibold">
             <label htmlFor="help-kind">What is it about?</label>
-            <select id="help-kind" name="kind" defaultValue={chosen ? "loan" : "account"} className={SELECT}>
+            <select id="help-kind" name="kind" defaultValue={chosen ? "loan" : isHelpKind(about) ? about : "account"} className={SELECT}>
               {Object.entries(HELP_KINDS).map(([k, label]) => (
                 <option key={k} value={k}>
                   {label}
@@ -76,7 +76,9 @@ async function Content({ searchParams }: PageProps<"/app/help">) {
                       </Link>
                     </>
                   )}{" "}
-                  <span className="text-ink-500">{formatDateTime(r.created_at)}</span>
+                  <span className="text-ink-500">
+                    {formatDateTime(r.created_at)}, reference {r.ref}
+                  </span>
                 </p>
                 <p className="whitespace-pre-line break-words text-ink-700">{r.body}</p>
                 {r.answer ? (

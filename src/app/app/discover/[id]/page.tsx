@@ -28,6 +28,7 @@ async function Content({ params, searchParams }: PageProps<"/app/discover/[id]">
     isUuid(id) ? supabase.from("saved_items").select("note").eq("listing_id", id).maybeSingle() : { data: null },
     supabase.from("investor_preferences").select("ref, strategies, property_types, regions, security, months_min, months_max").maybeSingle(),
     isUuid(id) ? supabase.rpc("note_view", { p_listing_id: id }) : null,
+    supabase.rpc("count_use", { p_name: "project_opened" }),
   ]);
   const l = data?.[0];
   if (!l) {

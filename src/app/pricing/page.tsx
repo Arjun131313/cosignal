@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Check, Clock, FlaskConical, Plus } from "lucide-react";
-import { FOUNDING_PLACES, PLANS, type Plan } from "@/lib/pricing";
+import { FOUNDING_PLACES, PLANS, TRIAL_DAYS, trialLabel, type Plan } from "@/lib/pricing";
 import { BETA_NOTE } from "@/lib/proposition";
 import { PublicHero, PublicPage } from "@/components/site-chrome";
 import { cx } from "@/components/ui";
@@ -22,7 +22,7 @@ const FAQ = [
   },
   {
     q: "Can an operator pay for a better score?",
-    a: "No. Checks, reviews and track record figures are the same on every plan. Paying more buys more listings and tools, never a better result.",
+    a: "No. Checks, reviews and track record figures are the same on every plan. The larger plans will allow more listings and tools, never a better result.",
   },
   {
     q: "What does \u201ckept at £40\u201d mean?",
@@ -34,7 +34,11 @@ const FAQ = [
   },
   {
     q: "Can I cancel?",
-    a: "There is nothing to cancel yet, because billing is not built. We plan a monthly fee that you can stop at any time, and will put the full terms here before anybody pays.",
+    a: "Yes, at any time. Nobody is charged yet, because billing is not built. The full terms will be here before anybody pays.",
+  },
+  {
+    q: "How does the free trial work?",
+    a: `Operators will get ${TRIAL_DAYS} days free before the monthly fee starts. Cancel within that time and you pay nothing. Each operator gets one. Trials start when billing opens, not during the test version.`,
   },
   {
     q: "What happens to my records if I leave?",
@@ -46,6 +50,21 @@ const FAQ = [
   },
 ];
 
+/** What each side should know beside the price. The rules themselves are in the database (memberships). */
+const TERMS: [string, string, string][] = [
+  ["Price", "Free", `£40 a month before any VAT for the first ${FOUNDING_PLACES} operators. £59, £99 or £149 after that.`],
+  ["Who can join", "People and companies who lend privately to property operators", "People and companies running their own property projects"],
+  ["What we check first", "Email, phone, identity, where you live, proof of funds, whether you can lend this way, and that you understand the risks", "Email, phone, identity, your business, that you can act for it, and your experience"],
+  ["When you pay", "Never", `After your checks, and after ${TRIAL_DAYS} days free. Nobody is charged during the test version.`],
+  ["Changing plan", "Nothing to change", "From your next payment. If you leave the founding price, you cannot come back to it."],
+  ["Cancelling", "Close your account at any time", "At any time. You keep your membership until the end of the time you have paid for."],
+  ["When your membership ends", "If you close your account, loans you share stay on record for the other side", "New investors stop being able to find you. Your loan records, track record, messages and downloads stay open."],
+  ["What paying cannot do", "There is nothing to pay, so nothing to buy", "It cannot buy an approval, pass a check, or change a review or a track record"],
+];
+
+/** Sentences read from the left on a phone, under their label. */
+const LONG = "max-md:!block max-md:!py-1 max-md:!text-left max-md:before:block";
+
 const NOW = PLANS.filter((p) => p.available === "now");
 const LATER = PLANS.filter((p) => p.available === "later");
 
@@ -53,7 +72,7 @@ const LATER = PLANS.filter((p) => p.available === "later");
 function Included({ plan, className }: { plan: Plan; className?: string }) {
   const groups = [
     { title: "Works today", items: plan.features, Icon: Check, cls: "text-ink-900" },
-    { title: "In the demonstration only", items: plan.coming ?? [], Icon: FlaskConical, cls: "text-ink-600" },
+    { title: "Built, not switched on yet", items: plan.coming ?? [], Icon: FlaskConical, cls: "text-ink-600" },
     { title: "Planned, not built", items: plan.planned ?? [], Icon: Clock, cls: "text-ink-600" },
   ].filter((g) => g.items.length);
   return (
@@ -98,6 +117,11 @@ export default function PricingPage() {
                   {p.monthlyPounds === 0 ? "Free" : `£${p.monthlyPounds}`}
                   {p.monthlyPounds > 0 && <span className="ml-1 text-base font-normal text-ink-500">a month</span>}
                 </p>
+                {trialLabel(p) && (
+                  <p className="mt-3 text-sm text-ink-700" data-testid={`trial-${p.id}`}>
+                    <span className="font-semibold text-ink-900">{trialLabel(p)}.</span> Cancel at any time. Trials start when billing opens.
+                  </p>
+                )}
                 <Included plan={p} className="mt-6" />
                 <div className="mt-auto pt-8">
                   <Link
@@ -111,7 +135,7 @@ export default function PricingPage() {
             );
           })}
         </div>
-        <p className="mt-4 text-sm text-ink-600">{BETA_NOTE} Lending to property projects puts your capital at risk.</p>
+        <p className="mt-4 text-sm text-ink-600">{BETA_NOTE} Finding people and introductions wait for written legal advice. Emails wait until our email service is switched on. Lending to property projects puts your capital at risk.</p>
 
         <div className="mt-10 border-t border-line pt-6 md:max-w-4xl">
           <h3 className="font-semibold text-ink-900">Prices after the {FOUNDING_PLACES} founding places are taken</h3>
@@ -134,6 +158,38 @@ export default function PricingPage() {
             ))}
           </div>
         </div>
+      </section>
+
+      <section aria-labelledby="terms" className="wrap pt-16">
+        <h2 id="terms" className="font-display text-[1.6rem] text-ink-900">
+          Side by side
+        </h2>
+        <table className="stack mt-6 w-full max-w-4xl text-sm">
+          <thead>
+            <tr className="text-left">
+              <th scope="col">
+                <span className="sr-only">About</span>
+              </th>
+              <th scope="col">Capital investors</th>
+              <th scope="col">Operators</th>
+            </tr>
+          </thead>
+          <tbody>
+            {TERMS.map(([what, investor, operator]) => (
+              <tr key={what} className="border-t border-line align-top">
+                <th scope="row" className="py-3 pr-6 text-left font-semibold text-ink-900">
+                  {what}
+                </th>
+                <td data-label="Capital investors" className={cx("py-3 pr-6", LONG)}>
+                  {investor}
+                </td>
+                <td data-label="Operators" className={cx("py-3", LONG)}>
+                  {operator}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       </section>
 
       <section aria-labelledby="faq" className="wrap py-16">

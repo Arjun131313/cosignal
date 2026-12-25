@@ -61,9 +61,10 @@ test("the investor disputes a step and asks staff for help; staff see the record
   await noA11yProblems(sue);
 
   await sue.goto("/admin/help", { waitUntil: "networkidle" });
-  await sue.getByLabel("Your answer").first().fill("Each of you can add an evidence note to that step (fictional).");
-  await sue.getByRole("button", { name: "Send answer" }).first().click();
-  await expect(sue.getByText("Answered (1)")).toBeVisible();
+  const answer = sue.getByRole("form", { name: /^Answer Ivor Investor, HLP-/ });
+  await answer.getByLabel("Your answer").fill("Each of you can add an evidence note to that step (fictional).");
+  await answer.getByRole("button", { name: "Send answer" }).click();
+  await expect(answer).toHaveCount(0);
   await noA11yProblems(sue);
 
   await ivor.goto("/app/notifications");

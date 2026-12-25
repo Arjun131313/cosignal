@@ -17,6 +17,7 @@ export const RETENTION_KINDS: Record<RetentionKind, { label: string; from: strin
   complaints: { label: "Complaints, and the answers", from: "after staff answer them" },
   applications: { label: "Applications we turned down or that were withdrawn", from: "after the decision" },
   emails: { label: "Record of emails sent. The address and contents go as soon as one is sent", from: "from each one" },
+  memberships: { label: "Memberships and invoices (tax rules set how long these must be kept)", from: "after the membership ends" },
   pilot_list: { label: "Email list for people who are not members", from: "from joining the list" },
 };
 

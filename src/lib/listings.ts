@@ -284,6 +284,16 @@ export function describeNotification(kind: string, targetId: string | null): { t
       return { text: "Our staff removed a company from your account. If you think this is wrong, write to us.", href: "/app/help" };
     case "help_answered":
       return { text: "Our staff answered a question or complaint you sent.", href: "/app/help" };
+    case "sign_in_new_device":
+      return { text: "Somebody signed in to your account from a kind of device we had not seen in the last 90 days. If it was not you, sign it out and change your password.", href: "/app/account/security" };
+    case "sign_in_unfinished":
+      return { text: "Somebody entered your password but did not finish signing in here. If it was not you, change your password now.", href: "/app/account/security" };
+    case "membership_started":
+      return { text: "Your membership has started.", href: "/app/account/membership" };
+    case "membership_payment_failed":
+      return { text: "A payment for your membership did not go through. See what to do.", href: "/app/account/membership" };
+    case "membership_ended":
+      return { text: "Your membership has ended. Your loan records and track record stay.", href: "/app/account/membership" };
     case "two_step_reset":
       return { text: "The authenticator app on your account was removed so you could set up a new one. If this was not you, change your password and tell us.", href: "/app/account/security" };
     case "suspension_lifted":

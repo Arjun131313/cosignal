@@ -36,6 +36,8 @@ async function Content() {
             ["/admin/integrity", "Track record reviews", "Possible connections between the two sides, or unusually fast repayments."],
             ["/admin/invites", `Early access${asked ? ` (${asked} to answer)` : ""}`, "Answer applications, send invitations and see which have been used."],
             ["/admin/email-list", "Email list", "How many people have joined, a copy of the list, and taking somebody off it."],
+            ["/admin/memberships", "Memberships", "Who is on which plan, and payments that failed."],
+            ["/admin/numbers", "Numbers", "How people find the site, how checks are going, and how many are meeting. Totals only."],
             ["/admin/legal/privacy", "Privacy notice and member terms", "Drafts for the solicitor. Visitors cannot see them yet."],
             ["/admin/problems", `Site problems${problems ? ` (${problems} in the last day)` : ""}`, "Pages, emails and automatic jobs that failed, with the reference people were shown."],
             ...(ctx.staffRoles.includes("admin") ? [["/admin/activity", "Activity log", "Who did what, and when. Administrators only."]] : []),

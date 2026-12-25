@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Suspense } from "react";
 import { DATA_PATH } from "@/lib/access";
 import { BRAND } from "@/lib/brand";
@@ -21,7 +22,7 @@ async function Content() {
       <Card>
         <SectionTitle>Download a copy</SectionTitle>
         <p className="text-sm text-ink-700">
-          Your profile, loan records, past loans, properties, budget figures, messages, past projects, listings, introductions and the log of your actions. The file has private details about you and the people you deal with, so keep it somewhere private.
+          Your profile, loan records, past loans, properties, budget figures, messages, past projects, listings, introductions, sign-ins, membership and the log of your actions. The file has private details about you and the people you deal with, so keep it somewhere private.
         </p>
         <div className="mt-4 flex flex-wrap gap-2">
           <a href={`${DATA_PATH}/download`} download className={buttonClass("secondary")}>
@@ -37,6 +38,20 @@ async function Content() {
             <Bullets items={NOT_IN_COPY} />
           </div>
         </details>
+      </Card>
+
+      <Card>
+        <SectionTitle>Something wrong?</SectionTitle>
+        <p className="mb-4 text-sm text-ink-700">
+          You can change your own{" "}
+          <Link href="/app/profile" className="underline underline-offset-4">
+            profile
+          </Link>{" "}
+          at any time. For anything else we hold about you, tell us what is wrong and what it should say. If we cannot change it, we will tell you why: a loan record belongs to both sides, so we never rewrite what either of you recorded.
+        </p>
+        <Link href="/app/help?about=correction" className={buttonClass("secondary")}>
+          Ask us to correct something
+        </Link>
       </Card>
 
       <Card>
@@ -58,6 +73,8 @@ async function Content() {
                   "Your name, any earlier names we kept for your loans, country, town, bio, email address, password, two-step sign-in and backup codes.",
                   "Your applications, the results of your checks, and the legal name, phone number and address you gave for them.",
                   "Questions you sent our staff, and the answers.",
+                  "The list of devices you signed in from.",
+                  ...(ctx.roles.includes("operator") ? ["A membership you chose but never started."] : []),
                   "Your company link, business details, check results, preferences, answers about yourself as an investor, notifications, email choices, the record of emails we sent you, track record links and any loan invitation still waiting for you.",
                   "Projects, operators and searches you saved, your shortlists and notes, and the projects you opened recently.",
                   "Which conversations you pinned, put away or muted, the papers and checklist items you marked, what you chose to show operators with a request, and any block between you and another member.",
@@ -86,7 +103,8 @@ async function Content() {
                   `The log of actions on your account, so ${BRAND} can answer questions about what happened. It does not show your name, but it keeps the number of any company you checked and any reason staff typed.`,
                   "Reports you made or that were made about you, including words quoted in them, and our staff's notes on reports and loan checks. Your name is taken off the reports you made, but anything typed stays as written.",
                   "Any complaint you made and our answer, with your name taken off. Anything typed stays as written.",
-                  "The security log of the service that runs our sign-in, which can include your name and email address.",
+                  ...(ctx.roles.includes("operator") ? ["Your membership, if you paid for one, and its invoices, because tax rules say how long we must keep them. It ends when you close your account. A free trial you never paid for is deleted once our payment company confirms it has stopped."] : []),
+                  "The security log of the service that runs our sign-in, which can include your name, email address and internet address.",
                   ...(s.loan_records && ctx.roles.includes("operator") ? ["The name and number of any company you linked, and whether it had insolvency history, so another account cannot link it without a staff check.", "Changes we noticed on your company's Companies House record, for the people who lent to you. They hold the company number but no names."] : []),
                 ]}
               />

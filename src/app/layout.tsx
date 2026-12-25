@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, Manrope } from "next/font/google";
+import { Suspense } from "react";
 import { siteIsPublic } from "@/lib/public-pages";
+import { CountVisit } from "@/components/count-visit";
 import { BRAND, TAGLINE } from "@/lib/brand";
 import "./globals.css";
 
@@ -27,6 +29,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           Skip to content
         </a>
         {children}
+        {siteIsPublic() && (
+          <Suspense fallback={null}>
+            <CountVisit />
+          </Suspense>
+        )}
       </body>
     </html>
   );

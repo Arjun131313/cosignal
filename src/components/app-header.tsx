@@ -1,4 +1,6 @@
+import { headers } from "next/headers";
 import { LogOut } from "lucide-react";
+import { deviceLabel } from "@/lib/device";
 import { ROLE_LABELS } from "@/lib/roles";
 import { getSession } from "@/lib/session";
 import { setActiveRoleAction } from "@/app/app/actions";
@@ -12,9 +14,12 @@ export async function AppHeader() {
   if (!session) return <AppSidebar groups={[]} />;
   const { ctx, supabase } = session;
   const isStaff = ctx.staffRoles.length > 0;
+  // For the member's own list of devices. Only the first page of each session is written down.
+  const noted = supabase.rpc("note_sign_in", { p_device: deviceLabel((await headers()).get("user-agent")) });
   const [{ count: unread }, { data: access }] = isStaff
     ? [{ count: 0 }, { data: null }]
     : await Promise.all([supabase.from("notifications").select("kind", { count: "exact", head: true }).is("read_at", null), supabase.rpc("my_feature_access")]);
+  await noted;
   const operator = ctx.roles.includes("operator");
   const investor = ctx.roles.includes("investor");
 

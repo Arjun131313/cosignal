@@ -1,11 +1,14 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Suspense } from "react";
+import { otherLabel } from "@/lib/member-introductions";
 import { requireMember } from "@/lib/session";
 import { ActionForm } from "@/components/action-form";
-import { Button, Card, Notice, PageHeader, PageSkeleton } from "@/components/ui";
+import { Button, Card, Notice, PageHeader, PageSkeleton, SectionTitle } from "@/components/ui";
+import { markIntroductionAction } from "../../introductions/actions";
 import { saveEmailChoicesAction } from "./actions";
 
-export const metadata: Metadata = { title: "Emails" };
+export const metadata: Metadata = { title: "Emails and alerts" };
 
 const HOW_OFTEN = [
   ["immediate", "Straight away", "Soon after something happens. Several of the same kind close together arrive as one email."],
@@ -23,7 +26,12 @@ const KINDS = [
 
 async function Content() {
   const { supabase, ctx } = await requireMember("/app/account/emails");
-  const [{ data: c, error }, { data: on }] = await Promise.all([supabase.from("email_choices").select("*").maybeSingle(), supabase.rpc("emails_on")]);
+  const [{ data: c, error }, { data: on }, { data: intros }] = await Promise.all([
+    supabase.from("email_choices").select("*").maybeSingle(),
+    supabase.rpc("emails_on"),
+    supabase.rpc("my_introductions"),
+  ]);
+  const muted = intros?.filter((i) => i.muted) ?? [];
   if (error) return <Notice kind="warn">Your choices could not be loaded. Please refresh the page.</Notice>;
   return (
     <div className="grid max-w-3xl gap-5">
@@ -61,6 +69,28 @@ async function Content() {
           </div>
         </ActionForm>
       </Card>
+      <Card>
+        <SectionTitle>Muted conversations</SectionTitle>
+        {muted.length ? (
+          <ul className="divide-y divide-line" aria-label="Muted conversations">
+            {muted.map((i) => (
+              <li key={i.id} className="flex flex-wrap items-center justify-between gap-3 py-3 first:pt-0 last:pb-0">
+                <Link href={`/app/introductions/${i.id}`} className="min-w-0 break-words font-medium underline underline-offset-4">
+                  {otherLabel(i)}: {i.listing_title}
+                </Link>
+                <ActionForm action={markIntroductionAction} label={`Unmute ${i.listing_title}`}>
+                  <input type="hidden" name="id" value={i.id} />
+                  <Button type="submit" name="mark" value="unmute" size="sm" variant="secondary">
+                    Unmute
+                  </Button>
+                </ActionForm>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="text-sm text-ink-700">None. You can mute a conversation from its own page: you stop getting alerts about ordinary messages. Questions still alert you, and every message still arrives.</p>
+        )}
+      </Card>
     </div>
   );
 }
@@ -68,7 +98,7 @@ async function Content() {
 export default function EmailsPage() {
   return (
     <>
-      <PageHeader title="Emails" sub="Which alerts reach you by email, and how often." />
+      <PageHeader title="Emails and alerts" sub="Which alerts reach you by email, how often, and which conversations are quiet." />
       <Suspense fallback={<PageSkeleton />}>
         <Content />
       </Suspense>

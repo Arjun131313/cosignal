@@ -79,6 +79,8 @@ async function Content({ searchParams }: Pick<PageProps<"/app/discover">, "searc
     supabase.from("investor_preferences").select("ref").maybeSingle(),
   ]);
   const total = found?.[0]?.total ?? 0;
+  // Adds one to a site-wide total. What was searched for, and by whom, is not kept.
+  if (!error && page === 1) await supabase.rpc("count_use", { p_name: total ? "search" : "search_empty" });
   const chips = searchChips(filters);
   // "Saved by you" cannot be part of a saved search: something new is never saved already.
   const lasting = { ...filters, saved: undefined };
