@@ -1,5 +1,6 @@
 "use client";
 
+import { resetFollowUp } from "./follow-up-store";
 import { AboutProject } from "@/components/market/about-project";
 import Link from "next/link";
 import { useState } from "react";
@@ -50,6 +51,7 @@ export function ResetDemo() {
         className="underline underline-offset-2 hover:text-ink-900"
         onClick={() => {
           resetDash();
+          resetFollowUp();
           setDone(true);
         }}
       >

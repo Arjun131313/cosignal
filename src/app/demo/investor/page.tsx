@@ -7,7 +7,10 @@ import { Kpi, KpiStrip, LoanTimeline, Panel } from "@/components/market/dashboar
 import { DashboardShell, type DashboardView } from "@/components/market/dashboard-shell";
 import { Avatar, Tag } from "@/components/market/primitives";
 import { ActionList, ActivityAnswer, AwaitingKpi, InvestorPortfolio, InvestorReviews, InvestorUpdates, ResetDemo } from "@/components/dashboards/panels";
+import { Exposure } from "@/components/dashboards/exposure";
+import { NoticeCentre } from "@/components/dashboards/notices";
 import { MatchesPanel, PreferencesText } from "@/components/dashboards/matches";
+import { DEMO_AS_AT } from "@/lib/follow-up";
 import { cx } from "@/components/ui";
 import { formatDate, formatPounds } from "@/lib/format";
 import {
@@ -28,7 +31,7 @@ export const metadata: Metadata = {
 };
 
 /** The demonstration has its own date, so the page reads the same for everyone. */
-const AS_AT = "2026-12-17";
+const AS_AT = DEMO_AS_AT;
 
 const CHECK_GROUPS: [InvestorCheck["group"], string][] = [
   ["checked", "Checked by somebody else"],
@@ -51,7 +54,7 @@ export default function InvestorDashboard() {
       id: "overview",
       label: "Overview",
       icon: <LayoutDashboard size={16} />,
-      holds: ["portfolio", "calendar", "updates"],
+      holds: ["portfolio", "exposure", "calendar", "updates"],
       content: (
         <>
           <KpiStrip label="Overview">
@@ -77,6 +80,9 @@ export default function InvestorDashboard() {
               </Link>
               . Interest terms are private to you and the operator and are not shown.
             </p>
+          </Panel>
+          <Panel id="exposure" title="Where your money is" sub="How much of what you have lent depends on the same thing.">
+            <Exposure />
           </Panel>
           <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
             <Panel id="calendar" title="Repayment calendar" sub="Capital due back, by date.">
@@ -180,7 +186,7 @@ export default function InvestorDashboard() {
       label: "Messages",
       icon: <MessageSquare size={16} />,
       count: 2,
-      holds: ["connections", "notifications"],
+      holds: ["notices", "connections", "notifications"],
       content: (
         <>
           <Panel
@@ -211,6 +217,9 @@ export default function InvestorDashboard() {
                 );
               })}
             </ul>
+          </Panel>
+          <Panel id="notices" title="Notifications" sub="Each opens the thing it is about.">
+            <NoticeCentre />
           </Panel>
           <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
             <Panel id="connections" title="Connections" sub="Operators you have a confirmed loan with.">
