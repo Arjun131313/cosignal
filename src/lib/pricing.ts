@@ -16,7 +16,7 @@ export type Plan = {
   available: "now" | "later";
   /** Working in the app today (loan records, milestones, messages, track record). */
   features: string[];
-  /** Built in the marketplace demonstration; switched on for real users only after regulatory advice. */
+  /** Built, and switched off for real members until a solicitor has advised in writing. Made-up examples show it. */
   coming?: string[];
   /** Not built yet. */
   planned?: string[];
@@ -45,7 +45,7 @@ export const PLANS: Plan[] = [
     who: "For people who lend privately to property operators",
     available: "now",
     features: ["Record and confirm loans you have made", "Private messages with each operator", "Repayment calendar and reports"],
-    coming: ["Browse, save and compare operators and developments", "Verified investor profile before any introduction", "Notices of new projects that match what you asked for"],
+    coming: ["Search, save and compare operators and projects once we have approved you", "See why a project fits what you look for, and why it does not", "Introductions, document rooms and meetings", "Alerts about new projects, on the site and by email"],
   },
   {
     id: "founding",
@@ -53,9 +53,8 @@ export const PLANS: Plan[] = [
     monthlyPounds: 40,
     who: `For the first ${FOUNDING_PLACES} operators. Your price stays at £40 for as long as you stay subscribed.`,
     available: "now",
-    features: ["Loan records both sides confirm, and messages", "Shareable track record", "Repayment dates in one place"],
-    coming: ["Marketplace profile and development listings", "Repayment preparation and an investor list"],
-    planned: ["Email reminders"],
+    features: ["Loan records both sides confirm, and messages", "Shareable track record", "Repayment dates and reminders on the site", "A monthly update to each investor"],
+    coming: ["Profile and project listings, once we have approved you", "Introductions, document rooms and a private investor list", "Alerts by email"],
   },
   {
     id: "standard",
@@ -64,7 +63,8 @@ export const PLANS: Plan[] = [
     who: "For operators running one or two projects at a time",
     available: "later",
     features: ["Loan records both sides confirm, and messages", "Shareable track record"],
-    coming: ["Marketplace profile", "Up to 2 live development listings"],
+    coming: ["Profile, project listings and introductions"],
+    planned: ["A limit of 2 live listings at once"],
   },
   {
     id: "professional",
@@ -72,8 +72,8 @@ export const PLANS: Plan[] = [
     monthlyPounds: 99,
     who: "For operators running several projects at once",
     available: "later",
-    features: ["Everything in Standard", "A monthly update to each investor"],
-    coming: ["Up to 6 live development listings", "Before-and-after galleries"],
+    features: ["Everything in Standard", "A monthly update to each investor", "Past projects with before-and-after photos"],
+    planned: ["A limit of 6 live listings at once"],
   },
   {
     id: "business",
@@ -82,8 +82,7 @@ export const PLANS: Plan[] = [
     who: "For property companies with a team",
     available: "later",
     features: ["Everything in Professional"],
-    coming: ["Unlimited development listings", "Profile views and saves"],
-    planned: ["Team logins with their own roles"],
+    planned: ["No limit on live project listings", "Team logins with their own roles"],
   },
 ];
 

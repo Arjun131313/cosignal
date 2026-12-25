@@ -45,6 +45,7 @@ async function Content({ searchParams }: Pick<PageProps<"/app/discover/compare">
   if (error) return <Notice kind="warn">Projects could not be loaded. Please try again.</Notice>;
   const found = ids.flatMap((id) => data?.find((l) => l.id === id) ?? []);
   const gone = ids.length - found.length;
+  if (found.length >= 2) await supabase.rpc("count_use", { p_name: "compared" });
   if (found.length < 2)
     return (
       <Card className="text-center">

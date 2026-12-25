@@ -38,7 +38,7 @@ export type ProfileRow = {
   updated_at: string;
 };
 
-export type RetentionKind = "loan_records" | "loan_records_negative" | "introductions" | "checks" | "reports" | "audit_log" | "notifications" | "invitations" | "pilot_list" | "contact_messages" | "past_loans" | "invitation_requests" | "help_questions" | "complaints" | "applications" | "emails";
+export type RetentionKind = "loan_records" | "loan_records_negative" | "introductions" | "checks" | "reports" | "audit_log" | "notifications" | "invitations" | "pilot_list" | "contact_messages" | "past_loans" | "invitation_requests" | "help_questions" | "complaints" | "applications" | "emails" | "memberships";
 export type RetentionPreviewRow = { kind: RetentionKind; keep_for: string | null; enabled: boolean; due: number | null };
 export type ClosingSummaryRow = { loan_records: number; open_loans: number; unaccepted_records: number; introductions: number; listings: number; files: number };
 
@@ -698,10 +698,46 @@ export type CompanyLetterQueueRow = {
 };
 export type OperatorCompanyFactRow = { company_number: string; company_name: string | null; linked: boolean; proven_at: string | null; director_match: boolean; had_insolvency: boolean; unlinked_at: string | null };
 
-export type HelpKind = "loan" | "account" | "complaint";
+export type HelpKind = "loan" | "account" | "complaint" | "security" | "correction" | "membership";
 /** One question or complaint to staff. Members read their own; answered_by is not readable. */
-export type HelpRequestRow = { id: string; user_id: string | null; kind: HelpKind; deal_id: string | null; body: string; created_at: string; answer: string | null; answered_at: string | null };
-export type HelpQueueRow = Pick<HelpRequestRow, "id" | "kind" | "body" | "created_at" | "deal_id" | "answer" | "answered_at"> & { member_id: string | null; member_name: string | null; deal_title: string | null };
+export type HelpRequestRow = { id: string; ref: string; user_id: string | null; kind: HelpKind; deal_id: string | null; body: string; created_at: string; answer: string | null; answered_at: string | null };
+export type HelpQueueRow = Pick<HelpRequestRow, "id" | "ref" | "kind" | "body" | "created_at" | "deal_id" | "answer" | "answered_at"> & { member_id: string | null; member_name: string | null; deal_title: string | null; priority: "normal" | "high"; assigned_to: string | null };
+/** One place a member is signed in, or was in the last 90 days. */
+export type SignInRow = { id: string; device: string; signed_in_at: string; last_used_at: string | null; open: boolean; this_one: boolean };
+export type PlanKey = "founding" | "standard" | "professional" | "business";
+export type MembershipState = "started" | "trial" | "active" | "payment_failed" | "ended";
+/** What is open to an operator, and their latest membership. Everything from `ref` on is null when they have never had one. */
+export type MyMembershipRow = {
+  billing_open: boolean;
+  approved: boolean;
+  founding_open: boolean;
+  ref: string | null;
+  plan: PlanKey | null;
+  monthly_pence: number | null;
+  state: MembershipState | null;
+  trial_ends_at: string | null;
+  paid_until: string | null;
+  cancel_on: string | null;
+  next_plan: Exclude<PlanKey, "founding"> | null;
+  ended_at: string | null;
+  covered: boolean;
+};
+export type InvoiceRow = { number: string; issued_at: string; net_pence: number; vat_pence: number; status: "to_pay" | "paid" | "failed" | "refunded"; settled_at: string | null };
+export type MembershipListRow = {
+  user_id: string;
+  member_name: string | null;
+  ref: string;
+  plan: PlanKey;
+  monthly_pence: number;
+  state: MembershipState;
+  started_at: string;
+  trial_ends_at: string | null;
+  paid_until: string | null;
+  cancel_on: string | null;
+  ended_at: string | null;
+  tell_provider: boolean;
+};
+export type StaffNumberRow = { name: string; side: string; amount: number | null; hidden: boolean };
 export type FoundMemberRow = { id: string; full_name: string | null; email: string; roles: MemberRole[]; suspended: boolean; closed: boolean };
 export type StaffMember = {
   id: string;
@@ -1059,6 +1095,19 @@ export type Database = {
       my_suspension: { Args: Record<string, never>; Returns: string | null };
       ask_for_help: { Args: { p_kind: HelpKind; p_body: string; p_deal_id?: string | null }; Returns: string };
       answer_help_request: { Args: { p_id: string; p_answer: string }; Returns: undefined };
+      assign_help_request: { Args: { p_id: string; p_assigned_to: string | null; p_priority: "normal" | "high" }; Returns: undefined };
+      note_sign_in: { Args: { p_device: string }; Returns: undefined };
+      my_sign_ins: { Args: Record<string, never>; Returns: SignInRow[] };
+      end_my_sign_in: { Args: { p_id: string }; Returns: undefined };
+      start_membership: { Args: { p_plan: PlanKey }; Returns: string };
+      change_membership: { Args: { p_action: "cancel" | "keep" | "switch" | "stay"; p_plan?: PlanKey }; Returns: undefined };
+      apply_billing_event: { Args: { p_event_id: string; p_membership: string; p_kind: string; p_at: string; p_details?: Json }; Returns: "applied" | "late" | "repeat" };
+      my_membership: { Args: Record<string, never>; Returns: MyMembershipRow[] };
+      my_invoices: { Args: Record<string, never>; Returns: InvoiceRow[] };
+      membership_list: { Args: Record<string, never>; Returns: MembershipListRow[] };
+      count_visit: { Args: { p_name: string; p_source: string }; Returns: undefined };
+      count_use: { Args: { p_name: string }; Returns: undefined };
+      staff_numbers: { Args: Record<string, never>; Returns: StaffNumberRow[] };
       help_queue: { Args: Record<string, never>; Returns: HelpQueueRow[] };
       staff_find_members: { Args: { p_query: string }; Returns: FoundMemberRow[] };
       staff_member: { Args: { p_user: string }; Returns: StaffMember };

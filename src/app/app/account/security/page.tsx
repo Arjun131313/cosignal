@@ -5,6 +5,7 @@ import { UPDATE_PASSWORD_PATH, aalRedirect, safeNextPath } from "@/lib/access";
 import { rolesRequireAal2 } from "@/lib/roles";
 import { requireMember } from "@/lib/session";
 import { Card, Notice, PageHeader, PageSkeleton, SectionTitle, buttonClass } from "@/components/ui";
+import { Devices } from "./devices";
 import { MfaPanel } from "./mfa";
 
 export const metadata: Metadata = { title: "Security" };
@@ -34,6 +35,7 @@ async function Content({ searchParams }: { searchParams: PageProps<"/app/account
           Change your password
         </Link>
       </Card>}
+      {signedInFully && <Devices supabase={supabase} staff={ctx.staffRoles.length > 0} />}
     </div>
   );
 }

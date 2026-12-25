@@ -29,6 +29,7 @@ nothing here has been sent to any hosted service yet.
 | `migrations/20261225000520_discovery.sql` | What an investor looks for (must have, preferred, flexible), one matching rule that says why, search for projects and operators, and saved items, shortlists, searches, private notes and alerts. Only approved members see anything through it. |
 | `migrations/20261225000530_introduction_stages.sql` | What happens after two people meet: stages, questions before answering, replies and references in messages, requests for papers with who may open them, versions and end dates, meetings, blocking, an operator's private investor list, and a loan record that belongs to one introduction. |
 | `migrations/20261225000540_loan_care.sql` | No repayment before both sides confirm the transfer (evidence first is the exception, and it never counts), two softer answers to a step, a reason beside changed terms, alerts 90 to 7 days before a due date, and an investor's private labels. |
+| `migrations/20261225000550_account_and_billing.sql` | Devices signed in, records of memberships and invoices, daily counts with nobody in them, references and owners for questions to staff, and signing out that counts at once. Billing and visitor counts are switched off. |
 | `migrations/20261223000460_monthly_updates.sql` | A monthly update for each lender, drafted from the record, checked and sent by the operator. |
 | `migrations/20261223000470_blind_reviews_and_pauses.sql` | Reviews hidden until both are in or 30 days pass, with separate scores. The other side is told of a paused account. Settled disputes stay on the track record. An activity log for administrators. Deletion periods for questions and complaints, off. |
 | `migrations/20261223000430_security_and_company_watch.sql` | What each side says secures a loan, the charges on the operator's Companies House record, and what changed since the last read. Reading on a timer is off. |
@@ -148,6 +149,8 @@ uploaded; Supabase already provides the real versions of what `shim.sql`
 imitates.
 
 ## Notes for developers
+
+- Billing: no payment company is connected. The missing piece is a server route that checks the company's signature and then calls `apply_billing_event()`. A payment page must expire within the hour, and the last one be expired when the operator chooses again, or a founding place could be given twice. Rows with `tell_provider` need the subscription cancelled at the company; its "ended" message clears them. Turn `billing` on only with the founder's yes.
 
 - `operator_public_profiles` is a `security_invoker` view over the
   `SECURITY DEFINER` function `operator_public_profiles_rows()`. A profiles

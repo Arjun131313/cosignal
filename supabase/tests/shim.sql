@@ -40,6 +40,15 @@ create table if not exists auth.mfa_factors (
   status  text not null
 );
 
+-- Signed-in sessions (only the columns our functions read).
+create table if not exists auth.sessions (
+  id           uuid primary key default gen_random_uuid(),
+  user_id      uuid not null references auth.users (id) on delete cascade,
+  created_at   timestamptz default now(),
+  refreshed_at timestamp,
+  not_after    timestamptz
+);
+
 -- On Supabase, auth.uid() reads the signed-in user's id from the request's
 -- JWT. Tests imitate a signed-in user by setting request.jwt.claim.sub.
 create or replace function auth.uid()

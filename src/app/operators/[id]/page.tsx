@@ -32,6 +32,7 @@ async function Content({ params, searchParams }: PageProps<"/operators/[id]">) {
     // Both empty unless this member is an approved investor who may discover the operator.
     supabase.rpc("search_operators", { p_ids: [id] }),
     supabase.rpc("live_listings"),
+    supabase.rpc("count_use", { p_name: "operator_opened" }),
   ]);
   const op = rows?.[0];
   // The same screen whether the operator exists or not.

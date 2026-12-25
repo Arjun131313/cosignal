@@ -29,6 +29,7 @@ export async function saveAction(_prev: FormState, formData: FormData): Promise<
   const { supabase } = await requireMember("/app/saved");
   const { error } = await supabase.rpc("save_item", { p_kind: kindOf(formData), p_target: target, ...(formData.has("note") ? { p_note: text(formData, "note") } : {}) });
   if (error) return { ok: false, message: dbErrorMessage(error) };
+  if (!formData.has("note")) await supabase.rpc("count_use", { p_name: "saved" });
   revalidatePath("/app/saved");
   return { ok: true, message: formData.has("note") ? "Saved. Only you can read your note." : undefined };
 }

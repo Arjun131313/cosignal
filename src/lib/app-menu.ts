@@ -58,7 +58,8 @@ export function memberSections({ operator, investor }: { operator: boolean; inve
         { href: "/app/profile", label: "Your details" },
         ...when(either, { href: "/app/verification", label: "Your checks" }),
         ...when(investor, { href: "/app/questions", label: "About you as an investor" }, { href: "/app/preferences", label: "What you look for" }),
-        { href: "/app/account/emails", label: "Emails" },
+        ...when(operator, { href: "/app/account/membership", label: "Membership" }),
+        { href: "/app/account/emails", label: "Emails and alerts" },
         { href: "/app/account/security", label: "Security" },
         { href: "/app/account/data", label: "Your data" },
       ],
@@ -119,11 +120,13 @@ export function staffMenu(admin: boolean, supportOnly = false): AppNavGroup[] {
         { href: "/admin/members", label: "Members", icon: "profile" },
         { href: "/admin/invites", label: "Early access", icon: "invites" },
         { href: "/admin/email-list", label: "Email list", icon: "messages" },
+        { href: "/admin/memberships", label: "Memberships", icon: "retention" },
       ],
     },
     {
       title: "Running the site",
       items: [
+        { href: "/admin/numbers", label: "Numbers", icon: "trackRecord" },
         { href: "/admin/problems", label: "Site problems", icon: "problems" },
         ...(admin ? [{ href: "/admin/activity", label: "Activity log", icon: "activity" } as const] : []),
         { href: "/admin/retention", label: "Deleting old data", icon: "retention" },
