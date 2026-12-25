@@ -45,6 +45,7 @@ select tests.ok((select body = '' and removed_at is not null and delay_months = 
 select tests.ok(not public.can_review_deal(current_setting('t.d')::uuid), 'not before repayment');
 select tests.throws(format('select public.write_deal_review(%L, 5, ''Everything went well and was on time.'', ''{"communication":2,"transparency":3,"professionalism":3,"accurate_reporting":2,"kept_to_terms":4,"repaid_on_time":4}'')', current_setting('t.d')), 'too early', '22023');
 select set_config('t.m', (select id::text from public.deal_milestones where deal_id = current_setting('t.d')::uuid and pos = 9), true);
+select tests.confirm_funds(current_setting('t.d')::uuid);
 select public.record_milestone_event(current_setting('t.m')::uuid, 'confirm');
 select tests.ok(not public.can_review_deal(current_setting('t.d')::uuid), 'not on one key');
 select pg_temp.act('c3');

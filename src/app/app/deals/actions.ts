@@ -130,9 +130,11 @@ export async function recordTermsAction(_prev: FormState, formData: FormData): P
   const dealId = dealIdFrom(formData);
   const { supabase } = await requireMember(dealId ? `/app/deals/${dealId}` : "/app/deals");
   if (!dealId) return { ok: false, message: "Loan record not found." };
-  const raw = termsFrom(formData);
+  const reason = String(formData.get("reason") ?? "").trim();
+  const raw = { ...termsFrom(formData), reason };
   const parsed = termsSchema.safeParse(raw);
   if (!parsed.success) return { ok: false, message: "Please fix the highlighted fields.", fieldErrors: fieldErrorsFrom(parsed.error), values: raw };
+  if (reason.length < 3 || reason.length > 500) return { ok: false, message: "Please fix the highlighted fields.", fieldErrors: { reason: ["Say why, in up to 500 characters. The other side reads it."] }, values: raw };
   const d = parsed.data;
   const { error } = await supabase.rpc("record_deal_terms", {
     p_deal_id: dealId,
@@ -140,6 +142,7 @@ export async function recordTermsAction(_prev: FormState, formData: FormData): P
     p_rate_pct: d.rate,
     p_term_months: d.termMonths,
     p_start_on: d.startOn,
+    p_reason: reason,
   });
   if (error) return failed(error, raw);
   revalidatePath(`/app/deals/${dealId}`);

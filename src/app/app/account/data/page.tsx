@@ -62,7 +62,7 @@ async function Content() {
                   "Projects, operators and searches you saved, your shortlists and notes, and the projects you opened recently.",
                   "Which conversations you pinned, put away or muted, the papers and checklist items you marked, what you chose to show operators with a request, and any block between you and another member.",
                   "If you are an operator, your list of investors with its notes and tasks. If you are an investor, any operator's private notes about you.",
-                  "Your private list of payments received and your notes of who you lent to.",
+                  "Your private list of payments received, your notes of who you lent to and your labels for each loan.",
                   "Your past projects and their photos.",
                   "The names and towns of your properties, and the lists of loans on them.",
                   "Past loans you added for a lender who has not answered any of them, and your private notes of who each lender is.",

@@ -17,6 +17,7 @@ begin
   perform pg_temp.act('a1', 'aal1');
   d := public.accept_deal_invite(code, 50000, 9, 12, (current_date - 200)::date);
   select id into m from public.deal_milestones where deal_id = d and pos = 9;
+  perform tests.confirm_funds(d);
   perform public.record_milestone_event(m, 'confirm');
   perform pg_temp.act('c3');
   perform public.record_milestone_event(m, 'confirm');

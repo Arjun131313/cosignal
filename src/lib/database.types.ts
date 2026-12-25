@@ -14,7 +14,7 @@ export type VerificationStatus = "pending" | "passed" | "failed" | "expired";
 export type CompanySource = "companies_house" | "fixture";
 export type DealParty = "operator" | "investor";
 export type DealStatus = "invited" | "active" | "withdrawn";
-export type MilestoneEventKind = "confirm" | "dispute" | "delay" | "evidence" | "cancel";
+export type MilestoneEventKind = "confirm" | "dispute" | "delay" | "evidence" | "cancel" | "seen" | "more_evidence";
 export type MilestoneStatus = "pending" | "one_party" | "both" | "evidence" | "delayed" | "disputed" | "cancelled";
 
 export type RegisteredAddress = {
@@ -189,6 +189,7 @@ export type DealTermsRow = {
   rate_pct: number;
   term_months: number;
   start_on: string;
+  reason: string | null;
   created_at: string;
 };
 
@@ -462,6 +463,7 @@ export type LoanExtensionRow = { id: string; deal_id: string; was_due_on: string
 // ---- An investor's own notes (20261223000420): only they can read them ----
 export type LenderLoanNameRow = { deal_id: string; lender_id: string; operator_name: string };
 export type LenderReceiptRow = { id: string; deal_id: string; lender_id: string; received_on: string; capital_pence: number; interest_pence: number; created_at: string };
+export type LoanLabelRow = { deal_id: string; project: string | null; region: string | null; strategy: string | null; mine: boolean };
 // ---- What secures a loan, and the operator's company record (20261223000430) ----
 export type SecurityKind = "first_charge" | "second_charge" | "debenture" | "personal_guarantee" | "other" | "none";
 export type LoanSecurityRow = { id: number; deal_id: string; party: DealParty; kinds: SecurityKind[]; charge_on: string | null; created_at: string };
@@ -926,7 +928,7 @@ export type Database = {
       renew_deal_invite: { Args: { p_deal_id: string }; Returns: string };
       deal_name_changes: { Args: { p_deal_id: string }; Returns: NameChangeRow[] };
       withdraw_deal_invite: { Args: { p_deal_id: string }; Returns: undefined };
-      record_deal_terms: { Args: { p_deal_id: string } & TermsArgs; Returns: undefined };
+      record_deal_terms: { Args: { p_deal_id: string; p_reason?: string | null } & TermsArgs; Returns: undefined };
       record_milestone_event: {
         Args: { p_milestone_id: string; p_kind: MilestoneEventKind; p_note?: string | null };
         Returns: number;
@@ -1042,6 +1044,9 @@ export type Database = {
       companies_to_watch: { Args: { p_limit: number }; Returns: { company_id: string; company_number: string }[] };
       save_company_read: { Args: { p_company_id: string; p_company: Json; p_officers: Json; p_charges: Json; p_changes: Json }; Returns: undefined };
       add_lender_receipt: { Args: { p_deal_id: string; p_received_on: string; p_capital_pence: number; p_interest_pence: number }; Returns: string };
+      label_my_loan: { Args: { p_deal_id: string; p_project: string | null; p_region: string | null; p_strategy: string | null }; Returns: undefined };
+      my_loan_labels: { Args: Record<string, never>; Returns: LoanLabelRow[] };
+      remind_repayments: { Args: Record<string, never>; Returns: number };
       remove_lender_receipt: { Args: { p_receipt_id: string }; Returns: undefined };
       report_loan_message: { Args: { p_message_id: number; p_reason: string }; Returns: undefined };
       make_two_step_backup_codes: { Args: Record<string, never>; Returns: string[] };

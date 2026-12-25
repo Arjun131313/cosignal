@@ -85,6 +85,7 @@ select tests.ok(exists (select 1 from public.files_to_delete where store = 'proj
 -- Loans confirmed as repaid are left out.
 set local role authenticated;
 select pg_temp.act('a1');
+select tests.confirm_funds(current_setting('t.d1')::uuid);
 select public.record_milestone_event((select id from public.deal_milestones where deal_id = current_setting('t.d1')::uuid and pos = 9), 'confirm');
 select pg_temp.act('c3');
 select public.record_milestone_event((select id from public.deal_milestones where deal_id = current_setting('t.d1')::uuid and pos = 9), 'confirm');

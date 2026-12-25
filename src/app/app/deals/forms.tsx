@@ -151,8 +151,28 @@ export function TermsCorrectionForm({ dealId, defaults }: { dealId: string; defa
       <input type="hidden" name="dealId" value={dealId} />
       <FormMessage ok={state.ok} message={state.message} />
       <TermsFields v={v} e={e} />
+      <Field label="Why it is changing" name="reason" defaultValue={state.values?.reason} errors={e.reason} hint="The other side reads this, and it stays in the history." />
       <Button type="submit" variant="secondary" disabled={pending}>
         {pending ? "Saving…" : "Save my corrected terms"}
+      </Button>
+    </form>
+  );
+}
+
+/** Records the other side's changed terms as your own, in one press. */
+export function SameTermsForm({ dealId, terms, words }: { dealId: string; terms: { amount: string; rate: string; termMonths: string; startOn: string }; words: string }) {
+  const [state, action, pending] = useActionState(recordTermsAction, initial);
+  return (
+    <form action={action} className="mt-3 grid justify-items-start gap-3" aria-label="Record the same terms">
+      <input type="hidden" name="dealId" value={dealId} />
+      {Object.entries(terms).map(([name, value]) => (
+        <input key={name} type="hidden" name={name} value={value} />
+      ))}
+      <input type="hidden" name="reason" value="Agrees with the other side's change." />
+      {!state.ok && <FormMessage ok={false} message={state.message} />}
+      <p>{words}</p>
+      <Button type="submit" variant="secondary" size="sm" disabled={pending}>
+        {pending ? "Recording…" : "Yes, record the same terms"}
       </Button>
     </form>
   );

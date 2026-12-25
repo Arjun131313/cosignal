@@ -14,6 +14,8 @@ import {
   partyPosition,
   progress,
   statesByDeal,
+  openQuestion,
+  termsChanges,
   termsDifferences,
 } from "./milestones";
 
@@ -68,6 +70,35 @@ describe("availableActions", () => {
   });
   it("requires a note for everything except confirming", () => {
     for (const a of availableActions([], "investor")) expect(a.needsNote).toBe(a.kind !== "confirm");
+  });
+});
+
+describe("answers to the other side's confirmation", () => {
+  const kinds = (events: ReturnType<typeof ev>[]) => availableActions(events, "investor").map((a) => a.kind);
+  it("offers them only while the other side's confirmation waits for me", () => {
+    const c = ev("operator", "confirm");
+    expect(kinds([c])).toEqual(expect.arrayContaining(["seen", "more_evidence"]));
+    expect(kinds([c, ev("investor", "confirm")])).not.toContain("seen");
+    expect(availableActions([c], "operator").map((a) => a.kind)).not.toContain("more_evidence");
+  });
+  it("asks again only after the other side adds something", () => {
+    const events = [ev("operator", "confirm"), ev("investor", "more_evidence")];
+    expect(kinds(events)).not.toContain("more_evidence");
+    expect(openQuestion(events)).toBe(events[1]);
+    events.push(ev("operator", "evidence"));
+    expect(kinds(events)).toContain("more_evidence");
+    expect(openQuestion(events)).toBeNull();
+  });
+  it("never counts as a key", () => expect(milestoneStatus([ev("operator", "confirm"), ev("investor", "seen")])).toBe("one_party"));
+});
+
+describe("termsChanges", () => {
+  const t = (id: number, party: DealParty, more: object) => ({ id, party, amount_pounds: 25_000, rate_pct: 9.5, term_months: 12, start_on: "2027-03-03", created_at: "", reason: null, ...more });
+  it("says what it was, what it is and the difference, newest first", () => {
+    const [last, first, ...rest] = termsChanges([t(1, "operator", {}), t(2, "investor", {}), t(3, "operator", { amount_pounds: 20_000, reason: "Typed wrong" }), t(4, "operator", { amount_pounds: 20_000, term_months: 13, start_on: "2027-03-04", rate_pct: 9.6 })]);
+    expect(rest).toEqual([]);
+    expect(first).toMatchObject({ party: "operator", reason: "Typed wrong", changes: [{ what: "Amount", from: "£25,000", to: "£20,000", difference: "down £5,000" }] });
+    expect(last.changes.map((c) => c.difference)).toEqual(["up 0.1 percentage points", "up 1 month", "1 day later"]);
   });
 });
 

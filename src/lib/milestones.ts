@@ -1,5 +1,5 @@
 import type { DealParty, DealTermsRow, MilestoneEventKind, MilestoneEventRow, MilestoneStateRow, MilestoneStatus } from "./database.types";
-import { formatPounds } from "./format";
+import { formatDate, formatPounds } from "./format";
 
 /**
  * Two keys for every fact. These rules mirror public.milestone_status() in
@@ -64,12 +64,20 @@ export const STATUS_LABELS: Record<MilestoneStatus, { label: string; tone: Tone;
   cancelled: { label: "Cancelled", tone: "neutral", help: "Both sides agreed this step does not apply." },
 };
 
+/** The latest question about evidence that the other side has not answered yet. */
+export function openQuestion<E extends EventLike>(events: readonly E[]): E | null {
+  const last = [...events].filter((e) => e.kind === "more_evidence").sort((a, b) => b.id - a.id)[0];
+  return last && !events.some((e) => e.id > last.id && (e.party !== last.party || e.kind === "confirm" || e.kind === "dispute")) ? last : null;
+}
+
 export const EVENT_LABELS: Record<MilestoneEventKind, string> = {
   confirm: "confirmed",
   dispute: "disputed",
   delay: "reported a delay",
   evidence: "described evidence",
   cancel: "asked to cancel",
+  seen: "noted, without agreeing yet",
+  more_evidence: "asked for more evidence",
 };
 
 export type ActionChoice = { kind: MilestoneEventKind; label: string; needsNote: boolean };
@@ -85,6 +93,13 @@ export function availableActions(events: readonly EventLike[], me: DealParty): A
   const actions: ActionChoice[] = [];
   if (mine !== "confirm") actions.push({ kind: "confirm", label: mine === "dispute" ? "Confirm instead" : "Confirm", needsNote: false });
   if (mine !== "dispute") actions.push({ kind: "dispute", label: "Dispute", needsNote: true });
+  // Answers to the other side's confirmation. Neither is a key.
+  if (mine === null && partyPosition(events, otherParty(me)) === "confirm") {
+    const theirs = Math.max(...events.filter((e) => e.party !== me).map((e) => e.id));
+    const said = (kind: MilestoneEventKind) => events.some((e) => e.party === me && e.kind === kind && e.id > theirs);
+    if (!said("more_evidence")) actions.push({ kind: "more_evidence", label: "I need more evidence", needsNote: true });
+    if (!said("seen")) actions.push({ kind: "seen", label: "I have seen this, not agreed yet", needsNote: false });
+  }
   if (!isComplete(status)) actions.push({ kind: "delay", label: "Report a delay", needsNote: true });
   actions.push({ kind: "evidence", label: "Describe evidence", needsNote: true });
   const iCancelled = events.some((e) => e.kind === "cancel" && e.party === me);
@@ -120,6 +135,33 @@ export function termsDifferences(rows: readonly Terms[]): string[] | null {
   if (operator.term_months !== investor.term_months) diffs.push("term");
   if (operator.start_on !== investor.start_on) diffs.push("start date");
   return diffs;
+}
+
+export type TermsChange = { id: number; party: DealParty; at: string; reason: string | null; changes: { what: string; from: string; to: string; difference: string | null }[] };
+
+const signed = (n: number, words: (n: number) => string) => `${n > 0 ? "up" : "down"} ${words(Math.abs(n))}`;
+
+/** Each time a side changed its own record of the terms: what it was, what it is and the difference. Newest first. */
+export function termsChanges(rows: readonly (Terms & { created_at: string; reason: string | null })[]): TermsChange[] {
+  const last: Partial<Record<DealParty, Terms>> = {};
+  const out: TermsChange[] = [];
+  for (const r of [...rows].sort((a, b) => a.id - b.id)) {
+    const was = last[r.party];
+    last[r.party] = r;
+    if (!was) continue;
+    const changes: TermsChange["changes"] = [];
+    const months = (n: number) => `${n} ${n === 1 ? "month" : "months"}`;
+    if (was.amount_pounds !== r.amount_pounds) changes.push({ what: "Amount", from: formatPounds(was.amount_pounds), to: formatPounds(r.amount_pounds), difference: signed(r.amount_pounds - was.amount_pounds, formatPounds) });
+    const [a, b] = [Number(was.rate_pct), Number(r.rate_pct)];
+    if (a !== b) changes.push({ what: "Interest rate agreed", from: `${a}% a year`, to: `${b}% a year`, difference: signed(b - a, (n) => `${Number(n.toFixed(2))} percentage points`) });
+    if (was.term_months !== r.term_months) changes.push({ what: "Term", from: months(was.term_months), to: months(r.term_months), difference: signed(r.term_months - was.term_months, months) });
+    if (was.start_on !== r.start_on) {
+      const days = Math.round((Date.parse(r.start_on) - Date.parse(was.start_on)) / 86_400_000);
+      changes.push({ what: "Start date", from: formatDate(was.start_on), to: formatDate(r.start_on), difference: `${Math.abs(days)} ${Math.abs(days) === 1 ? "day" : "days"} ${days > 0 ? "later" : "earlier"}` });
+    }
+    out.push({ id: r.id, party: r.party, at: r.created_at, reason: r.reason, changes });
+  }
+  return out.reverse();
 }
 
 export function describeTerms(t: Pick<Terms, "amount_pounds" | "rate_pct" | "term_months">): string {
