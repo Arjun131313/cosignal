@@ -57,7 +57,7 @@ test("two people share a loan and an introduction", async ({ browser }) => {
   await sendAndPublish(cleo, sid, TITLE);
 
   await ivan.goto("/app/discover");
-  await ivan.getByRole("link", { name: TITLE }).click();
+  await ivan.getByRole("link", { name: TITLE, exact: true }).click();
   await ivan.waitForLoadState("networkidle");
   await ivan.getByLabel("Your note to the operator").fill("I would like to read the valuation first.");
   await ivan.getByRole("button", { name: "Ask for an introduction" }).click();
@@ -140,7 +140,7 @@ test("the other side keeps the record, without the name", async () => {
   await ivan.goto("/app/introductions");
   await expect(ivan.getByText("Former member").first()).toBeVisible();
   await ivan.goto("/app/discover");
-  await expect(ivan.getByRole("link", { name: TITLE })).toHaveCount(0);
+  await expect(ivan.getByRole("link", { name: TITLE, exact: true })).toHaveCount(0);
 });
 
 test("the same company cannot start again on a new account without staff", async () => {

@@ -51,7 +51,7 @@ test("the operator adds a PDF; anything that is not a PDF is refused and deleted
 
 test("the investor asks without showing a name; only the operator can accept", async () => {
   await ian.goto("/app/discover");
-  await ian.getByRole("link", { name: TITLE }).click();
+  await ian.getByRole("link", { name: TITLE, exact: true }).click();
   await ian.waitForLoadState("networkidle");
   await ian.getByLabel("Your note to the operator").fill("Hi");
   await ian.getByRole("button", { name: "Ask for an introduction" }).click();

@@ -4,7 +4,7 @@ create function pg_temp.act(who text, aal text default 'aal2') returns void lang
   select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000000' || who, true),
          set_config('request.jwt.claims', '{"aal":"' || aal || '"}', true) $$;
 grant execute on function pg_temp.act(text, text) to public;
-create function pg_temp.kinds() returns text language sql as $$ select coalesce(string_agg(kind, ',' order by id), '') from public.notifications $$;
+create function pg_temp.kinds() returns text language sql security definer as $$ select coalesce(string_agg(kind, ',' order by id), '') from public.notifications where user_id = auth.uid() $$;
 grant execute on function pg_temp.kinds() to public;
 delete from public.notifications;
 set local role authenticated;

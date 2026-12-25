@@ -83,7 +83,7 @@ test("staff send it back, then publish it; the operator is told each time", asyn
 test("the test investor sees it; a real investor does not, even with the address", async () => {
   approveTestLogins();
   await ivy.goto("/app/discover");
-  await ivy.getByRole("link", { name: "Six-bed HMO, Long Eaton" }).click();
+  await ivy.getByRole("link", { name: "Six-bed HMO, Long Eaton", exact: true }).click();
   await expect(ivy.getByRole("heading", { level: 1, name: "Six-bed HMO, Long Eaton" })).toBeVisible();
   await noA11yProblems(ivy);
 

@@ -159,6 +159,14 @@ export function describeNotification(kind: string, targetId: string | null): { t
       return { text: "Staff sent your listing back with changes to make.", href: listing };
     case "listing_removed":
       return { text: "Staff took your listing down after a report. Their reason is on the listing.", href: listing };
+    case "new_match":
+      return { text: "A new project fits some or all of what you look for. See what does and what does not. This is not a recommendation.", href: targetId && `/app/discover/${targetId}` };
+    case "new_in_search":
+      return { text: "A new project fits a search you saved.", href: "/app/saved#searches" };
+    case "new_from_saved":
+      return { text: "An operator you saved has published a new project.", href: targetId && `/app/discover/${targetId}` };
+    case "new_details_saved":
+      return { text: "A project you saved has been published again. Its details may have changed.", href: targetId && `/app/discover/${targetId}` };
     case "introduction_requested":
       return { text: "Someone has asked for an introduction. Read their note and answer.", href: intro };
     case "introduction_accepted":
