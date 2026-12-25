@@ -152,7 +152,7 @@ export function SignInForm({ next }: { next?: string }) {
       </Button>
       <p className="flex flex-wrap justify-between gap-2 text-sm text-ink-500">
         <Link className="underline" href="/forgot-password">Forgotten your password?</Link>
-        <Link className="underline" href="/confirm-email">Confirm your email again</Link>
+        <Link className="underline" href="/confirm-email">Confirmation link not arrived?</Link>
         <Link className="underline" href="/sign-up">Create an account</Link>
       </p>
     </form>

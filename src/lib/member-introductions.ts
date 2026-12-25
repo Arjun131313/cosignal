@@ -133,7 +133,7 @@ export function meetingStatus(m: Pick<MeetingRow, "status" | "proposed_by" | "st
   return m.status === "declined" ? "Declined" : "Cancelled";
 }
 
-/** One agreed call, meeting or viewing as a calendar file. It names nobody: the member's own calendar may be shared or synced. */
+/** One agreed call, meeting or viewing as a calendar file. We add no name, because the member's own calendar may be shared, but the place is whatever the two sides typed. */
 export function meetingCalendar(m: Pick<MeetingRow, "id" | "kind" | "starts_at" | "minutes" | "place">, brand: string, link: string, now: Date): string {
   const stamp = (d: Date) => d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
   const start = new Date(m.starts_at);
@@ -145,7 +145,7 @@ export function meetingCalendar(m: Pick<MeetingRow, "id" | "kind" | "starts_at" 
     `DTEND:${stamp(new Date(start.getTime() + m.minutes * 60_000))}`,
     `SUMMARY:${icsText(`${MEETING_KIND[m.kind]} (${brand})`)}`,
     ...(m.place ? [`LOCATION:${icsText(m.place)}`] : []),
-    `DESCRIPTION:${icsText(`Arranged on ${brand}. If the time changes there, this entry does not. ${link}`)}`,
+    `DESCRIPTION:${icsText(`Arranged on ${brand}. If it is changed or cancelled there, this entry stays the same. ${link}`)}`,
     "END:VEVENT", "END:VCALENDAR", "",
   ];
   return lines.join("\r\n");

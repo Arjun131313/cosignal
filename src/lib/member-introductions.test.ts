@@ -53,9 +53,10 @@ describe("real introductions", () => {
 });
 
 it("puts an agreed viewing in a calendar, at the right moment and without a name", () => {
-  const file = meetingCalendar({ id: "m1", kind: "viewing", starts_at: "2027-07-01T13:00:00+00:00", minutes: 45, place: "1 Made Up Street, Leeds" }, "Cosignal", "https://example.test/x", new Date("2027-06-01T00:00:00Z"));
+  const file = meetingCalendar({ id: "m1", kind: "viewing", starts_at: "2027-07-01T13:00:00+00:00", minutes: 45, place: "1 Made Up Street, Leeds\rATTENDEE:x" }, "Cosignal", "https://example.test/x", new Date("2027-06-01T00:00:00Z"));
   expect(file).toContain("DTSTART:20270701T130000Z\r\nDTEND:20270701T134500Z");
-  expect(file).toContain("LOCATION:1 Made Up Street\\, Leeds");
+  // Nobody can slip a line of their own into the file.
+  expect(file).toContain("LOCATION:1 Made Up Street\\, Leeds\\nATTENDEE:x");
   expect(file).toContain("SUMMARY:Viewing of the property (Cosignal)");
 });
 

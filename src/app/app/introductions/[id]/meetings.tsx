@@ -96,7 +96,7 @@ export function Meetings({ id, meetings, side }: { id: string; meetings: Meeting
             Note
             <textarea name="note" maxLength={500} rows={2} className="control" />
           </label>
-          <p className="text-sm text-ink-500">Both of you see it here. We do not send calendar invitations, so put it in your own calendar. Meet somewhere public the first time, and tell somebody where you are going.</p>
+          <p className="text-sm text-ink-500">Both of you see it here. We do not send calendar invitations. Once you both agree a time, you can add it to your own calendar from here. Meet somewhere public the first time, and tell somebody where you are going.</p>
           <div>
             <Button type="submit" variant="secondary">
               Suggest this time
