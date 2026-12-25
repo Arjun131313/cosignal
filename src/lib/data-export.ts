@@ -42,7 +42,7 @@ export const EXPORT_SECTIONS: readonly [key: string, heading: string][] = [
   ["notifications", "Notifications"],
   ["invitation", "The invitation you used"],
   ["test_login", "Whether this is a test login"],
-  ["pilot_list", "Pilot email list"],
+  ["pilot_list", "Email list, if you joined it before you had an account"],
   ["activity_log", "Log of your actions"],
 ];
 

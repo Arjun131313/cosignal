@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { companyNumberSchema, dealSchema, discoveryWaitlistSchema, fieldErrorsFrom, joinDealSchema, messageSchema, milestoneEventSchema, newPasswordSchema, normaliseCompanyNumber, profileSchema, rolesSchema, signInSchema, signUpSchema, termsSchema, totpCodeSchema } from "./validation";
+import { companyNumberSchema, dealSchema, emailListSchema, fieldErrorsFrom, joinDealSchema, messageSchema, milestoneEventSchema, newPasswordSchema, normaliseCompanyNumber, profileSchema, rolesSchema, signInSchema, signUpSchema, termsSchema, totpCodeSchema } from "./validation";
 
 const good = { fullName: "Alex Tester", email: "Alex@Example.com ", password: "long enough 123", inviteCode: "1a2b-3c4d-5e6f-7a8b", terms: "on" };
 
@@ -113,11 +113,12 @@ describe("stage 2 schemas", () => {
   });
 });
 
-describe("discoveryWaitlistSchema", () => {
+describe("emailListSchema", () => {
   it("needs an email, a side and consent", () => {
-    expect(discoveryWaitlistSchema.safeParse({ email: " A@Example.test ", side: "lender", consent: "on" }).data).toEqual({ email: "a@example.test", side: "lender", consent: "on" });
-    expect(discoveryWaitlistSchema.safeParse({ email: "a@example.test", side: "investor", consent: "on" }).success).toBe(false);
-    expect(discoveryWaitlistSchema.safeParse({ email: "a@example.test", side: "lender" }).success).toBe(false);
+    expect(emailListSchema.safeParse({ email: " A@Example.test ", side: "lender", consent: "on" }).data).toEqual({ email: "a@example.test", side: "lender", consent: "on" });
+    expect(emailListSchema.safeParse({ email: "a@example.test", side: "investor", consent: "on" }).success).toBe(false);
+    expect(emailListSchema.safeParse({ email: "a@example.test", side: "lender" }).success).toBe(false);
+    expect(emailListSchema.safeParse({ email: "=a@example.test", side: "lender", consent: "on" }).success).toBe(false);
   });
 });
 

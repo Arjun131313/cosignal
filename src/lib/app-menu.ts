@@ -101,6 +101,7 @@ export function staffMenu(admin: boolean): AppNavGroup[] {
       items: [
         { href: "/admin/members", label: "Members", icon: "profile" },
         { href: "/admin/invites", label: "Invitations", icon: "invites" },
+        { href: "/admin/email-list", label: "Email list", icon: "messages" },
       ],
     },
     {

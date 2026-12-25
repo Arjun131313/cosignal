@@ -63,6 +63,7 @@ async function Content() {
                   "The names and towns of your properties, and the lists of loans on them.",
                   "Past loans you added for a lender who has not answered any of them, and your private notes of who each lender is.",
                   "Messages you sent us through the contact form, answered or not.",
+                  "Your place on our email list, if you are on it.",
                   ...(s.unaccepted_records ? [`${count(s.unaccepted_records, "loan record")} nobody else joined.`] : []),
                   ...(s.listings ? [`Your ${count(s.listings, "listing")} and ${count(s.files, "file")}. If someone has an introduction about a listing, its title, town, property details, figures and history are kept for them, without your name.`] : []),
                 ]}

@@ -15,6 +15,8 @@ const PAGES = [
   "/demo/investor/report",
   "/demo/operator/record",
   "/pricing",
+  "/early-access",
+  "/early-access/operators",
 ];
 
 for (const width of [320, 375, 390, 430, 768, 1024, 1440, 1920]) {

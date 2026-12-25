@@ -29,6 +29,7 @@ async function Content() {
             ["/admin/messages", `Contact form messages${waiting ? ` (${waiting} to answer)` : ""}`, "Sent through the contact form. Reply by email, then mark them as answered."],
             ["/admin/integrity", "Track record reviews", "Possible connections between the two sides, or unusually fast repayments."],
             ["/admin/invites", `Invitations to the private beta${asked ? ` (${asked} asking for one)` : ""}`, "Answer requests, make an invitation code and see which have been used."],
+            ["/admin/email-list", "Email list", "How many people have joined, a copy of the list, and taking somebody off it."],
             ["/admin/legal/privacy", "Privacy notice and member terms", "Drafts for the solicitor. Visitors cannot see them yet."],
             ["/admin/problems", `Site problems${problems ? ` (${problems} in the last day)` : ""}`, "Pages and automatic jobs that failed, with the reference people were shown."],
             ...(ctx.staffRoles.includes("admin") ? [["/admin/activity", "Activity log", "Who did what, and when. Administrators only."]] : []),
