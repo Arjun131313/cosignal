@@ -30,6 +30,13 @@ export function Meetings({ id, meetings, side }: { id: string; meetings: Meeting
                   </p>
                   {(m.place || m.note) && <p className="break-words text-ink-700">{[m.place, m.note].filter(Boolean).join(". ")}</p>}
                   <p className="text-ink-500">{meetingStatus(m, side, now)}</p>
+                  {ahead && m.status === "accepted" && (
+                    <p>
+                      <a href={`/app/introductions/${id}/calendar.ics?meeting=${m.id}`} className="font-semibold underline underline-offset-2">
+                        Add to your calendar
+                      </a>
+                    </p>
+                  )}
                   {buttons.length > 0 && (
                     <ActionForm action={answerMeetingAction} label={`${MEETING_KIND[m.kind]}, ${formatDateTime(m.starts_at)}`}>
                       <input type="hidden" name="introductionId" value={id} />
@@ -89,7 +96,7 @@ export function Meetings({ id, meetings, side }: { id: string; meetings: Meeting
             Note
             <textarea name="note" maxLength={500} rows={2} className="control" />
           </label>
-          <p className="text-sm text-ink-500">Both of you see it here. We do not send calendar invitations, so put it in your own calendar. Meet somewhere public the first time, and tell somebody where you are going.</p>
+          <p className="text-sm text-ink-500">Both of you see it here. We do not send calendar invitations. Once you both agree a time, you can add it to your own calendar from here. Meet somewhere public the first time, and tell somebody where you are going.</p>
           <div>
             <Button type="submit" variant="secondary">
               Suggest this time

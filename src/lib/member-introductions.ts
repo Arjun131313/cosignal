@@ -1,3 +1,4 @@
+import { icsText } from "./repayments";
 import type { ContactRow, ContactStage, DealParty, FileReviewState, IntroductionAction, IntroductionEventRow, InvestorPreferencesFields, IntroductionStatus, MeetingRow, MyIntroductionRow, RoomFileRow, SharedDetails } from "./database.types";
 import { BRAND } from "./brand";
 import { WISHES } from "./discover";
@@ -132,6 +133,24 @@ export function meetingStatus(m: Pick<MeetingRow, "status" | "proposed_by" | "st
   return m.status === "declined" ? "Declined" : "Cancelled";
 }
 
+/** One agreed call, meeting or viewing as a calendar file. We add no name, because the member's own calendar may be shared, but the place is whatever the two sides typed. */
+export function meetingCalendar(m: Pick<MeetingRow, "id" | "kind" | "starts_at" | "minutes" | "place">, brand: string, link: string, now: Date): string {
+  const stamp = (d: Date) => d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+  const start = new Date(m.starts_at);
+  const lines = [
+    "BEGIN:VCALENDAR", "VERSION:2.0", `PRODID:-//${brand}//Meetings//EN`, "CALSCALE:GREGORIAN", "BEGIN:VEVENT",
+    `UID:${m.id}@${brand.toLowerCase()}`,
+    `DTSTAMP:${stamp(now)}`,
+    `DTSTART:${stamp(start)}`,
+    `DTEND:${stamp(new Date(start.getTime() + m.minutes * 60_000))}`,
+    `SUMMARY:${icsText(`${MEETING_KIND[m.kind]} (${brand})`)}`,
+    ...(m.place ? [`LOCATION:${icsText(m.place)}`] : []),
+    `DESCRIPTION:${icsText(`Arranged on ${brand}. If it is changed or cancelled there, this entry stays the same. ${link}`)}`,
+    "END:VEVENT", "END:VCALENDAR", "",
+  ];
+  return lines.join("\r\n");
+}
+
 /** "2027-03-03T14:05" typed as UK time, as an exact moment. Null when it is not a real date. */
 export function ukMoment(value: string): string | null {
   if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(value)) return null;
@@ -260,6 +279,8 @@ export function parsePreferences(form: FormData) {
     if (!(n >= min && n <= max)) errors[name] = [message];
     return n;
   };
+  const freeFrom = String(form.get("fundsFrom") ?? "").trim();
+  if (freeFrom && !(/^20\d{2}-\d{2}-\d{2}$/.test(freeFrom) && freeFrom >= "2020" && !Number.isNaN(Date.parse(freeFrom)))) errors.fundsFrom = ["Enter a real date, or leave it empty."];
   const strength: InvestorPreferencesFields["strength"] = {};
   for (const { key } of WISHES) {
     const v = form.get(`strength_${key}`);
@@ -277,6 +298,7 @@ export function parsePreferences(form: FormData) {
     amount_max: whole("amountMax", 1_000, 100_000_000, "Enter whole pounds, £1,000 or more, or leave it empty."),
     borrowing_max: whole("borrowingMax", 1, 100, "Enter a percentage from 1 to 100, or leave it empty."),
     projects_min: whole("projectsMin", 1, 100, "Enter a number from 1 to 100, or leave it empty."),
+    funds_from: freeFrom || null,
     strength,
   };
   // A must-have with nothing chosen would quietly do nothing.

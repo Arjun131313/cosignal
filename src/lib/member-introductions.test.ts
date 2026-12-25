@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { FILE_KINDS, USUAL_PAPERS, fileProblem, filterContacts, formatSize, introActions, introEvent, introNote, introStage, looksLikePdf, meetingStatus, missingPapers, otherLabel, paperStatus, parsePreferences, relationshipFigures, shareValue, sharedLines, ukMoment } from "./member-introductions";
+import { FILE_KINDS, USUAL_PAPERS, fileProblem, filterContacts, formatSize, introActions, introEvent, introNote, introStage, looksLikePdf, meetingCalendar, meetingStatus, missingPapers, otherLabel, paperStatus, parsePreferences, relationshipFigures, shareValue, sharedLines, ukMoment } from "./member-introductions";
 import { describeNotification } from "./listings";
 
 describe("real introductions", () => {
@@ -41,11 +41,23 @@ describe("real introductions", () => {
     const { row, errors } = parsePreferences(f);
     expect(row).toMatchObject({ findable: false, strategies: ["HMO"], regions: [] });
     expect(errors.monthsMax).toBeDefined();
+    f.set("fundsFrom", "2027-02-31x");
+    expect(parsePreferences(f).errors.fundsFrom).toBeDefined();
+    f.set("fundsFrom", "2027-03-01");
+    expect(parsePreferences(f).row.funds_from).toBe("2027-03-01");
   });
 
   it("notifications link to the introduction and hold no names", () => {
     expect(describeNotification("introduction_message", "x")).toEqual({ text: "You have a new message.", href: "/app/introductions/x" });
   });
+});
+
+it("puts an agreed viewing in a calendar, at the right moment and without a name", () => {
+  const file = meetingCalendar({ id: "m1", kind: "viewing", starts_at: "2027-07-01T13:00:00+00:00", minutes: 45, place: "1 Made Up Street, Leeds\rATTENDEE:x" }, "Cosignal", "https://example.test/x", new Date("2027-06-01T00:00:00Z"));
+  expect(file).toContain("DTSTART:20270701T130000Z\r\nDTEND:20270701T134500Z");
+  // Nobody can slip a line of their own into the file.
+  expect(file).toContain("LOCATION:1 Made Up Street\\, Leeds\\nATTENDEE:x");
+  expect(file).toContain("SUMMARY:Viewing of the property (Cosignal)");
 });
 
 describe("how far an introduction has got", () => {

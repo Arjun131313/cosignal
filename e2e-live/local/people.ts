@@ -27,7 +27,7 @@ export const insert = (table: string, row: unknown) => api(`/rest/v1/${table}`, 
  * verification.spec.ts goes through the real steps. Linking a company undoes an operator's checks, so call it after that.
  * Journeys run side by side, so people whose own journey starts unapproved are left alone unless named.
  */
-const STARTS_UNAPPROVED = ["Vera Vetted", "Ina Investor", "Pat Proof", "Rae Reader"];
+const STARTS_UNAPPROVED = ["Vera Vetted", "Ina Investor", "Pat Proof", "Rae Reader", "Ora Newbuild"];
 export function approveTestLogins(...names: string[]) {
   if (!isLocal) throw new Error("Local copy only");
   const sql = `

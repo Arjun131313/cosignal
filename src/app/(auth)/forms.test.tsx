@@ -5,6 +5,7 @@ vi.mock("./actions", () => ({
   signInAction: vi.fn(),
   signUpAction: vi.fn(),
   resetRequestAction: vi.fn(),
+  confirmAgainAction: vi.fn(),
   updatePasswordAction: vi.fn(),
 }));
 

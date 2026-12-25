@@ -91,8 +91,8 @@ export function reportSections(rows: readonly MonthlyReportRow[]): ReportLoan[] 
 }
 
 /** Escape text for an iCalendar field (RFC 5545 section 3.3.11). */
-function icsText(s: string): string {
-  return s.replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n");
+export function icsText(s: string): string {
+  return s.replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r\n|\r|\n/g, "\\n");
 }
 
 /**
