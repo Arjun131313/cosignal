@@ -6,7 +6,7 @@ create function pg_temp.act(who text, aal text default 'aal2') returns void lang
 create function pg_temp.scores(side text, n text default '4') returns jsonb language sql as $$
   select jsonb_object_agg(k, n::jsonb) from unnest(case side when 'investor' then array['communication', 'transparency', 'professionalism', 'accurate_reporting', 'kept_to_terms', 'repaid_on_time']
     else array['reliability', 'communication', 'professionalism', 'timeliness', 'kept_commitments'] end) k $$;
-create function pg_temp.kinds(who text) returns text language sql as $$ select string_agg(n.kind, ',' order by n.id) from public.notifications n where n.kind ~ '^(review|other_side)' $$;
+create function pg_temp.kinds(who text) returns text language sql security definer as $$ select string_agg(n.kind, ',' order by n.id) from public.notifications n where n.user_id = ('00000000-0000-0000-0000-0000000000' || who)::uuid and n.kind ~ '^(review|other_side)' $$;
 grant execute on function pg_temp.act(text, text), pg_temp.scores(text, text), pg_temp.kinds(text) to public;
 
 create function pg_temp.repaid_loan(name text) returns uuid language plpgsql as $$

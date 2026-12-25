@@ -1,5 +1,6 @@
-import type { DealParty, IntroductionAction, IntroductionStatus, MyIntroductionRow } from "./database.types";
-import { REGIONS, STRATEGIES } from "./marketplace/types";
+import type { DealParty, IntroductionAction, InvestorPreferencesFields, IntroductionStatus, MyIntroductionRow } from "./database.types";
+import { WISHES } from "./discover";
+import { PROPERTY_TYPES, REGIONS, SECURITY, STRATEGIES } from "./marketplace/types";
 import type { FieldErrors } from "./validation";
 
 /**
@@ -80,13 +81,44 @@ export function parsePreferences(form: FormData) {
     if (!Number.isInteger(n) || n < 3 || n > 36) errors[name] = ["Enter whole months, from 3 to 36."];
     return n;
   };
-  const row = {
+  const whole = (name: string, min: number, max: number, message: string) => {
+    const raw = String(form.get(name) ?? "").replace(/[£,%\s]/g, "");
+    if (!raw) return null;
+    const n = /^\d{1,9}$/.test(raw) ? Number(raw) : Number.NaN;
+    if (!(n >= min && n <= max)) errors[name] = [message];
+    return n;
+  };
+  const strength: InvestorPreferencesFields["strength"] = {};
+  for (const { key } of WISHES) {
+    const v = form.get(`strength_${key}`);
+    if (v === "must" || v === "prefer" || v === "flexible") strength[key] = v;
+  }
+  const row: InvestorPreferencesFields = {
     findable: form.get("findable") === "on",
     strategies: chosen("strategies", STRATEGIES),
     regions: chosen("regions", REGIONS),
     months_min: months("monthsMin"),
     months_max: months("monthsMax"),
+    property_types: chosen("propertyTypes", PROPERTY_TYPES),
+    security: chosen("security", SECURITY),
+    amount_min: whole("amountMin", 1_000, 100_000_000, "Enter whole pounds, £1,000 or more, or leave it empty."),
+    amount_max: whole("amountMax", 1_000, 100_000_000, "Enter whole pounds, £1,000 or more, or leave it empty."),
+    borrowing_max: whole("borrowingMax", 1, 100, "Enter a percentage from 1 to 100, or leave it empty."),
+    projects_min: whole("projectsMin", 1, 100, "Enter a number from 1 to 100, or leave it empty."),
+    strength,
   };
+  // A must-have with nothing chosen would quietly do nothing.
+  const empty: [keyof typeof strength, boolean, string, string][] = [
+    ["regions", !row.regions.length, "strength_regions", "Choose at least one area, or make areas flexible."],
+    ["strategies", !row.strategies.length, "strength_strategies", "Choose at least one kind of project, or make it flexible."],
+    ["property_types", !row.property_types.length, "strength_property_types", "Choose at least one property type, or make it flexible."],
+    ["security", !row.security.length, "strength_security", "Choose at least one kind of security, or make it flexible."],
+    ["amount", row.amount_min === null && row.amount_max === null, "strength_amount", "Enter an amount, or make it flexible."],
+    ["borrowing", row.borrowing_max === null, "strength_borrowing", "Enter a percentage, or make borrowing flexible."],
+    ["projects", row.projects_min === null, "strength_projects", "Enter a number, or make experience flexible."],
+  ];
+  for (const [key, nothing, field, message] of empty) if (strength[key] === "must" && nothing) errors[field] = [message];
+  if (row.amount_min !== null && row.amount_max !== null && row.amount_min > row.amount_max) errors.amountMax = ["The largest amount must not be smaller than the smallest."];
   if (!Object.keys(errors).length && row.months_min > row.months_max) errors.monthsMax = ["The longest loan must not be shorter than the shortest."];
   return { row, errors };
 }

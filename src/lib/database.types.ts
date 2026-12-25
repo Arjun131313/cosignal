@@ -357,6 +357,7 @@ export type ListingRow = ListingFields & {
   created_at: string;
   updated_at: string;
   published_at: string | null;
+  first_published_at: string | null;
 };
 
 export type ListingEventRow = { id: number; listing_id: string; kind: ListingEventKind; reason: string | null; as_sent: Json | null; created_at: string };
@@ -369,6 +370,32 @@ export type LiveListingRow = ListingFields & {
   funding_sought: number;
   published_at: string;
 };
+
+export type FoundListingRow = LiveListingRow & {
+  first_published_at: string;
+  fit: "exact" | "partial" | "missed" | "none";
+  met: string[];
+  unmet: string[];
+  operator_projects: number;
+  saved_id: string | null;
+  total: number;
+};
+export type FoundOperatorRow = {
+  id: string;
+  full_name: string | null;
+  location: string | null;
+  company_name: string | null;
+  regions: string[];
+  strategies: string[];
+  open_projects: number;
+  past_projects: number;
+  saved_id: string | null;
+  total: number;
+};
+export type SavedItemRow = { id: string; user_id: string; listing_id: string | null; operator_id: string | null; note: string; created_at: string };
+export type ShortlistRow = { id: string; user_id: string; name: string; created_at: string };
+export type ShortlistItemRow = { shortlist_id: string; saved_id: string; added_at: string };
+export type SavedSearchRow = { id: string; user_id: string; name: string; filters: Json; alert: boolean; created_at: string };
 
 export type ListingQueueRow = {
   listing: ListingRow;
@@ -521,7 +548,20 @@ export type MyIntroductionRow = {
   closed_at: string | null;
 };
 export type IntroductionMessageRow = { id: number; introduction_id: string; sender: DealParty; body: string; created_at: string; removed_at: string | null };
-export type InvestorPreferencesFields = { findable: boolean; strategies: string[]; regions: string[]; months_min: number; months_max: number };
+export type InvestorPreferencesFields = {
+  findable: boolean;
+  strategies: string[];
+  regions: string[];
+  months_min: number;
+  months_max: number;
+  property_types: string[];
+  security: string[];
+  amount_min: number | null;
+  amount_max: number | null;
+  borrowing_max: number | null;
+  projects_min: number | null;
+  strength: Partial<Record<"regions" | "strategies" | "property_types" | "security" | "months" | "amount" | "borrowing" | "projects", "must" | "prefer" | "flexible">>;
+};
 export type InvestorPreferencesRow = InvestorPreferencesFields & { user_id: string; ref: string; created_at: string; updated_at: string };
 export type FindableInvestorRow = { ref: string; strategies: string[]; regions: string[]; months_min: number; months_max: number; identity_checked_at: string | null };
 export type ListingFileRow = {
@@ -612,7 +652,7 @@ export type StaffLoan = {
   events: Pick<MilestoneEventRow, "id" | "milestone_id" | "party" | "kind" | "note" | "created_at">[];
   updates: Pick<DealUpdateRow, "percent_done" | "delay_months" | "body" | "created_at">[];
 };
-export type NotificationRow = { id: number; user_id: string; kind: string; target_id: string | null; created_at: string; read_at: string | null };
+export type NotificationRow = { user_id: string; kind: string; target_id: string | null; created_at: string; read_at: string | null };
 export type FeatureAccessRow = { listings: boolean; introductions: boolean; sandbox: boolean };
 
 // ---- Fuller sign-up details and the contact form (20261222000260) ----
@@ -715,6 +755,11 @@ export type Database = {
       content_reports: Table<ContentReportRow, never, never>;
       notifications: Table<NotificationRow, never, never>;
       investor_preferences: Table<InvestorPreferencesRow, Partial<InvestorPreferencesFields>, Partial<InvestorPreferencesFields>>;
+      saved_items: Table<SavedItemRow, never, never>;
+      shortlists: Table<ShortlistRow, never, { name: string }>;
+      shortlist_items: Table<ShortlistItemRow, { shortlist_id: string; saved_id: string }, never>;
+      saved_searches: Table<SavedSearchRow, never, { name?: string; alert?: boolean }>;
+      recent_views: Table<{ user_id: string; listing_id: string; viewed_at: string }, never, never>;
       introduction_messages: Table<IntroductionMessageRow, never, never>;
       introduction_checklist: Table<{ introduction_id: string; item: ChecklistItem; done_at: string }, { introduction_id: string; item: ChecklistItem }, never>;
       listing_files: Table<ListingFileRow, never, never>;
@@ -861,6 +906,12 @@ export type Database = {
       report_listing: { Args: { p_listing_id: string; p_reason: string }; Returns: undefined };
       decide_report: { Args: { p_report_id: string; p_outcome: "removed" | "no_action"; p_note: string }; Returns: undefined };
       live_listings: { Args: Record<string, never>; Returns: LiveListingRow[] };
+      search_listings: { Args: { p_filters?: Json; p_sort?: string; p_page?: number; p_ids?: string[] }; Returns: FoundListingRow[] };
+      search_operators: { Args: { p_q?: string; p_regions?: string[]; p_strategies?: string[]; p_sort?: string; p_page?: number; p_ids?: string[] }; Returns: FoundOperatorRow[] };
+      save_item: { Args: { p_kind: "project" | "operator"; p_target: string; p_note?: string }; Returns: string };
+      create_shortlist: { Args: { p_name: string }; Returns: string };
+      save_search: { Args: { p_name: string; p_filters: Json; p_alert: boolean }; Returns: string };
+      note_view: { Args: { p_listing_id: string }; Returns: undefined };
       findable_investors: { Args: Record<string, never>; Returns: FindableInvestorRow[] };
       my_introductions: { Args: Record<string, never>; Returns: MyIntroductionRow[] };
       request_introduction: { Args: { p_listing_id: string; p_note: string }; Returns: string };

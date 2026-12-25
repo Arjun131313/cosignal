@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { businessStatement } from "@/lib/business";
 import { companyFact } from "@/lib/company-proof";
-import { formatDate, formatMonth, humaniseStatus } from "@/lib/format";
+import { formatDate, formatMonth, formatPounds, humaniseStatus } from "@/lib/format";
 import { requireMember } from "@/lib/session";
+import { SaveButton } from "@/components/found-projects";
 import { MembersOnly } from "@/components/members-only";
 import { PastProjects } from "@/components/past-projects";
 import { ReviewText } from "@/components/review-text";
@@ -22,11 +24,14 @@ async function Content({ params, searchParams }: PageProps<"/operators/[id]">) {
   const { supabase, ctx } = await requireMember(`/operators/${encodeURIComponent(id)}`);
   if (!UUID.test(id)) notFound();
   // One row per operator company (company columns are null when none is checked yet).
-  const [{ data: rows }, { data: facts }, { data: reviews }, { data: projects }] = await Promise.all([
+  const [{ data: rows }, { data: facts }, { data: reviews }, { data: projects }, { data: found }, { data: live }] = await Promise.all([
     supabase.from("operator_public_profiles").select("*").eq("id", id),
     supabase.rpc("operator_company_facts", { p_operator_id: id }),
     supabase.rpc("operator_reviews", { p_operator_id: id }),
     supabase.rpc("operator_past_projects", { p_operator_id: id }),
+    // Both empty unless this member is an approved investor who may discover the operator.
+    supabase.rpc("search_operators", { p_ids: [id] }),
+    supabase.rpc("live_listings"),
   ]);
   const op = rows?.[0];
   // The same screen whether the operator exists or not.
@@ -37,12 +42,13 @@ async function Content({ params, searchParams }: PageProps<"/operators/[id]">) {
         <MembersOnly supabase={supabase} />
       </>
     );
+  const open = (live ?? []).filter((l) => l.operator_id === id);
   const statement = businessStatement(op);
   const companies = (rows ?? []).filter((r) => r.company_number);
 
   return (
     <>
-      <PageHeader title={op.full_name ?? "Operator"} sub={op.location ?? undefined} />
+      <PageHeader title={op.full_name ?? "Operator"} sub={op.location ?? undefined} actions={found?.[0] && <SaveButton kind="operator" id={id} savedId={found[0].saved_id} name={op.full_name ?? "Operator"} />} />
       <div className="grid gap-4">
         {op.bio && (
           <Card>
@@ -75,6 +81,21 @@ async function Content({ params, searchParams }: PageProps<"/operators/[id]">) {
             <p className="text-sm text-ink-500">No company has been checked yet.</p>
           )}
         </Card>
+        {open.length > 0 && (
+          <Card>
+            <SectionTitle aside={<span className="text-xs text-ink-500">Self-reported</span>}>Open projects</SectionTitle>
+            <ul className="divide-y divide-line">
+              {open.map((l) => (
+                <li key={l.id} className="py-3 first:pt-0 last:pb-0">
+                  <Link href={`/app/discover/${l.id}`} className="break-words font-semibold underline-offset-4 hover:underline">
+                    {l.title}
+                  </Link>
+                  <p className="text-sm text-ink-600">{`${l.town}, seeking ${formatPounds(l.funding_sought)} over ${l.duration_months} months`}</p>
+                </li>
+              ))}
+            </ul>
+          </Card>
+        )}
         {Boolean(projects?.length) && <PastProjects projects={projects!} own={id === ctx.userId} report={{ action: reportPastProjectAction, operatorId: id, done: first(sp.reported), failed: first(sp.reportError) }} />}
         {Boolean(reviews?.length) && (
           <Card>

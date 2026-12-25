@@ -59,6 +59,7 @@ async function Content() {
                   "Your applications, the results of your checks, and the legal name, phone number and address you gave for them.",
                   "Questions you sent our staff, and the answers.",
                   "Your company link, business details, check results, preferences, answers about yourself as an investor, notifications, email choices, the record of emails we sent you, track record links and any loan invitation still waiting for you.",
+                  "Projects, operators and searches you saved, your shortlists and notes, and the projects you opened recently.",
                   "Your private list of payments received and your notes of who you lent to.",
                   "Your past projects and their photos.",
                   "The names and towns of your properties, and the lists of loans on them.",

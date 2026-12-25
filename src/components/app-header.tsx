@@ -14,7 +14,7 @@ export async function AppHeader() {
   const isStaff = ctx.staffRoles.length > 0;
   const [{ count: unread }, { data: access }] = isStaff
     ? [{ count: 0 }, { data: null }]
-    : await Promise.all([supabase.from("notifications").select("id", { count: "exact", head: true }).is("read_at", null), supabase.rpc("my_feature_access")]);
+    : await Promise.all([supabase.from("notifications").select("kind", { count: "exact", head: true }).is("read_at", null), supabase.rpc("my_feature_access")]);
   const operator = ctx.roles.includes("operator");
   const investor = ctx.roles.includes("investor");
 

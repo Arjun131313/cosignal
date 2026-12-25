@@ -21,7 +21,7 @@ const SUB = "What has changed on your loans, introductions and account.";
 
 async function Content() {
   const { supabase } = await requireMember("/app/notifications");
-  const { data, error } = await supabase.from("notifications").select("*").order("id", { ascending: false }).limit(100);
+  const { data, error } = await supabase.from("notifications").select("kind, target_id, created_at, read_at").order("created_at", { ascending: false }).limit(100);
   if (error || !data.length)
     return (
       <>
@@ -29,7 +29,7 @@ async function Content() {
         {error ? <Notice kind="warn">Your notifications could not be loaded. Please try again.</Notice> : <Card className="text-center text-sm text-ink-700">Nothing yet. We will tell you here when something needs you.</Card>}
       </>
     );
-  const rows = data.map((n) => ({ ...n, ...describeNotification(n.kind, n.target_id) }));
+  const rows = data.map((n, id) => ({ ...n, id, ...describeNotification(n.kind, n.target_id) }));
   // Which loan each one is about. The database returns a member's own loans only.
   const loanIds = [...new Set(rows.filter((n) => n.href?.startsWith("/app/deals/")).map((n) => n.target_id!))];
   const { data: deals } = loanIds.length ? await supabase.from("my_deals").select("id, title").in("id", loanIds) : { data: [] };

@@ -8,6 +8,7 @@ import { requireMember } from "@/lib/session";
 import { monthLabel } from "@/lib/track-record";
 import { START_PATH } from "@/lib/setup";
 import { loadSetup } from "@/lib/setup-facts";
+import { FoundForYou } from "@/components/found-for-you";
 import { LoanInvites } from "@/components/loan-invites";
 import { LoanList } from "@/components/loan-list";
 import { SetupSteps } from "@/components/setup-steps";
@@ -122,6 +123,8 @@ async function Dashboard() {
         </section>
       )}
       {!jobs.length && !setupFirst && <p className="text-ink-600">{keeps ? "Nothing needs you right now." : "There is nothing for you to do here yet."}</p>}
+
+      {ctx.roles.includes("investor") && <FoundForYou supabase={supabase} />}
 
       {keeps && (started || !left) && (
         <section aria-labelledby="loans">
