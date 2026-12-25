@@ -11,6 +11,8 @@ import type { FormState } from "@/lib/validation";
 const BUCKET = "listing-files";
 const NOT_SET_UP = "Files are not set up on this site yet.";
 
+/** What the operator says about a paper. The database checks each part again. */
+export type PaperDetails = { madeBy: string; datedOn: string; expiresOn: string; replaces: string; onRequest: boolean };
 type Start = { ok: true; fileId: string; path: string; token: string } | { ok: false; message: string };
 
 /**
@@ -18,7 +20,7 @@ type Start = { ok: true; fileId: string; path: string; token: string } | { ok: f
  * it is being edited, then the server key makes a one-off upload link, so the
  * file goes straight to the private store and not through our pages.
  */
-export async function startUploadAction(listingId: string, kind: string, name: string, size: number): Promise<Start> {
+export async function startUploadAction(listingId: string, kind: string, name: string, size: number, about: PaperDetails): Promise<Start> {
   if (!isUuid(listingId)) return { ok: false, message: "Save the draft first." };
   const { supabase } = await requireMember(`/app/listings/${listingId}`);
   const problem = fileProblem({ name: String(name), size: Number(size) });
@@ -26,7 +28,17 @@ export async function startUploadAction(listingId: string, kind: string, name: s
   if (!(FILE_KINDS as readonly string[]).includes(kind)) return { ok: false, message: "Choose what kind of file this is." };
   const admin = createAdminClient();
   if (!admin) return { ok: false, message: NOT_SET_UP };
-  const { data, error } = await supabase.rpc("add_listing_file", { p_listing_id: listingId, p_kind: kind, p_name: name, p_size: size });
+  const { data, error } = await supabase.rpc("add_listing_file", {
+    p_listing_id: listingId,
+    p_kind: kind,
+    p_name: name,
+    p_size: size,
+    p_made_by: String(about?.madeBy ?? ""),
+    p_dated_on: about?.datedOn || null,
+    p_expires_on: about?.expiresOn || null,
+    p_replaces: isUuid(about?.replaces) ? about.replaces : null,
+    p_on_request: about?.onRequest === true,
+  });
   const row = data?.[0];
   if (error || !row) return { ok: false, message: dbErrorMessage(error) };
   const signed = await admin.storage.from(BUCKET).createSignedUploadUrl(row.storage_path);

@@ -32,7 +32,7 @@ async function Content({ searchParams }: Pick<PageProps<"/app/deals/new">, "sear
     <div className="grid gap-4">
       <Notice>{RECORD_ONLY_NOTE} Only record a loan you have already agreed with the other party. We recommend you each take independent legal advice.</Notice>
       <Card>
-        <NewDealForm sides={sides} about={from && { title: from.listing_title, side: from.side }} />
+        <NewDealForm sides={sides} about={from && { title: from.listing_title, side: from.side, introduction: from.id }} />
       </Card>
     </div>
   );

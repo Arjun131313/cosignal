@@ -45,7 +45,7 @@ export function memberSections({ operator, investor }: { operator: boolean; inve
       icon: "introductions",
       finding: true,
       pages: [
-        ...when(operator, { href: "/app/listings", label: "Your listings" }, { href: "/app/investors", label: "Investors" }),
+        ...when(operator, { href: "/app/listings", label: "Your listings" }, { href: "/app/investors", label: "Investors" }, { href: "/app/contacts", label: "My investors" }),
         ...when(investor, { href: "/app/discover", label: "Projects" }, { href: "/app/discover/operators", label: "Operators" }, { href: "/app/saved", label: "Saved" }),
         { href: "/app/introductions", label: "Introductions" },
       ],

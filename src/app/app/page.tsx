@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import type { RepaymentRow } from "@/lib/database.types";
 import { statesByDeal } from "@/lib/milestones";
+import { iAsked, otherLabel } from "@/lib/member-introductions";
 import { attentionItems, type AttentionKind } from "@/lib/member-dashboard";
 import { requireMember } from "@/lib/session";
 import { monthLabel } from "@/lib/track-record";
@@ -39,7 +40,7 @@ async function Dashboard() {
   const keeps = isOperator || ctx.roles.includes("investor");
   const today = new Date().toISOString().slice(0, 10);
 
-  const [setup, { data: dealRows }, { data: repaymentRows }, { data: codesLeft }, { data: extensions }, { data: routes }, { data: drafts }] = await Promise.all([
+  const [setup, { data: dealRows }, { data: repaymentRows }, { data: codesLeft }, { data: extensions }, { data: routes }, { data: drafts }, { data: intros }, { data: contacts }] = await Promise.all([
     loadSetup(),
     keeps ? supabase.from("my_deals").select("*").order("created_at", { ascending: false }) : Promise.resolve({ data: [] }),
     keeps ? supabase.rpc("my_repayments") : Promise.resolve({ data: [] as RepaymentRow[] }),
@@ -47,6 +48,8 @@ async function Dashboard() {
     supabase.from("loan_extensions").select("*"),
     supabase.from("repayment_plan_events").select("deal_id").eq("kind", "route"),
     isOperator && ctx.currentLevel === "aal2" ? supabase.rpc("my_monthly_drafts") : Promise.resolve({ data: null }),
+    keeps ? supabase.rpc("my_introductions") : Promise.resolve({ data: null }),
+    isOperator && ctx.currentLevel === "aal2" ? supabase.rpc("my_contacts") : Promise.resolve({ data: null }),
   ]);
   const unsent = (drafts ?? []).filter((d) => !d.sent_at);
   const deals = dealRows ?? [];
@@ -63,6 +66,11 @@ async function Dashboard() {
 
   // One list, most urgent first: loans, then the smaller jobs that are not about one loan.
   const jobs: Job[] = attention.map((a, i) => ({ key: `${a.dealId}-${a.kind}-${i}`, label: ATTENTION[a.kind].label, about: a.title, text: a.detail, href: `/app/deals/${a.dealId}${a.part ? `#${a.part}` : ""}`, action: ATTENTION[a.kind].action, tone: ATTENTION[a.kind].tone, trouble: ["overdue", "disputed", "delayed"].includes(a.kind) }));
+  for (const i of intros ?? []) {
+    if (i.status !== "requested" || iAsked(i) === !i.question_open) continue;
+    jobs.push({ key: `intro-${i.id}`, label: iAsked(i) ? "A question for you" : "Introduction to answer", about: i.listing_title, text: iAsked(i) ? "They want to know something before they answer." : `${otherLabel(i)} would like to be introduced.`, href: `/app/introductions/${i.id}`, action: iAsked(i) ? "Answer" : "Read and answer" });
+  }
+  for (const c of contacts ?? []) if (c.follow_up_on && c.follow_up_on <= today) jobs.push({ key: `contact-${c.id}`, label: "Follow up", about: c.label, text: "You asked to be reminded about this investor.", href: `/app/contacts/${c.id}`, action: "Open your notes" });
   if (unsent.length) {
     const one = unsent.length === 1;
     jobs.push({ key: "updates", label: `${one ? "1 monthly update" : `${unsent.length} monthly updates`} to check`, text: `Your ${monthLabel(unsent[0].month)} update${one ? " is" : "s are"} drafted from the loan record.`, href: "/app/monthly-updates", action: "Check and send" });

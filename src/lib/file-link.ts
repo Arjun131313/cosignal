@@ -7,7 +7,7 @@ import { createAdminClient } from "./supabase/admin";
 /**
  * Open one file from the document room. open_listing_file() decides whether
  * this person may, and writes the view log. Only then does the server key make
- * a download link, which lasts one minute.
+ * a link, which lasts one minute. ?read shows it in the browser instead of saving it.
  */
 export async function openFile(request: Request, id: string, area: "/app/introductions" | "/admin/listings"): Promise<NextResponse> {
   const { supabase } = await requireMember(area);
@@ -19,6 +19,6 @@ export async function openFile(request: Request, id: string, area: "/app/introdu
   if (!admin) return new NextResponse("Files are not set up on this site yet.", { status: 503, headers });
   const { data: path, error } = await supabase.rpc("open_listing_file", { p_file_id: id });
   if (error || !path) return missing();
-  const { data: link } = await admin.storage.from("listing-files").createSignedUrl(path, 60, { download: `${id}.pdf` });
+  const { data: link } = await admin.storage.from("listing-files").createSignedUrl(path, 60, new URL(request.url).searchParams.has("read") ? {} : { download: `${id}.pdf` });
   return link ? NextResponse.redirect(link.signedUrl, { status: 303, headers }) : missing();
 }

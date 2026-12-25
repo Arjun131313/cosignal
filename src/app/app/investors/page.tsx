@@ -24,6 +24,11 @@ async function Content() {
   return (
     <div className="grid gap-4">
       {access[0].sandbox && <Notice title="Test login">Every investor here is another test login. They are made up.</Notice>}
+      <p className="text-sm">
+        <Link href="/app/contacts" className="underline underline-offset-4">
+          Investors you are already dealing with, and your notes
+        </Link>
+      </p>
       <Notice>These investors chose to be found. You see what they look for, not who they are or how much they might lend. An identity check is not a check of their money.</Notice>
       {!listings?.length && (
         <Notice kind="warn">
