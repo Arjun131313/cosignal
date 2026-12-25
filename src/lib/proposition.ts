@@ -16,7 +16,7 @@ export const PROPOSITION = {
 
 /** How a loan goes, from first look to repayment. Shown once, on the homepage. */
 export const JOURNEY = [
-  { t: "Before you lend", d: "Ask the operator for a link to their record. It lists the loans they have put on here, including any repaid late, and whether the lender confirmed each one. It may not be everything they have borrowed, so ask." },
+  { t: "Before you lend", d: "Ask the operator for a printed copy of their record. Links open only for approved investors, and for people who already have a loan with them. The record lists the loans they have put on here, including any repaid late, and whether the lender confirmed each one. It may not be everything they have borrowed, so ask." },
   { t: "When you agree a loan", d: "Settle the terms with your own solicitors. The money goes straight from investor to operator. One of you writes the loan down here and the other checks it." },
   { t: "While the work goes on", d: "The operator posts updates and photos. Each step waits until you have both confirmed it." },
   { t: "When repayment is due", d: "You each confirm whether the money came back. The due date, any delay and any disagreement stay on the record." },
@@ -36,7 +36,7 @@ export const LIVE_TODAY = [
   "Record a loan you have already agreed, and invite the other side",
   "Confirm each step together, and message each other about it",
   "See every repayment date in one place",
-  "Operators can share a track record with signed-in members",
+  "Operators can print their track record, or share it with lenders they already have",
 ] as const;
 
 /** What runs in the demonstration with fictional data only. */

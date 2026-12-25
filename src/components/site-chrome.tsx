@@ -6,6 +6,7 @@ import { Logo, buttonClass } from "./ui";
 import { PublicNav } from "./public-nav";
 import { MobileMenu } from "./mobile-menu";
 import { BottomNav } from "./market/phone-bar";
+import { PhoneFold } from "./market/phone-fold";
 import { QuickSearch } from "./quick-search";
 
 /**
@@ -102,36 +103,47 @@ export function Disclaimer() {
   );
 }
 
+function FooterLinks({ groups }: { groups: readonly { title: string; links: readonly { href: string; label: string }[] }[] }) {
+  return (
+    <div className="grid grid-cols-2 gap-8">
+      {groups.map((g) => (
+        <div key={g.title}>
+          <p className="mb-3 font-semibold text-ink-900">{g.title}</p>
+          <ul className="space-y-1.5 sm:space-y-2.5">
+            {g.links.map((l) => (
+              <li key={l.href}>
+                <Link href={l.href} className="transition-colors hover:text-ink-900">
+                  {l.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 export function SiteFooter() {
   return (
     <footer className="mt-auto border-t border-line bg-paper text-ink-600">
-      <div className="wrap grid gap-8 py-10 sm:gap-10 sm:py-14 lg:grid-cols-[1.2fr_2fr]">
+      <div className="wrap grid gap-6 py-8 sm:gap-10 sm:py-14 lg:grid-cols-[1.2fr_2fr]">
         <div>
           <Link href="/" className="inline-flex items-center gap-2 text-ink-900">
             <Logo />
             <span className="font-display text-[1.2rem]">{BRAND}</span>
           </Link>
-          <p className="mt-3 max-w-xs text-sm leading-relaxed">Get to know property operators and the evidence behind their record. Every one shown is fictional.</p>
+          <p className="mt-3 max-w-xs text-sm leading-relaxed max-sm:hidden">Get to know property operators and the evidence behind their record. Every one shown is fictional.</p>
         </div>
-        <nav aria-label="Footer" className="grid grid-cols-2 gap-8 text-sm">
-          {FOOTER_NAV.map((g) => (
-            <div key={g.title}>
-              <p className="mb-3 font-semibold text-ink-900">{g.title}</p>
-              <ul className="space-y-2.5">
-                {g.links.map((l) => (
-                  <li key={l.href}>
-                    <Link href={l.href} className="transition-colors hover:text-ink-900">
-                      {l.label}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
+        <nav aria-label="Footer" className="grid gap-6 text-sm md:grid-cols-2 md:gap-8">
+          <FooterLinks groups={FOOTER_NAV.slice(0, 2)} />
+          <PhoneFold label="Guides, checks and policies">
+            <FooterLinks groups={FOOTER_NAV.slice(2)} />
+          </PhoneFold>
         </nav>
       </div>
       <div className="wrap">
-        <div className="space-y-4 border-t border-line py-8 text-xs leading-relaxed">
+        <div className="space-y-4 border-t border-line py-6 text-xs sm:py-8 leading-relaxed">
           <Disclaimer />
           <p>Working name &ldquo;{BRAND}&rdquo; is a placeholder pending trade mark checks. Property photographs are from Unsplash. The portraits are computer-generated and show nobody real.</p>
         </div>

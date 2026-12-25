@@ -125,6 +125,30 @@ test("a question on the support page opens when it is linked to", async ({ page 
   await expect(page.locator("#delete")).toBeVisible();
 });
 
+test("help can be searched, and a link to one answer opens it", async ({ page }) => {
+  await page.goto("/support", { waitUntil: "networkidle" });
+  await page.getByLabel("Search help").fill("backup codes");
+  await page.getByRole("heading", { name: "I cannot sign in" }).click();
+  await expect(page.locator("#sign-in")).toContainText("backup codes");
+  await page.getByLabel("Search help").fill("zebra");
+  await expect(page.getByText("No answer matches that.")).toBeVisible();
+  await page.goto("/risks");
+  await page.goto("/support#delete");
+  await expect(page.locator("#delete")).toBeVisible();
+});
+
+test("the status page says what is not connected instead of guessing", async ({ page }) => {
+  await page.goto("/status");
+  await expect(page.getByText("Not connected on this copy of the site").first()).toBeVisible();
+});
+
+test("search engines are asked to stay away until the site is public", async ({ page, request }) => {
+  expect(await (await request.get("/robots.txt")).text()).toContain("Disallow: /");
+  expect(await (await request.get("/sitemap.xml")).text()).not.toContain("<loc>");
+  await page.goto("/");
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
+});
+
 test("the demo works without an account and counts a step only when both sides confirm", async ({ page }) => {
   await page.goto("/demo/loan");
   await expect(page.getByRole("heading", { level: 1, name: "Try a loan record, no account needed" })).toBeVisible();
@@ -379,7 +403,7 @@ test("comparison keeps a place to add the next operator, up to four", async ({ p
   await expect(page.getByLabel("Add operator")).toHaveCount(1);
 });
 
-const ALL_PUBLIC = ["/", "/marketplace", "/marketplace?view=map", "/marketplace?tab=developments", "/marketplace/operators/fernhollow", "/marketplace/developments/sneinton-seven-bed-hmo", "/for-lenders", "/for-operators", "/pricing", "/demo", "/demo/loan", "/demo/investor", "/demo/operator", "/sample-profile", "/about", "/trust", "/support", "/account-closed", "/contact", "/sign-up", "/request-invitation", "/early-access", "/early-access/operators", "/invitation", "/invitation/past-loans", "/demo/join", "/demo/list", "/marketplace/investors", "/demo/introductions", "/demo/admin"];
+const ALL_PUBLIC = ["/", "/marketplace", "/marketplace?view=map", "/marketplace?tab=developments", "/marketplace/operators/fernhollow", "/marketplace/developments/sneinton-seven-bed-hmo", "/for-lenders", "/for-operators", "/pricing", "/demo", "/demo/loan", "/demo/investor", "/demo/operator", "/sample-profile", "/how-it-works", "/verification", "/guides/investors", "/guides/operators", "/risks", "/complaints", "/cookies", "/accessibility", "/account-recovery", "/status", "/unavailable", "/about", "/trust", "/support", "/account-closed", "/contact", "/sign-up", "/request-invitation", "/early-access", "/early-access/operators", "/invitation", "/invitation/past-loans", "/demo/join", "/demo/list", "/marketplace/investors", "/demo/introductions", "/demo/admin"];
 
 test("no public page scrolls sideways", async ({ page }) => {
   for (const path of ALL_PUBLIC) {
@@ -389,13 +413,16 @@ test("no public page scrolls sideways", async ({ page }) => {
   }
 });
 
-test("about, trust centre, support and contact pages exist and are linked from the footer", async ({ page }) => {
-  for (const [path, h1] of [["/about", "About Cosignal"], ["/trust", "Trust Centre"], ["/support", "Support"], ["/contact", "Contact us"]] as const) {
+test("the standard pages exist and are linked from the footer", async ({ page }) => {
+  for (const [path, h1, label] of [["/about", "About Cosignal", "About"], ["/trust", "Trust Centre"], ["/support", "Help centre"], ["/contact", "Contact us", "Contact"], ["/how-it-works", "How it works"], ["/verification", "What we check"], ["/guides/investors", "Investor guide"], ["/guides/operators", "Operator guide"], ["/risks", "The risks of lending"], ["/complaints", "Complaints"], ["/cookies", "Cookies and storage", "Cookies"], ["/accessibility", "Accessibility"], ["/account-recovery", "Getting back into your account", "Account recovery"], ["/status", "Service status"]] as const) {
     await page.goto(path);
     await expect(page.getByRole("heading", { level: 1, name: h1 })).toBeVisible();
     await expect(page.getByTestId("demo-banner")).toBeVisible();
     await expect(page.getByTestId("disclaimer")).toContainText("we never hold or move money");
-    await expect(page.getByRole("contentinfo").getByRole("link", { name: h1.replace(" us", "").replace("About Cosignal", "About"), exact: true })).toBeVisible();
+    // On a phone the second half of the footer is folded under one button.
+    const fold = page.getByRole("contentinfo").getByRole("button", { name: "Guides, checks and policies" });
+    if (await fold.isVisible()) await fold.click();
+    await expect(page.getByRole("contentinfo").getByRole("link", { name: label ?? h1, exact: true })).toBeVisible();
   }
   await page.goto("/trust");
   await expect(page.locator("#demonstration")).toContainText("introductions are switched off for real users");

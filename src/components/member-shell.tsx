@@ -27,7 +27,7 @@ export function MemberShell({ children }: { children: ReactNode }) {
             <p className="flex gap-5">
               {[
                 ["/trust", "Trust Centre"],
-                ["/support", "Support"],
+                ["/support", "Help centre"],
                 ["/contact", "Contact"],
                 ...(LEGAL_PUBLISHED ? [["/privacy", "Privacy"], ["/terms", "Terms"]] : []),
               ].map(([href, label]) => (

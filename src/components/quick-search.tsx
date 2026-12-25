@@ -2,11 +2,11 @@
 
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Building2, CornerDownLeft, FileText, Search, UserRound } from "lucide-react";
+import { Building2, CircleHelp, CornerDownLeft, FileText, Search, UserRound } from "lucide-react";
 import { quickSearch, type SearchGroup } from "@/lib/quick-search";
 import { cx } from "./ui";
 
-const ICONS: Record<SearchGroup, typeof Search> = { Pages: FileText, Operators: UserRound, Developments: Building2 };
+const ICONS: Record<SearchGroup, typeof Search> = { Pages: FileText, Help: CircleHelp, Operators: UserRound, Developments: Building2 };
 
 /** Search across pages, operators and developments. Opens from the header or with Ctrl K (⌘ K on a Mac). */
 export function QuickSearch() {

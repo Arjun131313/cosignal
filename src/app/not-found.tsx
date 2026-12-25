@@ -20,7 +20,7 @@ export default function NotFound() {
             Explore the marketplace
           </Link>
           <Link href="/support" className={buttonClass("secondary")}>
-            Get support
+            Help centre
           </Link>
         </div>
       </section>
