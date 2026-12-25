@@ -77,7 +77,10 @@ test("an investor sees where the money is and chooses their notices", async ({ p
 
 test("pricing keeps working, switched-off and planned features apart", async ({ page }) => {
   await page.goto("/pricing");
-  for (const t of ["Works today", "Built, not switched on yet", "Planned, not built"]) await expect(page.getByText(t, { exact: true }).first()).toBeVisible();
+  for (const t of ["Works today", "Built, not switched on yet"]) await expect(page.getByText(t, { exact: true }).first()).toBeVisible();
+  // The later plans are folded away. Only they have something planned.
+  await page.locator("details", { hasText: "Planned, not built" }).first().locator("summary").click();
+  await expect(page.getByText("Planned, not built", { exact: true }).first()).toBeVisible();
   await expect(page.getByText("because billing is not built")).toBeVisible();
   // What each side needs to know beside the price.
   const terms = page.getByRole("region", { name: "Side by side" });
