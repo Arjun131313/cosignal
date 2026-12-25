@@ -33,6 +33,10 @@ export type WrittenReview = { id: string; loanId: string; operatorSlug: string; 
 
 export type EnquiryState = { status: "replied" | "declined"; at: string; reply?: string };
 
+/** Grounds that can be checked. "I disagree with it" is answered with a reply instead. */
+export const CHALLENGE_GROUNDS = ["It is about a different loan", "It states a fact that our records show is wrong", "It names or describes a private person", "It is abusive"] as const;
+export type Challenge = { ground: string; evidence: string; at: string };
+
 export type DashState = {
   /** Investor's key on a milestone, by `${loanId}:${label}`. */
   investorKeys: Record<string, InvestorKey>;
@@ -41,11 +45,13 @@ export type DashState = {
   /** Operator replies, by review id (seeded reviews and written ones). */
   replies: Record<string, { text: string; date: string }>;
   enquiries: Record<string, EnquiryState>;
+  /** Reviews the operator has asked staff to look at, by review id. The review stays up meanwhile. */
+  challenges: Record<string, Challenge>;
   next: number;
   fictional: true;
 };
 
-export const EMPTY_DASH: DashState = { investorKeys: {}, updates: [], reviews: [], replies: {}, enquiries: {}, next: 1, fictional: true };
+export const EMPTY_DASH: DashState = { investorKeys: {}, updates: [], reviews: [], replies: {}, enquiries: {}, challenges: {}, next: 1, fictional: true };
 
 /** The last published progress on each development before the demo starts. */
 export const SEEDED_PROGRESS: Record<string, number> = { "sneinton-seven-bed-hmo": 46 };
@@ -161,6 +167,18 @@ export function writeReview(s: DashState, loans: DemoLoan[], loanId: string, rat
 export function replyToReview(s: DashState, reviewId: string, text: string, today: string): DashState {
   if (s.replies[reviewId] || text.trim().length < 10) return s;
   return { ...s, replies: { ...s.replies, [reviewId]: { text: text.trim().slice(0, 500), date: today } } };
+}
+
+export function challengeProblem(ground: string, evidence: string): string | null {
+  if (!(CHALLENGE_GROUNDS as readonly string[]).includes(ground)) return "Choose what is wrong with the review.";
+  if (evidence.trim().length < 20) return "Say what shows this, in a sentence (at least 20 characters).";
+  return null;
+}
+
+/** One challenge per review. It never hides the review: only staff could, and only on these grounds. */
+export function challengeReview(s: DashState, id: string, ground: string, evidence: string, today: string): DashState {
+  if (s.challenges[id] || challengeProblem(ground, evidence)) return s;
+  return { ...s, challenges: { ...s.challenges, [id]: { ground, evidence: evidence.trim().slice(0, 500), at: today } } };
 }
 
 export function answerEnquiry(s: DashState, id: string, status: EnquiryState["status"], today: string, reply?: string): DashState {

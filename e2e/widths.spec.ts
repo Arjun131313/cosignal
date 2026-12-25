@@ -12,6 +12,8 @@ const PAGES = [
   "/demo/operator",
   "/demo/introductions?start=sneinton-seven-bed-hmo",
   "/demo/loan",
+  "/demo/investor/report",
+  "/demo/operator/record",
   "/pricing",
 ];
 

@@ -23,6 +23,9 @@ import {
   milestonesFor,
   postUpdate,
   queryUpdate,
+  CHALLENGE_GROUNDS,
+  challengeProblem,
+  challengeReview,
   replyToReview,
   reviewProblem,
   reviewableLoans,
@@ -693,7 +696,7 @@ export function OperatorReviews({ operatorSlug }: { operatorSlug: string }) {
   return (
     <div>
       <Stars value={avg} count={all.length} />
-      <p className="mt-2 text-sm text-ink-700">You can reply once to each review. You cannot hide or remove one.</p>
+      <p className="mt-2 text-sm text-ink-700">You can reply once to each review, and challenge one that is wrong on the facts. You cannot hide or remove one.</p>
       <ul className="mt-4 space-y-3">
         {all.map((r) => (
           <OperatorReview key={r.id} r={r} />
@@ -736,7 +739,42 @@ function OperatorReview({ r }: { r: { id: string; author: string; rating: number
           )}
         </>
       )}
+      <Challenge id={r.id} />
     </li>
+  );
+}
+
+/** Asks staff to look at a review. It stays public, and the challenge shows beside it. */
+function Challenge({ id }: { id: string }) {
+  const c = useDash().challenges[id];
+  const [ground, setGround] = useState("");
+  const [evidence, setEvidence] = useState("");
+  if (c)
+    return (
+      <p className="mt-2 border-l-2 border-amber-600 pl-2 text-xs text-ink-700">
+        You challenged this on {formatDate(c.at)}: {c.ground.toLowerCase()}. It stays public with your challenge beside it. This is a demonstration, so nobody has been told.
+      </p>
+    );
+  return (
+    <details className="fold mt-2">
+      <summary>Challenge this review</summary>
+      <div className="mt-2 max-w-md space-y-2">
+        <label htmlFor={`cg-${id}`} className="block text-sm font-medium text-ink-900">
+          What is wrong with it
+        </label>
+        <select id={`cg-${id}`} className="control" value={ground} onChange={(e) => setGround(e.target.value)}>
+          <option value="">Choose a reason</option>
+          {CHALLENGE_GROUNDS.map((g) => (
+            <option key={g}>{g}</option>
+          ))}
+        </select>
+        <Note id={`ce-${id}`} label="What shows this" value={evidence} onChange={setEvidence} rows={2} />
+        <ExplainButton variant="secondary" missing={challengeProblem(ground, evidence)} onClick={() => setDash((s) => challengeReview(s, id, ground, evidence, today()))}>
+          Send the challenge (simulated)
+        </ExplainButton>
+        <p className="text-xs text-ink-600">Disagreeing with an opinion is not a ground. Reply to it instead.</p>
+      </div>
+    </details>
   );
 }
 

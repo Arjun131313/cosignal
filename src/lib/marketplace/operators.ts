@@ -90,8 +90,11 @@ function history(start: number, rows: [number, number][]): YearPoint[] {
   return rows.map(([raised, repaid], i) => ({ year: start + i, raised: raised * k, repaid: repaid * k }));
 }
 
+/** Made-up scores for each point, kept apart from the wording above so both are easy to read. */
+const POINTS: Record<string, string> = { fh1: "555545", fh2: "554443", fh3: "444342", fh4: "555555", fh5: "244455", av1: "555555", av2: "354444", av3: "233432", hd1: "454555", hd2: "434444", ce1: "555555", ce2: "344444", ll1: "555545", ll2: "233332", ll3: "555455", wh1: "555555", wh2: "455555", bd1: "233322", bd2: "444344", gp1: "444444", gp2: "555555", qd1: "555555", fm1: "444435" };
+
 function review(id: string, author: string, rating: Review["rating"], date: string, text: string, developmentSlug?: string, reply?: string): Review {
-  return { id, author, rating, date, text, developmentSlug, confirmedCounterparty: true, reply };
+  return { id, author, rating, date, text, developmentSlug, confirmedCounterparty: true, points: POINTS[id]?.split("").map(Number), reply };
 }
 
 const team = (...people: Person[]) => people;

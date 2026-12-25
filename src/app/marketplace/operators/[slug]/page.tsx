@@ -27,6 +27,8 @@ import { DevelopmentCard, OperatorFlags } from "@/components/market/cards";
 import { CompareButton, CompareTray, DemoActionButton, SaveButton } from "@/components/market/actions";
 import { LoanBreakdown } from "@/components/market/loan-breakdown";
 import { ShareButton } from "@/components/market/share-button";
+import { MIN_SCORED, pointAverages } from "@/lib/review-points";
+import { ReviewChallenge } from "@/components/market/review-challenge";
 import { TrackView } from "@/components/market/track-view";
 import { RaisedRepaidChart } from "@/components/market/charts";
 
@@ -368,6 +370,7 @@ function Stat({ label, value, note, tone }: { label: string; value: string; note
 
 function Reviews({ o }: { o: Operator }) {
   const rating = averageRating(o);
+  const points = pointAverages(o.reviews);
   const dist = [5, 4, 3, 2, 1].map((s) => ({ s, n: o.reviews.filter((r) => r.rating === s).length }));
   return (
     <section id="reviews" aria-labelledby="h-reviews" className="scroll-mt-12">
@@ -377,7 +380,7 @@ function Reviews({ o }: { o: Operator }) {
       {o.reviews.length === 0 ? (
         <p className="rounded-[var(--radius-card)] border border-dashed border-ink-300 bg-white p-6 text-sm text-ink-600">No reviews yet. Reviews open once a confirmed loan reaches repayment.</p>
       ) : (
-        <div className="grid gap-6 md:grid-cols-[13rem_1fr]">
+        <div className="grid gap-6 md:grid-cols-[15rem_1fr]">
           <div className="rounded-[var(--radius-card)] border border-line bg-white p-5">
             <p className="num font-display text-4xl text-ink-900">{rating?.toFixed(1)}</p>
             <Stars value={rating} />
@@ -393,6 +396,20 @@ function Reviews({ o }: { o: Operator }) {
                 </li>
               ))}
             </ul>
+            {points ? (
+              <dl className="mt-5 space-y-1.5 border-t border-line pt-4 text-xs" aria-label="Average for each point">
+                {points.map((p) => (
+                  <div key={p.label} className="flex justify-between gap-3">
+                    <dt className="text-ink-600">{p.label}</dt>
+                    <dd className="num whitespace-nowrap text-right text-ink-900">
+                      {p.average.toFixed(1)} <span className="text-ink-600">(lowest {p.lowest})</span>
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            ) : (
+              <p className="mt-5 border-t border-line pt-4 text-xs text-ink-600">Averages for each point appear once there are {MIN_SCORED} reviews.</p>
+            )}
           </div>
           <ul className="space-y-4">
             {o.reviews.map((r) => (
@@ -406,6 +423,7 @@ function Reviews({ o }: { o: Operator }) {
                   <span>{r.author}</span>
                   <EvidenceBadge evidence="both" compact />
                 </p>
+                <ReviewChallenge id={r.id} />
                 {r.reply && (
                   <div className="mt-3 border-l-2 border-line pl-3 text-sm text-ink-700">
                     <p className="mb-1 flex items-center gap-1.5 text-xs font-semibold text-ink-900">

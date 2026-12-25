@@ -6,13 +6,15 @@ import { useId, useState } from "react";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
 import { RotateCcw } from "lucide-react";
 import type { DealParty, MilestoneEventKind } from "@/lib/database.types";
-import { EVENT_LABELS, PARTY_LABELS, STATUS_LABELS, availableActions, milestoneStatus, outOfOrderWarning, partyPosition, progress, repaymentProblem, repaymentUnsupported, UNSUPPORTED_REPAYMENT } from "@/lib/milestones";
+import { EVENT_LABELS, PARTY_LABELS, STATUS_LABELS, availableActions, isComplete, milestoneStatus, outOfOrderWarning, partyPosition, progress, repaymentProblem, repaymentUnsupported, UNSUPPORTED_REPAYMENT } from "@/lib/milestones";
 import { formatDate, formatPounds } from "@/lib/format";
+import type { MoneyEntry } from "@/lib/loan-money";
 import { developmentFor, loanRefFor, type LoanEvent } from "@/lib/introductions";
 import { INVESTOR_LOANS, LOAN_STEPS, developmentBySlug, operatorBySlug, placeLabel } from "@/lib/marketplace";
 import { ExplainButton } from "./explain-button";
 import { replaceIntro, useIntros } from "./introductions/store";
 import { Tag } from "./market/primitives";
+import { LoanMoney } from "./loan-money";
 import { KeyState, StatusPill, TwoKeys } from "./deal-ui";
 import { Button, cx } from "./ui";
 
@@ -41,39 +43,52 @@ const START: DemoEvent[] = LOAN.milestones
   ])
   .map((e, i) => ({ id: i + 1, ...e }));
 
-type Loan = { ref: string; title: string; href: string; where: string; operator: string; terms: string; kept: string };
+type Loan = { ref: string; lent: number; title: string; href: string; where: string; operator: string; terms: string; kept: string };
 
-function describe(ref: string, slug: string, terms: string, kept: string): Loan {
+function describe(ref: string, slug: string, lent: number, terms: string, kept: string): Loan {
   const d = developmentBySlug(slug)!;
-  return { ref, title: d.title, href: `/marketplace/developments/${slug}`, where: placeLabel(d.place), operator: operatorBySlug(d.operatorSlug)!.company, terms, kept };
+  return { ref, lent, title: d.title, href: `/marketplace/developments/${slug}`, where: placeLabel(d.place), operator: operatorBySlug(d.operatorSlug)!.company, terms, kept };
 }
 
-const EXAMPLE = describe(LOAN.id, LOAN.developmentSlug, `${formatPounds(LOAN.capital)}, due back on ${formatDate(LOAN.due)}`, "Nothing you do here is saved.");
+const EXAMPLE = describe(LOAN.id, LOAN.developmentSlug, LOAN.capital, `${formatPounds(LOAN.capital)}, due back on ${formatDate(LOAN.due)}`, "Nothing you do here is saved.");
 
 /** The example loan, or the loan an introduction turned into (?intro=INT-102), on the same development and terms. */
 export function DemoLoan() {
   const id = useSearchParams().get("intro");
   const intro = useIntros().intros.find((i) => i.id === id && i.status === "terms_recorded" && i.terms);
   if (!intro) return <DemoRecord />;
-  const loan = describe(loanRefFor(intro.id), developmentFor(intro)!.slug, `${formatPounds(intro.terms!.amount)} for ${intro.terms!.months} months`, "Kept in this browser only.");
+  const loan = describe(loanRefFor(intro.id), developmentFor(intro)!.slug, intro.terms!.amount, `${formatPounds(intro.terms!.amount)} for ${intro.terms!.months} months`, "Kept in this browser only.");
   return (
     <>
       <Link href={`/demo/introductions?id=${intro.id}`} className="mb-4 inline-block text-sm font-semibold text-brick-600 hover:underline">
         Back to introduction {intro.id}
       </Link>
-      <Record key={intro.id} loan={loan} events={intro.loanEvents} onChange={(loanEvents) => replaceIntro({ ...intro, loanEvents })} onReset={() => replaceIntro({ ...intro, loanEvents: intro.loanEvents.slice(0, 2) })} />
+      <Record key={intro.id} loan={loan} events={intro.loanEvents} onChange={(loanEvents) => replaceIntro({ ...intro, loanEvents })} money={intro.loanMoney} onMoney={(loanMoney) => replaceIntro({ ...intro, loanMoney })} onReset={() => replaceIntro({ ...intro, loanEvents: intro.loanEvents.slice(0, 2), loanMoney: [] })} />
     </>
   );
 }
 
 export function DemoRecord() {
   const [events, setEvents] = useState<DemoEvent[]>(START);
-  return <Record loan={EXAMPLE} events={events} onChange={setEvents} onReset={() => setEvents(START)} />;
+  const [money, setMoney] = useState<MoneyEntry[]>([]);
+  return (
+    <Record
+      loan={EXAMPLE}
+      events={events}
+      onChange={setEvents}
+      money={money}
+      onMoney={setMoney}
+      onReset={() => {
+        setEvents(START);
+        setMoney([]);
+      }}
+    />
+  );
 }
 
 const OFFERED: MilestoneEventKind[] = ["confirm", "dispute", "delay"];
 
-function Record({ loan, events, onChange, onReset }: { loan: Loan; events: DemoEvent[]; onChange: (e: DemoEvent[]) => void; onReset: () => void }) {
+function Record({ loan, events, money, onChange, onMoney, onReset }: { loan: Loan; events: DemoEvent[]; money: MoneyEntry[]; onChange: (e: DemoEvent[]) => void; onMoney: (m: MoneyEntry[]) => void; onReset: () => void }) {
   const [me, setMe] = useState<DealParty>("investor");
   /** A step pressed out of order, waiting for a second press. */
   const [asking, setAsking] = useState<{ milestone: number; party: DealParty } | null>(null);
@@ -235,6 +250,7 @@ function Record({ loan, events, onChange, onReset }: { loan: Loan; events: DemoE
               );
             })}
           </ol>
+          <LoanMoney lent={loan.lent} me={me} entries={money} funded={isComplete(statuses[2])} repaid={isComplete(statuses[MILESTONES.length - 1])} onChange={onMoney} />
         </section>
 
         <aside aria-labelledby="demo-history-title" className="flex flex-col rounded-[var(--radius-card)] border border-line bg-white">

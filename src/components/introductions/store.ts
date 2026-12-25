@@ -1,6 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { cleanMoney } from "@/lib/loan-money";
 import { DILIGENCE, DILIGENCE_ANSWERS, MEETING_KINDS, seededIntroductions, type DiligenceAnswer, type Introduction, type RecordedTerms, type Side } from "@/lib/introductions";
 
 /**
@@ -42,10 +43,18 @@ function clean(i: Introduction): Introduction {
     ask: i.ask ? { text: String(i.ask.text), at: String(i.ask.at), answer: i.ask.answer ? { text: String(i.ask.answer.text), at: String(i.ask.answer.at) } : undefined } : undefined,
     meeting: i.meeting && MEETING_KINDS.includes(i.meeting.kind) ? { kind: i.meeting.kind, date: String(i.meeting.date), by: side(i.meeting.by), agreed: i.meeting.agreed === true } : undefined,
     events: list(i.events).map((e) => ({ by: side(e.by), at: String(e.at), text: String(e.text) })),
-    messages: Array.isArray(i.messages) ? i.messages.map((m) => ({ id: String(m.id), from: m.from === "operator" ? "operator" : "investor", at: String(m.at), text: String(m.text), scripted: m.scripted === true })) : [],
-    docViews: Array.isArray(i.docViews) ? i.docViews.map((v) => ({ doc: String(v.doc), at: String(v.at) })) : [],
+    messages: Array.isArray(i.messages) ? i.messages.map((m) => ({ id: String(m.id), from: m.from === "operator" ? "operator" : "investor", at: String(m.at), text: String(m.text), scripted: m.scripted === true, ...(m.doc ? { doc: String(m.doc) } : {}), ...(m.report ? { report: { by: side(m.report.by), why: String(m.report.why), at: String(m.report.at) } } : {}) })) : [],
+    docViews: Array.isArray(i.docViews) ? i.docViews.map((v) => ({ doc: String(v.doc), at: String(v.at), ...(Number(v.version) > 1 ? { version: Number(v.version) } : {}) })) : [],
     docsReviewed: list(i.docsReviewed).map(String),
     docQuestions: list(i.docQuestions).map((q) => ({ id: String(q.id), doc: String(q.doc), text: String(q.text), at: String(q.at), answer: q.answer ? { text: String(q.answer.text), at: String(q.answer.at) } : undefined })),
+    docControls: Object.fromEntries(
+      Object.entries(i.docControls ?? {}).map(([k, c]) => [
+        k,
+        { versions: list(c?.versions).map((v) => ({ at: String(v.at), why: String(v.why) })), ...(c?.until ? { until: String(c.until) } : {}), stopped: c?.stopped === true, download: c?.download === true },
+      ]),
+    ),
+    docLog: list(i.docLog).map((e) => ({ at: String(e.at), by: side(e.by), doc: String(e.doc), text: String(e.text) })),
+    blockedBy: i.blockedBy ? side(i.blockedBy) : undefined,
     diligence: answers(i.diligence),
     terms: i.terms ? terms(i.terms) : undefined,
     termsConfirmedBy: Array.isArray(i.termsConfirmedBy) ? i.termsConfirmedBy.filter((s) => s === "investor" || s === "operator") : [],
@@ -53,6 +62,7 @@ function clean(i: Introduction): Introduction {
     loanEvents: list(i.loanEvents)
       .filter((e) => ["confirm", "dispute", "delay", "evidence"].includes(e.kind))
       .map((e) => ({ id: Number(e.id), milestone: Number(e.milestone), party: side(e.party), kind: e.kind, note: e.note ? String(e.note) : undefined })),
+    loanMoney: cleanMoney(i.loanMoney),
     fictional: true,
   };
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { EMPTY_DASH, type DashState, type InvestorKey, type SiteUpdate, type WrittenReview } from "@/lib/dashboards";
+import { CHALLENGE_GROUNDS, EMPTY_DASH, type DashState, type InvestorKey, type SiteUpdate, type WrittenReview } from "@/lib/dashboards";
 
 /**
  * The two demonstration dashboards share this state, kept only in this
@@ -48,7 +48,9 @@ function clean(p: Partial<DashState>): DashState {
     if (k === "__proto__") continue;
     if (v && (v.status === "replied" || v.status === "declined")) enquiries[str(k, 20)] = { status: v.status, at: str(v.at, 10), reply: v.reply ? str(v.reply, 500) : undefined };
   }
-  return { investorKeys: keys, updates, reviews, replies, enquiries, next: Math.max(1, num(p.next)), fictional: true };
+  const challenges: DashState["challenges"] = {};
+  for (const [k, v] of Object.entries(p.challenges ?? {})) if (v && k !== "__proto__" && (CHALLENGE_GROUNDS as readonly string[]).includes(String(v.ground))) challenges[str(k, 20)] = { ground: str(v.ground, 100), evidence: str(v.evidence, 500), at: str(v.at, 10) };
+  return { investorKeys: keys, updates, reviews, replies, enquiries, challenges, next: Math.max(1, num(p.next)), fictional: true };
 }
 
 let state: DashState = EMPTY_DASH;

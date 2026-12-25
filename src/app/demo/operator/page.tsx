@@ -190,6 +190,11 @@ export default function OperatorDashboard() {
           <Panel id="reviews" title="Reviews">
             <OperatorReviews operatorSlug={o.slug} />
           </Panel>
+          <p>
+            <Link href="/demo/operator/record" className="font-semibold text-ink-900 underline underline-offset-2">
+              Dated copy of your track record
+            </Link>
+          </p>
         </>
       ),
     },
