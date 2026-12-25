@@ -148,6 +148,36 @@ export function outOfOrderWarning(steps: readonly Pick<MilestoneStateRow, "pos" 
   return `You have not confirmed ${which}. Check this is the step you mean. You can still confirm it.`;
 }
 
+type StepLike = Pick<MilestoneStateRow, "pos" | "title" | "status">;
+
+const isFundsStep = (title: string) => /^funds (transferred|sent)/i.test(title);
+const isRepaidStep = (title: string) => /repaid$/i.test(title);
+
+/**
+ * Why this side cannot confirm the repayment yet, or null. Money steps have a
+ * fixed order: a loan cannot be repaid before both sides say it was paid over.
+ * Building steps do not hold a repayment up, because a loan can be repaid
+ * early. A side that has described its evidence may still confirm, for loans
+ * repaid before they were recorded here; see repaymentUnsupported.
+ */
+export function repaymentProblem(steps: readonly StepLike[], pos: number, events: readonly EventLike[], me: DealParty): string | null {
+  const step = steps.find((s) => s.pos === pos);
+  if (!step || !isRepaidStep(step.title)) return null;
+  const funds = steps.find((s) => isFundsStep(s.title));
+  if (!funds || isComplete(funds.status)) return null;
+  if (events.some((e) => e.party === me && e.kind === "evidence")) return null;
+  return `You cannot both confirm a repayment while step ${funds.pos}, “${funds.title}”, is not confirmed by both sides. Confirm that step first. If you cannot, describe the evidence you hold for the repayment, then confirm it.`;
+}
+
+/** True when both sides say the loan was repaid but not that it was ever paid over. Such a repayment never counts. */
+export function repaymentUnsupported(steps: readonly StepLike[]): boolean {
+  const funds = steps.find((s) => isFundsStep(s.title));
+  const repaid = steps.find((s) => isRepaidStep(s.title));
+  return !!funds && !!repaid && isComplete(repaid.status) && !isComplete(funds.status);
+}
+
+export const UNSUPPORTED_REPAYMENT = "Both sides say the loan was repaid, but not that the money was ever transferred. It is kept as an exception and does not count as a confirmed repayment.";
+
 export type ProgressSummary = { complete: number; total: number; disputed: number; delayed: number };
 
 export function progress(statuses: readonly MilestoneStatus[]): ProgressSummary {

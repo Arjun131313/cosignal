@@ -2,7 +2,7 @@ import { EMPTY_FILTERS, type Filters } from "./filters";
 import { PROPERTY_TYPES, REGIONS, SECURITY, STAGES, STRATEGIES } from "./types";
 
 export const MULTI_FILTERS = ["regions", "strategies", "propertyTypes", "stages", "security"] as const;
-export const NUM_FILTERS = ["maxMinimum", "maxDuration", "minCompleted", "minYears", "minRating"] as const;
+export const NUM_FILTERS = ["maxMinimum", "maxDuration", "minDuration", "minCompleted", "minYears", "minRating"] as const;
 
 type Params = Record<string, string | string[] | undefined>;
 
@@ -27,6 +27,18 @@ export function filtersFromParams(p: Params): Filters {
   if (ver === "fully" || ver === "no-flags") f.verification = ver;
   f.openOnly = one("open") === "1";
   return f;
+}
+
+/** The address-bar form of a set of filters, the other way round from filtersFromParams. */
+export function filterParams(f: Filters): URLSearchParams {
+  const q = new URLSearchParams();
+  if (f.q.trim()) q.set("q", f.q.trim());
+  for (const k of MULTI_FILTERS) if (f[k].length) q.set(k, f[k].join(","));
+  for (const k of NUM_FILTERS) if (f[k]) q.set(k, String(f[k]));
+  if (f.repayment !== "any") q.set("repayment", f.repayment);
+  if (f.verification !== "any") q.set("verification", f.verification);
+  if (f.openOnly) q.set("open", "1");
+  return q;
 }
 
 export function paramOne(p: Params, k: string): string | undefined {

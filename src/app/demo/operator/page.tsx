@@ -62,10 +62,9 @@ export default function OperatorDashboard() {
             <Panel id="notifications" title="Notifications">
               <ul className="space-y-2 text-sm text-ink-800">
                 <li className="flex gap-2">
-                  <Eye size={15} className="mt-0.5 shrink-0 text-ink-400" aria-hidden="true" /> 21 investors saved your profile this month.
+                  <Eye size={15} className="mt-0.5 shrink-0 text-ink-400" aria-hidden="true" /> {latest.saves} investors saved your profile this month.
                 </li>
                 <OperatorMilestoneNotice />
-                <li>Your November investor report was sent automatically to 3 investors.</li>
               </ul>
             </Panel>
           </div>
@@ -135,7 +134,7 @@ export default function OperatorDashboard() {
               </Link>
             }
           >
-            <p className="text-sm text-ink-700">2 unread messages from investors on the Sneinton HMO.</p>
+            <p className="text-sm text-ink-700">Messages sit inside each introduction, next to the documents and terms they are about.</p>
           </Panel>
         </>
       ),

@@ -165,6 +165,8 @@ export type Filters = {
   maxMinimum: number;
   /** Longest duration in months. 0 means any. */
   maxDuration: number;
+  /** Shortest duration in months. 0 means any. */
+  minDuration: number;
   minCompleted: number;
   minYears: number;
   repayment: RepaymentFilter;
@@ -182,6 +184,7 @@ export const EMPTY_FILTERS: Filters = {
   security: [],
   maxMinimum: 0,
   maxDuration: 0,
+  minDuration: 0,
   minCompleted: 0,
   minYears: 0,
   repayment: "any",
@@ -196,6 +199,7 @@ export function activeFilterCount(f: Filters): number {
   n += f.regions.length + f.strategies.length + f.propertyTypes.length + f.stages.length + f.security.length;
   if (f.maxMinimum) n++;
   if (f.maxDuration) n++;
+  if (f.minDuration) n++;
   if (f.minCompleted) n++;
   if (f.minYears) n++;
   if (f.repayment !== "any") n++;
@@ -236,6 +240,7 @@ export function filterDevelopments(f: Filters, list: Development[] = DEVELOPMENT
     if (!has(f.security, d.security)) return false;
     if (f.maxMinimum && d.minimumParticipation > f.maxMinimum) return false;
     if (f.maxDuration && d.durationMonths > f.maxDuration) return false;
+    if (f.minDuration && d.durationMonths < f.minDuration) return false;
     if (f.openOnly && d.status !== "Seeking capital") return false;
     return operatorPasses(o, f);
   });

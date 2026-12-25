@@ -38,28 +38,29 @@ export function SaveButton({ kind, slug, name, variant = "icon" }: { kind: Exclu
 export function CompareButton({ slug, name, variant = "chip" }: { slug: string; name: string; variant?: "chip" | "full" }) {
   const list = useSaved().compare;
   const on = list.includes(slug);
-  const full = !on && list.length >= COMPARE_LIMIT;
+  const [refused, setRefused] = useState(false);
   return (
+    <>
     <button
       type="button"
       aria-pressed={on}
-      disabled={full}
-      title={full ? `You can compare up to ${COMPARE_LIMIT} operators` : undefined}
       onClick={(e) => {
         e.preventDefault();
         e.stopPropagation();
-        toggleSaved("compare", slug);
+        setRefused(toggleSaved("compare", slug) === "full");
       }}
       className={cx(
-        "inline-flex items-center gap-1.5 rounded-md font-medium ring-1 ring-inset transition disabled:cursor-not-allowed disabled:opacity-50",
+        "inline-flex items-center gap-1.5 rounded-md font-medium ring-1 ring-inset transition",
         variant === "chip" ? "h-7 px-2.5 text-xs" : "h-10 px-4 text-sm font-semibold",
         on ? "bg-ink-900 text-white ring-ink-900" : "bg-white text-ink-800 ring-ink-200 hover:ring-ink-400",
       )}
     >
       <GitCompareArrows size={14} aria-hidden="true" />
-      <span>{on ? "Comparing" : "Compare"}</span>
+      <span>{on ? "Comparing" : refused && list.length >= COMPARE_LIMIT ? `${COMPARE_LIMIT} chosen, remove one first` : "Compare"}</span>
       <span className="sr-only"> {name}</span>
     </button>
+    <span role="status" className="sr-only">{refused && !on ? `You can compare ${COMPARE_LIMIT} operators. Remove one first.` : ""}</span>
+    </>
   );
 }
 

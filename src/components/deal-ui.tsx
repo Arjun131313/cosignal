@@ -12,14 +12,14 @@ const TONES: Record<Tone, string> = {
 export function StatusPill({ status }: { status: MilestoneStatus }) {
   const s = STATUS_LABELS[status];
   return (
-    <span className={cx("inline-flex items-center whitespace-nowrap rounded-md px-2.5 py-0.5 text-xs font-semibold ring-1 ring-inset", TONES[s.tone])} data-status={status} title={s.help}>
+    <span className={cx("inline-flex items-center rounded-md sm:whitespace-nowrap px-2.5 py-0.5 text-xs font-semibold ring-1 ring-inset", TONES[s.tone])} data-status={status} title={s.help}>
       {s.label}
     </span>
   );
 }
 
 export function TonePill({ tone, children }: { tone: Tone; children: React.ReactNode }) {
-  return <span className={cx("inline-flex items-center whitespace-nowrap rounded-md px-2.5 py-0.5 text-xs font-semibold ring-1 ring-inset", TONES[tone])}>{children}</span>;
+  return <span className={cx("inline-flex items-center rounded-md sm:whitespace-nowrap px-2.5 py-0.5 text-xs font-semibold ring-1 ring-inset", TONES[tone])}>{children}</span>;
 }
 
 type Position = "confirm" | "dispute" | null;

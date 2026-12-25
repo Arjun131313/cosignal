@@ -3,7 +3,7 @@
 import { useId, useState } from "react";
 import { cx } from "@/components/ui";
 import { formatPounds } from "@/lib/format";
-import { defaultAssumptions, percent, sensitivity, sensitivityGrid, type Assumptions, type Development } from "@/lib/marketplace";
+import { SCENARIOS, applyScenario, defaultAssumptions, percent, scenarioOf, sensitivity, type Assumptions, type Development } from "@/lib/marketplace";
 
 /**
  * "What if" sliders for one development. Runs in the browser on the listing's
@@ -13,70 +13,64 @@ import { defaultAssumptions, percent, sensitivity, sensitivityGrid, type Assumpt
 export function SensitivityPanel({ d }: { d: Development }) {
   const [a, setA] = useState<Assumptions>(() => defaultAssumptions(d));
   const s = sensitivity(d, a);
-  const grid = sensitivityGrid(d, a);
+  const scenario = scenarioOf(d, a);
+  // Number boxes keep their own text while someone types, so a reset has to remount them.
+  const [resets, setResets] = useState(0);
   const refinance = d.exit.route === "Refinance";
   const set = <K extends keyof Assumptions>(k: K, v: Assumptions[K]) => setA((p) => ({ ...p, [k]: v }));
   const short = s.surplus < 0;
 
   return (
-    <section aria-labelledby="h-sens" className="border-t border-line pt-8" data-testid="sensitivity">
-      <h2 id="h-sens" className="font-display text-[1.6rem] leading-tight text-ink-900">
+    <section aria-labelledby="h-sens" data-testid="sensitivity">
+      <h3 id="h-sens" className="text-lg font-semibold text-ink-900">
         Test your own assumptions
-      </h2>
+      </h3>
       <p className="mt-1 max-w-[70ch] text-sm text-ink-600">
-        Move the sliders to see what the exit would repay. This is arithmetic on the operator&rsquo;s self-reported figures and your own assumptions. It is not a
-        forecast, a valuation or advice, and it leaves out lender fees, other costs and tax. The figures are fictional, for demonstration. Lending puts your
-        capital at risk: you could lose some or all of it, and interest is only what the two sides agree, never guaranteed. Get independent advice.
+        Arithmetic on the operator&rsquo;s self-reported, fictional figures and your own. It is not a forecast, a valuation or advice. You could lose some or
+        all of what you lend, and interest is never guaranteed.
       </p>
 
-      <div className="mt-6 grid gap-x-10 gap-y-5 md:grid-cols-2">
-        <Slider label="Finished value falls by" value={a.valueFall} min={0} max={0.5} step={0.05} show={percent(a.valueFall)} onChange={(v) => set("valueFall", v)} />
-        <Slider
-          label="Build costs overrun by"
-          hint={`Share of the ${formatPounds(d.refurbBudget)} refurbishment budget. We assume it is borrowed and repaid before private capital; the real order depends on the loan agreement and any charge.`}
-          value={a.costOverrun}
-          min={0}
-          max={0.5}
-          step={0.05}
-          show={percent(a.costOverrun)}
-          onChange={(v) => set("costOverrun", v)}
-        />
-        <Slider label="Delay beyond the planned term" value={a.delayMonths} min={0} max={24} step={1} show={`${a.delayMonths} month${a.delayMonths === 1 ? "" : "s"}`} onChange={(v) => set("delayMonths", v)} />
-        <NumberField
-          label="Interest to test, in per cent each year"
-          hint="Your own figure, for arithmetic only. Listings never show one; terms are agreed privately. We assume it is added up and paid at the exit. Leave at 0 to look at the amount lent only."
-          value={a.interestRate * 100}
-          onChange={(v) => set("interestRate", v / 100)}
-          step={0.5}
-        />
-        {refinance ? (
-          <>
-            <Slider
-              label="The new lender lends"
-              hint="Share of the finished value. A refinance may be offered on worse terms, or not at all."
-              value={a.refinanceLtv}
-              min={0.5}
-              max={0.8}
-              step={0.05}
-              show={`${percent(a.refinanceLtv)} of value`}
-              onChange={(v) => set("refinanceLtv", v)}
-            />
-            <NumberField label="Monthly rent to test (£)" hint="For the interest cover check. Leave at 0 to skip it." value={a.monthlyRent} onChange={(v) => set("monthlyRent", v)} step={100} />
-            <NumberField
-              label="Rate the new lender tests against, in per cent each year"
-              hint="Your own figure. Leave at 0 to skip the interest cover check."
-              value={a.refinanceRate * 100}
-              onChange={(v) => set("refinanceRate", v / 100)}
-              step={0.5}
-            />
-          </>
-        ) : (
-          <Slider label="Selling costs" hint="Agent, legal and other costs of the sale." value={a.saleCost} min={0} max={0.1} step={0.01} show={percent(a.saleCost)} onChange={(v) => set("saleCost", v)} />
-        )}
-      </div>
+      <fieldset className="mt-5">
+        <legend className="text-sm font-medium text-ink-900">How badly it goes</legend>
+        <div className="mt-2 flex flex-wrap gap-2">
+          {SCENARIOS.map((x) => (
+            <button
+              key={x.key}
+              type="button"
+              aria-pressed={scenario === x.key}
+              onClick={() => setA((p) => applyScenario(d, p, x.key))}
+              className={cx("min-h-10 rounded-lg border px-3.5 text-sm font-medium", scenario === x.key ? "border-ink-900 bg-ink-900 text-white" : "border-line text-ink-700 hover:border-ink-300")}
+            >
+              {x.label}
+            </button>
+          ))}
+        </div>
+        <p className="mt-2 max-w-[70ch] text-sm text-ink-600" data-testid="sens-scenario">
+          {scenario === null && "Your own mix: "}
+          {[
+            a.valueFall ? `value falls ${percent(a.valueFall)}` : "value as planned",
+            a.costOverrun ? `build costs ${percent(a.costOverrun)} over` : "no overrun",
+            a.delayMonths ? `${a.delayMonths} month${a.delayMonths === 1 ? "" : "s"} late` : "on time",
+            refinance ? `new loan at ${percent(a.refinanceLtv)} of value` : `selling costs of ${percent(a.saleCost)}`,
+          ].join(", ")}
+          . {scenario !== null && scenario !== "base" && "We chose these round numbers. They do not say what is likely."}
+        </p>
+      </fieldset>
 
-      <dl className="mt-8 grid gap-px overflow-hidden border border-line bg-line sm:grid-cols-2 lg:grid-cols-4" aria-live="polite">
-        <Fig k={refinance ? "The refinance would raise" : "The sale would raise"} v={formatPounds(s.exitProceeds)} note={`On the operator’s self-reported finished value of ${formatPounds(s.finishedValue)}`} />
+      <dl className="mt-5 grid grid-cols-2 gap-px overflow-hidden border border-line bg-line lg:grid-cols-4" aria-live="polite">
+        <Fig
+          k={refinance ? "The refinance would raise" : "The sale would raise"}
+          v={formatPounds(s.exitProceeds)}
+          note={
+            {
+              sale: `On the operator’s self-reported finished value of ${formatPounds(s.finishedValue)}`,
+              untested: `On value alone. Rent not tested.`,
+              value: `Set by the value. The rent would support ${formatPounds(s.rentCapacity ?? 0)}.`,
+              rent: `Set by the rent. The value alone would allow ${formatPounds(s.valueCapacity)}.`,
+            }[s.limitedBy]
+          }
+          testid="sens-raises"
+        />
         <Fig
           k="Owed at the exit"
           v={formatPounds(s.owedAtExit)}
@@ -93,63 +87,125 @@ export function SensitivityPanel({ d }: { d: Development }) {
           k={short ? "Shortfall" : "Margin after everyone is repaid"}
           v={short ? `−${formatPounds(-s.surplus)}` : `+${formatPounds(s.surplus)}`}
           tone={short ? "bad" : undefined}
-          note={short ? `Private capital and interest would get back ${percent(s.privateCapitalRecovered)}` : "On these assumptions the exit would cover everything owed. This margin is not paid to private capital."}
+          note={
+            short
+              ? `${s.principalShortfall ? `${formatPounds(s.principalShortfall)} of the principal would not be repaid. ` : ""}Private capital and interest would get back ${percent(s.privateCapitalRecovered)}.`
+              : `${s.limitedBy === "untested" ? "On value alone, with the rent not tested." : "Only if every assumption here holds."} This margin is not paid to private capital.`
+          }
           testid="sens-surplus"
         />
         <Fig
           k="Lowest value that repays everyone"
-          v={formatPounds(s.breakEvenValue)}
-          note={s.breakEvenFall > 0 ? `The planned value can fall ${percent(s.breakEvenFall)} before anyone is short` : "Short even at the planned value, on these assumptions"}
-          tone={s.breakEvenFall > 0 ? undefined : "bad"}
+          v={s.breakEvenValue === null ? "None" : formatPounds(s.breakEvenValue)}
+          note={
+            s.breakEvenFall === null
+              ? "The rent limits the loan, so no value is high enough"
+              : s.breakEvenFall > 0
+                ? `The planned value can fall ${percent(s.breakEvenFall)} before anyone is short${s.limitedBy === "untested" ? ", on value alone" : ""}`
+                : "Short even at the planned value, on these assumptions"
+          }
+          tone={s.breakEvenFall !== null && s.breakEvenFall > 0 ? undefined : "bad"}
           testid="sens-breakeven"
         />
       </dl>
-      {s.interestCover !== null && (
-        <p className={cx("mt-3 max-w-[70ch] text-sm", s.interestCover < 1.25 ? "text-amber-700" : "text-ink-700")} data-testid="sens-icr">
-          Interest cover on the new loan: <b className="num">{percent(s.interestCover)}</b> of the interest is covered by rent. Some buy-to-let lenders look for
-          125% or more, and this varies by lender. Low cover can mean a smaller loan than assumed.
-        </p>
+      {refinance && (
+        <div className="mt-3 max-w-[70ch] space-y-1 text-sm text-ink-700" data-testid="sens-icr">
+          {s.rentCapacity === null ? (
+            <p>
+              <b>Rent limit unknown.</b> Enter the rent, the test rate and the rent needed to see whether the rent supports this loan.
+              {s.breakEvenRent !== null && ` At that test rate, repaying everyone needs about ${formatPounds(s.breakEvenRent)} a month.`}
+            </p>
+          ) : (
+            <p>
+              Rent limit: {formatPounds(a.monthlyRent * 12)} a year ÷ ({percent(a.refinanceRate, 1)} × {percent(a.requiredCover)}) = <b className="num">{formatPounds(s.rentCapacity)}</b>.
+              Value limit: {formatPounds(s.finishedValue)} × {percent(a.refinanceLtv)} = <b className="num">{formatPounds(s.valueCapacity)}</b>. The lower one is used.
+              {s.breakEvenRent !== null && ` Repaying everyone needs about ${formatPounds(s.breakEvenRent)} a month.`}
+            </p>
+          )}
+          {s.interestCover !== null && (
+            <p>
+              On the value limit, rent would cover <b className="num">{percent(s.interestCover)}</b> of the interest.
+            </p>
+          )}
+        </div>
       )}
+      <details className="fold mt-3 text-sm">
+        <summary>Change the numbers yourself</summary>
+        <div key={resets} className="grid gap-x-10 gap-y-5 pb-3 pt-2 md:grid-cols-2">
+          <Slider label="Finished value falls by" value={a.valueFall} min={0} max={0.5} step={0.05} show={percent(a.valueFall)} onChange={(v) => set("valueFall", v)} />
+          <Slider
+            label="Build costs overrun by"
+            hint={`Share of the ${formatPounds(d.refurbBudget)} refurbishment budget. We assume it is borrowed and repaid before private capital; the real order depends on the loan agreement and any charge.`}
+            value={a.costOverrun}
+            min={0}
+            max={0.5}
+            step={0.05}
+            show={percent(a.costOverrun)}
+            onChange={(v) => set("costOverrun", v)}
+          />
+          <Slider label="Delay beyond the planned term" value={a.delayMonths} min={0} max={24} step={1} show={`${a.delayMonths} month${a.delayMonths === 1 ? "" : "s"}`} onChange={(v) => set("delayMonths", v)} />
+          <NumberField
+            label="Interest to test, in per cent each year"
+            hint="Your own figure, for arithmetic only. Listings never show one; terms are agreed privately. We assume it is added up and paid at the exit. Leave at 0 to look at the amount lent only."
+            value={a.interestRate * 100}
+            onChange={(v) => set("interestRate", v / 100)}
+            step={0.5}
+          />
+          {refinance ? (
+            <>
+              <Slider
+                label="The new lender lends"
+                hint="Share of the finished value. A refinance may be offered on worse terms, or not at all."
+                value={a.refinanceLtv}
+                min={0.5}
+                max={0.8}
+                step={0.05}
+                show={`${percent(a.refinanceLtv)} of value`}
+                onChange={(v) => set("refinanceLtv", v)}
+              />
+              <NumberField label="Monthly rent to test (£)" hint="A new lender usually looks at the rent as well as the value. At 0, the rent is not tested." value={a.monthlyRent} onChange={(v) => set("monthlyRent", v)} step={100} />
+              <NumberField
+                label="Rate the new lender tests against, in per cent each year"
+                hint="Your own figure, often higher than the rate actually charged. At 0, the rent is not tested."
+                value={a.refinanceRate * 100}
+                onChange={(v) => set("refinanceRate", v / 100)}
+                step={0.5}
+              />
+              <NumberField
+                label="Rent needed, as a percentage of the interest"
+                hint="125% means £1.25 of rent for each £1 of interest. Lenders differ, and the figure can depend on the borrower and the property."
+                value={a.requiredCover * 100}
+                onChange={(v) => set("requiredCover", v / 100)}
+                step={5}
+              />
+            </>
+          ) : (
+            <Slider label="Selling costs" hint="Agent, legal and other costs of the sale." value={a.saleCost} min={0} max={0.1} step={0.01} show={percent(a.saleCost)} onChange={(v) => set("saleCost", v)} />
+          )}
+        </div>
+        <button
+          type="button"
+          onClick={() => {
+            setA(defaultAssumptions(d));
+            setResets((n) => n + 1);
+          }}
+          className="mb-2 min-h-10 text-sm text-ink-600 underline underline-offset-2 hover:text-ink-900"
+        >
+          Reset to the self-reported figures
+        </button>
+      </details>
+      <details className="fold mt-3 max-w-[70ch] text-sm">
+        <summary>What this leaves out</summary>
+        <ul className="list-disc space-y-1 pb-2 pl-5 text-ink-700">
+          <li>Lender fees, tax, empty periods and running costs. The rent here is before costs.</li>
+          <li>
+            The project&rsquo;s {formatPounds(d.otherCosts)} for fees, finance costs and contingency is in its budget already. Interest or an overrun you add here
+            comes on top, so some of it may be counted twice.
+          </li>
+          <li>Every lender sets its own rules on value, rent and borrower, and may decline.</li>
+        </ul>
+      </details>
 
-      <div role="region" aria-label="Your assumptions at each fall in value" tabIndex={0} className="relative mt-6 overflow-x-auto rounded-[var(--radius-card)] border border-line bg-white">
-        <table className="stack w-full px-4 text-sm sm:px-0">
-          <caption className="sr-only">Your assumptions at each fall in value</caption>
-          <thead>
-            <tr className="border-b border-line bg-paper text-left text-xs text-ink-500">
-              <th scope="col" className="px-4 py-2.5 font-medium">
-                Finished value
-              </th>
-              <th scope="col" className="px-4 py-2.5 text-right font-medium">
-                Exit raises
-              </th>
-              <th scope="col" className="px-4 py-2.5 text-right font-medium">
-                Owed at exit
-              </th>
-              <th scope="col" className="px-4 py-2.5 text-right font-medium">
-                Left over or short
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {grid.map((r) => (
-              <tr key={r.fall} className={cx("border-b border-line last:border-b-0", r.surplus < 0 && "bg-rust-50")}>
-                <th scope="row" className="px-4 py-2.5 text-left font-normal">
-                  <span className="num font-semibold text-ink-900">{formatPounds(r.finishedValue)}</span>
-                  <span className="block text-xs text-ink-500">{r.fall === 0 ? "As self-reported" : `Falls ${percent(r.fall)}`}</span>
-                </th>
-                <td data-label="Exit raises" className="num px-4 py-2.5 text-right">{formatPounds(r.exitProceeds)}</td>
-                <td data-label="Owed at exit" className="num px-4 py-2.5 text-right">{formatPounds(r.owedAtExit)}</td>
-                <td data-label="Left over or short" className={cx("num px-4 py-2.5 text-right font-semibold", r.surplus < 0 ? "text-rust-700" : "text-ink-900")}>
-                  {r.surplus >= 0 ? `+${formatPounds(r.surplus)}` : `−${formatPounds(-r.surplus)} short`}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-      <button type="button" onClick={() => setA(defaultAssumptions(d))} className="mt-4 text-sm text-ink-600 underline underline-offset-2 hover:text-ink-900">
-        Reset to the self-reported figures
-      </button>
     </section>
   );
 }

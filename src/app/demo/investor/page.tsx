@@ -1,24 +1,30 @@
 import { AboutProject } from "@/components/market/about-project";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { CheckCircle2, Clock, Compass, FileLock2, History, LayoutDashboard, MessageSquare, ShieldCheck, Star } from "lucide-react";
+import { CheckCircle2, Compass, FileLock2, History, LayoutDashboard, MessageSquare, ShieldCheck, Star } from "lucide-react";
 import { PublicPage } from "@/components/site-chrome";
 import { Kpi, KpiStrip, LoanTimeline, Panel } from "@/components/market/dashboard";
 import { DashboardShell, type DashboardView } from "@/components/market/dashboard-shell";
 import { DevelopmentCard } from "@/components/market/cards";
 import { Avatar, Tag } from "@/components/market/primitives";
-import { AwaitingKpi, InvestorPortfolio, InvestorReviews, InvestorUpdates, ResetDemo } from "@/components/dashboards/panels";
+import { ActionList, ActivityAnswer, AwaitingKpi, InvestorPortfolio, InvestorReviews, InvestorUpdates, ResetDemo } from "@/components/dashboards/panels";
 import { cx } from "@/components/ui";
 import { formatDate, formatPounds } from "@/lib/format";
 import {
-  DEVELOPMENTS,
+  DEMO_PREFERENCES,
+  DEMO_PREFERENCES_TEXT,
   INVESTOR_ACTIVITY,
   INVESTOR_CHECKS,
+  INVESTOR_CHECK_STATES,
   INVESTOR_LOANS,
   INVESTOR_MESSAGES,
   compactPounds,
   developmentBySlug,
+  matchesFor,
+  matchesHref,
   operatorBySlug,
+  whyShown,
+  type InvestorCheck,
 } from "@/lib/marketplace";
 
 export const metadata: Metadata = {
@@ -29,6 +35,12 @@ export const metadata: Metadata = {
 /** The demonstration has its own date, so the page reads the same for everyone. */
 const AS_AT = "2026-12-17";
 
+const CHECK_GROUPS: [InvestorCheck["group"], string][] = [
+  ["checked", "Checked by somebody else"],
+  ["declared", "What you told us"],
+  ["eligibility", "Whether you can take part"],
+];
+
 const loanCount = (n: number) => `${n} ${n === 1 ? "loan" : "loans"}`;
 
 export default function InvestorDashboard() {
@@ -37,9 +49,7 @@ export default function InvestorDashboard() {
   const lent = live.reduce((s, l) => s + l.capital, 0);
   const back = repaid.reduce((s, l) => s + l.capital, 0);
   const operators = Array.from(new Set(INVESTOR_LOANS.map((l) => l.operatorSlug))).map((s) => operatorBySlug(s)!);
-  const suggestions = DEVELOPMENTS.filter(
-    (d) => d.status === "Seeking capital" && ["HMO", "BRRR", "Refurbishment"].includes(d.strategy) && !INVESTOR_LOANS.some((l) => l.developmentSlug === d.slug),
-  ).slice(0, 3);
+  const matches = matchesFor(DEMO_PREFERENCES);
   const upcoming = [...live].sort((a, b) => a.due.localeCompare(b.due));
 
   const views: DashboardView[] = [
@@ -112,6 +122,7 @@ export default function InvestorDashboard() {
                       <span>
                         <span className="block text-ink-800">{a.text}</span>
                         <span className="text-xs text-ink-500">{formatDate(a.date)}</span>
+                        {a.step && <ActivityAnswer {...a.step} />}
                       </span>
                     </li>
                   ))}
@@ -168,23 +179,34 @@ export default function InvestorDashboard() {
         <>
           <Panel
             id="discover"
-            title="Discover operators"
-            sub="Open developments that match your preferences: HMO, BRRR and refurbishment, 9 to 18 months."
+            title="Developments that match"
+            sub={`${DEMO_PREFERENCES_TEXT} This compares facts with what you asked for. It is not a recommendation.`}
             action={
               <span className="flex gap-4">
                 <Link href="/marketplace/saved" className="text-sm font-semibold text-brick-600 hover:underline">
                   Saved
                 </Link>
-                <Link href="/marketplace?strategies=HMO,BRRR,Refurbishment&open=1" className="text-sm font-semibold text-brick-600 hover:underline">
-                  See all matches
+                <Link href={matchesHref(DEMO_PREFERENCES)} className="text-sm font-semibold text-brick-600 hover:underline">
+                  See all {matches.length} in the marketplace
                 </Link>
               </span>
             }
           >
-            <ul className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
-              {suggestions.map((d) => (
-                <li key={d.slug}>
-                  <DevelopmentCard d={d} />
+            <ul className="grid items-start gap-x-5 gap-y-8 sm:grid-cols-2 xl:grid-cols-3">
+              {matches.map((m) => (
+                <li key={m.development.slug} className="flex flex-col gap-2" data-testid={`match-${m.kind}`}>
+                  <div>
+                    <DevelopmentCard d={m.development} />
+                  </div>
+                  <p className="text-sm text-ink-700">
+                    {whyShown(m)}
+                    {INVESTOR_LOANS.some((l) => l.developmentSlug === m.development.slug) && " You already have a loan on it."}
+                  </p>
+                  {m.unmet.map((u) => (
+                    <p key={u} className="text-sm text-amber-700">
+                      Not a full match. {u}
+                    </p>
+                  ))}
                 </li>
               ))}
             </ul>
@@ -245,12 +267,8 @@ export default function InvestorDashboard() {
                 ))}
               </ul>
             </Panel>
-            <Panel id="notifications" title="Notifications">
-              <ul className="space-y-2 text-sm text-ink-800">
-                <li>Repayment on the Armley terrace is due in 10 weeks.</li>
-                <li>A saved operator, Larchmere Living, listed a new development.</li>
-                <li>Your monthly portfolio report for November is ready.</li>
-              </ul>
+            <Panel id="notifications" title="Needs your attention">
+              <ActionList asAt={AS_AT} />
             </Panel>
           </div>
         </>
@@ -280,20 +298,24 @@ export default function InvestorDashboard() {
             title="Verification centre"
             sub="Planned before any introduction for real users, which stay switched off until we have specialist regulatory advice. Operators never see your documents or balances."
           >
-            <ul className="grid gap-3 sm:grid-cols-2">
-              {INVESTOR_CHECKS.map((c) => (
-                <li key={c.label} className="rounded-lg border border-line p-4">
-                  <p className="flex items-center justify-between gap-2 font-medium text-ink-900">
-                    {c.label}
-                    <Tag tone={c.state === "passed" ? "good" : c.state === "pending" ? "plain" : "warn"}>
-                      {c.state === "passed" ? <CheckCircle2 size={12} aria-hidden="true" /> : <Clock size={12} aria-hidden="true" />}
-                      {c.state === "passed" ? "Passed" : c.state === "pending" ? "In review" : "Waiting for legal advice"}
-                    </Tag>
-                  </p>
-                  <p className="mt-1 text-sm text-ink-600">{c.detail}</p>
-                </li>
+            <div className="space-y-6">
+              {CHECK_GROUPS.map(([group, title]) => (
+                <section key={group} aria-label={title}>
+                  <h3 className="text-sm font-semibold text-ink-900">{title}</h3>
+                  <ul className="mt-2 divide-y divide-line border-y border-line">
+                    {INVESTOR_CHECKS.filter((c) => c.group === group).map((c) => (
+                      <li key={c.label} className="grid gap-1 py-3 text-sm sm:grid-cols-[11rem_minmax(0,1fr)_auto] sm:gap-4">
+                        <p className="font-medium text-ink-900">{c.label}</p>
+                        <p className="text-ink-700">{c.detail}</p>
+                        <p className={cx("font-semibold", c.state === "verified" ? "text-sky-700" : c.state === "under_review" ? "text-amber-700" : "text-ink-600")}>
+                          {INVESTOR_CHECK_STATES[c.state]}
+                        </p>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
               ))}
-            </ul>
+            </div>
           </Panel>
           <Panel id="documents" title="Documents" sub="Operators never see these. A checking provider would see only the identity and funds documents.">
             <ul className="space-y-2 text-sm">

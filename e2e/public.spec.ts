@@ -114,16 +114,16 @@ test("a question on the support page opens when it is linked to", async ({ page 
 test("the demo works without an account and counts a step only when both sides confirm", async ({ page }) => {
   await page.goto("/demo/loan");
   await expect(page.getByRole("heading", { level: 1, name: "Try a loan record, no account needed" })).toBeVisible();
-  const step3 = page.getByTestId("demo-milestone-3");
-  await expect(step3.locator("[data-status]")).toHaveAttribute("data-status", "one_party");
-  // Acting as the investor, confirm step 3: now both keys are turned.
-  await step3.getByRole("button", { name: /^Confirm: Funds transferred independently, as the investor$/ }).click();
-  await expect(step3.locator("[data-status]")).toHaveAttribute("data-status", "both");
-  await expect(page.getByText("3 of 6 confirmed by both")).toBeVisible();
+  const step4 = page.getByTestId("demo-milestone-4");
+  await expect(step4.locator("[data-status]")).toHaveAttribute("data-status", "one_party");
+  // Acting as the investor, confirm step 4: now both keys are turned.
+  await step4.getByRole("button", { name: /^Confirm: Works started, as the investor$/ }).click();
+  await expect(step4.locator("[data-status]")).toHaveAttribute("data-status", "both");
+  await expect(page.getByText("4 of 6 confirmed by both")).toBeVisible();
   // Switch sides and dispute it: a dispute overrides.
   await page.getByText("The operator", { exact: true }).click();
-  await step3.getByRole("button", { name: /^Dispute: Funds transferred independently, as the operator$/ }).click();
-  await expect(step3.locator("[data-status]")).toHaveAttribute("data-status", "disputed");
+  await step4.getByRole("button", { name: /^Dispute: Works started, as the operator$/ }).click();
+  await expect(step4.locator("[data-status]")).toHaveAttribute("data-status", "disputed");
   await expect(page.getByRole("complementary", { name: "History" })).toContainText("Operator disputed");
 });
 
@@ -327,8 +327,33 @@ test("the HMO downside models refinance proceeds against principal", async ({ pa
   await expect(table).toContainText("Refinance at 70%");
   for (const t of ["£364,000", "+£44,000", "£327,600", "+£7,600", "£291,200", "−£28,800 short", "£254,800", "−£65,200 short"]) await expect(table).toContainText(t);
   await expect(page.getByTestId("break-even")).toContainText("12%");
-  await expect(page.getByTestId("committed")).toContainText("£150,000 from 3 investors, confirmed by both sides");
+  const money = page.getByTestId("funding");
+  await expect(money).toContainText("Still sought£170,000");
+  await expect(money).toContainText("Total needed£320,000");
+  await expect(money).toContainText("Confirmed by both sides, 3 investors£150,000");
   await expect(page.locator("body")).not.toContainText("above all borrowing");
+});
+
+test("a finished project shows what was borrowed and repaid, and seeks nothing", async ({ page }) => {
+  await page.goto("/marketplace/developments/beeston-five-bed-hmo");
+  await expect(page.getByTestId("funding")).toContainText("Borrowed for this project£290,000");
+  await expect(page.getByTestId("funding")).toContainText("£290,000 repaid, £0 outstanding");
+  await expect(page.locator("main:visible")).not.toContainText("Still sought");
+  await expect(page.locator("main:visible")).not.toContainText("Total funding needed");
+});
+
+test("comparison keeps a place to add the next operator, up to four", async ({ page }) => {
+  await page.goto("/marketplace/compare");
+  await page.waitForLoadState("networkidle");
+  for (const name of ["Fernhollow Homes Ltd", "Larchmere Living Ltd", "Copperwick", "Harbourline"]) {
+    const add = page.getByLabel("Add operator").first();
+    const value = await add.locator("option", { hasText: name }).getAttribute("value");
+    await add.selectOption(value!);
+    await expect(page.getByRole("columnheader", { name: new RegExp(name) })).toBeVisible();
+  }
+  await expect(page.getByLabel("Add operator")).toHaveCount(0);
+  await page.getByRole("button", { name: /^Remove Copperwick/ }).click();
+  await expect(page.getByLabel("Add operator")).toHaveCount(1);
 });
 
 const ALL_PUBLIC = ["/", "/marketplace", "/marketplace?view=map", "/marketplace/operators/fernhollow", "/marketplace/developments/sneinton-seven-bed-hmo", "/for-lenders", "/for-operators", "/pricing", "/demo", "/demo/loan", "/demo/investor", "/demo/operator", "/sample-profile", "/about", "/trust", "/support", "/account-closed", "/contact", "/sign-up", "/request-invitation", "/invitation", "/invitation/past-loans", "/demo/join", "/demo/list", "/marketplace/investors", "/demo/introductions", "/demo/admin"];
@@ -429,9 +454,9 @@ test("the draft privacy notice and terms cannot be seen or found by visitors", a
 test("the demo loan asks before a repayment is confirmed ahead of earlier steps", async ({ page }) => {
   await page.goto("/demo/loan");
   const repaid = page.getByTestId("demo-milestone-6");
-  const confirm = repaid.getByRole("button", { name: /^Confirm: Capital and interest repaid/ });
+  const confirm = repaid.getByRole("button", { name: /^Confirm: Capital repaid/ });
   await confirm.click();
-  await expect(repaid.getByRole("alert")).toContainText("You have not confirmed steps 3, 4 and 5.");
+  await expect(repaid.getByRole("alert")).toContainText("You have not confirmed steps 4 and 5.");
   await expect(repaid.locator("[data-status]")).toHaveAttribute("data-status", "pending");
   await repaid.getByRole("button", { name: "Go back" }).click();
   await expect(repaid.getByRole("alert")).toHaveCount(0);

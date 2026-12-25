@@ -1,5 +1,5 @@
 import { EXAMPLE_LOANS, type Basis, type ExampleLoan } from "../demo-data";
-import type { Evidence, YearPoint } from "./types";
+import type { Development, Evidence, YearPoint } from "./types";
 
 /**
  * One loan book, many pages. Every Fernhollow figure (marketplace profile,
@@ -67,14 +67,48 @@ export const FERNHOLLOW_SUMMARY = summariseLoanBook(FERNHOLLOW_LOANS);
 export const MIN_INVESTORS_SHOWN = 3;
 
 /**
- * Capital recorded on a listing so far, from the loan book. Only loans both
- * sides confirmed (or verified) count, so the "confirmed by both sides" label
- * is always true. The investor count is null below MIN_INVESTORS_SHOWN.
+ * One listing's money, with each stage kept apart so a loan agreed, a loan
+ * paid over and a loan still wanted are never read as the same thing.
  */
-export function committedOn(developmentSlug: string, loans: readonly ExampleLoan[] = FERNHOLLOW_LOANS): { amount: number; investors: number | null } {
-  const on = loans.filter((l) => l.developmentSlug === developmentSlug && l.outcome === "outstanding" && l.basis !== "self_reported");
-  const n = new Set(on.map((l) => l.lender)).size;
-  return { amount: on.reduce((s, l) => s + l.amountPounds, 0), investors: n >= MIN_INVESTORS_SHOWN ? n : null };
+export type FundingLedger = {
+  requirement: number;
+  /** Loans both sides confirmed on this listing. */
+  confirmed: number;
+  /** The part of `confirmed` both sides say the operator has received. */
+  received: number;
+  undrawn: number;
+  repaid: number;
+  /** Capital received and not yet repaid. */
+  outstanding: number;
+  /** Null when the listing is no longer asking, or we cannot say. */
+  stillSought: number | null;
+  investors: number | null;
+  /** False when no loan on this listing is recorded here, so everything but the requirement is unknown. */
+  recorded: boolean;
+};
+
+/**
+ * Loans count towards the requirement because each one is recorded against
+ * this listing (`developmentSlug`), not merely against the same operator.
+ */
+export function fundingLedger(d: Pick<Development, "slug" | "status" | "fundingRequired">, loans: readonly ExampleLoan[] = FERNHOLLOW_LOANS): FundingLedger {
+  const on = loans.filter((l) => l.developmentSlug === d.slug && l.basis !== "self_reported");
+  const add = (get: (l: ExampleLoan) => number) => on.reduce((s, l) => s + get(l), 0);
+  const confirmed = add((l) => l.amountPounds);
+  const received = add((l) => l.receivedPounds ?? l.amountPounds);
+  const repaid = add((l) => l.repaidPounds);
+  const investors = new Set(on.map((l) => l.lender)).size;
+  return {
+    requirement: d.fundingRequired,
+    confirmed,
+    received,
+    undrawn: confirmed - received,
+    repaid,
+    outstanding: received - repaid,
+    stillSought: d.status === "Seeking capital" ? Math.max(0, d.fundingRequired - confirmed) : null,
+    investors: investors >= MIN_INVESTORS_SHOWN ? investors : null,
+    recorded: on.length > 0,
+  };
 }
 
 /** "Lender A" in the shared track record is "Investor A" on the dashboards. */

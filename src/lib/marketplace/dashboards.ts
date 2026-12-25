@@ -5,6 +5,7 @@
  * confirm. Amounts are capital lent.
  */
 
+import { DEMO_PREFERENCES_TEXT } from "./matching";
 import { FERNHOLLOW_LOANS, investorLabel } from "./loan-book";
 
 export type DemoLoan = {
@@ -19,8 +20,11 @@ export type DemoLoan = {
   status: "On track" | "Due soon" | "Repaid" | "Late";
 };
 
+/** The steps of every demonstration loan, on the dashboards and on the loan record alike. */
+export const LOAN_STEPS = ["Terms privately agreed", "Legal agreements signed", "Funds sent independently", "Works started", "Works complete", "Capital repaid"] as const;
+
 const m = (done: number, oneKey = 0) =>
-  ["Terms privately agreed", "Legal agreements signed", "Funds sent independently", "Works started", "Works complete", "Capital repaid"].map((label, i) => ({
+  LOAN_STEPS.map((label, i) => ({
     label,
     op: i < done + oneKey,
     inv: i < done,
@@ -34,10 +38,14 @@ export const INVESTOR_LOANS: DemoLoan[] = [
   { id: "L-0954", developmentSlug: "ouseburn-riverside-apartments", operatorSlug: "harbourline", capital: 35_000, start: "2024-11-01", due: "2026-02-27", milestones: m(6), status: "Repaid" },
 ];
 
-export type DemoEvent = { date: string; text: string; kind: "confirmed" | "one-key" | "update" | "message" | "check" };
+/**
+ * What happened, and when. An entry never says what to do next: that changes,
+ * and the entry does not. `step` lets the page add today's answer beside it.
+ */
+export type DemoEvent = { date: string; text: string; kind: "confirmed" | "one-key" | "update" | "message" | "check"; step?: { loanId: string; label: string } };
 
 export const INVESTOR_ACTIVITY: DemoEvent[] = [
-  { date: "2026-12-16", text: "Fernhollow confirmed “Works started” on the Sneinton HMO. Your confirmation is needed.", kind: "one-key" },
+  { date: "2026-12-16", text: "Fernhollow confirmed “Works started” on the Sneinton HMO.", kind: "one-key", step: { loanId: "L-1042", label: "Works started" } },
   { date: "2026-12-12", text: "New construction update: first fix under way in Sneinton (46% complete).", kind: "update" },
   { date: "2026-12-09", text: "Ashgrove & Vale booked the refinance valuation for the Armley terrace.", kind: "update" },
   { date: "2026-12-02", text: "Your proof of funds was received by the identity provider and is being reviewed.", kind: "check" },
@@ -51,16 +59,32 @@ export const INVESTOR_MESSAGES = [
   { from: "Grace Adeyemi", company: "Larchmere Living Ltd", operatorSlug: "larchmere", developmentSlug: "walthamstow-garden-flat", preview: "Thanks for confirming. Lettings photos go up next week.", date: "2026-11-29", unread: false },
 ];
 
-export type InvestorCheck = { label: string; state: "passed" | "pending" | "waiting"; detail: string };
+/**
+ * Three different things, never blended: what the investor told us, what
+ * somebody checked, and whether they may take part at all.
+ */
+export type InvestorCheck = {
+  label: string;
+  group: "checked" | "declared" | "eligibility";
+  state: "verified" | "under_review" | "self_declared" | "not_started";
+  detail: string;
+};
+
+export const INVESTOR_CHECK_STATES: Record<InvestorCheck["state"], string> = {
+  verified: "Verified",
+  under_review: "Under review",
+  self_declared: "Self-declared",
+  not_started: "Not started",
+};
 
 export const INVESTOR_CHECKS: InvestorCheck[] = [
-  { label: "Identity", state: "passed", detail: "Photo ID matched to a live selfie by our identity provider, 3 March 2026." },
-  { label: "Email and phone", state: "passed", detail: "Both confirmed with one-time codes." },
-  { label: "Country of residence", state: "passed", detail: "United Kingdom, from your identity check and address." },
-  { label: "Declared capital", state: "passed", detail: "You declared a range of £100,000 to £250,000. Self-declared, not checked." },
-  { label: "Proof of funds", state: "pending", detail: "With the specialist provider. Operators will only ever see that it passed, never the documents." },
-  { label: "Investment preferences", state: "passed", detail: "HMO, BRRR and refurbishment in the North and Midlands, 9 to 18 months." },
-  { label: "Eligibility", state: "waiting", detail: "The questions depend on the regulatory advice we are waiting for, so this cannot be completed yet." },
+  { label: "Identity", group: "checked", state: "verified", detail: "Photo ID matched to a live selfie by our identity provider, 3 March 2026." },
+  { label: "Email and phone", group: "checked", state: "verified", detail: "Both confirmed with one-time codes, 3 March 2026." },
+  { label: "Country of residence", group: "checked", state: "verified", detail: "United Kingdom, from the identity check and address." },
+  { label: "Proof of funds", group: "checked", state: "under_review", detail: "With the specialist provider since 2 December 2026. Operators will only ever see that it passed, never the documents." },
+  { label: "Capital available to lend", group: "declared", state: "self_declared", detail: "£100,000 to £250,000. You told us this. Nobody has checked it." },
+  { label: "What you are looking for", group: "declared", state: "self_declared", detail: DEMO_PREFERENCES_TEXT },
+  { label: "Eligibility", group: "eligibility", state: "not_started", detail: "The questions depend on the regulatory advice we are waiting for, so nobody can complete this yet." },
 ];
 
 /** Enquiries name the investor only by reference and which checks they passed. */

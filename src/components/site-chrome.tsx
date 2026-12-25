@@ -37,10 +37,10 @@ export const TestVersionRibbon = DemoBanner;
 export function PublicHeader() {
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-white/90 backdrop-blur-md">
-      <div className="wrap flex h-16 items-center justify-between gap-3">
+      <div className="wrap flex h-16 items-center justify-between gap-3 max-[359px]:gap-1 max-[359px]:px-3">
         <Link href="/" className="flex items-center gap-2 text-ink-900">
           <Logo />
-          <span className="font-display text-[1.2rem]">{BRAND}</span>
+          <span className="font-display text-[1.2rem] max-[359px]:text-[1.05rem]">{BRAND}</span>
         </Link>
         <nav aria-label="Public" className="hidden lg:block">
           <PublicNav />
@@ -50,7 +50,7 @@ export function PublicHeader() {
           <Link href="/sign-in" className="hidden rounded-lg px-3 py-1.5 text-ink-700 transition-colors hover:bg-ink-100 hover:text-ink-900 sm:inline-block">
             Sign in
           </Link>
-          <Link href={TRY_DEMO.href} className={buttonClass("primary", "sm", "h-9 px-3.5")}>
+          <Link href={TRY_DEMO.href} className={buttonClass("primary", "sm", "h-9 px-3.5 max-[359px]:px-2.5")}>
             {TRY_DEMO.label}
           </Link>
           <MobileMenu />

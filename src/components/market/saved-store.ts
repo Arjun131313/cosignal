@@ -9,7 +9,7 @@ import { useSyncExternalStore } from "react";
 export type SavedKind = "operators" | "developments" | "compare";
 
 const KEY = "cosignal.market.v1";
-export const COMPARE_LIMIT = 3;
+export const COMPARE_LIMIT = 4;
 
 type State = Record<SavedKind, string[]>;
 const EMPTY: State = { operators: [], developments: [], compare: [] };

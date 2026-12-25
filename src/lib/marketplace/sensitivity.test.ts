@@ -1,9 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { DEVELOPMENTS } from ".";
-import { defaultAssumptions, matchesListingDownside, sensitivity, sensitivityGrid } from "./sensitivity";
+import { applyScenario, defaultAssumptions, matchesListingDownside, scenarioOf, sensitivity, type Assumptions } from "./sensitivity";
 
 const hmo = DEVELOPMENTS.find((d) => d.slug === "sneinton-seven-bed-hmo")!;
 const base = defaultAssumptions(hmo);
+
+/** The same assumptions at each standard fall in value. */
+const sensitivityGrid = (d: Parameters<typeof sensitivity>[0], a: Assumptions) => [0, 0.1, 0.2, 0.3].map((valueFall) => sensitivity(d, { ...a, valueFall }));
 
 describe("sensitivity analysis", () => {
   it("reproduces the outside review's refinance table for the Nottingham HMO", () => {
@@ -40,7 +43,7 @@ describe("sensitivity analysis", () => {
   it("finds the break-even value from everything owed at the exit", () => {
     const s = sensitivity(hmo, base);
     expect(s.breakEvenValue).toBe(Math.round(320_000 / 0.7));
-    expect(sensitivity(hmo, { ...base, valueFall: s.breakEvenFall }).surplus).toBeGreaterThanOrEqual(-1);
+    expect(sensitivity(hmo, { ...base, valueFall: s.breakEvenFall! }).surplus).toBeGreaterThanOrEqual(-1);
   });
 
   it("lowers the refinance proceeds when the lender lends less", () => {
@@ -53,6 +56,40 @@ describe("sensitivity analysis", () => {
     expect(s.interestCover).toBeCloseTo((4_200 * 12) / (364_000 * 0.08), 5);
   });
 
+  it("limits a refinance to what the rent supports: £1,000 a month at 8% and 125% cover raises £120,000, not £364,000", () => {
+    const s = sensitivity(hmo, { ...base, monthlyRent: 1_000, refinanceRate: 0.08, requiredCover: 1.25 });
+    expect(s.valueCapacity).toBe(364_000);
+    expect(s.rentCapacity).toBe(120_000);
+    expect(s.exitProceeds).toBe(120_000);
+    expect(s.limitedBy).toBe("rent");
+    expect(s.principalShortfall).toBe(200_000);
+    expect(s.surplus).toBe(-200_000);
+    expect(s.interestCover).toBeCloseTo(0.412, 3);
+    expect(s.breakEvenValue).toBeNull();
+    // 320,000 x 8% x 1.25 / 12
+    expect(s.breakEvenRent).toBe(2_667);
+  });
+
+  it("uses the value limit when the rent supports more", () => {
+    const s = sensitivity(hmo, { ...base, monthlyRent: 4_200, refinanceRate: 0.08 });
+    expect(s.rentCapacity).toBe(504_000);
+    expect(s.exitProceeds).toBe(364_000);
+    expect(s.limitedBy).toBe("value");
+  });
+
+  it("calls the rent limit unknown, not passed, while any input is missing", () => {
+    for (const gap of [{ monthlyRent: 0 }, { refinanceRate: 0 }, { requiredCover: 0 }]) {
+      const s = sensitivity(hmo, { ...base, monthlyRent: 1_000, refinanceRate: 0.08, requiredCover: 1.25, ...gap });
+      expect(s.rentCapacity).toBeNull();
+      expect(s.limitedBy).toBe("untested");
+    }
+  });
+
+  it("applies the rent limit at every fall in value", () => {
+    const rows = sensitivityGrid(hmo, { ...base, monthlyRent: 2_500, refinanceRate: 0.08 }).map((r) => r.exitProceeds);
+    expect(rows).toEqual([300_000, 300_000, 291_200, 254_800]);
+  });
+
   it("uses selling costs instead of a loan-to-value for sale exits, and clamps silly inputs", () => {
     const sale = DEVELOPMENTS.find((d) => d.exit.route === "Sale")!;
     const s = sensitivity(sale, { ...defaultAssumptions(sale), saleCost: 0.05 });
@@ -62,5 +99,24 @@ describe("sensitivity analysis", () => {
     expect(silly.finishedValue).toBe(52_000);
     expect(silly.interestOwed).toBe(0);
     expect(silly.months).toBe(72);
+  });
+
+  it("applies named scenarios to the listing, keeping what the visitor typed", () => {
+    const typed = { ...base, monthlyRent: 4_200, refinanceRate: 0.08, interestRate: 0.1 };
+    const severe = applyScenario(hmo, typed, "severe");
+    expect(severe).toMatchObject({ valueFall: 0.2, costOverrun: 0.25, delayMonths: 9, refinanceLtv: 0.6, monthlyRent: 4_200, interestRate: 0.1 });
+    // £416,000 at 60% = £249,600. Owed: £320,000 + £36,250 overrun + 21 months of 10% on £320,000 = £56,000.
+    expect(sensitivity(hmo, severe)).toMatchObject({ exitProceeds: 249_600, owedAtExit: 412_250, surplus: -162_650 });
+    expect(scenarioOf(hmo, severe)).toBe("severe");
+    expect(scenarioOf(hmo, { ...severe, delayMonths: 8 })).toBeNull();
+    expect(scenarioOf(hmo, base)).toBe("base");
+  });
+
+  it("makes each scenario worse than the last for every listing", () => {
+    for (const d of DEVELOPMENTS) {
+      const [a, b, c] = (["base", "moderate", "severe"] as const).map((k) => sensitivity(d, applyScenario(d, defaultAssumptions(d), k)).surplus);
+      expect(a).toBeGreaterThan(b);
+      expect(b).toBeGreaterThan(c);
+    }
   });
 });

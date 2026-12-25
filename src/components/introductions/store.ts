@@ -1,7 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { seededIntroductions, type Introduction, type Side } from "@/lib/introductions";
+import { DILIGENCE, DILIGENCE_ANSWERS, seededIntroductions, type DiligenceAnswer, type Introduction, type RecordedTerms, type Side } from "@/lib/introductions";
 
 /**
  * The demonstration's introductions, kept only in this browser's
@@ -12,6 +12,21 @@ export type IntroState = { intros: Introduction[]; side: Side; next: number };
 const KEY = "cosignal.introductions.v1";
 const SEED_DATE = "2026-12-01";
 const START: IntroState = { intros: seededIntroductions(SEED_DATE), side: "investor", next: 102 };
+
+const side = (v: unknown): Side => (v === "operator" ? "operator" : "investor");
+const list = <T,>(v: T[] | undefined): T[] => (Array.isArray(v) ? v : []);
+const terms = (t: RecordedTerms): RecordedTerms => ({ amount: Number(t.amount), months: Number(t.months), security: t.security, ...(t.belowMinimum ? { belowMinimum: String(t.belowMinimum) } : {}) });
+
+/** An older visit saved a plain tick, which meant "done". */
+function answers(d: Record<string, unknown> | undefined): Introduction["diligence"] {
+  const out: Introduction["diligence"] = {};
+  for (const { key } of DILIGENCE) {
+    const v = d?.[key];
+    if (v === true) out[key] = "done";
+    else if (typeof v === "string" && Object.hasOwn(DILIGENCE_ANSWERS, v)) out[key] = v as DiligenceAnswer;
+  }
+  return out;
+}
 
 /** Keep only known fields, so nothing extra (such as a rate) survives in storage. */
 function clean(i: Introduction): Introduction {
@@ -26,9 +41,15 @@ function clean(i: Introduction): Introduction {
     respondedOn: i.respondedOn ? String(i.respondedOn) : undefined,
     messages: Array.isArray(i.messages) ? i.messages.map((m) => ({ id: String(m.id), from: m.from === "operator" ? "operator" : "investor", at: String(m.at), text: String(m.text), scripted: m.scripted === true })) : [],
     docViews: Array.isArray(i.docViews) ? i.docViews.map((v) => ({ doc: String(v.doc), at: String(v.at) })) : [],
-    diligence: { ...(i.diligence ?? {}) },
-    terms: i.terms ? { amount: Number(i.terms.amount), months: Number(i.terms.months), security: i.terms.security } : undefined,
+    docsReviewed: list(i.docsReviewed).map(String),
+    docQuestions: list(i.docQuestions).map((q) => ({ id: String(q.id), doc: String(q.doc), text: String(q.text), at: String(q.at), answer: q.answer ? { text: String(q.answer.text), at: String(q.answer.at) } : undefined })),
+    diligence: answers(i.diligence),
+    terms: i.terms ? terms(i.terms) : undefined,
     termsConfirmedBy: Array.isArray(i.termsConfirmedBy) ? i.termsConfirmedBy.filter((s) => s === "investor" || s === "operator") : [],
+    termsHistory: list(i.termsHistory).map((h) => ({ by: side(h.by), at: String(h.at), terms: terms(h.terms) })),
+    loanEvents: list(i.loanEvents)
+      .filter((e) => ["confirm", "dispute", "delay", "evidence"].includes(e.kind))
+      .map((e) => ({ id: Number(e.id), milestone: Number(e.milestone), party: side(e.party), kind: e.kind, note: e.note ? String(e.note) : undefined })),
     fictional: true,
   };
 }

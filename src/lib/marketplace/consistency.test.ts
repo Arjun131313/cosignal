@@ -3,7 +3,7 @@ import { EXAMPLE_LOANS, trackRecord } from "../demo-data";
 import { INVESTOR_LOANS, OPERATOR_REPAYMENTS } from "./dashboards";
 import { DEVELOPMENTS, developmentBySlug } from "./developments";
 import { breakEvenFall, breakEvenValue, downside, downsideTable, exitRate, securityShort } from "./filters";
-import { committedOn, summariseLoanBook } from "./loan-book";
+import { fundingLedger, summariseLoanBook } from "./loan-book";
 import { operatorBySlug } from "./operators";
 
 const fern = operatorBySlug("fernhollow")!;
@@ -55,17 +55,39 @@ describe("one set of Fernhollow figures", () => {
 
   it("hides the investor count below three and never counts self-reported loans", () => {
     const base = EXAMPLE_LOANS.find((l) => l.ref === "L20")!;
-    const one = [base];
-    expect(committedOn(base.developmentSlug!, one)).toEqual({ amount: 40_000, investors: null });
-    const two = [base, { ...base, ref: "X", lender: "Lender Z" }];
-    expect(committedOn(base.developmentSlug!, two).investors).toBeNull();
-    const selfOnly = [{ ...base, basis: "self_reported" as const }];
-    expect(committedOn(base.developmentSlug!, selfOnly).amount).toBe(0);
+    expect(fundingLedger(sneinton, [base])).toMatchObject({ confirmed: 40_000, investors: null });
+    expect(fundingLedger(sneinton, [base, { ...base, ref: "X", lender: "Lender Z" }]).investors).toBeNull();
+    expect(fundingLedger(sneinton, [{ ...base, basis: "self_reported" }])).toMatchObject({ confirmed: 0, recorded: false, stillSought: 320_000 });
   });
 
-  it("shows capital already recorded on the open Sneinton listing", () => {
-    expect(committedOn(sneinton.slug)).toEqual({ amount: 150_000, investors: 3 });
-    expect(committedOn(sneinton.slug).amount).toBeLessThan(sneinton.fundingRequired);
+  it("splits the Sneinton money into needed, confirmed, received and still sought", () => {
+    expect(fundingLedger(sneinton)).toEqual({
+      requirement: 320_000,
+      confirmed: 150_000,
+      received: 150_000,
+      undrawn: 0,
+      repaid: 0,
+      outstanding: 150_000,
+      stillSought: 170_000,
+      investors: 3,
+      recorded: true,
+    });
+  });
+
+  it("keeps money agreed apart from money received, and capital repaid apart from both", () => {
+    const base = EXAMPLE_LOANS.find((l) => l.ref === "L20")!;
+    const l = fundingLedger(sneinton, [{ ...base, amountPounds: 100_000, receivedPounds: 60_000, repaidPounds: 10_000 }]);
+    expect(l).toMatchObject({ confirmed: 100_000, received: 60_000, undrawn: 40_000, repaid: 10_000, outstanding: 50_000, stillSought: 220_000 });
+  });
+
+  it("shows a completed project's loans as history, with nothing sought", () => {
+    expect(fundingLedger(developmentBySlug("beeston-five-bed-hmo")!)).toMatchObject({ confirmed: 290_000, repaid: 290_000, outstanding: 0, stillSought: null });
+  });
+
+  it("never mixes one project's loans into another's", () => {
+    const book = EXAMPLE_LOANS.filter((l) => l.outcome === "outstanding").reduce((s, l) => s + l.amountPounds, 0);
+    expect(book).toBe(490_000);
+    expect(fundingLedger(sneinton).outstanding).toBeLessThan(book);
   });
 });
 
