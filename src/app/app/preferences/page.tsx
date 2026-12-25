@@ -99,6 +99,13 @@ async function Content() {
               {fields[wish.key]}
             </Wish>
           ))}
+          <section className="grid gap-3 border-t border-line pt-6">
+            <h2 className="font-semibold text-ink-900">When your money is free</h2>
+            <p className="text-sm text-ink-700">Private: operators and our staff never see this. If the date is still ahead, we remind you of it on each project. It does not change what matches.</p>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Field label="Free from" name="fundsFrom" type="date" defaultValue={p?.funds_from ?? undefined} />
+            </div>
+          </section>
           <div>
             <Button type="submit">Save</Button>
           </div>

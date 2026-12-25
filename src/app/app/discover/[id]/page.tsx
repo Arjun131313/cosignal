@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { formatDate } from "@/lib/format";
 import { isUuid } from "@/lib/ids";
 import { SHARE, shareValue } from "@/lib/member-introductions";
 import { requireMember } from "@/lib/session";
@@ -26,7 +27,7 @@ async function Content({ params, searchParams }: PageProps<"/app/discover/[id]">
     supabase.rpc("my_feature_access"),
     supabase.rpc("my_introductions"),
     isUuid(id) ? supabase.from("saved_items").select("note").eq("listing_id", id).maybeSingle() : { data: null },
-    supabase.from("investor_preferences").select("ref, strategies, property_types, regions, security, months_min, months_max").maybeSingle(),
+    supabase.from("investor_preferences").select("ref, strategies, property_types, regions, security, months_min, months_max, funds_from").maybeSingle(),
     isUuid(id) ? supabase.rpc("note_view", { p_listing_id: id }) : null,
     supabase.rpc("count_use", { p_name: "project_opened" }),
   ]);
@@ -64,6 +65,11 @@ async function Content({ params, searchParams }: PageProps<"/app/discover/[id]">
           <FitNote project={l} />
           <p className="text-xs text-ink-500">This compares the operator&apos;s own figures with what you asked for. It is not a recommendation. Your capital is at risk.</p>
         </div>
+      )}
+      {prefs?.funds_from && new Date(prefs.funds_from) > new Date() && (
+        <p className="mb-5 text-sm text-ink-700">
+          You said your money is free from {formatDate(prefs.funds_from)}. Only you can see this. <Link href="/app/preferences" className="font-semibold underline underline-offset-2">Change it</Link>
+        </p>
       )}
       <ListingFacts listing={l} />
       {access?.[0]?.introductions && (

@@ -615,6 +615,7 @@ export type InvestorPreferencesFields = {
   amount_max: number | null;
   borrowing_max: number | null;
   projects_min: number | null;
+  funds_from: string | null;
   strength: Partial<Record<"regions" | "strategies" | "property_types" | "security" | "months" | "amount" | "borrowing" | "projects", "must" | "prefer" | "flexible">>;
 };
 export type InvestorPreferencesRow = InvestorPreferencesFields & { user_id: string; ref: string; created_at: string; updated_at: string };

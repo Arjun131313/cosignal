@@ -177,6 +177,8 @@ test("they arrange a viewing, and agree the stage it has reached", async () => {
   await expect(olga.getByText(/at 14:00 UK time/)).toBeVisible();
   await olga.getByRole("button", { name: "Agree to this time" }).click();
   await expect(olga.getByText("Agreed by both", { exact: true })).toBeVisible();
+  const [file] = await Promise.all([olga.waitForEvent("download"), olga.getByRole("link", { name: "Add to your calendar" }).click()]);
+  expect(file.suggestedFilename()).toMatch(/\.ics$/);
 
   await openPart(ian, "progress");
   await ian.getByRole("button", { name: "Due diligence" }).click();

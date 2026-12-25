@@ -30,6 +30,7 @@ test("must-haves in the North and Midlands never match London or Glasgow, on any
   await isla.getByRole("group", { name: "Borrowing: how much it matters" }).getByLabel("Must have").check();
   await isla.getByRole("button", { name: "Save" }).click();
   await expect(isla.getByText("Enter a percentage, or make borrowing flexible.")).toBeVisible();
+  await isla.getByLabel("Free from").fill("2032-03-01");
   await isla.getByRole("group", { name: "Borrowing: how much it matters" }).getByLabel("Flexible").check();
   await isla.getByRole("button", { name: "Save" }).click();
   await expect(isla.getByText("Saved. Operators cannot find you.")).toBeVisible();
@@ -79,6 +80,13 @@ test("filters add up, live in the address, and come off one at a time", async ()
   await isla.goto("/app/notifications");
   await isla.getByRole("link", { name: "A new project fits a search you saved." }).click();
   await expect(isla.getByRole("list", { name: "Searches" })).toContainText("Scotland");
+});
+
+test("the date an investor's money is free reminds them, and nobody else", async () => {
+  await isla.goto("/app/discover?q=Leeds+terrace+DT");
+  await isla.getByRole("list", { name: "Projects", exact: true }).getByRole("link", { name: /Leeds terrace DT/ }).first().click();
+  await expect(isla.getByText("You said your money is free from 1 March 2032.")).toBeVisible();
+  await noA11yProblems(isla);
 });
 
 test("saves with a private note, shortlists and compares", async () => {

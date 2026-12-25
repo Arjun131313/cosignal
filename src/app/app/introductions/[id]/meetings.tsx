@@ -30,6 +30,13 @@ export function Meetings({ id, meetings, side }: { id: string; meetings: Meeting
                   </p>
                   {(m.place || m.note) && <p className="break-words text-ink-700">{[m.place, m.note].filter(Boolean).join(". ")}</p>}
                   <p className="text-ink-500">{meetingStatus(m, side, now)}</p>
+                  {ahead && m.status === "accepted" && (
+                    <p>
+                      <a href={`/app/introductions/${id}/calendar.ics?meeting=${m.id}`} className="font-semibold underline underline-offset-2">
+                        Add to your calendar
+                      </a>
+                    </p>
+                  )}
                   {buttons.length > 0 && (
                     <ActionForm action={answerMeetingAction} label={`${MEETING_KIND[m.kind]}, ${formatDateTime(m.starts_at)}`}>
                       <input type="hidden" name="introductionId" value={id} />
