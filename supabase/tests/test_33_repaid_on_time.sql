@@ -9,6 +9,7 @@ set local request.jwt.claim.sub = '00000000-0000-0000-0000-0000000000a1';
 select set_config('t.d1', public.accept_deal_invite(current_setting('t.c1'), 50000, 9, 24, (current_date - 30)::date)::text, true);
 select set_config('t.d2', public.accept_deal_invite(current_setting('t.c2'), 50000, 9, 6, '2024-01-01')::text, true);
 select set_config('t.d3', public.accept_deal_invite(current_setting('t.c3'), 45000, 9, 24, (current_date - 30)::date)::text, true);
+select tests.confirm_funds(d::uuid) from unnest(array[current_setting('t.d1'), current_setting('t.d2'), current_setting('t.d3')]) d;
 select public.record_milestone_event(m.id, 'confirm') from public.deal_milestones m
  where m.pos = 9 and m.deal_id in (current_setting('t.d1')::uuid, current_setting('t.d2')::uuid, current_setting('t.d3')::uuid);
 set local request.jwt.claim.sub = '00000000-0000-0000-0000-0000000000c3';

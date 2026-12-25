@@ -69,12 +69,15 @@ set search_path = ''
 as $$
 declare
   before text := current_setting('request.jwt.claim.sub', true);
+  claims text := coalesce(current_setting('request.jwt.claims', true), '');
   who uuid;
 begin
+  perform set_config('request.jwt.claims', '{"aal":"aal2"}', true);
   foreach who in array (select array[d.operator_id, d.investor_id] from public.deals d where d.id = p_deal_id) loop
     perform set_config('request.jwt.claim.sub', who::text, true);
     perform public.record_milestone_event((select m.id from public.deal_milestones m where m.deal_id = p_deal_id and m.pos = 5), 'confirm');
   end loop;
+  perform set_config('request.jwt.claims', claims, true);
   perform set_config('request.jwt.claim.sub', before, true);
 end;
 $$;

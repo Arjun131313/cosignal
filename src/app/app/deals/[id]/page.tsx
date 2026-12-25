@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import type { MilestoneStatus } from "@/lib/database.types";
 import { formatDate, formatDateTime } from "@/lib/format";
-import { EVENT_LABELS, PARTY_LABELS, STANDARD_MILESTONES, STATUS_LABELS, availableActions, currentTerms, describeTerms, isComplete, otherParty, outOfOrderWarning, progress, repaymentProblem, repaymentUnsupported, UNSUPPORTED_REPAYMENT, termsDifferences } from "@/lib/milestones";
+import { EVENT_LABELS, PARTY_LABELS, STANDARD_MILESTONES, STATUS_LABELS, availableActions, currentTerms, describeTerms, isComplete, openQuestion, otherParty, outOfOrderWarning, progress, repaymentProblem, repaymentUnsupported, UNSUPPORTED_REPAYMENT, termsChanges, termsDifferences } from "@/lib/milestones";
 import { MEMBER_INTEGRITY_NOTICE } from "@/lib/integrity";
 import { requireMember } from "@/lib/session";
 import { Parts } from "@/components/tabs";
@@ -16,7 +16,7 @@ import { Repayment } from "./repayment";
 import { Security } from "./security";
 import { LoanSummary } from "./summary";
 import { LoanReviews, ProgressUpdates } from "./updates";
-import { ConfirmStepForm, MilestoneActionForm, NewCodeForm, StepMessages, TermsCorrectionForm } from "../forms";
+import { ConfirmStepForm, MilestoneActionForm, NewCodeForm, StepMessages, SameTermsForm, TermsCorrectionForm } from "../forms";
 
 export const metadata: Metadata = { title: "Loan record" };
 
@@ -66,6 +66,7 @@ async function Content({ params, searchParams }: PageProps<"/app/deals/[id]">) {
   const row = (m: (typeof milestones)[number], first = false) => {
     const mEvents = events.filter((e) => e.milestone_id === m.id);
     const problem = isActive ? repaymentProblem(milestones as (typeof m & { status: MilestoneStatus })[], m.pos, mEvents, me) : null;
+    const question = openQuestion(mEvents);
     const actions = isActive ? availableActions(mEvents, me).filter((a) => !(problem && a.kind === "confirm")) : [];
     const status = m.status as MilestoneStatus;
     const warning = outOfOrderWarning(milestones, m.pos, me);
@@ -87,6 +88,12 @@ async function Content({ params, searchParams }: PageProps<"/app/deals/[id]">) {
           </p>
         )}
         {status !== "pending" && status !== "both" && !(first && status === "one_party") && <p className="mt-1 text-sm text-ink-600">{STATUS_LABELS[status].help}</p>}
+        {question && (
+          <p className="mt-2 rounded-lg bg-amber-100 px-3 py-2 text-sm text-amber-700">
+            <span className="font-semibold">{question.party === me ? "You asked for more evidence" : `${theirName} needs more evidence`}:</span> <span className="whitespace-pre-line">{question.note}</span>
+            {question.party !== me && " Answer with “Describe evidence” below. Do not paste the document itself."}
+          </p>
+        )}
         {problem && <p className="mt-2 rounded-lg bg-amber-100 px-3 py-2 text-sm text-amber-700">{problem}</p>}
         {unsupported && m.title === STANDARD_MILESTONES[8] && <p className="mt-2 rounded-lg bg-amber-100 px-3 py-2 text-sm text-amber-700">{UNSUPPORTED_REPAYMENT}</p>}
         {actions.length > 0 &&
@@ -94,7 +101,7 @@ async function Content({ params, searchParams }: PageProps<"/app/deals/[id]">) {
             <>
               {quick && <ConfirmStepForm dealId={id} milestoneId={m.id} title={m.title} warning={warning} />}
               <details className="fold mt-1 text-sm [&>summary]:font-medium [&>summary]:text-ink-600">
-                <summary>{quick ? "Dispute it, report a delay or add a note" : "Update this step"}</summary>
+                <summary>{quick ? (actions.some((a) => a.kind === "more_evidence") ? "Dispute it, ask for more evidence or report a delay" : "Dispute it, report a delay or add a note") : "Update this step"}</summary>
                 {form}
               </details>
             </>
@@ -183,6 +190,10 @@ async function Content({ params, searchParams }: PageProps<"/app/deals/[id]">) {
     </div>
   );
 
+  const changed = termsChanges(terms);
+  // Their change is newer than anything I recorded, so it is waiting for me.
+  const theirs = current[them];
+  const toAgree = isActive && diffs?.length && theirs && current[me] && theirs.id > current[me]!.id ? theirs : null;
   const termsCard = (
         <Card>
           <SectionTitle aside={diffs && (diffs.length ? <TonePill tone="rust">Terms differ</TonePill> : <TonePill tone="signal">Both recorded the same terms</TonePill>)}>Terms</SectionTitle>
@@ -198,6 +209,45 @@ async function Content({ params, searchParams }: PageProps<"/app/deals/[id]">) {
             })}
           </dl>
           {diffs?.length ? <p className="mt-3 text-sm text-rust-700">The two records differ on: {diffs.join(", ")}. Talk it through, then whoever made a mistake corrects their own record below.</p> : null}
+          {toAgree && (
+            <div className="mt-3 rounded-lg border border-line p-4 text-sm">
+              <p className="font-semibold text-ink-900">{theirName} changed their record after yours</p>
+              <p className="mt-1 text-ink-700">If their new record is what you agreed, record the same terms. If it is not, talk to them first. Neither changes your loan agreement.</p>
+              <SameTermsForm dealId={id} terms={{ amount: String(toAgree.amount_pounds), rate: String(Number(toAgree.rate_pct)), termMonths: String(toAgree.term_months), startOn: toAgree.start_on }} words={`${describeTerms(toAgree)}, starting ${formatDate(toAgree.start_on)}`} />
+            </div>
+          )}
+          {!toAgree && diffs?.length && current[me] && theirs && changed[0]?.party === me ? <p className="mt-3 text-sm text-ink-700">Waiting for {theirName} to record the same terms.</p> : null}
+          {changed.length > 0 && (
+            <section aria-labelledby="terms-changes" className="mt-5 border-t border-line pt-4 text-sm">
+              <h3 id="terms-changes" className="font-semibold text-ink-900">
+                Changes to the terms
+              </h3>
+              <ol className="mt-3 grid gap-5" aria-label="Changes to the terms">
+                {changed.map((c) => (
+                  <li key={c.id}>
+                    <p className="text-ink-900">
+                      <span className="font-semibold">{who(c.party)}</span> changed {c.party === me ? "your" : "their"} record on {formatDateTime(c.at)}
+                    </p>
+                    {c.changes.length ? (
+                      <dl className="mt-1 grid gap-1">
+                        {c.changes.map((x) => (
+                          <div key={x.what} className="flex flex-wrap gap-x-2">
+                            <dt className="text-ink-500">{x.what}:</dt>
+                            <dd>
+                              {x.from} to <span className="font-semibold">{x.to}</span> <span className="text-ink-500">({x.difference})</span>
+                            </dd>
+                          </div>
+                        ))}
+                      </dl>
+                    ) : (
+                      <p className="mt-1 text-ink-700">Recorded the same terms again.</p>
+                    )}
+                    <p className="mt-1 text-ink-700">{c.reason ? `Reason: ${c.reason}` : "No reason was given."}</p>
+                  </li>
+                ))}
+              </ol>
+            </section>
+          )}
           {isActive && (
             <details className="fold mt-3 text-sm">
               <summary>Correct your record of the terms</summary>
@@ -225,7 +275,7 @@ async function Content({ params, searchParams }: PageProps<"/app/deals/[id]">) {
                   text: `${who(e.party)} ${EVENT_LABELS[e.kind]}: ${titleById.get(e.milestone_id) ?? "step"}`,
                   note: e.note,
                 })),
-                ...terms.map((t) => ({ at: t.created_at, key: `t${t.id}`, text: `${who(t.party)} recorded terms: ${describeTerms(t)}, starting ${formatDate(t.start_on)}`, note: null })),
+                ...terms.map((t) => ({ at: t.created_at, key: `t${t.id}`, text: `${who(t.party)} recorded terms: ${describeTerms(t)}, starting ${formatDate(t.start_on)}`, note: t.reason })),
                 ...names.map((n, i) => ({ at: n.changed_at, key: `n${i}`, text: `${n.party === me ? "You" : `The ${PARTY_LABELS[them].toLowerCase()}`} changed the name on ${n.party === me ? "your" : "their"} account from ${n.old_name} to ${n.new_name}`, note: null })),
               ]
                 .sort((a, b) => b.at.localeCompare(a.at) || b.key.localeCompare(a.key))

@@ -5,7 +5,7 @@ import { daysUntil, maturityMonths, parseMonth, repaymentCalendar, reportSection
 const row = (o: Partial<RepaymentRow>): RepaymentRow => ({
   deal_id: "d", title: "Loan", my_side: "operator", deal_status: "active", amount_pounds: 50000, start_on: "2026-01-01", due_on: "2027-01-01",
   terms_match: true, outcome: "outstanding", next_step_pos: 4, next_step_title: "Property project started", next_step_status: "pending",
-  delay_reported: false, disputed: false, ...o,
+  delay_reported: false, disputed: false, transfer_confirmed: true, ...o,
 });
 
 const TODAY = "2026-12-18";

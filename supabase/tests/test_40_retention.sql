@@ -24,7 +24,7 @@ begin
     insert into public.milestone_events (milestone_id, deal_id, actor_id, party, kind, created_at)
     select x.id, d, s.who, s.side, 'confirm', p_start + 360 from public.deal_milestones x,
       (values ('00000000-0000-0000-0000-0000000000c3'::uuid, 'operator'), ('00000000-0000-0000-0000-0000000000a1', 'investor')) s(who, side)
-     where x.deal_id = d and x.pos = 9;
+     where x.deal_id = d and x.pos in (5, 9);
   end if;
   return d;
 end $$;

@@ -28,6 +28,7 @@ export const EXPORT_SECTIONS: readonly [key: string, heading: string][] = [
   ["company_changes", "Changes to your companies' public record"],
   ["payments_received", "Payments you noted as received"],
   ["who_you_lent_to", "Your notes of who you lent to"],
+  ["your_loan_labels", "Your labels for each loan (project, area and strategy)"],
   ["loan_invitations_waiting", "Loans waiting for you to join"],
   ["accounts_opened_by_your_invitations", "When people opened accounts with your loan invitations"],
   ["track_record_links", "Track record links you made"],

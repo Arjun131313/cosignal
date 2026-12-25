@@ -27,13 +27,16 @@ export default async function nightlyCleanUp() {
   // An alert on the site 30 days before one of a member's checks runs out. No email.
   const { data: expiring, error: expiringError } = await admin.rpc("remind_expiring_checks");
   if (expiringError) problems.push(`check reminders: ${expiringError.message}`);
+  // An alert on the site 90, 60, 30, 14 and 7 days before a loan is due, and once the date has passed.
+  const { data: due, error: dueError } = await admin.rpc("remind_repayments");
+  if (dueError) problems.push(`repayment reminders: ${dueError.message}`);
   // Email summaries for members who asked for them. Nothing is queued while emails are off.
   const { error: summaryError } = await admin.rpc("queue_summaries");
   if (summaryError) problems.push(`email summaries: ${summaryError.message}`);
   // Addresses nobody confirmed within a week, and emails that waited too long.
   const { error: unconfirmedError } = await admin.rpc("drop_unconfirmed");
   if (unconfirmedError) problems.push(`unconfirmed addresses: ${unconfirmedError.message}`);
-  console.log("nightly clean-up:", JSON.stringify({ deleted, files, logins, reminded, expiring }));
+  console.log("nightly clean-up:", JSON.stringify({ deleted, files, logins, reminded, expiring, due }));
   // Staff see when it last worked on /admin/problems.
   await admin.rpc("record_job_run", { p_job: "nightly clean-up", p_worked: !error && !problems.length });
   // Shown as a failed run in Netlify. Everything left over is tried again tomorrow.

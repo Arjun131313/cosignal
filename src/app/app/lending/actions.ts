@@ -36,6 +36,16 @@ export async function removeReceiptAction(_prev: FormState, f: FormData): Promis
   return { ok: true };
 }
 
+export async function labelLoanAction(_prev: FormState, f: FormData): Promise<FormState> {
+  const { supabase } = await requireMember(PATH);
+  const loan = f.get("loan");
+  if (!isUuid(loan)) return { ok: false, message: "We could not find that loan." };
+  const { error } = await supabase.rpc("label_my_loan", { p_deal_id: loan, p_project: text(f, "project") || null, p_region: text(f, "region") || null, p_strategy: text(f, "strategy") || null });
+  if (error) return { ok: false, message: dbErrorMessage(error) };
+  revalidatePath(PATH, "layout");
+  return { ok: true, message: "Label saved." };
+}
+
 export async function nameOperatorAction(_prev: FormState, f: FormData): Promise<FormState> {
   const { supabase } = await requireMember(PATH);
   const loan = f.get("loan");

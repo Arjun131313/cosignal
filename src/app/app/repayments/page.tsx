@@ -2,8 +2,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { CalendarPlus, FileText } from "lucide-react";
-import { formatPounds } from "@/lib/format";
-import { summarise } from "@/lib/repayments";
+import { formatDate, formatPounds } from "@/lib/format";
+import { dueTogether } from "@/lib/portfolio";
+import { ROUTES, STEP_LABELS, dueDates, planNow, planOpen } from "@/lib/repayment-plan";
+import { daysUntil, summarise } from "@/lib/repayments";
 import { requireMember } from "@/lib/session";
 import { RECORD_ONLY_NOTE } from "@/components/deal-ui";
 import { RepaymentTable } from "@/components/repayment-ui";
@@ -36,10 +38,29 @@ async function Content() {
       </>
     );
   }
-  const [{ data }, { data: extensions }] = await Promise.all([supabase.rpc("my_repayments"), supabase.from("loan_extensions").select("*")]);
+  const [{ data }, { data: extensions }, { data: plans }] = await Promise.all([
+    supabase.rpc("my_repayments"),
+    supabase.from("loan_extensions").select("*"),
+    supabase.from("repayment_plan_events").select("*").order("id"),
+  ]);
   const rows = data ?? [];
   const today = new Date().toISOString().slice(0, 10);
   const s = summarise(rows, today);
+  const open = rows
+    .filter((r) => r.deal_status === "active" && (r.outcome === "outstanding" || r.outcome === "overdue"))
+    .map((r) => ({ ...r, dueNow: dueDates(r.due_on, (extensions ?? []).filter((x) => x.deal_id === r.deal_id)).now ?? r.due_on }));
+  // Only what is still to do. A ticked step stays in the loan's own history.
+  const prepare = open
+    .filter((r) => r.my_side === "operator" && planOpen(r.dueNow, today))
+    .map((r) => {
+      const plan = planNow((plans ?? []).filter((x) => x.deal_id === r.deal_id));
+      return { ...r, plan, left: plan ? plan.steps.filter((x) => !x.doneAt).map((x) => STEP_LABELS[x.step]) : ["Write how you will repay it"] };
+    })
+    .sort((a, b) => a.dueNow.localeCompare(b.dueNow));
+  const together = (["operator", "investor"] as const).flatMap((side) => {
+    const group = dueTogether(open.filter((r) => r.my_side === side && r.outcome === "outstanding").map((r) => ({ id: r.deal_id, pounds: r.amount_pounds, due: r.dueNow })));
+    return group ? [{ side, ...group }] : [];
+  });
   const loans = (n: number) => `${n} ${n === 1 ? "loan" : "loans"}`;
 
   return (
@@ -77,6 +98,34 @@ async function Content() {
             <Tile label="Past due, repayment not confirmed" value={formatPounds(s.overduePounds)} sub={loans(s.overdue)} tone={s.overdue ? "rust" : undefined} />
             <Tile label="Repaid, confirmed by both" value={String(s.repaid)} sub={s.awaitingOtherSide ? `${loans(s.awaitingOtherSide)} waiting for the other side to join` : loans(s.repaid)} />
           </KpiStrip>
+          {together.map((g) => (
+            <Notice key={g.side} title={`${loans(g.ids.length)} you ${g.side === "operator" ? "owe" : "made"} fall due close together`}>
+              Loans of {formatPounds(g.pounds)} in total, before any interest, are due between {formatDate(g.from)} and {formatDate(g.to)}. {g.side === "operator" ? "Check your plan covers all of them, not each on its own." : "This is only your own dates added up."}
+            </Notice>
+          ))}
+          {prepare.length > 0 && (
+            <Card>
+              <SectionTitle>Getting ready to repay</SectionTitle>
+              <ul className="divide-y divide-line text-sm" aria-label="Getting ready to repay">
+                {prepare.map((r) => (
+                  <li key={r.deal_id} className="grid gap-1 py-4 first:pt-0 last:pb-0 sm:grid-cols-[1fr_auto] sm:gap-6">
+                    <div>
+                      <p className="font-semibold text-ink-900">{r.title}</p>
+                      <p className="mt-0.5 text-ink-700">
+                        {formatPounds(r.amount_pounds)}, {r.dueNow !== r.due_on ? `first due ${formatDate(r.due_on)}. With the later date the lender accepted, it ` : ""}{r.dueNow < today ? `was due ${formatDate(r.dueNow)}` : `${r.dueNow !== r.due_on ? "is due" : "due"} ${formatDate(r.dueNow)}, in ${daysUntil(r.dueNow, today)} days`}
+                        {r.plan ? `. ${ROUTES[r.plan.route].label}, ${r.plan.done} of ${r.plan.steps.length} steps ticked` : ""}
+                      </p>
+                      <p className="mt-1 text-ink-700">{r.left.length ? `Still to do: ${r.left.join(", ")}.` : "Every step in your plan is ticked. Confirm the repayment once it has been made."}</p>
+                    </div>
+                    <Link href={`/app/deals/${r.deal_id}#repayment`} className={buttonClass("secondary", "sm", "self-start justify-self-start")}>
+                      Open the plan<span className="sr-only"> for {r.title}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-4 text-sm text-ink-600">The lender sees each step as you tick it. You both get an alert here 90, 60, 30, 14 and 7 days before the date, and when it has passed.</p>
+            </Card>
+          )}
             <Card>
               <SectionTitle>Every loan</SectionTitle>
               <RepaymentTable rows={rows} extensions={extensions ?? []} />

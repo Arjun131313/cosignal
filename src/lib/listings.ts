@@ -137,6 +137,7 @@ export const listingProblems = (r: ListingFields) => draftProblems(rowToDraft(r)
 const LOAN_PART: Record<string, string> = {
   deal_update: "updates",
   repayment_plan: "repayment",
+  ...Object.fromEntries(["due_90", "due_60", "due_30", "due_14", "due_7", "overdue"].map((k) => [`repayment_${k}`, "repayment"])),
   extension_asked: "repayment",
   extension_withdrawn: "repayment",
   extension_accepted: "repayment",
@@ -247,6 +248,22 @@ export function describeNotification(kind: string, targetId: string | null): { t
       return { text: "The other side described evidence for a step on one of your loans.", href: deal };
     case "loan_step_cancel":
       return { text: "The other side asked to cancel a step on one of your loans.", href: deal };
+    case "loan_step_seen":
+      return { text: "The other side has seen a step you confirmed on one of your loans. They have not agreed it yet.", href: deal };
+    case "loan_step_more_evidence":
+      return { text: "The other side needs more evidence for a step you confirmed on one of your loans.", href: deal };
+    case "repayment_due_90":
+      return { text: "One of your loans is due to be repaid within 90 days.", href: deal };
+    case "repayment_due_60":
+      return { text: "One of your loans is due to be repaid within 60 days.", href: deal };
+    case "repayment_due_30":
+      return { text: "One of your loans is due to be repaid within 30 days.", href: deal };
+    case "repayment_due_14":
+      return { text: "One of your loans is due to be repaid within 14 days.", href: deal };
+    case "repayment_due_7":
+      return { text: "One of your loans is due to be repaid within 7 days.", href: deal };
+    case "repayment_overdue":
+      return { text: "The due date on one of your loans has passed, and you have not both confirmed that it was repaid.", href: deal };
     case "loan_name_changed":
       return { text: "The other side of one of your loans changed the name on their account.", href: deal };
     case "loan_terms_changed":

@@ -44,7 +44,7 @@ export function summarise(rows: readonly RepaymentRow[], today: string): Repayme
     dueWithin90DaysPounds: sum(soon),
     overdue: overdue.length,
     overduePounds: sum(overdue),
-    repaid: rows.filter((r) => r.outcome === "repaid_on_time" || r.outcome === "repaid_late" || r.outcome === "repaid").length,
+    repaid: rows.filter((r) => r.transfer_confirmed && (r.outcome === "repaid_on_time" || r.outcome === "repaid_late" || r.outcome === "repaid")).length,
     awaitingOtherSide: rows.filter((r) => r.deal_status === "invited").length,
   };
 }

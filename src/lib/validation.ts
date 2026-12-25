@@ -130,10 +130,10 @@ export const joinDealSchema = termsSchema.extend({
 export const milestoneEventSchema = z
   .object({
     milestoneId: z.uuid(),
-    kind: z.enum(["confirm", "dispute", "delay", "evidence", "cancel"]),
+    kind: z.enum(["confirm", "dispute", "delay", "evidence", "cancel", "seen", "more_evidence"]),
     note: z.string().trim().max(1000, "Use 1,000 characters or fewer.").optional().transform((v) => v || null),
   })
-  .refine((v) => v.kind === "confirm" || v.note, { message: "Add a short note so the other side knows why.", path: ["note"] });
+  .refine((v) => v.kind === "confirm" || v.kind === "seen" || v.note, { message: "Add a short note so the other side knows why.", path: ["note"] });
 
 export const messageSchema = z.object({
   body: z.string().trim().min(1, "Write a message first.").max(2000, "Use 2,000 characters or fewer."),

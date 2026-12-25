@@ -4,13 +4,15 @@ import { Suspense } from "react";
 import { FileText } from "lucide-react";
 import { formatDate, formatPounds } from "@/lib/format";
 import { byOperator, formatPence, taxYear, taxYearLabel, yearSummary } from "@/lib/lending";
+import { REGIONS, STRATEGIES } from "@/lib/marketplace/types";
+import { NOT_SAID, portfolio } from "@/lib/portfolio";
 import { summarise } from "@/lib/repayments";
 import { requireMember } from "@/lib/session";
 import { ActionForm } from "@/components/action-form";
 import { TonePill } from "@/components/deal-ui";
 import { Kpi, KpiStrip } from "@/components/market/dashboard";
-import { Button, Card, Field, Notice, PageHeader, PageSkeleton, SectionTitle, buttonClass } from "@/components/ui";
-import { addReceiptAction, nameOperatorAction, removeReceiptAction } from "./actions";
+import { Button, Card, Field, Notice, PageHeader, PageSkeleton, SectionTitle, buttonClass, cx } from "@/components/ui";
+import { addReceiptAction, labelLoanAction, nameOperatorAction, removeReceiptAction } from "./actions";
 import { loadLending } from "./data";
 
 export const metadata: Metadata = { title: "My lending" };
@@ -28,7 +30,7 @@ async function Content() {
       </>
     );
   }
-  const { failed, rows, deals, typed, receipts, about } = await loadLending(supabase);
+  const { failed, rows, deals, typed, receipts, about, extensions, labels } = await loadLending(supabase);
   if (failed) {
     return (
       <>
@@ -60,6 +62,9 @@ async function Content() {
   const year = taxYear(today);
   const received = yearSummary(receipts, year, about);
   const receivedAll = received.capital + received.interest;
+  const spread = portfolio(rows, receipts, labels, extensions, about, today);
+  const labelOf = new Map(labels.map((l) => [l.deal_id, l]));
+  const openRows = rows.filter((r) => r.outcome === "outstanding" || r.outcome === "overdue");
   const waiting = rows.filter((r) => r.deal_status === "invited").length;
 
   return (
@@ -128,6 +133,103 @@ async function Content() {
           <p className="mt-4 text-sm text-ink-700">
             Loans that ended before you joined are kept apart, in <Link href="/app/past-loans" className="underline">Past loans</Link>.
           </p>
+        </Card>
+
+        <Card id="spread">
+          <SectionTitle aside={<span className="text-sm text-ink-500">Private to you</span>}>Where your money is</SectionTitle>
+          <dl className="flex flex-wrap gap-x-10 gap-y-3 text-sm">
+            <div>
+              <dt className="text-ink-500">Capital still out</dt>
+              <dd className="num mt-0.5 text-lg font-semibold text-ink-900">{formatPounds(spread.outstanding)}</dd>
+            </div>
+            <div>
+              <dt className="text-ink-500">Capital returned</dt>
+              <dd className="num mt-0.5 text-lg font-semibold text-ink-900">{formatPounds(spread.returned)}</dd>
+            </div>
+            <div>
+              <dt className="text-ink-500">Finished and overdue loans</dt>
+              <dd className="mt-0.5 font-semibold text-ink-900">
+                {[
+                  `${spread.history.onTime} repaid on time`,
+                  `${spread.history.late} repaid late`,
+                  ...(spread.history.repaid ? [`${spread.history.repaid} repaid, not confirmed as on time`] : []),
+                  ...(spread.history.unsupported ? [`${spread.history.unsupported} marked repaid, transfer not confirmed`] : []),
+                  `${spread.history.overdue} past due`,
+                ].join(", ")}
+              </dd>
+            </div>
+          </dl>
+          <p className="mt-3 max-w-2xl text-sm text-ink-600">Capital you noted as received below is taken off, even if the operator has not confirmed it. Past due is counted from the date first agreed. This adds up your own records and is not advice.</p>
+          {spread.outstanding > 0 && (
+            <div className="mt-5 grid gap-x-10 gap-y-6 lg:grid-cols-2">
+              {spread.views
+                .filter((v) => v.slices.length > 1 || v.slices[0]?.name !== NOT_SAID)
+                .map((v) => (
+                  <section key={v.key} aria-labelledby={`by-${v.key}`}>
+                    <h3 id={`by-${v.key}`} className="text-sm font-semibold text-ink-900">
+                      {v.title}
+                    </h3>
+                    <ul className="mt-2 grid gap-2.5 text-sm">
+                      {v.slices.map((s) => (
+                        <li key={s.name}>
+                          <p className="flex justify-between gap-4">
+                            <span className={cx("min-w-0 break-words", s.name === NOT_SAID ? "text-ink-500" : "text-ink-900")}>{s.name}</span>
+                            <span className="num whitespace-nowrap">
+                              {formatPounds(s.pounds)} <span className="text-ink-500">{Math.round(s.share * 100)}%</span>
+                            </span>
+                          </p>
+                          <span aria-hidden="true" className="mt-1 block h-1.5 overflow-hidden rounded-full bg-ink-100">
+                            <span className={cx("block h-full rounded-full", s.name === "Past the due date" ? "bg-rust-700" : s.name === NOT_SAID ? "bg-ink-300" : "bg-ink-900")} style={{ width: `${Math.max(1, s.share * 100)}%` }} />
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  </section>
+                ))}
+            </div>
+          )}
+          {openRows.length > 0 && (
+            <details className="fold mt-5 text-sm">
+              <summary>Label your loans by project, area and strategy</summary>
+              <p className="mt-2 text-ink-600">Only you see these. If a loan began with an introduction, we fill these in from the operator’s project page. They are the operator’s own words, so change anything that is wrong.</p>
+              {openRows.map((r) => {
+                const l = labelOf.get(r.deal_id);
+                return (
+                  <ActionForm key={r.deal_id} action={labelLoanAction} label={`Label: ${r.title}`} className="mt-4 border-t border-line pt-4">
+                    <input type="hidden" name="loan" value={r.deal_id} />
+                    <p className="font-semibold text-ink-900">{r.title}</p>
+                    <div className="grid items-end gap-3 sm:grid-cols-3 [&>*]:min-w-0">
+                      <label className="grid gap-1.5">
+                        Project
+                        <input name="project" defaultValue={l?.project ?? ""} maxLength={120} autoComplete="off" className="control w-full" />
+                      </label>
+                      {(
+                        [
+                          ["region", "Area", REGIONS, l?.region],
+                          ["strategy", "Strategy", STRATEGIES, l?.strategy],
+                        ] as const
+                      ).map(([name, words, options, value]) => (
+                        <label key={name} className="grid gap-1.5">
+                          {words}
+                          <select name={name} defaultValue={value ?? ""} className="control w-full">
+                            <option value="">Not said</option>
+                            {options.map((o) => (
+                              <option key={o}>{o}</option>
+                            ))}
+                          </select>
+                        </label>
+                      ))}
+                    </div>
+                    <div>
+                      <Button type="submit" variant="secondary" size="sm">
+                        Save label<span className="sr-only"> for {r.title}</span>
+                      </Button>
+                    </div>
+                  </ActionForm>
+                );
+              })}
+            </details>
+          )}
         </Card>
 
         <Card>

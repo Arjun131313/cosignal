@@ -27,7 +27,8 @@ export function factLines(f: MonthlyFacts): FactLine[] {
 /** Where the loan stands on the day the update was drafted or sent. */
 export function standing(f: MonthlyFacts): FactLine[] {
   const out: FactLine[] = [];
-  if (f.repaid) {
+  if (f.repaid && f.transfer_confirmed === false) out.push({ text: "Both sides say it was repaid, but not that the money was ever transferred, so it does not count as a confirmed repayment", warn: true });
+  else if (f.repaid) {
     const due = f.first_due_on;
     const late = Boolean(due && f.repaid_on && f.repaid_on > due);
     out.push({ text: `Both sides confirmed repayment${f.repaid_on ? ` by ${day(f.repaid_on)}` : ""}${due ? `. First due ${day(due)}` : ""}`, warn: late });
