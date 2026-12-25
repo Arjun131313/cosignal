@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { isLocal, noA11yProblems, person } from "./people";
+import { approveTestLogins, isLocal, noA11yProblems, person } from "./people";
 
 /** A code posted to the registered office shows that an operator runs a company, with made-up people and a made-up company on the LOCAL copy. */
 test.skip(!isLocal, "local copy not running");
@@ -10,9 +10,9 @@ let profile = "";
 
 test("an operator links a company and asks for a letter", async ({ browser }) => {
   test.setTimeout(120_000);
-  pat = await person(browser, "Pat Proof", { roles: ["operator"] });
+  pat = await person(browser, "Pat Proof", { roles: ["operator"], sandbox: true });
   sam = await person(browser, "Sam Staff", { staff: "admin" });
-  ina = await person(browser, "Ina Investor", { roles: ["investor"] });
+  ina = await person(browser, "Ina Investor", { roles: ["investor"], sandbox: true });
 
   await pat.goto("/app/company", { waitUntil: "networkidle" });
   await pat.getByLabel(/company number/i).fill("ZZ000005");
@@ -35,6 +35,11 @@ test("staff write the letter, which names the operator and shows the code once",
 
 test("a wrong code is refused, and the right one shows on the profile an investor sees", async () => {
   const code = (await sam.getByTestId("letter-code").innerText()).trim();
+  // Someone who is not approved is shown nothing about them, not even a name.
+  await ina.goto(profile);
+  await expect(ina.getByText("For approved members")).toBeVisible();
+  await expect(ina.locator("main").getByText("Pat Proof")).toHaveCount(0);
+  approveTestLogins("Ina Investor", "Pat Proof");
   await ina.goto(profile);
   await expect(ina.getByText(/^Not shown that this person runs/)).toBeVisible();
 

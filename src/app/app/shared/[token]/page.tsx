@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { requireMember } from "@/lib/session";
 import { isShareToken } from "@/lib/track-record";
+import { MembersOnly } from "@/components/members-only";
 import { SHARED_RECORD_NOTE, SharedRecord } from "@/components/shared-record";
 import { Notice, PageSkeleton } from "@/components/ui";
 
@@ -20,7 +21,13 @@ async function Content({ params }: { params: PageProps<"/app/shared/[token]">["p
   const { supabase } = await requireMember(`/app/shared/${encodeURIComponent(token)}`);
   if (!isShareToken(token)) return <NotFound />;
   const { data: rows, error } = await supabase.rpc("track_record_for_share", { p_token: token });
-  if (error || !rows) return <NotFound />;
+  if (error || !rows)
+    return (
+      <div className="grid gap-4">
+        <NotFound />
+        <MembersOnly supabase={supabase} />
+      </div>
+    );
   const { data: past } = await supabase.rpc("past_loans_for_share", { p_token: token });
   const operatorId = rows[0]?.operator_id ?? past?.[0]?.operator_id;
   const [{ data: op }, { data: facts }] = operatorId

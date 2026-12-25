@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { NOT_ASKED, UPLOADS, setupProgress, setupSteps, type SetupFacts } from "./setup";
 
 const facts = (o: Partial<SetupFacts>): SetupFacts => ({
-  roles: ["investor"], twoStepOn: false, country: null, location: null, bio: null, companyChecked: false, noCompanyToCheck: false, projectsAdded: 0, questionsAnswered: false, dealStatuses: [], listingStatuses: [], preferencesSaved: false, ...o,
+  roles: ["investor"], twoStepOn: false, country: null, location: null, bio: null, companyChecked: false, noCompanyToCheck: false, projectsAdded: 0, questionsAnswered: false, dealStatuses: [], listingStatuses: [], preferencesSaved: false, checksOpen: false, applied: false, ...o,
 });
 const keys = (o: Partial<SetupFacts>, optional: boolean) => setupSteps(facts(o)).filter((s) => s.optional === optional).map((s) => s.key);
 const step = (o: Partial<SetupFacts>, key: string) => setupSteps(facts(o)).find((s) => s.key === key)!;
@@ -20,6 +20,12 @@ describe("setupSteps", () => {
 
   it("gives someone with both roles every step once", () => {
     expect(setupSteps(facts({ roles: ["investor", "operator"] })).map((s) => s.key)).toEqual(["two-step", "company", "profile", "questions", "loan", "projects", "listing", "preferences"]);
+  });
+
+  it("asks people to apply only while checks are open, and says nothing is uploaded", () => {
+    expect(keys({ checksOpen: true }, false)).toEqual(["questions", "loan", "checks"]);
+    expect(step({ checksOpen: true, roles: ["investor"] }, "checks").need).toContain("proof of funds");
+    expect(step({ checksOpen: true, applied: true }, "checks").done).toBe(true);
   });
 
   it("needs nothing from a builder", () => {

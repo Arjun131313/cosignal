@@ -5,6 +5,7 @@ import { businessStatement } from "@/lib/business";
 import { companyFact } from "@/lib/company-proof";
 import { formatDate, formatMonth, humaniseStatus } from "@/lib/format";
 import { requireMember } from "@/lib/session";
+import { MembersOnly } from "@/components/members-only";
 import { PastProjects } from "@/components/past-projects";
 import { ReviewText } from "@/components/review-text";
 import { Card, PageHeader, PageSkeleton, ScopedBadge, SectionTitle } from "@/components/ui";
@@ -28,7 +29,14 @@ async function Content({ params, searchParams }: PageProps<"/operators/[id]">) {
     supabase.rpc("operator_past_projects", { p_operator_id: id }),
   ]);
   const op = rows?.[0];
-  if (!op) notFound();
+  // The same screen whether the operator exists or not.
+  if (!op)
+    return (
+      <>
+        <PageHeader title="Operator profile" />
+        <MembersOnly supabase={supabase} />
+      </>
+    );
   const statement = businessStatement(op);
   const companies = (rows ?? []).filter((r) => r.company_number);
 

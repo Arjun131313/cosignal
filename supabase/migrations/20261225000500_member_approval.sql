@@ -13,6 +13,8 @@
 --   * One member of staff recommends and a different one approves.
 --   * Someone who already has a loan or an introduction with an operator keeps
 --     seeing that operator. Approval governs meeting new people.
+--   * Applying is itself OFF (switch 'verification') until the privacy notice is
+--     published, because it asks for a legal name, a home address and a phone number.
 --   * listings and introductions stay OFF. Both the switch and approval are needed.
 -- =============================================================================
 
@@ -130,8 +132,16 @@ create policy member_details_select_own on public.member_details for select to a
 -- One switch: with it on (the default), the person who approves cannot be the one who recommended.
 alter table public.platform_switches drop constraint platform_switches_key_check;
 alter table public.platform_switches add constraint platform_switches_key_check
-  check (key in ('listings', 'introductions', 'open_sign_up', 'pilot_list', 'invitation_requests', 'public_track_records', 'company_watch', 'public_contact', 'second_reviewer'));
-insert into public.platform_switches (key, enabled) values ('second_reviewer', true);
+  check (key in ('listings', 'introductions', 'open_sign_up', 'pilot_list', 'invitation_requests', 'public_track_records', 'company_watch', 'public_contact', 'second_reviewer', 'verification'));
+insert into public.platform_switches (key, enabled) values ('second_reviewer', true), ('verification', false);
+
+-- May this member apply? Test logins always can.
+create or replace function public.verification_open()
+returns boolean
+language sql stable security definer set search_path = ''
+as $$
+  select public.strong_session() and public.feature_open_with('verification', auth.uid());
+$$;
 
 -- -----------------------------------------------------------------------------
 -- Support staff: questions and contact messages only. is_staff() keeps meaning
@@ -187,6 +197,8 @@ as $$
     select c.outcome, c.method, c.scope, c.checked_at
       from public.application_checks c join public.member_applications a on a.id = c.application_id
      where a.user_id = p_user and a.role = p_role and c.kind = r.kind and not r.automatic
+       -- A made-up check counts only for as long as the login is a test login.
+       and (c.method <> 'test' or exists (select 1 from public.sandbox_members t where t.user_id = p_user))
     union all
     select 'passed', 'automatic', null, u.email_confirmed_at from auth.users u where r.kind = 'email' and u.id = p_user and u.email_confirmed_at is not null
     union all
@@ -229,6 +241,17 @@ as $$
     or exists (select 1 from public.introductions i where i.operator_id = p_operator and i.investor_id = auth.uid() and i.accepted_at is not null));
 $$;
 
+-- A track record link opens for the operator, staff, people they already deal
+-- with, and approved investors. Test logins and real members never open each other's.
+create or replace function public.can_open_share(p_operator uuid)
+returns boolean
+language sql stable security definer set search_path = ''
+as $$
+  select p_operator = auth.uid() or public.is_staff_aal2() or public.already_linked(p_operator)
+      or (public.strong_session() and public.member_approved(auth.uid(), 'investor')
+          and exists (select 1 from public.sandbox_members t where t.user_id = auth.uid()) = exists (select 1 from public.sandbox_members t where t.user_id = p_operator));
+$$;
+
 create or replace function public.can_see_operator(p_operator uuid)
 returns boolean
 language sql stable security definer set search_path = ''
@@ -260,7 +283,14 @@ begin
     ('public.findable_investors()', 'public.has_role(''operator'') and public.has_aal2()', 'public.has_aal2() and public.member_approved(auth.uid(), ''operator'') and public.member_approved(i.user_id, ''investor'')'),
     -- The link itself never says whether it exists to someone who may not use it.
     ('public.track_record_for_share(text)', 'or public.is_suspended(s.operator_id) then', 'or public.is_suspended(s.operator_id)
-     or not (s.operator_id = me or public.is_staff_aal2() or public.already_linked(s.operator_id) or public.member_approved(me, ''investor'')) then'),
+     or not public.can_open_share(s.operator_id) then'),
+    ('public.past_loans_for_share(text)', 'is not null and s.revoked_at is null', 'is not null and s.revoked_at is null and public.can_open_share(s.operator_id)'),
+    -- Being asked is not yet a relationship: no name, company or title for someone who may not discover this operator.
+    ('public.my_introductions()', 'i.listing_id, l.title,', 'i.listing_id, case when s.side = ''investor'' and i.accepted_at is null and not public.can_see_operator(i.operator_id) then ''A development'' else l.title end,'),
+    ('public.my_introductions()', 'when s.side = ''investor'' then coalesce(op.full_name', 'when s.side = ''investor'' and op.full_name is not null and i.accepted_at is null and not public.can_see_operator(i.operator_id) then null
+              when s.side = ''investor'' then coalesce(op.full_name'),
+    ('public.my_introductions()', 'when s.side = ''investor'' then c.name', 'when s.side = ''investor'' and (i.accepted_at is not null or public.can_see_operator(i.operator_id)) then c.name'),
+    ('public.my_introductions()', 'when s.side = ''investor'' then i.operator_id', 'when s.side = ''investor'' and (i.accepted_at is not null or public.can_see_operator(i.operator_id)) then i.operator_id'),
     ('public.change_introduction(uuid, text)', '      update public.introductions set status = ''accepted''', '      if not public.member_approved(i.investor_id, ''investor'') or not public.member_approved(i.operator_id, ''operator'') then
         raise exception ''both sides need to be approved members at the moment they accept'' using errcode = ''42501'';
       end if;
@@ -272,6 +302,17 @@ begin
   end loop;
 end;
 $$;
+
+-- The first note may name the operator, so it waits as well. Your own note is always yours to read.
+create or replace function public.can_read_introduction(p_introduction_id uuid)
+returns boolean
+language sql stable security definer set search_path = ''
+as $$
+  select public.strong_session() and exists (select 1 from public.introductions i where i.id = p_introduction_id
+                  and (i.operator_id = auth.uid() or i.accepted_at is not null or (i.investor_id = auth.uid() and (i.started_by = 'investor' or public.can_see_operator(i.operator_id)))));
+$$;
+create policy introduction_messages_approved on public.introduction_messages as restrictive for select to authenticated
+  using ((select public.can_read_introduction(introduction_id)));
 
 -- -----------------------------------------------------------------------------
 -- The member's side
@@ -304,6 +345,7 @@ declare
   new_row public.member_details%rowtype;
 begin
   if me is null or not public.strong_session() then raise exception 'sign in required' using errcode = '42501'; end if;
+  if not public.verification_open() then raise exception 'checks have not opened yet' using errcode = '42501'; end if;
   if not (public.has_role('investor') or public.has_role('operator')) then raise exception 'choose your role first' using errcode = '42501'; end if;
   if char_length(btrim(coalesce(p_legal_name, ''))) not between 2 and 120 then raise exception 'enter your full legal name' using errcode = '22023'; end if;
   if regexp_replace(coalesce(p_phone, ''), '[ ()-]', '', 'g') !~ '^\+[1-9][0-9]{7,14}$' then
@@ -423,6 +465,7 @@ declare
 begin
   if me is null or not public.strong_session() then raise exception 'sign in required' using errcode = '42501'; end if;
   if p_role is null or p_role not in ('investor', 'operator') or not public.has_role(p_role) then raise exception 'choose your role first' using errcode = '42501'; end if;
+  if not public.verification_open() then raise exception 'checks have not opened yet' using errcode = '42501'; end if;
   gaps := public.application_gaps(me, p_role);
   if cardinality(gaps) > 0 then raise exception 'finish your details first: %', array_to_string(gaps, ', ') using errcode = '22023'; end if;
   select * into a from public.member_applications x where x.user_id = me and x.role = p_role for update;
@@ -518,7 +561,7 @@ begin
     'sandbox', exists (select 1 from public.sandbox_members t where t.user_id = a.user_id),
     'profile_name', p.full_name, 'email', u.email, 'joined_at', p.created_at,
     'details', (select to_jsonb(d) - 'user_id' from public.member_details d where d.user_id = a.user_id),
-    -- Only the declared range, because proof of funds is checked against it. Not the risk answers.
+    -- Proof of funds is checked against the range, and eligibility against the category. The page asking says so. Not the risk answers or experience.
     'declared_range', case when a.role = 'investor' then (select i.capital_band from public.investor_profiles i where i.user_id = a.user_id) end,
     'category', case when a.role = 'investor' then (select i.category from public.investor_profiles i where i.user_id = a.user_id) end,
     'business', case when a.role = 'operator' then (select to_jsonb(b) - 'user_id' from public.operator_businesses b where b.user_id = a.user_id) end,
@@ -705,11 +748,11 @@ do $$
 declare
   f text;
 begin
-  foreach f in array array['check_states(uuid, text)', 'member_approved(uuid, text)', 'can_discover(uuid)', 'already_linked(uuid)', 'can_see_operator(uuid)', 'drop_checks(uuid, text[], text)',
+  foreach f in array array['check_states(uuid, text)', 'member_approved(uuid, text)', 'can_discover(uuid)', 'already_linked(uuid)', 'can_see_operator(uuid)', 'can_open_share(uuid)', 'drop_checks(uuid, text[], text)',
     'checked_details_changed()', 'application_gaps(uuid, text)', 'application_status(uuid, text)', 'record_provider_check(uuid, text, text, text, text, text)', 'remind_expiring_checks()'] loop
     execute 'revoke all on function public.' || f || ' from public, anon, authenticated';
   end loop;
-  foreach f in array array['is_support_aal2()', 'save_member_details(text, text, text, text, text, text)', 'my_applications()', 'submit_application(text)', 'answer_application(text, text, text)',
+  foreach f in array array['is_support_aal2()', 'can_read_introduction(uuid)', 'verification_open()', 'save_member_details(text, text, text, text, text, text)', 'my_applications()', 'submit_application(text)', 'answer_application(text, text, text)',
     'application_queue()', 'application_case(uuid)', 'record_application_check(uuid, text, text, text, text)', 'decide_application(uuid, text, text)'] loop
     execute 'revoke all on function public.' || f || ' from public, anon';
     execute 'grant execute on function public.' || f || ' to authenticated';

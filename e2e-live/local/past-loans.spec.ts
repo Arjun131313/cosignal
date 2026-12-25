@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { isLocal, noA11yProblems, PASSWORD, person } from "./people";
+import { approveTestLogins, isLocal, noA11yProblems, PASSWORD, person } from "./people";
 
 test.skip(!isLocal, "local copy not running");
 
@@ -15,7 +15,7 @@ async function fillLoan(page: Page, i: number, loan: { title: string; amount: st
 
 test("an operator brings in past loans, and the lender's own answers decide what shows", async ({ browser }) => {
   test.setTimeout(150_000);
-  const pat = await person(browser, "Pat Rowan", { roles: ["operator"] });
+  const pat = await person(browser, "Pat Rowan", { roles: ["operator"], sandbox: true });
   await pat.goto("/app/track-record");
   await pat.getByRole("link", { name: "Add past loans" }).click();
   await expect(pat.getByRole("heading", { level: 1, name: "Add past loans" })).toBeVisible();
@@ -77,7 +77,12 @@ test("an operator brings in past loans, and the lender's own answers decide what
   await pat.getByLabel("Who is this link for?").fill("Broker");
   await pat.getByRole("button", { name: "Make a link" }).click();
   const link = await pat.getByTestId("share-url").innerText();
-  const reader = await person(browser, "Rae Reader", { roles: ["investor"] });
+  const reader = await person(browser, "Rae Reader", { roles: ["investor"], sandbox: true });
+  // A link on its own opens nothing for someone we have not approved.
+  await reader.goto(new URL(link.trim()).pathname);
+  await expect(reader.getByText("For approved members")).toBeVisible();
+  await expect(reader.locator("main").getByText("Pat Rowan")).toHaveCount(0);
+  approveTestLogins("Rae Reader", "Pat Rowan");
   await reader.goto(new URL(link.trim()).pathname);
   const past = reader.getByRole("region", { name: "Past loans" });
   await expect(reader.getByRole("heading", { level: 1, name: "Pat Rowan" })).toBeVisible();

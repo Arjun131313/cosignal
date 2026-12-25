@@ -18,7 +18,7 @@ create function pg_temp.seen() returns bigint language sql as $$
 grant execute on function pg_temp.seen() to public;
 
 -- Everything switched on, as if live, with a real listing, a past project and a shared record.
-update public.platform_switches set enabled = true where key in ('listings', 'introductions');
+update public.platform_switches set enabled = true where key in ('listings', 'introductions', 'verification');
 update auth.users set email_confirmed_at = null where id = :'ALICE';
 insert into public.listings (id, operator_id, status, title, summary, town, purchase_price, finished_value, published_at)
 values ('00000000-0000-0000-0000-00000000aaaa', :'OLIVIA', 'published', 'Six bed (fictional)', 'Words', 'Long Eaton', 100000, 200000, now());
@@ -43,6 +43,7 @@ set local role authenticated;
 select tests.ok(pg_temp.seen() = 0, 'an unchecked investor sees nothing, by any route');
 select tests.throws('select public.request_introduction(''00000000-0000-0000-0000-00000000aaaa'', ''Please may I hear more?'')', 'and cannot ask for an introduction', 'P0002');
 select tests.throws(format('select * from public.track_record_for_share(%L)', current_setting('t.tok')), 'nor open a shared track record', 'P0002');
+select tests.ok(tests.count_rows(format('select * from public.past_loans_for_share(%L)', current_setting('t.tok'))) = 0, 'nor the past loans behind it');
 select tests.throws('select public.member_approved(auth.uid(), ''investor'')', 'cannot probe who is approved', '42501');
 select tests.throws('select * from public.member_applications', 'cannot read the table', '42501');
 select tests.throws('insert into public.member_applications (user_id, role, state) values (auth.uid(), ''investor'', ''approved'')', 'cannot approve themselves', '42501');
@@ -54,8 +55,16 @@ select pg_temp.act('b2');
 insert into public.member_roles (user_id, role) values ('00000000-0000-0000-0000-0000000000b2', 'operator');
 select tests.ok(pg_temp.seen() = 0 and tests.count_rows('select * from public.findable_investors()') = 0, 'a second role is not a way in');
 
--- Applying.
+-- Applying. Off until the privacy notice is published, except for test logins.
+reset role;
+update public.platform_switches set enabled = false where key = 'verification';
+set local role authenticated;
 select pg_temp.act('a1', 'aal1');
+select tests.throws('select public.save_member_details(''Alice Investor'', ''+447700900123'', ''United Kingdom'', ''1 Made Up Street, Leeds'')', 'no personal details taken while switched off', '42501');
+select tests.throws('select public.submit_application(''investor'')', 'and no applications', '42501');
+reset role;
+update public.platform_switches set enabled = true where key = 'verification';
+set local role authenticated;
 select tests.ok((select status = 'onboarding_incomplete' and gaps = '{details,questions}' from public.my_applications()), 'says what is missing');
 select tests.throws('select public.submit_application(''investor'')', 'not before the details are in', '22023');
 select tests.throws('select public.submit_application(''operator'')', 'not for a role they do not have', '42501');
@@ -142,6 +151,8 @@ update public.application_checks set checked_at = now() - interval '7 months' wh
 set local role authenticated;
 select tests.ok((select status = 'expired' and not approved from public.my_applications()), 'expired');
 select tests.ok(pg_temp.seen() = 0, 'sees nothing again');
+select tests.ok((select other_name is null and other_company is null and other_id is null and listing_title = 'A development' from public.my_introductions()), 'an unanswered introduction does not name them');
+select tests.ok((select count(*) from public.introduction_messages) = 1, 'but their own note is still theirs');
 select pg_temp.act('c3');
 select tests.throws(format('select public.change_introduction(%L, ''accept'')', current_setting('t.i')), 'no introduction to someone whose checks ran out', '42501');
 select tests.ok(tests.count_rows('select * from public.findable_investors()') = 0, 'nor found');
@@ -184,6 +195,15 @@ reset role;
 select public.close_account(:'ALICE');
 select tests.ok(not exists (select 1 from public.member_details where user_id = :'ALICE') and not exists (select 1 from public.member_applications where user_id = :'ALICE')
   and not exists (select 1 from public.application_checks where application_id = current_setting('t.a')::uuid), 'gone on closing');
+-- A made-up check stops counting the moment a login is no longer a test login, and never opens a real member's link.
+select tests.approve('00000000-0000-0000-0000-0000000000b2', 'investor', 'test');
+select tests.ok(not public.member_approved('00000000-0000-0000-0000-0000000000b2', 'investor'), 'made-up checks do not approve a real member');
+insert into public.sandbox_members (user_id) values ('00000000-0000-0000-0000-0000000000b2');
+select tests.ok(public.member_approved('00000000-0000-0000-0000-0000000000b2', 'investor'), 'they do for a test login');
+set local role authenticated;
+select pg_temp.act('b2');
+select tests.throws(format('select * from public.track_record_for_share(%L)', current_setting('t.tok')), 'who still cannot open a real link', 'P0002');
+reset role;
 -- Suspended operators vanish however well checked.
 insert into public.member_suspensions (user_id, reason) values (:'OLIVIA', 'A made-up reason');
 select tests.ok(not public.member_approved(:'OLIVIA', 'operator'), 'suspended is not approved');

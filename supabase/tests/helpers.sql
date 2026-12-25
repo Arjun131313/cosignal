@@ -80,7 +80,7 @@ end;
 $$;
 
 -- An approved member, without walking through the staff steps (test_62 covers those).
-create or replace function tests.approve(p_user uuid, p_role text)
+create or replace function tests.approve(p_user uuid, p_role text, p_method text default 'video_call')
 returns void
 language plpgsql
 security definer
@@ -95,8 +95,8 @@ begin
   insert into public.member_applications (user_id, role, state, decided_at) values (p_user, p_role, 'approved', now())
   on conflict (user_id, role) do update set state = 'approved' returning id into a;
   insert into public.application_checks (application_id, kind, outcome, method, scope)
-  select a, r.kind, 'passed', 'test', 'Made-up check for a test' from public.check_rules r where r.role = p_role and not r.automatic
+  select a, r.kind, 'passed', p_method, 'Made-up check for a test' from public.check_rules r where r.role = p_role and not r.automatic
   on conflict (application_id, kind) do update set outcome = 'passed', checked_at = now();
 end;
 $$;
-revoke all on function tests.approve(uuid, text) from public, anon, authenticated;
+revoke all on function tests.approve(uuid, text, text) from public, anon, authenticated;

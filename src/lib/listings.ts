@@ -175,6 +175,20 @@ export function describeNotification(kind: string, targetId: string | null): { t
       return { text: "You have a new message.", href: intro };
     case "message_removed":
       return { text: "Staff removed one of your messages after a report.", href: intro };
+    case "application_information":
+      return { text: "We need something from you before we can finish your checks.", href: "/app/verification" };
+    case "application_approved":
+      return { text: "Your application was approved.", href: "/app/verification" };
+    case "application_refused":
+      return { text: "We have decided your application. Read our reason, and what you can do next.", href: "/app/verification" };
+    case "application_restricted":
+      return { text: "Your membership has been restricted. Read our reason, and what you can do next.", href: "/app/verification" };
+    case "application_renewed":
+      return { text: "Your checks have been renewed.", href: "/app/verification" };
+    case "application_expiring":
+      return { text: "One of your checks runs out soon, or has run out. Renew it to keep discovering new people.", href: "/app/verification" };
+    case "application_check_needed":
+      return { text: "You changed something we had checked, so that check has to be done again.", href: "/app/verification" };
     case "deal_update":
       return { text: "There is a progress update on one of your loans.", href: deal };
     case "monthly_drafts":

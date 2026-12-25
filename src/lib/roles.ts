@@ -1,7 +1,7 @@
 import type { MemberRole, StaffRole } from "./database.types";
 
 export const MEMBER_ROLES: readonly MemberRole[] = ["investor", "operator", "builder"] as const;
-export const STAFF_ROLES: readonly StaffRole[] = ["admin", "reviewer"] as const;
+export const STAFF_ROLES: readonly StaffRole[] = ["admin", "reviewer", "support"] as const;
 
 export const ROLE_LABELS: Record<MemberRole, { label: string; description: string }> = {
   investor: {

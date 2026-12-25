@@ -8,7 +8,7 @@
 export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[];
 
 export type MemberRole = "investor" | "operator" | "builder";
-export type StaffRole = "admin" | "reviewer";
+export type StaffRole = "admin" | "reviewer" | "support";
 export type VerificationKind = "identity" | "company" | "proof_of_funds";
 export type VerificationStatus = "pending" | "passed" | "failed" | "expired";
 export type CompanySource = "companies_house" | "fixture";
@@ -38,9 +38,66 @@ export type ProfileRow = {
   updated_at: string;
 };
 
-export type RetentionKind = "loan_records" | "loan_records_negative" | "introductions" | "checks" | "reports" | "audit_log" | "notifications" | "invitations" | "pilot_list" | "contact_messages" | "past_loans" | "invitation_requests" | "help_questions" | "complaints";
+export type RetentionKind = "loan_records" | "loan_records_negative" | "introductions" | "checks" | "reports" | "audit_log" | "notifications" | "invitations" | "pilot_list" | "contact_messages" | "past_loans" | "invitation_requests" | "help_questions" | "complaints" | "applications";
 export type RetentionPreviewRow = { kind: RetentionKind; keep_for: string | null; enabled: boolean; due: number | null };
 export type ClosingSummaryRow = { loan_records: number; open_loans: number; unaccepted_records: number; introductions: number; listings: number; files: number };
+
+/** Applications to discover new people (20261225000500). Read through my_applications() and the staff functions only. */
+export type ApplicationStatus = "email_needed" | "onboarding_incomplete" | "not_started" | "submitted" | "under_review" | "evidence_requested" | "evidence_submitted" | "recommended" | "approved" | "expiring" | "expired" | "unsuccessful" | "restricted" | "appealed" | "withdrawn" | "suspended" | "closed";
+export type CheckKind = "email" | "risk" | "phone" | "identity" | "residency" | "proof_of_funds" | "eligibility" | "business" | "authority" | "experience";
+export type CheckMethod = "automatic" | "provider" | "video_call" | "phone_call" | "public_register" | "test";
+export type CheckState = "needed" | "passed" | "not_passed" | "expired";
+export type ApplicationCheck = { kind: CheckKind; automatic: boolean; state: CheckState; method: CheckMethod | null; scope: string | null; checked_at: string | null; expires_at: string | null };
+export type ApplicationEvent = { id: number; side: "member" | "staff" | "system"; kind: string; body: string | null; at: string };
+export type MemberApplicationRow = {
+  role: "investor" | "operator";
+  application_id: string | null;
+  ref: string | null;
+  status: ApplicationStatus;
+  approved: boolean;
+  gaps: string[];
+  submitted_at: string | null;
+  decided_at: string | null;
+  reason: string | null;
+  renewal_at: string | null;
+  ends_at: string | null;
+  checks: ApplicationCheck[];
+  history: ApplicationEvent[];
+};
+export type MemberDetailsRow = { user_id: string; legal_name: string; phone: string; residence: string; address: string; lends_as: "individual" | "company"; company_number: string | null; created_at: string; updated_at: string };
+export type ApplicationQueueRow = { id: string; ref: string; role: "investor" | "operator"; member_name: string | null; status: ApplicationStatus; priority: "normal" | "high"; assigned_to: string | null; assigned_name: string | null; submitted_at: string; renewal_at: string | null; checks_passed: number; checks_needed: number; sandbox: boolean };
+export type ApplicationCase = {
+  id: string;
+  ref: string;
+  role: "investor" | "operator";
+  user_id: string;
+  state: ApplicationStatus;
+  status: ApplicationStatus;
+  priority: "normal" | "high";
+  assigned_to: string | null;
+  assigned_name: string | null;
+  submitted_at: string;
+  renewal_at: string | null;
+  decided_at: string | null;
+  reason: string | null;
+  recommended_by_me: boolean;
+  decided_by_me: boolean;
+  needs_second: boolean;
+  sandbox: boolean;
+  profile_name: string | null;
+  email: string | null;
+  joined_at: string;
+  details: Omit<MemberDetailsRow, "user_id"> | null;
+  declared_range: InvestorCapitalBand | null;
+  category: InvestorCategory | null;
+  business: Omit<OperatorBusinessRow, "user_id"> | null;
+  companies: { name: string; number: string; status: string; insolvency: boolean; overdue: boolean; proven_at: string | null; director_match: boolean }[] | null;
+  past_projects: number | null;
+  loans: number | null;
+  checks: ApplicationCheck[];
+  history: (ApplicationEvent & { who: string | null; shown: boolean })[];
+};
+export type ApplicationDecision = "take" | "release" | "priority" | "note" | "ask" | "recommend" | "approve" | "refuse" | "restrict";
 
 export type MemberRoleRow = { user_id: string; role: MemberRole; created_at?: string | null };
 export type StaffRoleRow = { user_id: string; role: StaffRole };
@@ -679,6 +736,7 @@ export type Database = {
       company_changes: Table<CompanyChangeRow, never, never>;
       property_photos: Table<PropertyPhotoRow, never, never>;
       investor_profiles: Table<InvestorProfileRow, never, never>;
+      member_details: Table<MemberDetailsRow, never, never>;
       contact_messages: Table<ContactMessageRow, never, never>;
       monthly_updates: Table<MonthlyUpdateRow, never, never>;
       invitation_requests: Table<InvitationRequestRow, never, never>;
@@ -851,6 +909,18 @@ export type Database = {
       operator_past_projects: { Args: { p_operator_id: string }; Returns: OperatorPastProjectRow[] };
       report_past_project: { Args: { p_project_id: string; p_reason: string }; Returns: undefined };
       save_investor_profile: { Args: { p_experience: InvestorExperience; p_category: InvestorCategory; p_capital_band: InvestorCapitalBand; p_risks_read: boolean }; Returns: undefined };
+      verification_open: { Args: Record<string, never>; Returns: boolean };
+      save_member_details: { Args: { p_legal_name: string; p_phone: string; p_residence: string; p_address: string; p_lends_as: string; p_company_number: string | null }; Returns: undefined };
+      my_applications: { Args: Record<string, never>; Returns: MemberApplicationRow[] };
+      submit_application: { Args: { p_role: string }; Returns: string };
+      answer_application: { Args: { p_role: string; p_action: "reply" | "withdraw" | "appeal"; p_body?: string | null }; Returns: undefined };
+      application_queue: { Args: Record<string, never>; Returns: ApplicationQueueRow[] };
+      application_case: { Args: { p_id: string }; Returns: ApplicationCase };
+      record_application_check: { Args: { p_id: string; p_kind: string; p_outcome: string; p_method: string; p_scope: string }; Returns: undefined };
+      decide_application: { Args: { p_id: string; p_action: ApplicationDecision; p_body?: string | null }; Returns: undefined };
+      // Server code only (service role).
+      record_provider_check: { Args: { p_id: string; p_kind: string; p_outcome: string; p_provider: string; p_ref: string; p_scope: string }; Returns: undefined };
+      remind_expiring_checks: { Args: Record<string, never>; Returns: number };
       my_monthly_drafts: { Args: Record<string, never>; Returns: MonthlyDraftRow[] };
       send_monthly_updates: { Args: { p_month: string; p_items: Json }; Returns: number };
       remind_monthly_updates: { Args: Record<string, never>; Returns: number };

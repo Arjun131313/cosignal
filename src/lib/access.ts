@@ -1,3 +1,4 @@
+import { SUPPORT_PAGES } from "./app-menu";
 import type { MemberRole, StaffRole } from "./database.types";
 import { rolesRequireAal2 } from "./roles";
 
@@ -107,6 +108,7 @@ export function memberRedirect(input: MemberAccessInput): string | null {
   if (isAdminPath && staffRoles.length === 0) return "/app";
   const aal = aalRedirect({ ...input, staff: staffRoles.length > 0 });
   if (aal) return aal;
+  if (isAdminPath && staffRoles.every((r) => r === "support") && !(SUPPORT_PAGES as readonly string[]).includes(path)) return "/admin";
   // Staff logins never hold member roles (enforced in the database), so member pages send them to /admin.
   if (staffRoles.length > 0 && !isAdminPath && !path.startsWith(SECURITY_PATH)) return "/admin";
   const exempt = isAdminPath || path.startsWith(ONBOARDING_PATH) || path.startsWith(SECURITY_PATH) || path.startsWith(DATA_PATH);

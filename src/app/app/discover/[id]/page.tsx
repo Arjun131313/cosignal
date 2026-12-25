@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { requireMember } from "@/lib/session";
 import { ActionForm } from "@/components/action-form";
 import { ListingFacts } from "@/components/listing-facts";
+import { MembersOnly, isApproved } from "@/components/members-only";
 import { ReportForm } from "@/components/report-form";
 import { Button, Card, Field, PageHeader, PageSkeleton, SectionTitle, buttonClass } from "@/components/ui";
 import { requestIntroductionAction } from "../../introductions/actions";
@@ -19,7 +20,15 @@ async function Content({ params, searchParams }: PageProps<"/app/discover/[id]">
   // live_listings() returns only what this member may see, so an unknown, hidden or unpublished id is simply absent.
   const [{ data }, { data: access }, { data: intros }] = await Promise.all([supabase.rpc("live_listings"), supabase.rpc("my_feature_access"), supabase.rpc("my_introductions")]);
   const l = data?.find((x) => x.id === id);
-  if (!l) notFound();
+  if (!l) {
+    if (await isApproved(supabase, "investor")) notFound();
+    return (
+      <>
+        <PageHeader title="Development" />
+        <MembersOnly supabase={supabase} />
+      </>
+    );
+  }
   const open = intros?.find((i) => i.listing_id === l.id && (i.status === "requested" || i.status === "accepted"));
   return (
     <>

@@ -20,10 +20,14 @@ export type SetupFacts = {
   dealStatuses: readonly DealStatus[];
   listingStatuses: readonly ListingStatus[];
   preferencesSaved: boolean;
+  /** Applying is switched off until the privacy notice is published. */
+  checksOpen: boolean;
+  /** Every role that is checked has an application with us or approved. */
+  applied: boolean;
 };
 
 export type SetupStep = {
-  key: "two-step" | "company" | "profile" | "questions" | "loan" | "projects" | "listing" | "preferences";
+  key: "two-step" | "company" | "profile" | "questions" | "loan" | "projects" | "listing" | "preferences" | "checks";
   title: string;
   why: string;
   /** What to have to hand before starting. */
@@ -43,10 +47,10 @@ export const UPLOADS = {
   builder: "Nothing. You do not upload any documents.",
 } satisfies Record<MemberRole, string>;
 
-export const NOT_ASKED = ["Passport or driving licence", "Bank statements or proof of funds", "Bank account or card details"] as const;
+export const NOT_ASKED = ["A copy of your passport or driving licence", "Bank statements", "Bank account or card details"] as const;
 
 export const NOT_ASKED_NOTE =
-  "Identity and proof of funds checks are planned. If we add them, a specialist provider will run them and we will tell you first. Please do not send us these documents.";
+  "Investors and operators are checked before they can discover anyone new, and investors show proof of funds. You show these on a video call, or to a specialist provider once we have chosen one. Please do not send us copies.";
 
 const filled = (v: string | null) => Boolean(v?.trim());
 
@@ -146,6 +150,18 @@ export function setupSteps(f: SetupFacts): SetupStep[] {
       action: "Choose",
       done: f.preferencesSaved,
       optional: true,
+    });
+  }
+  if (f.checksOpen && (operator || investor)) {
+    steps.push({
+      key: "checks",
+      title: "Apply to be approved",
+      why: "Investors and operators both have to be approved before either can discover the other. Your own loan records work without it.",
+      need: investor ? "Your legal name, phone number and home address. Later, a video call with photo identification and proof of funds." : "Your legal name, phone number and home address. Later, a video call with photo identification.",
+      href: "/app/verification",
+      action: "Apply",
+      done: f.applied,
+      optional: false,
     });
   }
   // Steps to do come first; optional ones follow, each in the order above.

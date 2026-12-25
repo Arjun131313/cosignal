@@ -18,7 +18,7 @@ export async function AppHeader() {
   const operator = ctx.roles.includes("operator");
   const investor = ctx.roles.includes("investor");
 
-  const groups = isStaff ? staffMenu(ctx.staffRoles.includes("admin")) : memberMenu({ operator, investor, finding: Boolean(access?.[0]?.listings || access?.[0]?.introductions), unread: unread ?? 0 });
+  const groups = isStaff ? staffMenu(ctx.staffRoles.includes("admin"), ctx.staffRoles.every((r) => r === "support")) : memberMenu({ operator, investor, finding: Boolean(access?.[0]?.listings || access?.[0]?.introductions), unread: unread ?? 0 });
 
   return (
     <AppSidebar
