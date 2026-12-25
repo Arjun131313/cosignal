@@ -24,6 +24,19 @@ export type Plan = {
 
 export const FOUNDING_PLACES = 50;
 
+/**
+ * Free trial for operators, decided by the founder on 25 December 2026. This is
+ * the only place the length is set. It is wording only: billing is not built, so
+ * no trial can start yet, and the pages say so.
+ */
+export const TRIAL_DAYS = 7;
+
+/** "7 days free, then £40 a month", or null for a free plan. */
+export function trialLabel(p: Pick<Plan, "monthlyPounds">, days = TRIAL_DAYS): string | null {
+  if (p.monthlyPounds === 0 || days < 1) return null;
+  return `${days} ${days === 1 ? "day" : "days"} free, then ${priceLabel(p)}`;
+}
+
 export const PLANS: Plan[] = [
   {
     id: "investor",
