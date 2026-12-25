@@ -81,6 +81,7 @@ async function Content() {
                   "If you are an operator, your list of investors with its notes and tasks. If you are an investor, any operator's private notes about you.",
                   "Your private list of payments received, your notes of who you lent to and your labels for each loan.",
                   "Your past projects and their photos.",
+                  "The pictures on your profile and listings, and the addresses you chose for your profile.",
                   "The names and towns of your properties, and the lists of loans on them.",
                   "Past loans you added for a lender who has not answered any of them, and your private notes of who each lender is.",
                   "Messages you sent us through the contact form, answered or not.",

@@ -1,4 +1,5 @@
 import type { ButtonHTMLAttributes, ReactNode } from "react";
+import Link from "next/link";
 import { AlertTriangle, Info, Lock, ShieldAlert, ShieldCheck } from "lucide-react";
 
 export function cx(...c: (string | false | undefined | null)[]) {
@@ -52,8 +53,26 @@ export function SectionTitle({ children, aside }: { children: ReactNode; aside?:
   );
 }
 
-export function PageHeader({ title, sub, actions }: { title: string; sub?: ReactNode; actions?: ReactNode }) {
+export function PageHeader({ title, sub, actions, trail }: { title: string; sub?: ReactNode; actions?: ReactNode; /** The pages above this one, for "you are here". */ trail?: { href: string; label: string }[] }) {
   return (
+    <>
+    {trail && (
+      <nav aria-label="Breadcrumb" className="mb-3 text-sm print:hidden">
+        <ol className="flex flex-wrap items-center gap-x-2">
+          {trail.map((t) => (
+            <li key={t.href} className="flex items-center gap-x-2">
+              <Link href={t.href} className="inline-flex min-h-8 items-center font-medium text-ink-700 underline-offset-4 hover:underline">
+                {t.label}
+              </Link>
+              <span aria-hidden="true" className="text-ink-400">/</span>
+            </li>
+          ))}
+          <li aria-current="page" className="min-w-0 max-w-full truncate text-ink-600">
+            {title}
+          </li>
+        </ol>
+      </nav>
+    )}
     <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
       <div>
         <h1 className="font-display text-[1.75rem] leading-tight text-ink-900 sm:text-[2rem]">{title}</h1>
@@ -61,6 +80,7 @@ export function PageHeader({ title, sub, actions }: { title: string; sub?: React
       </div>
       {actions && <div className="flex shrink-0 flex-wrap gap-2">{actions}</div>}
     </div>
+    </>
   );
 }
 

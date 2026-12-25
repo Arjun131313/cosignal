@@ -39,7 +39,7 @@ export type PhotoActions = {
 };
 
 /** Photos of a building, for anything that keeps them in the private "project-photos" store. `actions` says whose they are and checks it. */
-export function BuildingPhotos({ ownerId, pictures, actions, closed, photoPath = "/app/photos" }: { ownerId: string; pictures: { id: string; caption: string; ready_at: string | null }[]; actions: PhotoActions; closed?: boolean; photoPath?: string }) {
+export function BuildingPhotos({ ownerId, pictures, actions, closed, photoPath = "/app/photos", max = MAX_PHOTOS, name = "photo", example = "For example: kitchen before the works", hint = "The building only. No people, number plates, house numbers or paperwork." }: { ownerId: string; pictures: { id: string; caption: string; ready_at: string | null }[]; actions: PhotoActions; closed?: boolean; photoPath?: string; max?: number; /** What one is called, where a page has several of these. */ name?: string; example?: string; hint?: string }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<{ ok?: boolean; message?: string }>({});
@@ -73,7 +73,7 @@ export function BuildingPhotos({ ownerId, pictures, actions, closed, photoPath =
   return (
     <div className="grid gap-4">
       {pictures.length ? (
-        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3" aria-label="Photos">
+        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3" aria-label={name === "photo" ? "Photos" : `Your ${name}`}>
           {pictures.map((x) => (
             <li key={x.id} className="grid content-start gap-1.5 text-sm">
               {x.ready_at ? (
@@ -94,11 +94,11 @@ export function BuildingPhotos({ ownerId, pictures, actions, closed, photoPath =
           ))}
         </ul>
       ) : (
-        <p className="text-sm text-ink-600">No photos yet.</p>
+        <p className="text-sm text-ink-600">{name === "photo" ? "No photos yet." : `No ${name} yet.`}</p>
       )}
-      {!closed && pictures.length < MAX_PHOTOS && (
+      {!closed && pictures.length < max && (
         <form
-          aria-label="Add a photo"
+          aria-label={`Add a ${name}`}
           className="grid gap-3 border-t border-line pt-4"
           onSubmit={(e) => {
             e.preventDefault();
@@ -111,13 +111,13 @@ export function BuildingPhotos({ ownerId, pictures, actions, closed, photoPath =
           </label>
           <label className="grid max-w-md gap-1.5 text-sm font-semibold">
             What it shows
-            <input name="caption" maxLength={120} placeholder="For example: kitchen before the works" className="control" />
+            <input name="caption" maxLength={120} placeholder={example} className="control" />
           </label>
-          <p className="text-sm text-ink-600">The building only. No people, number plates, house numbers or paperwork. We remove the location your phone hides in a photo before it is sent.</p>
+          <p className="text-sm text-ink-600">{hint} We remove the location your phone hides in a photo before it is sent.</p>
           <FormMessage ok={result.ok} message={result.message} />
           <div>
             <Button type="submit" variant="secondary" disabled={busy}>
-              {busy ? "Adding…" : "Add photo"}
+              {busy ? "Adding…" : `Add ${name}`}
             </Button>
           </div>
         </form>

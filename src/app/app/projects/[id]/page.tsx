@@ -57,7 +57,7 @@ async function Content({ params, searchParams }: PageProps<"/app/projects/[id]">
   );
   return (
     <>
-      <PageHeader title={p.title} sub={added ? "On your profile, as self-reported. You can correct it but not delete it, unless you close your account. Investors cannot see it while listings are switched off." : "A draft. Only you can see it."} actions={<TonePill tone="neutral">{added ? "On your profile" : "Draft"}</TonePill>} />
+      <PageHeader title={p.title} trail={[{ href: "/app/projects", label: "Past projects" }]} sub={added ? "On your profile, as self-reported. You can correct it but not delete it, unless you close your account. Investors cannot see it while listings are switched off." : "A draft. Only you can see it."} actions={<TonePill tone="neutral">{added ? "On your profile" : "Draft"}</TonePill>} />
       <div className="grid gap-5">
         {sp.saved && <Notice>{added ? "Saved. This is on your profile." : "Draft saved. Add photos below, then add it to your profile when you are ready."}</Notice>}
         {sp.error && <Notice kind="warn">That was not deleted. Only a draft can be deleted.</Notice>}

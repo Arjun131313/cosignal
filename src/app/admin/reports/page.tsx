@@ -4,11 +4,12 @@ import type { ReportTarget } from "@/lib/database.types";
 import { formatDateTime } from "@/lib/format";
 import { requireMember } from "@/lib/session";
 import { Button, Card, Notice, PageHeader, PageSkeleton } from "@/components/ui";
+import { StaffPictures } from "@/components/staff-pictures";
 import { decideReportAction } from "./actions";
 
 export const metadata: Metadata = { title: "Reports from members" };
 
-const WHAT: Record<ReportTarget, string> = { listing: "Listing", introduction: "Introduction", message: "Private message", loan_message: "Message about a loan", review: "Review", update: "Project update", extension: "Request for more time on a loan", past_project: "Past project" };
+const WHAT: Record<ReportTarget, string> = { operator: "Operator profile", listing: "Listing", introduction: "Introduction", message: "Private message", loan_message: "Message about a loan", review: "Review", update: "Project update", extension: "Request for more time on a loan", past_project: "Past project" };
 
 async function Content({ searchParams }: { searchParams: PageProps<"/admin/reports">["searchParams"] }) {
   const { supabase } = await requireMember("/admin/reports");
@@ -20,11 +21,13 @@ async function Content({ searchParams }: { searchParams: PageProps<"/admin/repor
   const { data: listings } = listingIds.length ? await supabase.from("listings").select("id, title, summary").in("id", listingIds) : { data: [] };
   const projectIds = open.filter((r) => r.target_type === "past_project").map((r) => r.target_id);
   const { data: photos } = projectIds.length ? await supabase.from("past_project_pictures").select("id, project_id, caption").in("project_id", projectIds).not("ready_at", "is", null) : { data: [] };
+  const reportedIds = (type: ReportTarget) => open.filter((r) => r.target_type === type).map((r) => r.target_id);
+  const { data: showcase } = await supabase.rpc("operator_pictures_for", { p_operator_ids: reportedIds("operator"), p_listing_ids: reportedIds("listing") });
   const { data: updatePhotos } = await supabase.rpc("reported_update_photos");
   const listingById = new Map((listings ?? []).map((l) => [l.id, l]));
   return (
     <div className="grid gap-5">
-      <Notice>Look at what was reported, decide, and say why. Removing takes effect straight away. On a past project it takes off the wording and photos; the facts, figures and problems stay. If an update went to several loans, its wording and photos go from all of them; the percentage, delay and budget stay. An update and its corrections are removed separately. On a request for more time, the dates and answer stay. Never tell the person reported who reported them.</Notice>
+      <Notice>Look at what was reported, decide, and say why. Removing takes effect straight away. On a past project it takes off the wording and photos; the facts, figures and problems stay. On an operator profile it takes off the pictures and the “About you” words. If an update went to several loans, its wording and photos go from all of them; the percentage, delay and budget stay. An update and its corrections are removed separately. On a request for more time, the dates and answer stay. Never tell the person reported who reported them.</Notice>
       {sp.done && <Notice>Saved. The person who reported it has been told you looked at it.</Notice>}
       {sp.error && <Notice kind="warn">Not saved. Give a reason of 5 to 1,000 characters, and check nobody has answered it already.</Notice>}
       {error && <Notice kind="warn">Reports could not be loaded.</Notice>}
@@ -54,6 +57,7 @@ async function Content({ searchParams }: { searchParams: PageProps<"/admin/repor
               </ul>
             </div>
           )}
+          {(r.target_type === "operator" || r.target_type === "listing") && <StaffPictures pictures={showcase?.filter((x) => (r.target_type === "listing" ? x.listing_id === r.target_id : x.kind !== "listing" && x.operator_id === r.target_id)) ?? []} />}
           {updatePhotos?.some((x) => x.update_id === r.target_id) && (
             <div className="mt-3 text-sm">
               <p className="font-semibold">Photos sent with it (each opening is logged)</p>
@@ -74,7 +78,7 @@ async function Content({ searchParams }: { searchParams: PageProps<"/admin/repor
           <form action={decideReportAction} className="mt-4 grid gap-2">
             <input type="hidden" name="reportId" value={r.id} />
             <label htmlFor={`note-${r.id}`} className="text-sm font-semibold">
-              Your reason (kept; if you remove something, its author sees this)
+              Your reason (kept; if you take down a listing, the operator sees this)
             </label>
             <textarea id={`note-${r.id}`} name="note" required minLength={5} maxLength={1000} rows={2} className="control" />
             <div className="flex flex-wrap gap-2">

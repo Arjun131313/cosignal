@@ -12,7 +12,7 @@ export const metadata: Metadata = {
   title: { default: `${BRAND}: connecting property expertise with private capital`, template: `%s · ${BRAND}` },
   description: `${BRAND} is a property network where private investors discover experienced operators, explore track records marked by how each figure is known and keep every step confirmed by both sides. ${TAGLINE} We never hold or move money.`,
   // Off until the site is public. Pages that must never be listed say so themselves.
-  ...(siteIsPublic() ? {} : { robots: { index: false, follow: false } }),
+  ...(siteIsPublic() ? { alternates: { canonical: "./" } } : { robots: { index: false, follow: false } }),
 };
 
 export const viewport: Viewport = { themeColor: "#ffffff" };

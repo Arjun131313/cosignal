@@ -417,7 +417,7 @@ export type ListingQueueRow = {
   companies_checked: string | null;
 };
 
-export type ReportTarget = "listing" | "introduction" | "message" | "review" | "update" | "past_project" | "loan_message" | "extension";
+export type ReportTarget = "listing" | "introduction" | "message" | "review" | "update" | "past_project" | "loan_message" | "extension" | "operator";
 export type ContentReportRow = {
   id: string;
   reporter_id: string | null;
@@ -793,6 +793,11 @@ export type PastProjectFields = {
 };
 export type PastProjectRow = PastProjectFields & { id: string; operator_id: string; status: "draft" | "added"; created_at: string; added_at: string | null; wording_removed_at: string | null };
 export type PastProjectEventRow = { id: number; project_id: string; kind: "added" | "corrected" | "removed_by_staff"; as_was: Json | null; created_at: string };
+export type ShowcaseKind = "portrait" | "logo" | "cover" | "listing";
+export type OperatorPictureRow = { id: string; operator_id: string; kind: ShowcaseKind; listing_id: string | null; caption: string; storage_path: string; size_bytes: number; created_at: string; ready_at: string | null };
+export type OperatorAddressRow = { address: string; operator_id: string; current: boolean; created_at: string };
+/** A picture this reader may see. */
+export type ShownPicture = Pick<OperatorPictureRow, "id" | "operator_id" | "kind" | "listing_id" | "caption">;
 export type PastProjectPictureRow = { id: string; project_id: string; caption: string; storage_path: string; size_bytes: number; created_at: string; ready_at: string | null };
 /** What a reader of the operator profile gets. Only projects the operator has added. */
 export type OperatorPastProjectRow = PastProjectFields & { id: string; wording_removed: boolean; added_at: string; corrected_at: string | null; pictures: { id: string; caption: string }[] };
@@ -893,6 +898,8 @@ export type Database = {
       operator_businesses: Table<OperatorBusinessRow, never, never>;
       past_projects: Table<PastProjectRow, never, never>;
       past_project_events: Table<PastProjectEventRow, never, never>;
+      operator_pictures: Table<OperatorPictureRow, never, never>;
+      operator_addresses: Table<OperatorAddressRow, never, never>;
       past_project_pictures: Table<PastProjectPictureRow, never, never>;
       properties: Table<PropertyRow, never, never>;
       property_loans: Table<PropertyLoanRow, never, never>;
@@ -1131,6 +1138,14 @@ export type Database = {
       save_operator_business: { Args: { p_type: BusinessType; p_trading_name: string; p_address: string; p_since: number | null }; Returns: undefined };
       save_past_project: { Args: { p_id: string | null; p_fields: PastProjectFields; p_add: boolean }; Returns: string };
       delete_project_draft: { Args: { p_project_id: string }; Returns: undefined };
+      add_operator_picture: { Args: { p_kind: ShowcaseKind; p_listing_id: string | null; p_caption: string; p_size: number }; Returns: { picture_id: string; storage_path: string }[] };
+      remove_operator_picture: { Args: { p_picture_id: string }; Returns: string };
+      operator_picture_checked: { Args: { p_picture_id: string; p_size: number }; Returns: boolean };
+      operator_pictures_for: { Args: { p_operator_ids: string[]; p_listing_ids: string[] }; Returns: ShownPicture[] };
+      open_showcase_picture: { Args: { p_picture_id: string }; Returns: string | null };
+      set_operator_address: { Args: { p_address: string }; Returns: undefined };
+      operator_at: { Args: { p_address: string }; Returns: string | null };
+      report_operator: { Args: { p_operator_id: string; p_reason: string }; Returns: undefined };
       add_project_picture: { Args: { p_project_id: string; p_caption: string; p_size: number }; Returns: { picture_id: string; storage_path: string }[] };
       remove_project_picture: { Args: { p_picture_id: string }; Returns: string };
       open_project_picture: { Args: { p_picture_id: string }; Returns: string | null };

@@ -43,7 +43,7 @@ export const START_PATH = "/app/start";
 /** The honest answer to "what do I upload?", for each side. */
 export const UPLOADS = {
   investor: "Nothing. You do not upload any documents.",
-  operator: "Nothing to get started. You can add photos to past projects, and PDFs about the property, such as a valuation or planning papers, to a listing.",
+  operator: "Nothing to get started. You can add photos to your profile, past projects and listings, and PDFs about the property, such as a valuation or planning papers, to a listing.",
   builder: "Nothing. You do not upload any documents.",
 } satisfies Record<MemberRole, string>;
 

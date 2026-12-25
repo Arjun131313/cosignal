@@ -33,6 +33,8 @@ export const EXPORT_SECTIONS: readonly [key: string, heading: string][] = [
   ["accounts_opened_by_your_invitations", "When people opened accounts with your loan invitations"],
   ["track_record_links", "Track record links you made"],
   ["past_projects", "Your past projects"],
+  ["profile_pictures", "Pictures on your profile and listings"],
+  ["profile_addresses", "Addresses you chose for your profile"],
   ["listings", "Your listings"],
   ["investor_questionnaire", "Your answers about yourself as an investor"],
   ["investor_preferences", "What you told us you look for"],
@@ -61,7 +63,7 @@ export const EXPORT_SECTIONS: readonly [key: string, heading: string][] = [
 
 /** Said in both files and on the page, so nobody takes the copy for more than it is. */
 export const NOT_IN_COPY = [
-  "The PDF files on your listings and the photos on your past projects and loan updates. You can open those from each listing, project or loan.",
+  "The PDF files on your listings and the photos on your profile, listings, past projects and loan updates. You can open those from each page.",
   "Reports other members sent us about you, and our staff's notes when they review a report, a loan or an account, or answer a message.",
   "Messages sent through the contact form without signing in, because we cannot be sure who wrote them.",
   "The name of a project or operator you saved that you can no longer see. Your note on it is in the copy.",
