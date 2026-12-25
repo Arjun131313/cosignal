@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Check, Clock, FlaskConical, Plus } from "lucide-react";
-import { FOUNDING_PLACES, PLANS, type Plan } from "@/lib/pricing";
+import { FOUNDING_PLACES, PLANS, TRIAL_DAYS, trialLabel, type Plan } from "@/lib/pricing";
 import { BETA_NOTE } from "@/lib/proposition";
 import { PublicHero, PublicPage } from "@/components/site-chrome";
 import { cx } from "@/components/ui";
@@ -34,7 +34,11 @@ const FAQ = [
   },
   {
     q: "Can I cancel?",
-    a: "There is nothing to cancel yet, because billing is not built. We plan a monthly fee that you can stop at any time, and will put the full terms here before anybody pays.",
+    a: "Yes, at any time. Nobody is charged during the test version, and the full terms will be here before anybody pays.",
+  },
+  {
+    q: "How does the free trial work?",
+    a: `Operators will get ${TRIAL_DAYS} days free before the monthly fee starts. Cancel within that time and you pay nothing. Trials start when billing opens, not during the test version.`,
   },
   {
     q: "What happens to my records if I leave?",
@@ -98,6 +102,11 @@ export default function PricingPage() {
                   {p.monthlyPounds === 0 ? "Free" : `£${p.monthlyPounds}`}
                   {p.monthlyPounds > 0 && <span className="ml-1 text-base font-normal text-ink-500">a month</span>}
                 </p>
+                {trialLabel(p) && (
+                  <p className="mt-3 text-sm text-ink-700" data-testid={`trial-${p.id}`}>
+                    <span className="font-semibold text-ink-900">{trialLabel(p)}.</span> Cancel at any time. Trials start when billing opens.
+                  </p>
+                )}
                 <Included plan={p} className="mt-6" />
                 <div className="mt-auto pt-8">
                   <Link

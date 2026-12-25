@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { EXAMPLE_LOANS, EXAMPLE_OPERATOR, maturities, monthsBetween, repaidByYear, reportingGaps, trackRecord, type ExampleLoan } from "./demo-data";
-import { FOUNDING_PLACES, PLANS, priceLabel } from "./pricing";
+import { FOUNDING_PLACES, PLANS, priceLabel, trialLabel } from "./pricing";
 
 describe("example data is fictional and internally consistent", () => {
   it("uses a ZZ company number that Companies House never issues", () => {
@@ -97,6 +97,9 @@ describe("pricing", () => {
   it("labels prices in plain English", () => {
     expect(priceLabel({ monthlyPounds: 0 })).toBe("Free");
     expect(priceLabel({ monthlyPounds: 59 })).toBe("£59 a month");
+    expect(trialLabel({ monthlyPounds: 40 })).toBe("7 days free, then £40 a month");
+    expect(trialLabel({ monthlyPounds: 40 }, 14)).toBe("14 days free, then £40 a month");
+    expect(trialLabel({ monthlyPounds: 0 })).toBeNull();
   });
 });
 

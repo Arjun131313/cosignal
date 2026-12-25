@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { TRIAL_DAYS } from "@/lib/pricing";
 import { PublicPage } from "@/components/site-chrome";
 import { AudienceHero, MilestoneProof, PageH2 } from "@/components/audience";
 import { LiveVersusDemo, Rows } from "@/components/proposition";
@@ -48,7 +49,7 @@ export default function ForOperatorsPage() {
         <PageH2 id="h-live">What works today</PageH2>
         <LiveVersusDemo />
         <p className="mt-8 max-w-3xl text-ink-700">
-          £40 a month before any VAT for the first 50 operators, for as long as they stay subscribed. Nobody is charged during the test version.{" "}
+          £40 a month before any VAT for the first 50 operators, for as long as they stay subscribed. The first {TRIAL_DAYS} days will be free, and you can cancel at any time. Nobody is charged during the test version.{" "}
           <Link href="/pricing" className="font-semibold text-ink-900 underline underline-offset-4">
             See pricing
           </Link>

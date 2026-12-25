@@ -157,6 +157,8 @@ test("pricing shows free capital investors, £40 founding operators and no commi
   await expect(page.getByTestId("price-investor")).toHaveText("Free");
   await expect(page.getByRole("heading", { name: "Founding operator" })).toBeVisible();
   await expect(page.getByTestId("price-founding")).toContainText("£40");
+  await expect(page.getByTestId("trial-founding")).toContainText("7 days free, then £40 a month. Cancel at any time. Trials start when billing opens.");
+  await expect(page.getByTestId("trial-investor")).toHaveCount(0);
   for (const id of ["standard", "professional", "business"]) await expect(page.getByTestId(`price-${id}`)).toBeVisible();
   await expect(page.getByTestId("price-standard")).toContainText("£59");
   await expect(page.getByTestId("price-professional")).toContainText("£99");
