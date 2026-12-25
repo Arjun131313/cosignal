@@ -10,6 +10,7 @@ import { ActionForm } from "@/components/action-form";
 import { FitNote, SaveButton } from "@/components/found-projects";
 import { ListingFacts } from "@/components/listing-facts";
 import { MembersOnly, isApproved } from "@/components/members-only";
+import { PhotoStrip } from "@/components/picture";
 import { ReportForm } from "@/components/report-form";
 import { Button, Card, PageHeader, PageSkeleton, SectionTitle, buttonClass } from "@/components/ui";
 import { AskForm } from "../../introductions/ask-form";
@@ -41,6 +42,7 @@ async function Content({ params, searchParams }: PageProps<"/app/discover/[id]">
       </>
     );
   }
+  const { data: pictures } = await supabase.rpc("operator_pictures_for", { p_operator_ids: [], p_listing_ids: [l.id] });
   const open = intros?.find((i) => i.listing_id === l.id && (i.status === "requested" || i.status === "accepted"));
   const shareable = SHARE.flatMap((x) => {
     const value = shareValue(x.key, prefs ?? null);
@@ -50,6 +52,7 @@ async function Content({ params, searchParams }: PageProps<"/app/discover/[id]">
     <>
       <PageHeader
         title={l.title}
+        trail={[{ href: "/app/discover", label: "Projects" }]}
         sub={`Listed by ${l.operator_name}${l.company_name ? `, ${l.company_name}` : ""}`}
         actions={
           <>
@@ -60,6 +63,7 @@ async function Content({ params, searchParams }: PageProps<"/app/discover/[id]">
           </>
         }
       />
+      <PhotoStrip pictures={pictures ?? []} />
       {l.fit !== "none" && (
         <div className="mb-5 grid gap-2">
           <FitNote project={l} />

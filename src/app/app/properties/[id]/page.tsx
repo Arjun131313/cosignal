@@ -243,7 +243,7 @@ async function Content({ params }: PageProps<"/app/properties/[id]">) {
 
   return (
     <>
-      <PageHeader title={property.name} sub={`${property.town}. Only you see this page: each lender sees the updates on their own loan, and is not told about the others.`} />
+      <PageHeader title={property.name} trail={[{ href: "/app/properties", label: "Properties" }]} sub={`${property.town}. Only you see this page: each lender sees the updates on their own loan, and is not told about the others.`} />
       <Parts label="Parts of this property" parts={targets.length || updates?.length ? [updatesPart, loansPart, detailsPart] : [loansPart, updatesPart, detailsPart]} />
     </>
   );

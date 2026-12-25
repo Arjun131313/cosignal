@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import type { ListingDraft } from "@/lib/marketplace/listing-draft";
 import { PROPERTY_TYPES, REGIONS, SECURITY, STAGES, STRATEGIES } from "@/lib/marketplace/types";
 import type { FormState } from "@/lib/validation";
+import { UnsavedGuard } from "@/components/unsaved-guard";
 import { Button, Field, FormMessage, Select } from "@/components/ui";
 import { saveListingAction } from "./actions";
 
@@ -25,6 +26,7 @@ export function ListingForm({ listingId, draft }: { listingId?: string; draft: L
   return (
     // The key makes the boxes pick up what was typed when the server sends the form back.
     <form action={action} noValidate className="grid gap-8" aria-label="Development listing" key={JSON.stringify(state.values ?? {})}>
+      <UnsavedGuard unsaved={Boolean(state.values) && !state.ok} />
       <input type="hidden" name="listingId" value={state.values?.listingId || listingId || ""} />
       <FormMessage ok={state.ok} message={state.message} />
       <fieldset className="grid gap-4">

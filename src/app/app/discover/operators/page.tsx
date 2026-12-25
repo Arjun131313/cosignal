@@ -3,6 +3,7 @@ import Form from "next/form";
 import { Suspense } from "react";
 import { PAGE_SIZE } from "@/lib/discover";
 import { REGIONS, STRATEGIES } from "@/lib/marketplace/types";
+import { firstPicture } from "@/lib/showcase";
 import { requireMember } from "@/lib/session";
 import { discoverGate } from "@/components/discover-gate";
 import { OperatorCard, Pages } from "@/components/found-projects";
@@ -29,12 +30,13 @@ async function Content({ searchParams }: Pick<PageProps<"/app/discover/operators
   const sort = ORDERS.find((o) => o.key === one(p.sort))?.key ?? "name";
   const page = /^\d{1,3}$/.test(one(p.page)) ? Math.max(1, Number(one(p.page))) : 1;
   const { data, error } = await supabase.rpc("search_operators", { p_q: q, p_regions: region ? [region] : [], p_strategies: strategy ? [strategy] : [], p_sort: sort, p_page: page });
+  const { data: pictures } = data?.length ? await supabase.rpc("operator_pictures_for", { p_operator_ids: data.map((o) => o.id), p_listing_ids: [] }) : { data: [] };
   const total = data?.[0]?.total ?? 0;
   const href = (n: number) => `/app/discover/operators?${new URLSearchParams(Object.entries({ q, region, strategy, sort: sort === "name" ? "" : sort, page: n > 1 ? String(n) : "" }).filter(([, v]) => v))}`;
   return (
     <div className="grid gap-5">
       {sandbox && <Notice title="Test login">You are seeing other test logins. Every person here is made up.</Notice>}
-      <Notice>Operators here were accepted as members after identity, business and experience checks. We did not check their finances or the projects listed here, and this is not a recommendation. Areas, kinds of project and past projects are the operator&apos;s own words.</Notice>
+      <Notice>Operators here were accepted as members after identity, business and experience checks. We did not check their finances or the projects listed here, and this is not a recommendation. Areas, kinds of project and past projects are the operator&apos;s own words. Operators add their own portraits, and we have not checked who they show.</Notice>
       <Card>
         <Form action="/app/discover/operators" key={href(1)} aria-label="Search operators" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr_auto] lg:items-end">
           <div className="grid gap-1.5 text-sm font-semibold">
@@ -56,7 +58,7 @@ async function Content({ searchParams }: Pick<PageProps<"/app/discover/operators
             <ul className="grid gap-4 md:grid-cols-2 [&>*]:min-w-0" aria-label="Operators">
               {data.map((o) => (
                 <li key={o.id}>
-                  <OperatorCard operator={o} />
+                  <OperatorCard operator={o} portrait={firstPicture(pictures, { operator: o.id, kind: "portrait" })} />
                 </li>
               ))}
             </ul>

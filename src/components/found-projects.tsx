@@ -1,10 +1,11 @@
 import Link from "next/link";
 import { Bookmark } from "lucide-react";
-import type { FoundListingRow, FoundOperatorRow } from "@/lib/database.types";
+import type { FoundListingRow, FoundOperatorRow, ShownPicture } from "@/lib/database.types";
 import { borrowingPercent, explainFit, freshness } from "@/lib/discover";
 import { formatDate, formatPounds } from "@/lib/format";
 import { saveAction, unsaveAction } from "@/app/app/discover/actions";
 import { ActionForm } from "./action-form";
+import { Picture } from "./picture";
 import { Button, Card, cx } from "./ui";
 
 /** Every figure is the operator's own. Amber marks a must-have that is missed; nothing here is green, because nothing here is a confirmed fact. */
@@ -40,11 +41,12 @@ export function SaveButton({ kind, id, savedId, name }: { kind: "project" | "ope
   );
 }
 
-export function ProjectCard({ project: l, now, compare }: { project: FoundListingRow; now: number; compare?: { href: string; on: boolean } }) {
+export function ProjectCard({ project: l, now, compare, picture }: { picture?: ShownPicture; project: FoundListingRow; now: number; compare?: { href: string; on: boolean } }) {
   const fresh = freshness(l, now);
   const borrowing = borrowingPercent(l);
   return (
     <Card className="flex h-full flex-col gap-4">
+      {picture && <Picture picture={picture} alt="" className="aspect-[3/2] w-full rounded-lg" />}
       <div>
         <p className="flex flex-wrap gap-x-2 text-sm text-ink-500">
           <span>
@@ -89,16 +91,19 @@ export function ProjectCard({ project: l, now, compare }: { project: FoundListin
   );
 }
 
-export function OperatorCard({ operator: o }: { operator: FoundOperatorRow }) {
+export function OperatorCard({ operator: o, portrait }: { operator: FoundOperatorRow; portrait?: ShownPicture }) {
   const name = o.full_name ?? "Operator";
   const count = (n: number, what: string) => `${n} ${what}${n === 1 ? "" : "s"}`;
   return (
     <Card className="flex h-full flex-col gap-4">
-      <div>
+      <div className="flex items-start gap-4">
+        {portrait && <Picture picture={portrait} alt="" className="h-14 w-14 shrink-0 rounded-full" />}
+        <div className="min-w-0">
         <Link href={`/operators/${o.id}`} className="block break-words text-lg font-semibold text-ink-900 underline-offset-4 hover:underline">
           {name}
         </Link>
         <p className="mt-1 text-sm text-ink-700">{[o.company_name, o.location].filter(Boolean).join(", ")}</p>
+        </div>
       </div>
       <dl className="grid gap-2 text-sm">
         <div>

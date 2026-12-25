@@ -9,6 +9,7 @@ import { TonePill } from "@/components/deal-ui";
 import { ListingFacts } from "@/components/listing-facts";
 import { Button, Card, Notice, PageHeader, PageSkeleton, SectionTitle } from "@/components/ui";
 import { changeListingAction, deleteDraftAction } from "../actions";
+import { ListingPhotos } from "../../pictures/pictures";
 import { ListingFiles } from "../files";
 import { ListingForm } from "../forms";
 
@@ -29,10 +30,11 @@ async function Content({ params, searchParams }: PageProps<"/app/listings/[id]">
   const { id } = await params;
   const { supabase, ctx } = await requireMember(`/app/listings/${encodeURIComponent(id)}`);
   if (!UUID.test(id)) notFound();
-  const [{ data: l }, { data: events }, { data: files }, sp] = await Promise.all([
+  const [{ data: l }, { data: events }, { data: files }, { data: pictures }, sp] = await Promise.all([
     supabase.from("listings").select("*").eq("id", id).eq("operator_id", ctx.userId).maybeSingle(),
     supabase.from("listing_events").select("*").eq("listing_id", id).order("id", { ascending: false }),
     supabase.from("listing_files").select("*").eq("listing_id", id).is("purged_at", null).order("created_at"),
+    supabase.from("operator_pictures").select("id, kind, caption, ready_at").eq("listing_id", id).order("created_at"),
     searchParams,
   ]);
   if (!l) notFound();
@@ -40,7 +42,7 @@ async function Content({ params, searchParams }: PageProps<"/app/listings/[id]">
   const editing = canEdit(l.status);
   return (
     <>
-      <PageHeader title={l.title || "Untitled draft"} sub={status.note} actions={<TonePill tone={status.tone}>{status.label}</TonePill>} />
+      <PageHeader title={l.title || "Untitled draft"} trail={[{ href: "/app/listings", label: "Your listings" }]} sub={status.note} actions={<TonePill tone={status.tone}>{status.label}</TonePill>} />
       <div className="grid gap-5">
         {sp.error && <Notice kind="warn">That change was not saved. The listing may have moved on; check its status and try again.</Notice>}
         {l.status === "changes_requested" && events?.[0]?.reason && <Notice kind="gated" title="What staff asked for">{events[0].reason}</Notice>}
@@ -62,6 +64,14 @@ async function Content({ params, searchParams }: PageProps<"/app/listings/[id]">
             {l.status === "published" && <p className="text-sm text-ink-500">If you take it down to edit, staff check it again before it goes back up. Closing cannot be undone.</p>}
           </>
         )}
+        <Card>
+          <SectionTitle>Photos</SectionTitle>
+          <p className="mb-4 text-sm text-ink-700">
+            Once listings are open to investors, approved investors see these when yours is published. Our staff look at them first.
+            {editing ? "" : " Photos can be changed only while you are editing the listing."}
+          </p>
+          <ListingPhotos listingId={l.id} pictures={(editing ? pictures : pictures?.filter((p) => p.ready_at)) ?? []} closed={!editing} />
+        </Card>
         <Card>
           <SectionTitle>Document room</SectionTitle>
           <p className="mb-4 text-sm text-ink-700">

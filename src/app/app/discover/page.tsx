@@ -4,10 +4,13 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { X } from "lucide-react";
 import { COMPARE_MAX, LIST_FILTERS, NUMBER_FILTERS, PAGE_SIZE, SORTS, describeSearch, readSearch, searchChips, searchHref, type Search } from "@/lib/discover";
+import { REGIONS } from "@/lib/marketplace/types";
+import { firstPicture } from "@/lib/showcase";
 import { requireMember } from "@/lib/session";
 import { ActionForm } from "@/components/action-form";
 import { DiscoverNotices, discoverGate } from "@/components/discover-gate";
 import { Pages, ProjectCard } from "@/components/found-projects";
+import { RegionMap } from "@/components/region-map";
 import { Button, Card, Field, Notice, PageHeader, PageSkeleton, Select, buttonClass } from "@/components/ui";
 import { saveSearchAction } from "./actions";
 
@@ -81,6 +84,12 @@ async function Content({ searchParams }: Pick<PageProps<"/app/discover">, "searc
   const total = found?.[0]?.total ?? 0;
   // Adds one to a site-wide total. What was searched for, and by whom, is not kept.
   if (!error && page === 1) await supabase.rpc("count_use", { p_name: total ? "search" : "search_empty" });
+  const { data: pictures } = found?.length ? await supabase.rpc("operator_pictures_for", { p_operator_ids: [], p_listing_ids: found.map((l) => l.id) }) : { data: [] };
+  const areas = REGIONS.map((region) => {
+    const on = Boolean(filters.regions?.includes(region));
+    const rest = on ? filters.regions!.filter((r) => r !== region) : [...(filters.regions ?? []), region];
+    return { region, on, count: every?.filter((l) => l.region === region).length ?? 0, href: searchHref({ filters: { ...filters, regions: rest.length ? rest : undefined }, sort, compare }) };
+  }).filter((a) => a.count || a.on);
   const chips = searchChips(filters);
   // "Saved by you" cannot be part of a saved search: something new is never saved already.
   const lasting = { ...filters, saved: undefined };
@@ -93,6 +102,15 @@ async function Content({ searchParams }: Pick<PageProps<"/app/discover">, "searc
       <Card>
         <Filters search={search} places={places} />
       </Card>
+      {areas.length > 0 && (
+        <Card>
+          <details className="fold">
+            <summary>Choose areas on a map</summary>
+            <p className="mb-3 mt-3 text-sm text-ink-700">Every published project you can see, whatever other filters are on. Operators give a town and an area, never a street, so the map shows areas only. Press one to add it to your search, and again to take it off.</p>
+            <RegionMap areas={areas} />
+          </details>
+        </Card>
+      )}
       {!wishes && (
         <p className="text-sm text-ink-700">
           <Link href="/app/preferences" className="font-semibold underline underline-offset-4">
@@ -131,7 +149,7 @@ async function Content({ searchParams }: Pick<PageProps<"/app/discover">, "searc
                 const next = on ? compare.filter((x) => x !== l.id) : [...compare, l.id];
                 return (
                   <li key={l.id}>
-                    <ProjectCard project={l} now={now} compare={on || compare.length < COMPARE_MAX ? { on, href: searchHref({ ...search, compare: next }) } : undefined} />
+                    <ProjectCard project={l} now={now} picture={firstPicture(pictures, { listing: l.id })} compare={on || compare.length < COMPARE_MAX ? { on, href: searchHref({ ...search, compare: next }) } : undefined} />
                   </li>
                 );
               })}
