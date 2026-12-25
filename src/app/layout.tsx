@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, Manrope } from "next/font/google";
+import { siteIsPublic } from "@/lib/public-pages";
 import { BRAND, TAGLINE } from "@/lib/brand";
 import "./globals.css";
 
@@ -8,7 +9,8 @@ export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL?.trim() || "https://cosignal-dev.netlify.app"),
   title: { default: `${BRAND}: connecting property expertise with private capital`, template: `%s · ${BRAND}` },
   description: `${BRAND} is a property network where private investors discover experienced operators, explore track records marked by how each figure is known and keep every step confirmed by both sides. ${TAGLINE} We never hold or move money.`,
-  robots: { index: false, follow: false },
+  // Off until the site is public. Pages that must never be listed say so themselves.
+  ...(siteIsPublic() ? {} : { robots: { index: false, follow: false } }),
 };
 
 export const viewport: Viewport = { themeColor: "#ffffff" };

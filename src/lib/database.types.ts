@@ -38,7 +38,7 @@ export type ProfileRow = {
   updated_at: string;
 };
 
-export type RetentionKind = "loan_records" | "loan_records_negative" | "introductions" | "checks" | "reports" | "audit_log" | "notifications" | "invitations" | "pilot_list" | "contact_messages" | "past_loans" | "invitation_requests" | "help_questions" | "complaints" | "applications";
+export type RetentionKind = "loan_records" | "loan_records_negative" | "introductions" | "checks" | "reports" | "audit_log" | "notifications" | "invitations" | "pilot_list" | "contact_messages" | "past_loans" | "invitation_requests" | "help_questions" | "complaints" | "applications" | "emails";
 export type RetentionPreviewRow = { kind: RetentionKind; keep_for: string | null; enabled: boolean; due: number | null };
 export type ClosingSummaryRow = { loan_records: number; open_loans: number; unaccepted_records: number; introductions: number; listings: number; files: number };
 
@@ -412,6 +412,9 @@ export type BetaInviteRow = {
   /** The operator whose loan invitation opened this account; null for invitations made by staff. */
   invited_by: string | null;
   from_loan: boolean;
+  /** Only this address can use it. Wiped once used, withdrawn or replaced. */
+  email: string | null;
+  replaced_by: string | null;
 };
 /** A loan waiting for the lender who opened their account with its code (20261223000100). */
 /** A name one side used before, since the loan record was started. */
@@ -659,8 +662,10 @@ export type MonthlyFacts = {
 };
 export type MonthlyUpdateRow = { deal_update_id: string; deal_id: string; month: string; facts: MonthlyFacts };
 export type MonthlyDraftRow = { deal_id: string; title: string; month: string; facts: MonthlyFacts; last_percent: number | null; sent_at: string | null; sent_percent: number | null; sent_delay: number | null; sent_body: string | null; corrections: string[] };
-export type InvitationRequestRow = { id: string; email: string; side: "investor" | "operator"; about: string; created_at: string; invited_at: string | null };
-export type ContactMessageRow = { id: string; member_id: string | null; email: string; topic: string; body: string; status: "open" | "answered"; staff_note: string | null; created_at: string; answered_at: string | null };
+export type InvitationRequestRow = { id: string; email: string; side: "investor" | "operator"; about: string; created_at: string; invited_at: string | null; reference: string; name: string; confirmed_at: string | null; times_asked: number; assigned_to: string | null; staff_note: string; invite_id: string | null };
+export type EmailChoicesRow = { user_id: string; how_often: "immediate" | "daily" | "weekly" | "never"; introductions: boolean; messages: boolean; loans: boolean; discovery: boolean; updated_at: string };
+export type InvitationState = { state: "ready" | "used" | "replaced" | "withdrawn" | "expired" | "wrong_email" | "unknown"; for?: "membership" | "loan" | "past-loans"; side?: MemberRole; expires_at?: string; email_hint?: string | null };
+export type ContactMessageRow = { id: string; member_id: string | null; email: string; topic: string; body: string; status: "open" | "answered"; staff_note: string | null; created_at: string; answered_at: string | null; reference: string; assigned_to: string | null };
 
 type Table<Row, Insert, Update> = {
   Row: Row;
@@ -740,6 +745,7 @@ export type Database = {
       contact_messages: Table<ContactMessageRow, never, never>;
       monthly_updates: Table<MonthlyUpdateRow, never, never>;
       invitation_requests: Table<InvitationRequestRow, never, never>;
+      email_choices: Table<EmailChoicesRow, never, never>;
     };
     Views: {
       operator_public_profiles: {
@@ -755,7 +761,7 @@ export type Database = {
       // discovery_waitlist itself is not readable through the API, so it has no Tables entry.
       join_discovery_waitlist: { Args: { p_email: string; p_side: "operator" | "lender"; p_consent: boolean; p_consent_version: string }; Returns: undefined };
       pilot_list_open: { Args: Record<string, never>; Returns: boolean };
-      pilot_list_totals: { Args: Record<string, never>; Returns: { side: "operator" | "lender"; total: number; last_week: number }[] };
+      pilot_list_totals: { Args: Record<string, never>; Returns: { side: "operator" | "lender"; total: number; last_week: number; unconfirmed: number }[] };
       export_pilot_list: { Args: Record<string, never>; Returns: { email: string; side: "operator" | "lender"; agreed_at: string; wording: string }[] };
       remove_from_pilot_list: { Args: { p_email: string }; Returns: boolean };
       log_event: {
@@ -831,7 +837,26 @@ export type Database = {
       operator_company_facts: { Args: { p_operator_id: string }; Returns: OperatorCompanyFactRow[] };
       staff_unlink_company: { Args: { p_user: string; p_number: string; p_reason: string }; Returns: undefined };
       can_sign_up: { Args: { p_code: string }; Returns: boolean };
-      create_beta_invite: { Args: { p_label: string; p_side: MemberRole }; Returns: string };
+      create_beta_invite: { Args: { p_label: string; p_side: MemberRole; p_email?: string | null }; Returns: string };
+      reissue_beta_invite: { Args: { p_invite_id: string }; Returns: string };
+      invitation_state: { Args: { p_code: string; p_email?: string | null }; Returns: InvitationState };
+      accept_invitation: { Args: { p_code: string }; Returns: MemberRole };
+      staff_names: { Args: Record<string, never>; Returns: { user_id: string; full_name: string }[] };
+      update_invitation_request: { Args: { p_request_id: string; p_assigned_to: string | null; p_note: string }; Returns: undefined };
+      my_early_access: { Args: { p_code: string }; Returns: { reference: string; side: "investor" | "operator"; applied_at: string; state: "unconfirmed" | "waiting" | "invited" } | null };
+      confirm_early_access: { Args: { p_code: string }; Returns: boolean };
+      withdraw_early_access: { Args: { p_code: string }; Returns: boolean };
+      confirm_list: { Args: { p_code: string }; Returns: boolean };
+      leave_list: { Args: { p_code: string }; Returns: boolean };
+      assign_contact_message: { Args: { p_message_id: string; p_assigned_to: string | null }; Returns: undefined };
+      save_email_choices: { Args: { p_how_often: string; p_introductions: boolean; p_messages: boolean; p_loans: boolean; p_discovery: boolean }; Returns: undefined };
+      emails_on: { Args: Record<string, never>; Returns: boolean };
+      email_health: { Args: Record<string, never>; Returns: { waiting: number; sent_today: number; failed_this_week: number; oldest_waiting: string | null; last_problem: string | null }[] };
+      // Server code only (service role).
+      take_emails: { Args: { p_limit?: number }; Returns: { id: string; kind: string; to_email: string | null; first_name: string; details: Record<string, string | number> }[] };
+      finish_email: { Args: { p_id: string; p_sent: boolean; p_problem?: string | null; p_give_up?: boolean }; Returns: undefined };
+      queue_summaries: { Args: Record<string, never>; Returns: number };
+      drop_unconfirmed: { Args: Record<string, never>; Returns: number };
       revoke_beta_invite: { Args: { p_invite_id: string }; Returns: undefined };
       report_listing: { Args: { p_listing_id: string; p_reason: string }; Returns: undefined };
       decide_report: { Args: { p_report_id: string; p_outcome: "removed" | "no_action"; p_note: string }; Returns: undefined };
@@ -925,10 +950,10 @@ export type Database = {
       send_monthly_updates: { Args: { p_month: string; p_items: Json }; Returns: number };
       remind_monthly_updates: { Args: Record<string, never>; Returns: number };
       invitation_requests_open: { Args: Record<string, never>; Returns: boolean };
-      request_invitation: { Args: { p_email: string; p_side: string; p_about: string }; Returns: undefined };
+      request_invitation: { Args: { p_email: string; p_side: string; p_about: string; p_name?: string }; Returns: undefined };
       answer_invitation_request: { Args: { p_request_id: string; p_invite: boolean }; Returns: string | null };
       contact_form_open: { Args: Record<string, never>; Returns: boolean };
-      send_contact_message: { Args: { p_email: string; p_topic: string; p_body: string }; Returns: undefined };
+      send_contact_message: { Args: { p_email: string; p_topic: string; p_body: string }; Returns: string };
       answer_contact_message: { Args: { p_message_id: string; p_note: string }; Returns: undefined };
       // Server code only (service role).
       project_picture_checked: { Args: { p_picture_id: string; p_size: number }; Returns: undefined };

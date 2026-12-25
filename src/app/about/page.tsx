@@ -2,12 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { PublicHero, PublicPage } from "@/components/site-chrome";
 import { InfoSection } from "@/components/info-page";
+import { LiveVersusDemo } from "@/components/proposition";
 import { buttonClass } from "@/components/ui";
 import { BRAND } from "@/lib/brand";
 
 export const metadata: Metadata = {
   title: "About",
-  description: "Why we built a place to record private property loans, how it works and what we stand by. We never hold or move money.",
+  description: "A private network for investors and property operators, being built so that both sides are checked first and both confirm the record. We never hold or move money.",
 };
 
 export default function AboutPage() {
@@ -15,30 +16,35 @@ export default function AboutPage() {
     <PublicPage>
       <PublicHero title={`About ${BRAND}`}>
         <p>
-          Private property loans are often agreed over a few emails, with each side keeping its own notes. {BRAND} gives both sides one record of the loan, so there is a shared answer to what was lent, what was
-          repaid and when.
+          Good property operators need private investors, and investors need a way to tell who has done what they said. {BRAND} is being built to bring the two together: people who have been checked, records you can
+          question, and introductions you choose.
         </p>
       </PublicHero>
       <div className="wrap pb-16">
-        <InfoSection id="principles" title="How we run it">
+        <InfoSection id="why" title="Why we are building it">
           <p>
-            You agree the loan and pay each other directly. We keep the record, and we never hold or move money. When something happens, such as money being sent or building work finishing, one side writes it
-            down and the other confirms it. If you disagree, the step shows as disputed.
+            Most private property loans start with a recommendation or a post on social media. The investor sees a good story and a few photos. The operator tells the same story to each person, and has no way to
+            prove the loans they repaid.
           </p>
+          <p>We think both sides deserve better evidence: what was borrowed, what was repaid, what ran late, and who confirmed it.</p>
+        </InfoSection>
+        <InfoSection id="principles" title="What we will not change">
+          <p>Both sides will be checked before they can find each other. An account, an invitation or a payment never counts as approval.</p>
           <p>
-            On a loan both sides have joined, a missed due date, a reported delay or a dispute stays on the record. Neither side can delete or hide it. Each figure also says whether the operator typed it in or both sides confirmed it. We plan to check
-            loans against documents, but do not yet.
+            On a loan both sides have joined, a missed due date, a reported delay or a dispute stays on the record. Neither side can delete or hide it, and paying us more does not change what a record says. Each figure
+            says whether the operator typed it in or both sides confirmed it.
           </p>
-          <p>Operators pay a flat monthly fee. Paying more does not change what their record says.</p>
+          <p>You agree the loan and pay each other directly. We never hold or move money, take a share of a loan, or tell anyone who to lend to.</p>
         </InfoSection>
         <InfoSection id="stage" title="Where we are">
-          <p>
-            The marketplace is a demonstration with fictional data. Loan records, messages and repayment tracking already work for
-            loans members agree privately. Introductions stay off until we have written specialist regulatory advice.
-          </p>
+          <p>This is a test version. Finding people is a demonstration with made-up operators until a specialist solicitor has advised in writing how it can be offered.</p>
+          <LiveVersusDemo />
+        </InfoSection>
+        <InfoSection id="who" title="Who runs it">
+          <p>We will publish the name of the business, its address and who is answerable for it before we open to the public. Until then, please treat this as a test site.</p>
           <div className="flex flex-wrap gap-3 pt-2">
-            <Link href="/trust" className={buttonClass("secondary")}>
-              Trust Centre
+            <Link href="/verification" className={buttonClass("secondary")}>
+              What we check
             </Link>
             <Link href="/contact" className={buttonClass("primary")}>
               Contact us

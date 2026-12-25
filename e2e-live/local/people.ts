@@ -43,6 +43,15 @@ export function approveTestLogins(...names: string[]) {
   execFileSync("psql", ["-X", "-q", "-v", "ON_ERROR_STOP=1", "-d", "cosignal_local", "-c", sql], { env: { PGHOST: "/tmp", PGPORT: "54329", PGUSER: "postgres", ...process.env } });
 }
 
+/** The private code in the newest email of a kind waiting for an address. Nothing is really sent from the local copy. */
+export function codeEmailedTo(address: string, kind: string): string {
+  if (!isLocal || !/^[a-z0-9.@]+$/.test(address) || !/^[a-z_]+$/.test(kind)) throw new Error("Local copy only");
+  const sql = `select details ->> 'code' from public.email_outbox where to_email = '${address}' and kind = '${kind}' order by created_at desc limit 1`;
+  return execFileSync("psql", ["-X", "-A", "-t", "-d", "cosignal_local", "-c", sql], { env: { PGHOST: "/tmp", PGPORT: "54329", PGUSER: "postgres", ...process.env } }).toString().trim();
+}
+/** Emails are queued only while this is on. Left on: other journeys are not affected by it. */
+export const emailsOn = () => api("/rest/v1/platform_switches?key=eq.email_sending", { enabled: true }, "PATCH");
+
 export function totp(secret: string): string {
   const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
   const bits = [...secret.toUpperCase()].map((c) => alphabet.indexOf(c).toString(2).padStart(5, "0")).join("");

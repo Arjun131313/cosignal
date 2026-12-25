@@ -9,8 +9,8 @@ import { Card, buttonClass } from "@/components/ui";
 import { RequestInvitationForm } from "./form";
 
 export const metadata: Metadata = {
-  title: "Request an invitation",
-  description: "Ask for a code to create an account during the private beta.",
+  title: "Apply for early access",
+  description: "Ask to join as an investor or a property operator. We confirm your email address, then a person reads your application.",
 };
 
 async function Form() {
@@ -33,7 +33,7 @@ async function Form() {
   }
   return (
     <Card>
-      <h2 className="text-lg font-semibold text-ink-900">Requests are not open yet</h2>
+      <h2 className="text-lg font-semibold text-ink-900">Applications are not open yet</h2>
       <p className="mt-2 text-sm text-ink-700">
         We do not collect email addresses from visitors until our privacy notice is published. If you have lent to an operator who is already a member, they can send you a code.
       </p>
@@ -47,8 +47,8 @@ async function Form() {
 export default function RequestInvitationPage() {
   return (
     <PublicPage>
-      <PublicHero title="Request an invitation">
-        <p>Accounts are by invitation while we test with a small group.</p>
+      <PublicHero title="Apply for early access">
+        <p>We are letting people in a few at a time. Tell us which side you are on. A person reads each application and we will email you our answer.</p>
       </PublicHero>
       <div className="wrap grid items-start gap-10 pb-16 lg:grid-cols-2">
         <Suspense fallback={<div className="h-40 animate-pulse rounded-[var(--radius-card)] bg-ink-100" role="status" aria-label="Loading the form" />}>

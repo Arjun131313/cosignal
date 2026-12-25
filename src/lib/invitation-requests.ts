@@ -4,6 +4,7 @@ import { z } from "zod";
 export const invitationRequestSchema = z.object({
   email: z.string().trim().toLowerCase().max(254, "Use 254 characters or fewer.").pipe(z.email("Enter a valid email address, like name@example.com.")),
   side: z.enum(["operator", "investor"], { error: "Choose one." }),
+  name: z.string().trim().max(80, "Use 80 characters or fewer.").optional().default(""),
   about: z.string().trim().max(500, "Use 500 characters or fewer."),
 });
 
@@ -13,11 +14,11 @@ export function invitationEmail(to: string, code: string, brand: string, site: s
   const body = [
     "Hello,",
     "",
-    `You asked for an invitation to ${brand}. Your code is ${code}. It works once and lasts 14 days.`,
+    `You applied to join ${brand}, and we have a place for you. Your code is ${code}. It works once, for this email address only, and lasts 14 days.`,
     "",
-    `Create your account at ${site}/sign-up`,
+    `Accept it at ${site}/join#${code}`,
     "",
-    "If you did not ask for this, you can ignore this email, or reply and we will delete your request.",
+    "If you did not ask for this, you can ignore this email, or reply and we will delete your application.",
   ].join("\r\n");
   return `mailto:${encodeURIComponent(to)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 }

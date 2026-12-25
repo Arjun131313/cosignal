@@ -11,11 +11,12 @@ export const RETENTION_KINDS: Record<RetentionKind, { label: string; from: strin
   audit_log: { label: "Log of actions", from: "from each action" },
   notifications: { label: "Notifications", from: "from each one" },
   invitations: { label: "Invitations", from: "after they are used, withdrawn or run out" },
-  invitation_requests: { label: "Requests for an invitation", from: "from when they asked, or when we invited them" },
+  invitation_requests: { label: "Applications for early access", from: "from when they asked, or when we invited them" },
   contact_messages: { label: "Messages from the contact form", from: "after staff answer them" },
   help_questions: { label: "Questions to our staff, and the answers", from: "after staff answer them" },
   complaints: { label: "Complaints, and the answers", from: "after staff answer them" },
   applications: { label: "Applications we turned down or that were withdrawn", from: "after the decision" },
+  emails: { label: "Record of emails sent. The address and contents go as soon as one is sent", from: "from each one" },
   pilot_list: { label: "Email list for people who are not members", from: "from joining the list" },
 };
 

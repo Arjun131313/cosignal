@@ -17,7 +17,7 @@ export function InvitationChoices({ joinHref = "/app/deals/join" }: { joinHref?:
       ) : (
         <p className="text-sm text-ink-700">Have the 16-character code ready, or open the link you were sent again.</p>
       )}
-      <Link href="/sign-up" className={buttonClass("primary", "lg")}>
+      <Link href="/sign-up?as=investor" className={buttonClass("primary", "lg")}>
         Create a free account
       </Link>
       <Link href={joinHref} className={buttonClass("secondary", "lg")}>

@@ -14,13 +14,18 @@ const LATE_MS = 48 * 3_600_000;
 
 async function Content() {
   const { supabase } = await requireMember("/admin/problems");
-  const [{ data: rows, error }, { data: jobs, error: jobError }] = await Promise.all([
+  const [{ data: rows, error }, { data: jobs, error: jobError }, { data: emails }, { data: emailsOn }] = await Promise.all([
     supabase.from("site_problems").select("*").order("last_at", { ascending: false }).limit(100),
     supabase.from("job_runs").select("*").eq("job", JOB),
+    supabase.rpc("email_health"),
+    supabase.rpc("emails_on"),
   ]);
   if (error || jobError) return <Notice kind="warn">This could not be loaded.</Notice>;
   const worked = jobs[0]?.last_worked_at ?? null;
   const late = !worked || new Date().getTime() - Date.parse(worked) > LATE_MS;
+  const mail = emails?.[0];
+  // The job runs every five minutes.
+  const stuck = mail?.oldest_waiting && new Date().getTime() - Date.parse(mail.oldest_waiting) > 3_600_000;
   return (
     <div className="grid gap-5">
       <Card>
@@ -33,6 +38,22 @@ async function Content() {
           <p className="text-sm">Last worked on {formatDateTime(worked)}.</p>
         )}
         {jobs[0]?.last_failed_at && <p className="mt-2 text-sm text-ink-600">Last failed on {formatDateTime(jobs[0].last_failed_at)}.</p>}
+      </Card>
+      <Card>
+        <SectionTitle>Emails</SectionTitle>
+        {!emailsOn ? (
+          <p className="text-sm">Switched off, so nothing is being sent. {mail?.waiting ? `${mail.waiting} still waiting; anything older than two days is dropped each night.` : ""}</p>
+        ) : mail ? (
+          <>
+            {stuck && <Notice kind="warn">Emails have been waiting since {formatDateTime(mail.oldest_waiting)}, so sending may have stopped.</Notice>}
+            <p className="mt-2 text-sm">
+              {mail.sent_today} sent in the last day, {mail.waiting} waiting, {mail.failed_this_week} given up on this week.
+            </p>
+            {mail.last_problem && <p className="mt-1 text-sm text-ink-600">Last problem: {mail.last_problem}.</p>}
+          </>
+        ) : (
+          <p className="text-sm">This could not be loaded.</p>
+        )}
       </Card>
       <Card>
         <SectionTitle>Failures in the last 90 days</SectionTitle>

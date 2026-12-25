@@ -12,7 +12,7 @@ export function RequestInvitationForm() {
   if (state.ok) return <FormMessage ok message={state.message} />;
   const e = state.fieldErrors ?? {};
   return (
-    <form action={action} noValidate aria-label="Request an invitation" className="grid gap-4" key={JSON.stringify(state.values ?? {})}>
+    <form action={action} noValidate aria-label="Apply for early access" className="grid gap-4" key={JSON.stringify(state.values ?? {})}>
       <FormMessage ok={false} message={state.message} />
       <Field label="Your email" name="email" type="email" autoComplete="email" defaultValue={state.values?.email} errors={e.email} />
       <fieldset className="grid gap-2 text-sm" aria-describedby={e.side?.length ? "side-error" : undefined}>
@@ -29,6 +29,7 @@ export function RequestInvitationForm() {
           </p>
         ) : null}
       </fieldset>
+      <Field label="Your name (optional)" name="name" autoComplete="name" defaultValue={state.values?.name} errors={e.name} />
       <Field label="What would you use it for? (optional)" name="about" as="textarea" rows={3} defaultValue={state.values?.about} errors={e.about} hint="For example, how many private loans you have running. Please leave out names, bank details and passwords." />
       <div className="hidden" aria-hidden="true">
         <label>
@@ -37,11 +38,11 @@ export function RequestInvitationForm() {
         </label>
       </div>
       <p className="text-xs text-ink-600">
-        Only our staff read this, and we use your email address only to answer you. If we say no, we delete your request. If we invite you, we delete it when you join with this address, or after 6 months if you do not. We may keep the email we send you.
+        Only our staff read this, and we use your email address only for this application, never for news. We delete it after 7 days if you do not confirm your address, when you withdraw, when you join, if we say no, or after 6 months.
       </p>
       <div>
         <Button type="submit" disabled={pending}>
-          {pending ? "Sending…" : "Request an invitation"}
+          {pending ? "Sending…" : "Apply"}
         </Button>
       </div>
     </form>

@@ -7,7 +7,7 @@ async function OpenLink({ closed }: { closed: React.ReactNode }) {
   if (!(await invitationRequestsOpen())) return closed;
   return (
     <Link href="/request-invitation" className={buttonClass("secondary", "md")}>
-      Request an invitation
+      Apply for early access
     </Link>
   );
 }
