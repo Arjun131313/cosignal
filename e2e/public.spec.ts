@@ -335,7 +335,7 @@ test("the email list asks for no address until it is open", async ({ page }) => 
 test("the advert page says what is being built, when, and asks for nothing until the list is open", async ({ page }) => {
   for (const path of ["/launch", "/launch?as=operator", "/launch?as=nonsense"]) {
     await page.goto(path);
-    await expect(page.getByRole("heading", { level: 1, name: "Private property loans, on a record both sides confirm." })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Property lending, on the record." })).toBeVisible();
     await expect(page.getByText("launch in early 2027")).toBeVisible();
     await expect(page.getByRole("heading", { name: "What we are building" })).toBeVisible();
     await expect(page.getByRole("heading", { name: "The email list is not open yet" })).toBeVisible();

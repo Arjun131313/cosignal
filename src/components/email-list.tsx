@@ -81,7 +81,7 @@ export async function Join({ side, picked }: { side?: ListSide; picked?: Promise
   }
   return (
     <>
-      {!side && <p className="mb-5 text-ink-700">Leave your email and we will tell you when, with news at most once a month until then.</p>}
+      {!side && <p className="mb-5 font-semibold text-ink-900">Leave your email and we will tell you when, with news at most once a month until then.</p>}
       <EmailListForm side={side} picked={start} demo={demo} />
       {side !== "operator" && <p className="mt-4 text-sm text-ink-700">Lending is risky: you can lose some or all of the money.</p>}
       <details className="fold mt-4 text-sm">
@@ -102,9 +102,9 @@ export async function Join({ side, picked }: { side?: ListSide; picked?: Promise
 export const JoinLoading = () => <div className="h-44 animate-pulse rounded-[var(--radius-card)] bg-ink-100" role="status" aria-label="Loading the form" />;
 
 /** One line from the fictional loan book: the late one, since that is the one people hide. */
-export function LateLoan({ className }: { className?: string }) {
+function LateLoan() {
   return (
-    <figure className={className}>
+    <figure>
       <div className="rounded-[var(--radius-card)] border border-line bg-white p-6 shadow-[var(--shadow-lift)] sm:p-8">
         <div className="flex items-start justify-between gap-6">
           <div>

@@ -79,16 +79,17 @@ export function PublicPage({ children, phoneBar = <BottomNav /> }: { children: R
 }
 
 /** For a page people reach from an advert: the same banner and warnings, and one thing to do instead of a menu. */
-export function AdvertPage({ children }: { children: React.ReactNode }) {
+export function AdvertPage({ note, children }: { note: string; children: React.ReactNode }) {
   return (
     <div className="flex min-h-screen flex-col bg-white">
       <DemoBanner />
       <header className="border-b border-line">
-        <div className="wrap flex h-14 items-center sm:h-16">
+        <div className="wrap flex h-14 items-center justify-between gap-4 sm:h-16">
           <Link href="/" className="flex items-center gap-2 text-ink-900">
             <Logo />
             <span className="font-display text-[1.2rem]">{BRAND}</span>
           </Link>
+          <p className="text-sm font-semibold text-ink-700">{note}</p>
         </div>
       </header>
       <main id="main" className="flex-1">

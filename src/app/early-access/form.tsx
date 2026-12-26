@@ -35,7 +35,7 @@ export function EmailListForm({ side, picked, demo }: { side?: ListSide; picked?
   }
   const e = state.fieldErrors ?? {};
   return (
-    <form action={action} noValidate aria-label="Join the email list" className="grid gap-4" key={JSON.stringify(state.values ?? {})}>
+    <form action={action} noValidate aria-label="Join the email list" className={cx("grid gap-4", !side && "[&_input[type=email]]:h-12")} key={JSON.stringify(state.values ?? {})}>
       <FormMessage ok={false} message={state.message} />
       {side ? (
         <input type="hidden" name="side" value={side} />
@@ -47,12 +47,12 @@ export function EmailListForm({ side, picked, demo }: { side?: ListSide; picked?
               <label
                 key={s.value}
                 className={cx(
-                  "flex cursor-pointer items-start gap-2.5 rounded-lg border bg-white px-3 py-2.5 transition-colors hover:border-ink-300 has-checked:border-teal-600 has-checked:bg-teal-50 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-teal-600",
+                  "flex cursor-pointer items-start gap-2.5 rounded-xl border bg-white px-4 py-3.5 transition-colors hover:border-ink-300 has-checked:border-teal-600 has-checked:bg-teal-50 has-checked:ring-1 has-checked:ring-teal-600 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-teal-600",
                   e.side?.length ? "border-rust-600" : "border-ink-200",
                 )}
               >
                 <input type="radio" name="side" value={s.value} defaultChecked={(state.values?.side || picked) === s.value} className="mt-0.5 accent-teal-600 outline-none" />
-                <span className="text-[0.9375rem] font-semibold leading-snug text-ink-900">
+                <span className="font-semibold leading-snug text-ink-900">
                   {s.label}
                   <span className="block text-sm font-normal text-ink-600">{s.hint}</span>
                 </span>
