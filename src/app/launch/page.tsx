@@ -33,9 +33,37 @@ const STEPS = [
   { t: "Paid back in full", d: "On time" },
 ];
 
+/**
+ * Asked for by the founder on 26 December 2026. A solicitor has to agree to it
+ * before the page is advertised: to take it out, delete this and its one use below.
+ * No figure, and the risk always stays in the same breath.
+ */
+const FIXED_RETURN = {
+  t: "A fixed return, not a guaranteed one",
+  d: "You and the operator agree the interest and the repayment date before you lend. Fixed means the amount agreed, not that it will be paid: you can lose some or all of your money. We do not set the return or promise it.",
+};
+
 const SIDES = [
-  { t: "If you invest", photo: "redbrick-villa", d: "When an operator shares their record with you, see which of the loans on it were repaid, which were late, and whether the lender agrees. Operators may not have recorded every loan, so ask about the rest." },
-  { t: "If you are a property operator", photo: "reno-extension", d: "Keep your private loans in one place. When a lender confirms you paid them back, you have more than your own word to show the next one." },
+  {
+    t: "If you invest",
+    photo: "redbrick-villa",
+    benefits: [
+      FIXED_RETURN,
+      { t: "See how past loans went", d: "When an operator shares their record, see which loans were repaid, which were late, and whether the lender agrees. It may not include every loan, so ask about the rest." },
+      { t: "Follow your loan in one place", d: "Repayment dates, the operator’s updates and your messages. We do not check what the operator writes." },
+      { t: "Free for investors", d: "You do not pay to use it." },
+    ],
+  },
+  {
+    t: "If you are a property operator",
+    photo: "reno-extension",
+    benefits: [
+      { t: "Show that you pay people back", d: "When your lender confirms a repayment, the next investor has more than your word for it. Late and disputed ones show too." },
+      { t: "Keep investors up to date", d: "Post progress and photos once for each building, instead of answering the same question from each lender." },
+      { t: "Every repayment date in one list", d: "Soonest first, with reminders on the site before each one is due." },
+      { t: "One monthly fee, no commission", d: "We plan to charge a flat fee. It does not go up with the amount you borrow." },
+    ],
+  },
 ];
 
 function Side({ door, who, does }: { door: string; who: string; does: string }) {
@@ -136,13 +164,20 @@ export default function LaunchPage({ searchParams }: PageProps<"/launch">) {
                   <Photo stem={s.photo} alt="" size="lg" sizes="(min-width: 768px) 38rem, 100vw" />
                 </div>
                 <h2 className="mt-6 font-display text-2xl text-ink-900">{s.t}</h2>
-                <p className="mt-2 max-w-[34rem] text-lg leading-relaxed text-ink-600">{s.d}</p>
+                <dl className="mt-4 divide-y divide-line border-t border-line">
+                  {s.benefits.map((b) => (
+                    <div key={b.t} className="py-4">
+                      <dt className="font-semibold text-ink-900">{b.t}</dt>
+                      <dd className="mt-1 max-w-[34rem] leading-relaxed text-ink-600">{b.d}</dd>
+                    </div>
+                  ))}
+                </dl>
               </div>
             ))}
           </div>
           <div className="mt-12 flex flex-wrap items-center justify-between gap-x-12 gap-y-6 border-t border-line pt-8">
             <p className="max-w-[44rem] text-ink-700">
-              You agree the loan between yourselves. We never hold or move money. Investors can lose some or all of the money they lend, and a good record does not mean the next loan will be repaid. Get independent legal and financial advice first.
+              You agree the loan between yourselves. We never hold or move money. Investors can lose some or all of the money they lend, and a good record does not mean the next loan will be repaid. These loans are not covered by the Financial Services Compensation Scheme. Get independent legal and financial advice first.
             </p>
             <Link href="/demo" className={buttonClass("secondary", "lg")}>
               Try the demo

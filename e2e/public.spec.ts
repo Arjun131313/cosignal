@@ -338,6 +338,9 @@ test("the advert page says what is being built, when, and asks for nothing until
     await expect(page.getByRole("heading", { level: 1, name: "Property lending, on the record." })).toBeVisible();
     await expect(page.getByText("launch in early 2027")).toBeVisible();
     await expect(page.getByRole("heading", { name: "What we are building" })).toBeVisible();
+    // The return is never mentioned without the risk beside it, and never with a figure.
+    await expect(page.getByText("Fixed means the amount agreed, not that it will be paid: you can lose some or all of your money.")).toBeVisible();
+    await expect(page.getByRole("main")).not.toContainText("%");
     await expect(page.getByRole("heading", { name: "The email list is not open yet" })).toBeVisible();
     await expect(page.getByRole("textbox")).toHaveCount(0);
     await expect(page.getByTestId("demo-banner")).toBeVisible();
