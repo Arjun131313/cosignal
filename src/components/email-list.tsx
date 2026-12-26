@@ -81,7 +81,7 @@ export async function Join({ side, risk = side !== "operator" }: { side: ListSid
   return (
     <>
       <EmailListForm side={side} demo={demo} />
-      {risk && <p className="mt-4 text-sm text-ink-700">Lending is risky: you can lose some or all of the money.</p>}
+      {risk && <p className="mt-4 text-sm text-ink-700">Capital at risk. You can lose some or all of the money you lend.</p>}
       <details className="fold mt-4 text-sm">
         <summary>Who holds your email address, and how we use it</summary>
         <dl className="mt-2 grid gap-3 border-t border-line pt-4 text-ink-700">

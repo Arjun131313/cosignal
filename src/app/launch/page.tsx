@@ -35,7 +35,12 @@ const JOIN = {
 const H2 = "font-display text-[2rem] leading-[1.08] text-ink-900 sm:text-[2.6rem]";
 const LINK = "font-semibold text-ink-900 underline decoration-ink-300 underline-offset-4 hover:decoration-ink-900";
 
-const Risk = () => <p className="mt-4 text-sm text-ink-700">Investors lend their own money and can lose some or all of it. We never hold or move money.</p>;
+/** The same words whichever side they are on, so the warning is never missing or softened. */
+const Risk = () => (
+  <p className="mt-4 text-sm text-ink-700">
+    <strong className="font-semibold text-ink-900">Capital at risk.</strong> Investors can lose some or all of the money they lend.
+  </p>
+);
 
 function JoinButtons({ className }: { className?: string }) {
   return (
@@ -57,7 +62,7 @@ async function JoinHere({ searchParams }: { searchParams: Search }) {
     return (
       <>
         <JoinButtons />
-        <p className="mt-4 text-ink-700">Join the email list and we will tell you when we open. Free for investors.</p>
+        <p className="mt-4 text-ink-700">Join the list and we will email you when we open. It is free for investors, and we never hold or move money.</p>
         <Risk />
       </>
     );
@@ -74,6 +79,7 @@ async function JoinHere({ searchParams }: { searchParams: Search }) {
         <Join side={side} risk={false} />
       </Suspense>
       <Risk />
+      <p className="mt-1.5 text-sm text-ink-700">We never hold or move money.</p>
     </div>
   );
 }
@@ -103,7 +109,7 @@ function Benefits({ side = "lender" }: { side?: ListSide }) {
             <div className="grid gap-x-14 gap-y-8 lg:grid-cols-[1.9fr_1fr]">
               <div>
                 <h2 className={cx(H2, "max-w-[22ch]")}>{b.title}</h2>
-                <p className="mt-4 text-lg text-ink-600">What we are building for launch. Introductions wait for specialist regulatory advice.</p>
+                <p className="mt-4 text-lg text-ink-600">This is what we are building for launch. Introductions stay off until we have written specialist regulatory advice.</p>
                 <BenefitList items={b.top} className="mt-8 grid gap-x-12 gap-y-8 sm:grid-cols-2 lg:mt-10 lg:gap-y-10" />
               </div>
               <div className="aspect-[3/2] overflow-hidden rounded-2xl bg-paper-2 lg:aspect-auto">
@@ -122,7 +128,7 @@ function Benefits({ side = "lender" }: { side?: ListSide }) {
                 {JOIN[p.side].label}
               </Link>
               <p className="max-w-[38rem] text-sm text-ink-700">
-                {p.side === "lender" ? "Lending is risky. You can lose some or all of your money, and no check or track record changes that." : `Planned price: £40 a month before any VAT for the first ${FOUNDING_PLACES} operators. Investors' capital is at risk.`}
+                {p.side === "lender" ? "Capital at risk. You can lose some or all of the money you lend, and no check or track record changes that." : `Planned price: £40 a month before any VAT for the first ${FOUNDING_PLACES} operators. Investors' capital is at risk.`}
               </p>
             </div>
           </div>
@@ -208,23 +214,23 @@ const STEPS = [
 
 /** The three labels, each on a loan from the same made-up record. Colours mean the same everywhere on the site. */
 const LABELS = [
-  { t: "Independently verified", dot: "bg-sky-600", bar: "border-sky-600", loan: loan("L08"), d: "Both sides confirmed it, and we looked at a document as well. We do not check loan documents yet." },
+  { t: "Independently verified", dot: "bg-sky-600", bar: "border-sky-600", loan: loan("L08"), d: "Both sides confirmed it and we looked at a document too. We do not check loan documents yet." },
   { t: "Confirmed by both", dot: "bg-signal-600", bar: "border-signal-600", loan: loan("L11"), d: "The operator and the lender each said the same thing from their own account. Nobody else checked it." },
-  { t: "Self-reported", dot: "bg-ink-400", bar: "border-ink-400", loan: loan("L09"), d: "The operator typed it in. Nobody else has confirmed it, so ask for proof." },
+  { t: "Self-reported", dot: "bg-ink-400", bar: "border-ink-400", loan: loan("L09"), d: "The operator typed it in and nobody else has confirmed it. Ask for proof." },
 ] as const;
 
 const DIFFERENT = [
-  { t: "Both sides are checked", d: "Investors and operators each will go through checks before they can find each other." },
-  { t: "Problems stay visible", d: "A late repayment, default or dispute recorded here cannot be hidden by the operator." },
-  { t: "Reviews come from confirmed loans", d: "Both sides must have confirmed the repayment first. Ask about loans that went wrong too." },
-  { t: "Nobody can buy a better result", d: "Paying us changes nothing about a check, a record or a review." },
+  { t: "Checks on both sides", d: "Investors and operators will each be checked before they can find one another." },
+  { t: "Problems stay visible", d: "An operator cannot hide a late repayment, default or dispute recorded here." },
+  { t: "Reviews come from confirmed loans", d: "Nobody can leave one until both sides have confirmed the repayment. Ask about the loans that went wrong too." },
+  { t: "Nobody can buy a better record", d: "Paying us changes nothing about a check, a record or a review." },
   { t: "Your finances stay private", d: "Operators never see an investor's documents, balances or account details." },
-  { t: "We never hold or move money", d: "It goes straight from investor to operator, under a contract they agree themselves." },
+  { t: "We never hold or move money", d: "It goes straight from investor to operator, under a contract they agree between themselves." },
 ] as const;
 
 const QUESTIONS = [
-  { q: "What can I do today?", a: `Join the email list, read the guides and try the site with made-up people and projects. We plan to open ${BRAND} in early 2027. Finding and contacting real people will stay switched off until we have written specialist regulatory advice, so that part may open later.` },
-  { q: "Does passing the checks mean somebody is safe to lend to?", a: "No. The checks show who somebody is and what we looked at on the day. They are not a credit check or a guarantee, and they do not tell you whether a loan will be repaid." },
+  { q: "What can I do today?", a: `Join the email list, read the guides and try the site with made-up people and projects. We plan to open ${BRAND} in early 2027. Finding and contacting real people stays switched off until we have specialist regulatory advice in writing, so that part may open later.` },
+  { q: "Does passing the checks mean somebody is safe to lend to?", a: "No. A check shows who somebody is and what we looked at on the day. It is not a credit check or a guarantee, and it cannot tell you whether a loan will be repaid." },
   { q: "What will you check about operators?", a: "Their identity, email address and phone number, the public record of their company, their authority to act for it, and public records for some of their past projects. We do not check credit or criminal records." },
   { q: "Could I lose money?", a: "Yes. You can lose some or all of the money you lend. These loans are not covered by the Financial Services Compensation Scheme, and it can be hard to get your money back early. Get independent legal and financial advice first." },
   { q: "What will it cost?", a: `Nothing for investors. Operators will pay one monthly fee, planned at £40 before any VAT for the first ${FOUNDING_PLACES}, and £59, £99 or £149 for plans after that. There is no commission, introduction fee or success fee.` },
@@ -274,7 +280,7 @@ function SharedRecord() {
               </li>
             ))}
           </ul>
-          <p className="mx-auto mt-5 max-w-[34rem] text-center text-ink-700">A tick means that person confirmed it. We have not checked it ourselves. This loan was repaid on time, but not every loan is, and investors can lose money.</p>
+          <p className="mx-auto mt-5 max-w-[34rem] text-center text-ink-700">Each tick is one person confirming that step. We have not checked it ourselves. This loan was repaid on time. Not every loan is, and investors can lose money.</p>
         </div>
         <Side door="door-yellow" who="The investor" does="Lent the money" />
       </div>
@@ -318,10 +324,10 @@ export default function LaunchPage({ searchParams }: PageProps<"/launch">) {
       <section aria-labelledby="h-checked" className="bg-paper py-14 lg:py-24">
         <div className="wrap">
           <h2 id="h-checked" className={cx(H2, "max-w-[24ch]")}>
-            No investor will find a new operator until they have passed our checks
+            Every investor will have to pass our checks before they can find a new operator
           </h2>
           <p className="mt-4 max-w-[44rem] text-lg leading-relaxed text-ink-600">
-            Proof of funds will be compulsory. Until we approve somebody they see made-up examples and guides, never the name, projects or contact details of an operator they do not already deal with. The checks are built and will open before launch.
+            Proof of funds will be compulsory, so any new investor who approaches an operator will already have shown it to us. Until we approve them they see guides and made-up examples, never the name, projects or contact details of an operator they do not already deal with. The checks are built and will open before launch.
           </p>
           <InvestorChecks />
         </div>
@@ -332,9 +338,9 @@ export default function LaunchPage({ searchParams }: PageProps<"/launch">) {
           <h2 id="h-different" className={cx(H2, "max-w-[24ch]")}>
             What makes {BRAND} different
           </h2>
-          <p className="mt-4 max-w-[44rem] text-lg leading-relaxed text-ink-600">Anybody can say they repay their loans. Here the person who lent the money says it too.</p>
+          <p className="mt-4 max-w-[44rem] text-lg leading-relaxed text-ink-600">Anybody can say they repay their loans. Here, we ask the person who lent the money.</p>
           <SharedRecord />
-          <h3 className="mt-14 font-display text-2xl text-ink-900 lg:mt-20">Every figure says how it is known</h3>
+          <h3 className="mt-14 font-display text-2xl text-ink-900 lg:mt-20">Every figure shows who has confirmed it</h3>
           <ul className="mt-6 grid gap-x-10 gap-y-9 md:grid-cols-3">
             {LABELS.map((l) => (
               <li key={l.t} className={cx("border-t-[3px] pt-4", l.bar)}>
@@ -388,7 +394,7 @@ export default function LaunchPage({ searchParams }: PageProps<"/launch">) {
             <JoinButtons className="mt-6" />
           </div>
           <div>
-            <p className="text-ink-700">Investors can lose some or all of the money they lend, and a good record does not mean the next loan will be repaid. Get independent legal and financial advice first.</p>
+            <p className="text-ink-700">Capital at risk. Investors can lose some or all of the money they lend, and a good record does not mean the next loan will be repaid. Get independent legal and financial advice first.</p>
             <Link href="/demo" className={cx(LINK, "mt-4 inline-flex items-center gap-2")}>
               Try it with made-up people <ArrowRight size={18} aria-hidden="true" />
             </Link>
