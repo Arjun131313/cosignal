@@ -64,10 +64,9 @@ const DEMO = { lender: PAGES.lender.demo, operator: PAGES.operator.demo } as con
 
 const LATE = EXAMPLE_LOANS.find((l) => l.ref === "L11")!;
 
-/** With no `side` the visitor picks one, and `picked` is only where that choice starts. */
-export async function Join({ side, picked }: { side?: ListSide; picked?: Promise<ListSide | undefined> }) {
-  const [owner, start] = await Promise.all([openList(), picked]);
-  const demo = side ? DEMO[side] : "/demo";
+export async function Join({ side, risk = side !== "operator" }: { side: ListSide; /** Off where the page says it right beside the form. */ risk?: boolean }) {
+  const owner = await openList();
+  const demo = DEMO[side];
   if (!owner) {
     return (
       <div>
@@ -81,9 +80,8 @@ export async function Join({ side, picked }: { side?: ListSide; picked?: Promise
   }
   return (
     <>
-      {!side && <p className="mb-5 font-semibold text-ink-900">Leave your email and we will tell you when, with news at most once a month until then.</p>}
-      <EmailListForm side={side} picked={start} demo={demo} />
-      {side !== "operator" && <p className="mt-4 text-sm text-ink-700">Lending is risky: you can lose some or all of the money.</p>}
+      <EmailListForm side={side} demo={demo} />
+      {risk && <p className="mt-4 text-sm text-ink-700">Lending is risky: you can lose some or all of the money.</p>}
       <details className="fold mt-4 text-sm">
         <summary>Who holds your email address, and how we use it</summary>
         <dl className="mt-2 grid gap-3 border-t border-line pt-4 text-ink-700">
@@ -162,7 +160,7 @@ export function EarlyAccess({ side }: { side: ListSide }) {
           </PageH2>
           <Rows items={QUESTIONS.map((q) => ({ t: q.t, d: q[side] }))} />
           <p className="mt-8 max-w-3xl text-ink-700">
-            This is general information, not advice. {side === "lender" ? "You can lose some or all of the money you lend, and a good record does not mean the next loan will be repaid. Get" : "Investors can lose some or all of the money they lend. Get"} independent legal and financial advice before {side === "lender" ? "lending" : "borrowing"}. We never hold or move money, and we do not introduce people to each other.
+            This is general information, not advice. {side === "lender" ? "You can lose some or all of the money you lend, and a good record does not mean the next loan will be repaid. Get" : "Investors can lose some or all of the money they lend. Get"} independent legal and financial advice before {side === "lender" ? "lending" : "borrowing"}. We never hold or move money, and we do not introduce people to each other yet: that waits for specialist regulatory advice.
           </p>
         </div>
       </section>

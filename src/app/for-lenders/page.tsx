@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { PublicPage } from "@/components/site-chrome";
 import { PageH2 } from "@/components/audience";
+import { AllBenefits } from "@/components/benefits";
 import { EmailListLink } from "@/components/email-list";
 import { LiveVersusDemo, Rows } from "@/components/proposition";
 import { TwoKeys } from "@/components/two-keys";
@@ -92,6 +93,11 @@ export default function ForInvestorsPage() {
             </Link>
           </p>
         </div>
+      </section>
+
+      <section aria-labelledby="benefits" className="wrap pt-12 lg:pt-20">
+        <PageH2 id="benefits">What you get as an investor</PageH2>
+        <AllBenefits side="lender" />
       </section>
 
       <section aria-labelledby="questions" className="wrap py-12 lg:py-20">

@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
-import { api, codeEmailedTo, emailsOn, isLocal, person } from "./people";
+import { api, codeEmailedTo, emailsOn, isLocal, listSide, person } from "./people";
 
 test.skip(!isLocal || !process.env.EMAIL_LIST_OWNER, "local copy not running, or EMAIL_LIST_OWNER and EMAIL_LIST_CONTACT not set");
 
@@ -15,19 +15,13 @@ test("somebody from an advert says which side they are on, and joins", async ({ 
   await emailsOn();
   await open(true);
   const visitor = await (await browser.newContext()).newPage();
-  await visitor.goto("/launch?as=operator", { waitUntil: "networkidle" });
-  await expect(visitor.getByRole("radio", { name: /property operator/ })).toBeChecked();
   await visitor.goto("/launch", { waitUntil: "networkidle" });
-  // Nobody is counted as either until they say so.
-  await expect(visitor.getByRole("radio", { checked: true })).toHaveCount(0);
+  // Nobody is asked for an address until they say which they are.
+  await expect(visitor.getByLabel("Your email")).toHaveCount(0);
+  await visitor.locator("#join").getByRole("link", { name: "Join as an investor" }).click();
   const email = `ada.${Date.now()}@example.test`;
   await visitor.getByLabel("Your email").fill(email);
   await visitor.getByRole("checkbox").check();
-  await visitor.getByRole("button", { name: "Join the email list" }).click();
-  await expect(visitor.getByText("Choose whether you are an investor or an operator.")).toBeVisible();
-  await expect(visitor.getByLabel("Your email")).toHaveValue(email);
-  await expect(visitor.getByRole("checkbox")).toBeChecked();
-  await visitor.getByRole("radio", { name: /investor/ }).check();
   const results = await new AxeBuilder({ page: visitor }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
   expect(results.violations.map((v) => v.id)).toEqual([]);
   await visitor.getByRole("button", { name: "Join the email list" }).click();
@@ -35,6 +29,8 @@ test("somebody from an advert says which side they are on, and joins", async ({ 
   await visitor.goto(`/early-access/confirm#${codeEmailedTo(email, "confirm_list")}`, { waitUntil: "networkidle" });
   await visitor.getByRole("button", { name: "Confirm" }).click();
   await expect(visitor.getByText("Confirmed. You are on the list.")).toBeVisible();
+  // Kept as the side they chose, so later emails can go to the right people.
+  expect(listSide(email)).toBe("lender");
 });
 
 test("investors and operators join the email list, and staff copy it and take somebody off", async ({ browser }) => {

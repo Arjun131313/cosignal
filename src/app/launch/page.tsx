@@ -1,31 +1,204 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Check } from "lucide-react";
+import { ArrowRight, Check, EyeOff, Plus, ShieldCheck } from "lucide-react";
 import { Suspense } from "react";
+import { BENEFITS, INVESTOR_CHECKS } from "@/lib/benefits";
 import { BRAND } from "@/lib/brand";
 import type { ListSide } from "@/lib/email-list";
-import { EXAMPLE_LOANS, EXAMPLE_OPERATOR } from "@/lib/demo-data";
+import { EXAMPLE_LOANS, EXAMPLE_OPERATOR, OUTCOME_LABELS } from "@/lib/demo-data";
 import { formatDate, formatPounds } from "@/lib/format";
+import { FOUNDING_PLACES } from "@/lib/pricing";
+import { BenefitList } from "@/components/benefits";
 import { Join, JoinLoading } from "@/components/email-list";
 import { Photo } from "@/components/market/primitives";
 import { AdvertPage } from "@/components/site-chrome";
-import { buttonClass } from "@/components/ui";
+import { buttonClass, cx } from "@/components/ui";
 
-const title = "Planned launch: early 2027";
-const description = "A record of private property loans that the operator and the investor both confirm. We plan to launch in early 2027. Capital lent is at risk.";
+const title = "Property expertise meets private capital";
+const description = "A UK website for private investors and property operators, with checks on both sides and track records you can examine. Planned launch: early 2027. Capital lent is at risk.";
 
 export const metadata: Metadata = { title, description, openGraph: { title: `${BRAND}. ${title}`, description } };
 
-/** Where the choice starts, from the address in the advert. Anything else leaves it open. */
-async function pickedFrom(searchParams: PageProps<"/launch">["searchParams"]): Promise<ListSide | undefined> {
+type Search = PageProps<"/launch">["searchParams"];
+
+/** Which side the visitor said they are on, from the button or the advert. Anything else asks them. */
+async function sideFrom(searchParams: Search): Promise<ListSide | undefined> {
   const { as } = await searchParams;
   return as === "investor" ? "lender" : as === "operator" ? "operator" : undefined;
 }
 
-const H2 = "font-display text-[2rem] leading-[1.06] text-ink-900 sm:text-[2.75rem]";
+const JOIN = {
+  lender: { href: "/launch?as=investor#join", label: "Join as an investor", other: "I am a property operator" },
+  operator: { href: "/launch?as=operator#join", label: "Join as a property operator", other: "I am an investor" },
+} as const;
+
+const H2 = "font-display text-[2rem] leading-[1.08] text-ink-900 sm:text-[2.6rem]";
+const LINK = "font-semibold text-ink-900 underline decoration-ink-300 underline-offset-4 hover:decoration-ink-900";
+
+const Risk = () => <p className="mt-4 text-sm text-ink-700">Investors lend their own money and can lose some or all of it. We never hold or move money.</p>;
+
+function JoinButtons({ className }: { className?: string }) {
+  return (
+    <div className={cx("flex flex-col gap-3 sm:flex-row sm:flex-wrap", className)}>
+      <Link href={JOIN.lender.href} className={buttonClass("primary", "lg")}>
+        {JOIN.lender.label}
+      </Link>
+      <Link href={JOIN.operator.href} className={buttonClass("secondary", "lg")}>
+        {JOIN.operator.label}
+      </Link>
+    </div>
+  );
+}
+
+/** Two buttons, then only an email box: the button already said which side they are on. */
+async function JoinHere({ searchParams }: { searchParams: Search }) {
+  const side = await sideFrom(searchParams);
+  if (!side) {
+    return (
+      <>
+        <JoinButtons />
+        <p className="mt-4 text-ink-700">Join the email list and we will tell you when we open. Free for investors.</p>
+        <Risk />
+      </>
+    );
+  }
+  return (
+    <div className="max-w-[31rem]">
+      <div className="mb-4 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+        <h2 className="font-display text-xl text-ink-900">{JOIN[side].label}</h2>
+        <Link href={JOIN[side === "lender" ? "operator" : "lender"].href} className={cx(LINK, "text-sm")}>
+          {JOIN[side].other}
+        </Link>
+      </div>
+      <Suspense key={side} fallback={<JoinLoading />}>
+        <Join side={side} risk={false} />
+      </Suspense>
+      <Risk />
+    </div>
+  );
+}
+
+const PANELS = [
+  { side: "lender", id: "for-investors", tab: "For investors", photo: "terrace-walk", at: "object-[60%_70%]" },
+  { side: "operator", id: "for-operators", tab: "For operators", photo: "reno-extension", at: "object-center" },
+] as const;
+
+/** Both sides are on the page. Two radio buttons choose which one shows, so it works before any script has loaded. */
+function Benefits({ side = "lender" }: { side?: ListSide }) {
+  return (
+    <div className="group/aud">
+      <fieldset className="mx-auto flex w-full max-w-md rounded-xl bg-ink-100 p-1">
+        <legend className="sr-only">Show the benefits</legend>
+        {PANELS.map((p) => (
+          <label key={p.side} className="flex h-12 flex-1 cursor-pointer items-center justify-center rounded-lg px-3 font-semibold text-ink-600 transition-colors hover:text-ink-900 has-checked:bg-white has-checked:text-ink-900 has-checked:shadow-[var(--shadow-window)] has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-teal-600">
+            <input type="radio" name="audience" value={p.side} defaultChecked={p.side === side} className="sr-only" />
+            {p.tab}
+          </label>
+        ))}
+      </fieldset>
+      {PANELS.map((p) => {
+        const b = BENEFITS[p.side];
+        return (
+          <div key={p.side} id={p.id} className={cx("mt-10 lg:mt-14", p.side === "lender" ? "group-has-[input[value=operator]:checked]/aud:hidden" : "group-has-[input[value=lender]:checked]/aud:hidden")}>
+            <div className="grid gap-x-14 gap-y-8 lg:grid-cols-[1.9fr_1fr]">
+              <div>
+                <h2 className={cx(H2, "max-w-[22ch]")}>{b.title}</h2>
+                <p className="mt-4 text-lg text-ink-600">What we are building for launch. Introductions wait for specialist regulatory advice.</p>
+                <BenefitList items={b.top} className="mt-8 grid gap-x-12 gap-y-8 sm:grid-cols-2 lg:mt-10 lg:gap-y-10" />
+              </div>
+              <div className="aspect-[3/2] overflow-hidden rounded-2xl bg-paper-2 lg:aspect-auto">
+                <Photo stem={p.photo} alt="" size="lg" sizes="(min-width: 1024px) 26rem, 100vw" className={p.at} />
+              </div>
+            </div>
+            <details className="group/more mt-9 border-y border-line">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-4 text-lg font-semibold text-ink-900 [&::-webkit-details-marker]:hidden">
+                {b.more.length} more reasons to join
+                <Plus size={20} aria-hidden="true" className="shrink-0 text-ink-500 transition-transform duration-200 group-open/more:rotate-45" />
+              </summary>
+              <BenefitList items={b.more} className="grid gap-x-12 gap-y-8 pb-9 pt-3 sm:grid-cols-2 lg:grid-cols-3" />
+            </details>
+            <div className="mt-8 flex flex-wrap items-center gap-x-8 gap-y-4">
+              <Link href={JOIN[p.side].href} className={buttonClass("primary", "lg", "max-sm:w-full")}>
+                {JOIN[p.side].label}
+              </Link>
+              <p className="max-w-[38rem] text-sm text-ink-700">
+                {p.side === "lender" ? "Lending is risky. You can lose some or all of your money, and no check or track record changes that." : `Planned price: £40 a month before any VAT for the first ${FOUNDING_PLACES} operators. Investors' capital is at risk.`}
+              </p>
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+async function BenefitsFor({ searchParams }: { searchParams: Search }) {
+  const side = await sideFrom(searchParams);
+  return <Benefits key={side} side={side} />;
+}
+
+/** What an operator is told about an investor, and what they are never shown. A made-up person. */
+const SEEN = [
+  ["Approved member", "Yes"],
+  ["Looks for", "Refurbishment"],
+  ["Areas", "East Midlands"],
+  ["Loan length", "6 to 12 months"],
+] as const;
+const HIDDEN = ["Bank statements", "Documents", "Account details", "Balances"] as const;
+
+function InvestorChecks() {
+  return (
+    <div className="mt-10 grid gap-x-14 gap-y-10 lg:mt-14 lg:grid-cols-[1.6fr_1fr] lg:items-start">
+      <dl className="divide-y divide-line border-y border-line">
+        {INVESTOR_CHECKS.map((g) => (
+          <div key={g.t} className="grid gap-x-8 gap-y-2.5 py-5 sm:grid-cols-[13rem_1fr]">
+            <dt className="font-display text-lg text-ink-900">{g.t}</dt>
+            <dd>
+              <ul className="grid grid-cols-2 gap-x-5 gap-y-2 sm:gap-x-8">
+                {g.items.map((i) => (
+                  <li key={i} className="flex gap-2.5 text-ink-700">
+                    <Check size={18} strokeWidth={2.25} aria-hidden="true" className="mt-1 shrink-0 text-teal-600" />
+                    {i}
+                  </li>
+                ))}
+              </ul>
+            </dd>
+          </div>
+        ))}
+      </dl>
+      <figure>
+        <div className="rounded-[var(--radius-card)] bg-white p-6 shadow-[var(--shadow-window)]">
+          <h3 className="flex items-center gap-2.5 font-display text-lg text-ink-900">
+            <ShieldCheck size={22} strokeWidth={1.75} aria-hidden="true" className="text-ink-700" />
+            What an operator sees
+          </h3>
+          <dl className="mt-4 grid gap-2.5">
+            {SEEN.map(([t, d]) => (
+              <div key={t} className="flex justify-between gap-6">
+                <dt className="text-ink-600">{t}</dt>
+                <dd className="text-right font-semibold text-ink-900">{d}</dd>
+              </div>
+            ))}
+          </dl>
+          <h3 className="mt-6 flex items-center gap-2.5 border-t border-line pt-5 font-display text-lg text-ink-900">
+            <EyeOff size={22} strokeWidth={1.75} aria-hidden="true" className="text-ink-700" />
+            What they never see
+          </h3>
+          <ul className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 text-ink-600">
+            {HIDDEN.map((h) => (
+              <li key={h}>{h}</li>
+            ))}
+          </ul>
+        </div>
+        <figcaption className="mt-3 text-sm text-ink-600">A made-up investor who chose to show this. Their name appears only once an introduction is accepted.</figcaption>
+      </figure>
+    </div>
+  );
+}
 
 /** A made-up loan that both sides confirmed, told in the order it happened. */
-const LOAN = EXAMPLE_LOANS.find((l) => l.ref === "L12")!;
+const loan = (ref: string) => EXAMPLE_LOANS.find((l) => l.ref === ref)!;
+const LOAN = loan("L12");
 const STEPS = [
   { t: "Loan agreed", d: formatPounds(LOAN.amountPounds) },
   { t: "Money sent", d: formatDate(LOAN.started) },
@@ -33,38 +206,29 @@ const STEPS = [
   { t: "Paid back in full", d: "On time" },
 ];
 
-/**
- * Asked for by the founder on 26 December 2026. A solicitor has to agree to it
- * before the page is advertised: to take it out, delete this and its one use below.
- * No figure, and the risk always stays in the same breath.
- */
-const FIXED_RETURN = {
-  t: "A fixed return, not a guaranteed one",
-  d: "You and the operator agree the interest and the repayment date before you lend. Fixed means the amount agreed, not that it will be paid: you can lose some or all of your money. We do not set the return or promise it.",
-};
+/** The three labels, each on a loan from the same made-up record. Colours mean the same everywhere on the site. */
+const LABELS = [
+  { t: "Independently verified", dot: "bg-sky-600", bar: "border-sky-600", loan: loan("L08"), d: "Both sides confirmed it, and we looked at a document as well. We do not check loan documents yet." },
+  { t: "Confirmed by both", dot: "bg-signal-600", bar: "border-signal-600", loan: loan("L11"), d: "The operator and the lender each said the same thing from their own account. Nobody else checked it." },
+  { t: "Self-reported", dot: "bg-ink-400", bar: "border-ink-400", loan: loan("L09"), d: "The operator typed it in. Nobody else has confirmed it, so ask for proof." },
+] as const;
 
-const SIDES = [
-  {
-    t: "If you invest",
-    photo: "redbrick-villa",
-    benefits: [
-      FIXED_RETURN,
-      { t: "See how past loans went", d: "When an operator shares their record, see which loans were repaid, which were late, and whether the lender agrees. It may not include every loan, so ask about the rest." },
-      { t: "Follow your loan in one place", d: "Repayment dates, the operator’s updates and your messages. We do not check what the operator writes." },
-      { t: "Free for investors", d: "You do not pay to use it." },
-    ],
-  },
-  {
-    t: "If you are a property operator",
-    photo: "reno-extension",
-    benefits: [
-      { t: "Show that you pay people back", d: "When your lender confirms a repayment, the next investor has more than your word for it. Late and disputed ones show too." },
-      { t: "Keep investors up to date", d: "Post progress and photos once for each building, instead of answering the same question from each lender." },
-      { t: "Every repayment date in one list", d: "Soonest first, with reminders on the site before each one is due." },
-      { t: "One monthly fee, no commission", d: "We plan to charge a flat fee. It does not go up with the amount you borrow." },
-    ],
-  },
-];
+const DIFFERENT = [
+  { t: "Both sides are checked", d: "Investors and operators each will go through checks before they can find each other." },
+  { t: "Problems stay visible", d: "A late repayment, default or dispute recorded here cannot be hidden by the operator." },
+  { t: "Reviews come from confirmed loans", d: "Both sides must have confirmed the repayment first. Ask about loans that went wrong too." },
+  { t: "Nobody can buy a better result", d: "Paying us changes nothing about a check, a record or a review." },
+  { t: "Your finances stay private", d: "Operators never see an investor's documents, balances or account details." },
+  { t: "We never hold or move money", d: "It goes straight from investor to operator, under a contract they agree themselves." },
+] as const;
+
+const QUESTIONS = [
+  { q: "What can I do today?", a: `Join the email list, read the guides and try the site with made-up people and projects. We plan to open ${BRAND} in early 2027. Finding and contacting real people will stay switched off until we have written specialist regulatory advice, so that part may open later.` },
+  { q: "Does passing the checks mean somebody is safe to lend to?", a: "No. The checks show who somebody is and what we looked at on the day. They are not a credit check or a guarantee, and they do not tell you whether a loan will be repaid." },
+  { q: "What will you check about operators?", a: "Their identity, email address and phone number, the public record of their company, their authority to act for it, and public records for some of their past projects. We do not check credit or criminal records." },
+  { q: "Could I lose money?", a: "Yes. You can lose some or all of the money you lend. These loans are not covered by the Financial Services Compensation Scheme, and it can be hard to get your money back early. Get independent legal and financial advice first." },
+  { q: "What will it cost?", a: `Nothing for investors. Operators will pay one monthly fee, planned at £40 before any VAT for the first ${FOUNDING_PLACES}, and £59, £99 or £149 for plans after that. There is no commission, introduction fee or success fee.` },
+] as const;
 
 function Side({ door, who, does }: { door: string; who: string; does: string }) {
   return (
@@ -87,7 +251,7 @@ const Tick = () => (
 /** One loan between the two people in it: a tick from each side on every line. */
 function SharedRecord() {
   return (
-    <figure className="mt-10 lg:mt-14">
+    <figure className="mt-10 lg:mt-12">
       <div className="grid grid-cols-2 gap-x-4 gap-y-6 lg:grid-cols-[15rem_1fr_15rem] lg:gap-x-10">
         <Side door="door-blue" who="The operator" does="Borrowed the money" />
         <div className="order-last col-span-2 lg:order-none lg:col-span-1 lg:self-center">
@@ -129,58 +293,104 @@ export default function LaunchPage({ searchParams }: PageProps<"/launch">) {
           <Photo stem="grey-house" alt="" size="lg" priority sizes="(min-width: 1024px) 50vw, 100vw" className="object-[72%_88%]" />
         </div>
         <div className="wrap">
-          <div className="pb-12 pt-7 lg:w-1/2 lg:py-14 lg:pr-20">
-            <h1 className="font-display text-[2.6rem] leading-none text-ink-900 sm:text-[4rem] lg:text-[4.25rem]">Property lending, on the record.</h1>
-            <p className="mt-5 max-w-[31rem] text-lg leading-relaxed text-ink-600 lg:text-xl lg:leading-relaxed">
-              One shared record of a private property loan, confirmed by the operator who borrows and the investor who lends. We plan to launch in early&nbsp;2027.
+          <div className="pb-11 pt-7 lg:flex lg:min-h-[36rem] lg:w-1/2 lg:flex-col lg:justify-center lg:py-14 lg:pr-16">
+            <h1 className="font-display text-[2.5rem] leading-[1.02] text-ink-900 sm:text-[3.75rem] lg:text-[4rem]">Property expertise meets private capital.</h1>
+            <p className="mt-5 max-w-[33rem] text-lg leading-relaxed text-ink-600 lg:text-xl lg:leading-relaxed">
+              {BRAND} will connect vetted investors with credible property operators through transparent track records, evidence-backed profiles and meaningful introductions.
             </p>
-            <div id="join" className="mt-7 max-w-[31rem]">
-              <Suspense fallback={<JoinLoading />}>
-                <Join picked={pickedFrom(searchParams)} />
+            <div id="join" className="mt-7 scroll-mt-6">
+              <Suspense fallback={<JoinButtons />}>
+                <JoinHere searchParams={searchParams} />
               </Suspense>
             </div>
           </div>
         </div>
       </section>
 
-      <section aria-labelledby="h-building" className="bg-paper py-14 lg:py-24">
+      <section aria-label="Benefits for each side" className="border-t border-line py-12 lg:py-20">
         <div className="wrap">
-          <h2 id="h-building" className={H2}>
-            What we are building
-          </h2>
-          <p className="mt-4 max-w-[46rem] text-lg leading-relaxed text-ink-600">
-            A website where both people in a loan confirm each step. If a payment is late or they disagree, the record says so, and neither of them can take it off.
-          </p>
-          <SharedRecord />
+          <Suspense fallback={<Benefits />}>
+            <BenefitsFor searchParams={searchParams} />
+          </Suspense>
         </div>
       </section>
 
-      <section aria-label="Who it is for" className="py-14 lg:py-24">
+      <section aria-labelledby="h-checked" className="bg-paper py-14 lg:py-24">
         <div className="wrap">
-          <div className="grid gap-x-10 gap-y-12 md:grid-cols-2">
-            {SIDES.map((s) => (
-              <div key={s.t}>
-                <div className="aspect-[3/2] overflow-hidden rounded-2xl bg-paper-2">
-                  <Photo stem={s.photo} alt="" size="lg" sizes="(min-width: 768px) 38rem, 100vw" />
-                </div>
-                <h2 className="mt-6 font-display text-2xl text-ink-900">{s.t}</h2>
-                <dl className="mt-4 divide-y divide-line border-t border-line">
-                  {s.benefits.map((b) => (
-                    <div key={b.t} className="py-4">
-                      <dt className="font-semibold text-ink-900">{b.t}</dt>
-                      <dd className="mt-1 max-w-[34rem] leading-relaxed text-ink-600">{b.d}</dd>
-                    </div>
-                  ))}
-                </dl>
+          <h2 id="h-checked" className={cx(H2, "max-w-[24ch]")}>
+            No investor will find a new operator until they have passed our checks
+          </h2>
+          <p className="mt-4 max-w-[44rem] text-lg leading-relaxed text-ink-600">
+            Proof of funds will be compulsory. Until we approve somebody they see made-up examples and guides, never the name, projects or contact details of an operator they do not already deal with. The checks are built and will open before launch.
+          </p>
+          <InvestorChecks />
+        </div>
+      </section>
+
+      <section aria-labelledby="h-different" className="py-14 lg:py-24">
+        <div className="wrap">
+          <h2 id="h-different" className={cx(H2, "max-w-[24ch]")}>
+            What makes {BRAND} different
+          </h2>
+          <p className="mt-4 max-w-[44rem] text-lg leading-relaxed text-ink-600">Anybody can say they repay their loans. Here the person who lent the money says it too.</p>
+          <SharedRecord />
+          <h3 className="mt-14 font-display text-2xl text-ink-900 lg:mt-20">Every figure says how it is known</h3>
+          <ul className="mt-6 grid gap-x-10 gap-y-9 md:grid-cols-3">
+            {LABELS.map((l) => (
+              <li key={l.t} className={cx("border-t-[3px] pt-4", l.bar)}>
+                <p className="flex items-center gap-2.5 text-lg font-semibold text-ink-900">
+                  <span aria-hidden="true" className={cx("size-2.5 rounded-full", l.dot)} />
+                  {l.t}
+                </p>
+                <p className="mt-2 leading-relaxed text-ink-600">{l.d}</p>
+                <p className="mt-3 text-sm text-ink-600">
+                  Example: {l.loan.project}, {formatPounds(l.loan.amountPounds)}. {OUTCOME_LABELS[l.loan.outcome]}.
+                </p>
+              </li>
+            ))}
+          </ul>
+          <dl className="mt-14 grid gap-x-12 gap-y-7 border-t border-line pt-10 sm:grid-cols-2 lg:mt-16 lg:grid-cols-3">
+            {DIFFERENT.map((x) => (
+              <div key={x.t}>
+                <dt className="text-lg font-semibold text-ink-900">{x.t}</dt>
+                <dd className="mt-1 leading-relaxed text-ink-600">{x.d}</dd>
               </div>
             ))}
+          </dl>
+        </div>
+      </section>
+
+      <section aria-labelledby="h-questions" className="border-t border-line bg-paper py-12 lg:py-20">
+        <div className="wrap grid gap-x-16 gap-y-6 lg:grid-cols-[1fr_2.2fr]">
+          <h2 id="h-questions" className={H2}>
+            Before you join
+          </h2>
+          <div className="divide-y divide-line border-y border-line">
+            {QUESTIONS.map((x) => (
+              <details key={x.q} className="group">
+                <summary className="flex cursor-pointer list-none items-center gap-4 py-4 text-lg font-semibold text-ink-900 [&::-webkit-details-marker]:hidden">
+                  <span className="flex-1">{x.q}</span>
+                  <Plus size={20} aria-hidden="true" className="shrink-0 text-ink-500 transition-transform duration-200 group-open:rotate-45" />
+                </summary>
+                <p className="max-w-[62ch] pb-5 leading-relaxed text-ink-700">{x.a}</p>
+              </details>
+            ))}
           </div>
-          <div className="mt-12 flex flex-wrap items-center justify-between gap-x-12 gap-y-6 border-t border-line pt-8">
-            <p className="max-w-[44rem] text-ink-700">
-              You agree the loan between yourselves. We never hold or move money. Investors can lose some or all of the money they lend, and a good record does not mean the next loan will be repaid. These loans are not covered by the Financial Services Compensation Scheme. Get independent legal and financial advice first.
-            </p>
-            <Link href="/demo" className={buttonClass("secondary", "lg")}>
-              Try the demo
+        </div>
+      </section>
+
+      <section aria-labelledby="h-join" className="py-14 lg:py-20">
+        <div className="wrap grid gap-x-14 gap-y-7 lg:grid-cols-[1.2fr_1fr] lg:items-end">
+          <div>
+            <h2 id="h-join" className={H2}>
+              Be there when we open
+            </h2>
+            <JoinButtons className="mt-6" />
+          </div>
+          <div>
+            <p className="text-ink-700">Investors can lose some or all of the money they lend, and a good record does not mean the next loan will be repaid. Get independent legal and financial advice first.</p>
+            <Link href="/demo" className={cx(LINK, "mt-4 inline-flex items-center gap-2")}>
+              Try it with made-up people <ArrowRight size={18} aria-hidden="true" />
             </Link>
           </div>
         </div>

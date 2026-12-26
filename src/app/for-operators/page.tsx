@@ -3,6 +3,7 @@ import Link from "next/link";
 import { TRIAL_DAYS } from "@/lib/pricing";
 import { PublicPage } from "@/components/site-chrome";
 import { AudienceHero, MilestoneProof, PageH2 } from "@/components/audience";
+import { AllBenefits } from "@/components/benefits";
 import { EmailListLink } from "@/components/email-list";
 import { LiveVersusDemo, Rows } from "@/components/proposition";
 
@@ -47,7 +48,14 @@ export default function ForOperatorsPage() {
         </div>
       </section>
 
-      <section id="today" aria-labelledby="h-live" className="wrap scroll-mt-20 pb-14 lg:pb-24">
+      <section aria-labelledby="benefits" className="border-t border-line bg-paper py-12 lg:py-20">
+        <div className="wrap">
+          <PageH2 id="benefits">What you get as an operator</PageH2>
+          <AllBenefits side="operator" />
+        </div>
+      </section>
+
+      <section id="today" aria-labelledby="h-live" className="wrap scroll-mt-20 pb-14 pt-12 lg:pb-24 lg:pt-20">
         <PageH2 id="h-live">What works today</PageH2>
         <LiveVersusDemo />
         <p className="mt-8 max-w-3xl text-ink-700">

@@ -332,19 +332,59 @@ test("the email list asks for no address until it is open", async ({ page }) => 
   }
 });
 
-test("the advert page says what is being built, when, and asks for nothing until the list is open", async ({ page }) => {
-  for (const path of ["/launch", "/launch?as=operator", "/launch?as=nonsense"]) {
+test("the advert page says what it is, asks one question, and takes no address until the list is open", async ({ page }) => {
+  for (const [path, heading] of [["/launch", null], ["/launch?as=nonsense", null], ["/launch?as=investor", "Join as an investor"], ["/launch?as=operator", "Join as a property operator"]] as const) {
     await page.goto(path);
-    await expect(page.getByRole("heading", { level: 1, name: "Property lending, on the record." })).toBeVisible();
-    await expect(page.getByText("launch in early 2027")).toBeVisible();
-    await expect(page.getByRole("heading", { name: "What we are building" })).toBeVisible();
-    // The return is never mentioned without the risk beside it, and never with a figure.
-    await expect(page.getByText("Fixed means the amount agreed, not that it will be paid: you can lose some or all of your money.")).toBeVisible();
-    await expect(page.getByRole("main")).not.toContainText("%");
-    await expect(page.getByRole("heading", { name: "The email list is not open yet" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Property expertise meets private capital." })).toBeVisible();
+    await expect(page.getByText("Launching early 2027")).toBeVisible();
+    await expect(page.getByText("Investors lend their own money and can lose some or all of it.")).toBeVisible();
+    // The fixed return wording waits for a solicitor, and no figure is ever given.
+    await expect(page.getByRole("main")).not.toContainText(/%|fixed return/i);
+    const join = page.locator("#join");
+    if (heading) {
+      await expect(join.getByRole("heading", { name: heading })).toBeVisible();
+      await expect(join.getByRole("heading", { name: "The email list is not open yet" })).toBeVisible();
+    } else {
+      await expect(join.getByRole("link")).toHaveText(["Join as an investor", "Join as a property operator"]);
+    }
     await expect(page.getByRole("textbox")).toHaveCount(0);
     await expect(page.getByTestId("demo-banner")).toBeVisible();
     await expect(page.getByTestId("disclaimer")).toBeVisible();
+  }
+});
+
+test("the advert page shows one side's benefits at a time, starting with the visitor's own", async ({ page }) => {
+  const investors = page.locator("#for-investors");
+  const operators = page.locator("#for-operators");
+  // The page arrives in two pieces, and for a moment both are there.
+  await page.goto("/launch?as=operator", { waitUntil: "networkidle" });
+  await expect(operators).toBeVisible();
+  await expect(investors).toBeHidden();
+  await page.goto("/launch", { waitUntil: "networkidle" });
+  await expect(investors).toBeVisible();
+  await expect(operators).toBeHidden();
+  await expect(investors.locator("li:visible")).toHaveCount(6);
+  await investors.getByText("7 more reasons to join").click();
+  await expect(investors.locator("li:visible")).toHaveCount(13);
+  await page.getByRole("radio", { name: "For investors" }).press("ArrowRight");
+  await expect(operators).toBeVisible();
+  await expect(investors).toBeHidden();
+  await operators.getByText("8 more reasons to join").click();
+  await expect(operators.locator("li:visible")).toHaveCount(14);
+  await operators.getByRole("link", { name: "Join as a property operator" }).click();
+  await expect(page).toHaveURL(/as=operator#join/);
+  await expect(page.locator("#join").getByRole("heading", { name: "Join as a property operator" })).toBeInViewport();
+  await page.locator("#join").getByRole("link", { name: "I am an investor" }).click();
+  await expect(page.locator("#join").getByRole("heading", { name: "Join as an investor" })).toBeVisible();
+});
+
+test("the investor and operator pages carry every benefit, split by what works today", async ({ page }) => {
+  for (const [path, count] of [["/for-lenders", 13], ["/for-operators", 14]] as const) {
+    await page.goto(path);
+    const all = page.getByTestId("all-benefits");
+    await expect(all.getByRole("listitem")).toHaveCount(count);
+    await expect(all.getByRole("heading", { name: "When we launch" })).toBeVisible();
+    await expect(all.getByRole("heading", { name: "Already works" })).toBeVisible();
   }
 });
 
