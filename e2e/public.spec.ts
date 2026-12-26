@@ -332,6 +332,19 @@ test("the email list asks for no address until it is open", async ({ page }) => 
   }
 });
 
+test("the advert page says what is being built, when, and asks for nothing until the list is open", async ({ page }) => {
+  for (const path of ["/launch", "/launch?as=operator", "/launch?as=nonsense"]) {
+    await page.goto(path);
+    await expect(page.getByRole("heading", { level: 1, name: "Private property loans, on a record both sides confirm." })).toBeVisible();
+    await expect(page.getByText("launch in early 2027")).toBeVisible();
+    await expect(page.getByRole("heading", { name: "What we are building" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "The email list is not open yet" })).toBeVisible();
+    await expect(page.getByRole("textbox")).toHaveCount(0);
+    await expect(page.getByTestId("demo-banner")).toBeVisible();
+    await expect(page.getByTestId("disclaimer")).toBeVisible();
+  }
+});
+
 test("the contact page offers no form when messages cannot be saved", async ({ page }) => {
   await page.goto("/contact");
   await expect(page.getByText("Messages are not set up on this site yet")).toBeVisible();
@@ -405,7 +418,7 @@ test("comparison keeps a place to add the next operator, up to four", async ({ p
   await expect(page.getByLabel("Add operator")).toHaveCount(1);
 });
 
-const ALL_PUBLIC = ["/", "/marketplace", "/marketplace?view=map", "/marketplace?tab=developments", "/marketplace/operators/fernhollow", "/marketplace/developments/sneinton-seven-bed-hmo", "/for-lenders", "/for-operators", "/pricing", "/demo", "/demo/loan", "/demo/investor", "/demo/operator", "/sample-profile", "/how-it-works", "/verification", "/guides/investors", "/guides/operators", "/risks", "/complaints", "/cookies", "/accessibility", "/account-recovery", "/status", "/unavailable", "/about", "/trust", "/support", "/account-closed", "/contact", "/sign-up", "/request-invitation", "/early-access", "/early-access/operators", "/invitation", "/invitation/past-loans", "/demo/join", "/demo/list", "/marketplace/investors", "/demo/introductions", "/demo/admin"];
+const ALL_PUBLIC = ["/", "/marketplace", "/marketplace?view=map", "/marketplace?tab=developments", "/marketplace/operators/fernhollow", "/marketplace/developments/sneinton-seven-bed-hmo", "/for-lenders", "/for-operators", "/pricing", "/demo", "/demo/loan", "/demo/investor", "/demo/operator", "/sample-profile", "/how-it-works", "/verification", "/guides/investors", "/guides/operators", "/risks", "/complaints", "/cookies", "/accessibility", "/account-recovery", "/status", "/unavailable", "/about", "/trust", "/support", "/account-closed", "/contact", "/sign-up", "/request-invitation", "/launch", "/early-access", "/early-access/operators", "/invitation", "/invitation/past-loans", "/demo/join", "/demo/list", "/marketplace/investors", "/demo/introductions", "/demo/admin"];
 
 test("no public page scrolls sideways", async ({ page }) => {
   for (const path of ALL_PUBLIC) {

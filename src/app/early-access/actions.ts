@@ -8,7 +8,7 @@ import { emailListSchema, fieldErrorsFrom, type FormState } from "@/lib/validati
 
 /** Public on purpose. The database refuses while the list is closed, and the answer never says whether an address was already on it. */
 export async function joinEmailListAction(_prev: FormState, formData: FormData): Promise<FormState> {
-  const values = { email: String(formData.get("email") ?? ""), consent: formData.get("consent") ? "on" : "" };
+  const values = { email: String(formData.get("email") ?? ""), consent: formData.get("consent") ? "on" : "", side: String(formData.get("side") ?? "") };
   // A box people cannot see. Anything that fills it in is a robot, and is told nothing.
   if (formData.get("website")) return { ok: true };
   const supabase = await createClient();

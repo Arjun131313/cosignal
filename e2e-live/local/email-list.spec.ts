@@ -11,6 +11,32 @@ async function open(enabled: boolean) {
 }
 test.afterEach(() => open(false));
 
+test("somebody from an advert says which side they are on, and joins", async ({ browser }) => {
+  await emailsOn();
+  await open(true);
+  const visitor = await (await browser.newContext()).newPage();
+  await visitor.goto("/launch?as=operator", { waitUntil: "networkidle" });
+  await expect(visitor.getByRole("radio", { name: /property operator/ })).toBeChecked();
+  await visitor.goto("/launch", { waitUntil: "networkidle" });
+  // Nobody is counted as either until they say so.
+  await expect(visitor.getByRole("radio", { checked: true })).toHaveCount(0);
+  const email = `ada.${Date.now()}@example.test`;
+  await visitor.getByLabel("Your email").fill(email);
+  await visitor.getByRole("checkbox").check();
+  await visitor.getByRole("button", { name: "Join the email list" }).click();
+  await expect(visitor.getByText("Choose whether you are an investor or an operator.")).toBeVisible();
+  await expect(visitor.getByLabel("Your email")).toHaveValue(email);
+  await expect(visitor.getByRole("checkbox")).toBeChecked();
+  await visitor.getByRole("radio", { name: /investor/ }).check();
+  const results = await new AxeBuilder({ page: visitor }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
+  expect(results.violations.map((v) => v.id)).toEqual([]);
+  await visitor.getByRole("button", { name: "Join the email list" }).click();
+  await expect(visitor.getByRole("heading", { name: "Check your email" })).toBeFocused();
+  await visitor.goto(`/early-access/confirm#${codeEmailedTo(email, "confirm_list")}`, { waitUntil: "networkidle" });
+  await visitor.getByRole("button", { name: "Confirm" }).click();
+  await expect(visitor.getByText("Confirmed. You are on the list.")).toBeVisible();
+});
+
 test("investors and operators join the email list, and staff copy it and take somebody off", async ({ browser }) => {
   test.setTimeout(120_000);
   const visitor = await (await browser.newContext()).newPage();
@@ -27,7 +53,7 @@ test("investors and operators join the email list, and staff copy it and take so
     await visitor.getByRole("link", { name: "Join the email list" }).click();
     await expect(visitor).toHaveURL(/early-access/);
     await visitor.waitForLoadState("networkidle");
-    await visitor.getByText("How we use your email address").click();
+    await visitor.getByText("Who holds your email address, and how we use it").click();
     await expect(visitor.getByText(process.env.EMAIL_LIST_OWNER!)).toBeVisible();
     await visitor.getByLabel("Your email").fill(email);
     await visitor.getByRole("button", { name: "Join the email list" }).click();

@@ -60,17 +60,20 @@ const PAGES = {
   },
 } as const;
 
+const DEMO = { lender: PAGES.lender.demo, operator: PAGES.operator.demo } as const;
+
 const LATE = EXAMPLE_LOANS.find((l) => l.ref === "L11")!;
 
-async function Join({ side }: { side: ListSide }) {
-  const owner = await openList();
-  const page = PAGES[side];
+/** With no `side` the visitor picks one, and `picked` is only where that choice starts. */
+export async function Join({ side, picked }: { side?: ListSide; picked?: Promise<ListSide | undefined> }) {
+  const [owner, start] = await Promise.all([openList(), picked]);
+  const demo = side ? DEMO[side] : "/demo";
   if (!owner) {
     return (
       <div>
         <h2 className="text-lg font-semibold text-ink-900">The email list is not open yet</h2>
         <p className="mt-2 text-ink-600">We are not collecting email addresses at the moment. You can try the whole site with example people, without giving us yours.</p>
-        <Link href={page.demo} className={buttonClass("primary", "lg", "mt-5")}>
+        <Link href={demo} className={buttonClass("primary", "lg", "mt-5")}>
           Try the demo
         </Link>
       </div>
@@ -78,10 +81,11 @@ async function Join({ side }: { side: ListSide }) {
   }
   return (
     <>
-      <EmailListForm side={side} demo={page.demo} />
-      {side === "lender" && <p className="mt-4 text-sm text-ink-700">Lending is risky: you can lose some or all of the money.</p>}
+      {!side && <p className="mb-5 text-ink-700">Leave your email and we will tell you when, with news at most once a month until then.</p>}
+      <EmailListForm side={side} picked={start} demo={demo} />
+      {side !== "operator" && <p className="mt-4 text-sm text-ink-700">Lending is risky: you can lose some or all of the money.</p>}
       <details className="fold mt-4 text-sm">
-        <summary>How we use your email address</summary>
+        <summary>Who holds your email address, and how we use it</summary>
         <dl className="mt-2 grid gap-3 border-t border-line pt-4 text-ink-700">
           {listNotice(owner).map((n) => (
             <div key={n.t}>
@@ -95,10 +99,12 @@ async function Join({ side }: { side: ListSide }) {
   );
 }
 
+export const JoinLoading = () => <div className="h-44 animate-pulse rounded-[var(--radius-card)] bg-ink-100" role="status" aria-label="Loading the form" />;
+
 /** One line from the fictional loan book: the late one, since that is the one people hide. */
-function LateLoan() {
+export function LateLoan({ className }: { className?: string }) {
   return (
-    <figure>
+    <figure className={className}>
       <div className="rounded-[var(--radius-card)] border border-line bg-white p-6 shadow-[var(--shadow-lift)] sm:p-8">
         <div className="flex items-start justify-between gap-6">
           <div>
@@ -119,7 +125,7 @@ function LateLoan() {
             </div>
           ))}
         </dl>
-        <p className="mt-5 text-ink-700">Both sides confirmed it, so it stays on the operator&rsquo;s record. Neither of them can take it off.</p>
+        <p className="mt-5 text-ink-700">Both sides confirmed it was late. It stays on the operator&rsquo;s record, and neither of them can take it off.</p>
       </div>
       <figcaption className="mt-3 text-sm text-ink-600">Demonstration loan to {EXAMPLE_OPERATOR.name}, a fictional operator.</figcaption>
     </figure>
@@ -136,7 +142,7 @@ export function EarlyAccess({ side }: { side: ListSide }) {
           <h1 className="max-w-[15ch] font-display text-[2.4rem] leading-[1.03] text-ink-900 sm:text-[3.4rem]">{page.title}</h1>
           <p className="mt-5 max-w-[34rem] text-lg leading-relaxed text-ink-600">{page.lede}</p>
           <div className="mt-7 max-w-[28rem]">
-            <Suspense fallback={<div className="h-44 animate-pulse rounded-[var(--radius-card)] bg-ink-100" role="status" aria-label="Loading the form" />}>
+            <Suspense fallback={<JoinLoading />}>
               <Join side={side} />
             </Suspense>
           </div>

@@ -15,6 +15,7 @@ const PAGES = [
   "/demo/investor/report",
   "/demo/operator/record",
   "/pricing",
+  "/launch",
   "/early-access",
   "/early-access/operators",
 ];

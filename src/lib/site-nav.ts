@@ -26,6 +26,7 @@ export const FOOTER_NAV = [
       { href: "/marketplace", label: "Marketplace" },
       { href: "/how-it-works", label: "How it works" },
       { href: "/pricing", label: "Pricing" },
+      { href: "/launch", label: "Launch news" },
       { href: "/about", label: "About" },
     ],
   },

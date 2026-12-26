@@ -78,6 +78,52 @@ export function PublicPage({ children, phoneBar = <BottomNav /> }: { children: R
   );
 }
 
+/** For a page people reach from an advert: the same banner and warnings, and one thing to do instead of a menu. */
+export function AdvertPage({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="flex min-h-screen flex-col bg-white">
+      <DemoBanner />
+      <header className="border-b border-line">
+        <div className="wrap flex h-14 items-center sm:h-16">
+          <Link href="/" className="flex items-center gap-2 text-ink-900">
+            <Logo />
+            <span className="font-display text-[1.2rem]">{BRAND}</span>
+          </Link>
+        </div>
+      </header>
+      <main id="main" className="flex-1">
+        {children}
+      </main>
+      <footer className="border-t border-line bg-paper text-ink-600">
+        <div className="wrap space-y-4 py-8 text-xs leading-relaxed">
+          <nav aria-label="Footer">
+            <ul className="flex flex-wrap gap-x-6 gap-y-2 text-sm">
+              {ADVERT_LINKS.map((l) => (
+                <li key={l.href}>
+                  <Link href={l.href} className="transition-colors hover:text-ink-900">
+                    {l.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+          <Disclaimer />
+          <p>Working name &ldquo;{BRAND}&rdquo; is a placeholder pending trade mark checks.</p>
+        </div>
+      </footer>
+    </div>
+  );
+}
+
+const ADVERT_LINKS = [
+  { href: "/risks", label: "The risks of lending" },
+  { href: "/about", label: "About" },
+  { href: "/contact", label: "Contact" },
+  { href: "/cookies", label: "Cookies" },
+  { href: "/accessibility", label: "Accessibility" },
+  { href: "/credits", label: "Photo credits" },
+] as const;
+
 /** A consistent opening for each public page. */
 export function PublicHero({ title, children, aside }: { title: string; children?: React.ReactNode; aside?: React.ReactNode; eyebrow?: string }) {
   return (
