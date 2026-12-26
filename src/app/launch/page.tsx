@@ -7,7 +7,7 @@ import type { ListSide } from "@/lib/email-list";
 import { EXAMPLE_LOANS, EXAMPLE_OPERATOR } from "@/lib/demo-data";
 import { formatDate, formatPounds } from "@/lib/format";
 import { Join, JoinLoading } from "@/components/email-list";
-import { Photo, Portrait } from "@/components/market/primitives";
+import { Photo } from "@/components/market/primitives";
 import { AdvertPage } from "@/components/site-chrome";
 import { buttonClass } from "@/components/ui";
 
@@ -38,10 +38,12 @@ const SIDES = [
   { t: "If you are a property operator", photo: "reno-extension", d: "Keep your private loans in one place. When a lender confirms you paid them back, you have more than your own word to show the next one." },
 ];
 
-function Person({ slug, who, does }: { slug: string; who: string; does: string }) {
+function Side({ door, who, does }: { door: string; who: string; does: string }) {
   return (
     <div className="min-w-0">
-      <Portrait slug={slug} className="aspect-square w-full rounded-2xl lg:aspect-[4/5]" />
+      <div className="aspect-[4/5] overflow-hidden rounded-2xl bg-paper-2">
+        <Photo stem={door} alt="" />
+      </div>
       <p className="mt-3 font-display text-lg leading-tight text-ink-900">{who}</p>
       <p className="text-sm text-ink-600">{does}</p>
     </div>
@@ -59,7 +61,7 @@ function SharedRecord() {
   return (
     <figure className="mt-10 lg:mt-14">
       <div className="grid grid-cols-2 gap-x-4 gap-y-6 lg:grid-cols-[15rem_1fr_15rem] lg:gap-x-10">
-        <Person slug="fernhollow" who="The operator" does="Borrowed the money" />
+        <Side door="door-blue" who="The operator" does="Borrowed the money" />
         <div className="order-last col-span-2 lg:order-none lg:col-span-1 lg:self-center">
           <p className="text-center text-sm text-ink-600">Example loan</p>
           <h3 className="mt-0.5 text-center font-display text-xl text-ink-900 sm:text-2xl">{LOAN.project}</h3>
@@ -82,10 +84,10 @@ function SharedRecord() {
           </ul>
           <p className="mx-auto mt-5 max-w-[34rem] text-center text-ink-700">A tick means that person confirmed it. We have not checked it ourselves. This loan was repaid on time, but not every loan is, and investors can lose money.</p>
         </div>
-        <Person slug="aisha-rahman" who="The investor" does="Lent the money" />
+        <Side door="door-yellow" who="The investor" does="Lent the money" />
       </div>
       <figcaption className="mt-6 text-sm text-ink-600">
-        A made-up loan to {EXAMPLE_OPERATOR.name}, a fictional company. The portraits are computer-generated and show nobody real.
+        A made-up loan to {EXAMPLE_OPERATOR.name}, a fictional company.
       </figcaption>
     </figure>
   );
