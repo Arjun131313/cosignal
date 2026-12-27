@@ -4,7 +4,7 @@ import { BRAND } from "./brand";
 export type ListSide = "lender" | "operator";
 
 /** Bump when CONSENT_WORDING or listNotice() changes, so we know what each person agreed to. */
-export const LIST_CONSENT_VERSION = "2026-12-27";
+export const LIST_CONSENT_VERSION = "2026-12-27-3";
 
 export const CONSENT_WORDING = `Email me news about ${BRAND}, at most once a month. I can stop at any time.`;
 

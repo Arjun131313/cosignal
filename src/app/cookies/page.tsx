@@ -16,7 +16,7 @@ export default function CookiesPage() {
       </PublicHero>
       <div className="wrap pb-16">
         <InfoSection id="sign-in" title="When you sign in">
-          <p>We set cookies that keep you signed in, whose names start with sb-. You cannot use an account without them. They go when you sign out. If you have more than one role, a cookie called cosignal_active_role remembers which you were using for up to a year.</p>
+          <p>We set cookies that keep you signed in, whose names start with sb-. You cannot use an account without them. They go when you sign out. If you have more than one role, a cookie called active_role remembers which you were using for up to a year.</p>
         </InfoSection>
         <InfoSection id="demo" title="When you use the demonstration">
           <p>What you save or type, such as shortlists and made-up messages, stays in your own browser. It is not sent to us. Clear it in your browser settings for this site.</p>

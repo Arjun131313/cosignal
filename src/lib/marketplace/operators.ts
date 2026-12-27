@@ -59,7 +59,7 @@ function checks(o: { since: string; attention?: Partial<Record<string, string>>;
       key: "repayments",
       label: "Loan repayment evidence",
       state: "passed",
-      detail: "Repayments confirmed by both parties on Cosignal, plus redemption statements for older loans.",
+      detail: "Repayments confirmed by both parties on Gablevest, plus redemption statements for older loans.",
       checkedOn: "2026-11-28",
       limit: "Loans made before joining are only included where evidence was supplied.",
     },

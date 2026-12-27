@@ -1,5 +1,5 @@
 /**
- * The one proposition. Every page that describes what Cosignal is (homepage,
+ * The one proposition. Every page that describes what Gablevest is (homepage,
  * investor and operator pages, sign-up) reads from here, so the site cannot
  * pitch two different products again. Plain constants, no "use client", so
  * server components can import them.

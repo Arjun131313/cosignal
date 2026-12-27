@@ -40,9 +40,9 @@ export function PublicHeader() {
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-white/90 backdrop-blur-md">
       <div className="wrap flex h-16 items-center justify-between gap-3 max-[359px]:gap-1 max-[359px]:px-3">
-        <Link href="/" className="flex items-center gap-2 text-ink-900">
+        <Link href="/" className="flex items-center gap-2 text-ink-900 max-[359px]:gap-1.5">
           <Logo />
-          <span className="font-display text-[1.2rem] max-[359px]:text-[1.05rem]">{BRAND}</span>
+          <span className="font-display text-[1.2rem] max-[359px]:text-[0.9375rem]">{BRAND}</span>
         </Link>
         <nav aria-label="Public" className="hidden lg:block">
           <PublicNav />
@@ -191,7 +191,7 @@ export function SiteFooter() {
       <div className="wrap">
         <div className="space-y-4 border-t border-line py-6 text-xs sm:py-8 leading-relaxed">
           <Disclaimer />
-          <p>Working name &ldquo;{BRAND}&rdquo; is a placeholder pending trade mark checks. Property photographs are from Unsplash. The portraits are computer-generated and show nobody real.</p>
+          <p>Property photographs are from Unsplash. The portraits are computer-generated and show nobody real.</p>
         </div>
       </div>
     </footer>

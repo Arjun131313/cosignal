@@ -7,14 +7,14 @@ export const TERMS: LegalDocument = {
   sections: [
     { title: "Who these terms are between", body: ["These terms are between you and [legal name of the company or person], [postal address], company number [number]. You accept them when you open an account."] },
     {
-      title: "What Cosignal does",
+      title: "What Gablevest does",
       body: [
-        "Cosignal is a record-keeping service. Two people who have agreed a property loan between themselves can each record its terms, confirm or dispute each step, post updates, send each other messages and leave a review.",
+        "Gablevest is a record-keeping service. Two people who have agreed a property loan between themselves can each record its terms, confirm or dispute each step, post updates, send each other messages and leave a review.",
         "During the private beta you need an invitation, and the service is for loans you have already agreed elsewhere. Listings and introductions are switched off.",
       ],
     },
     {
-      title: "What Cosignal does not do",
+      title: "What Gablevest does not do",
       body: [
         {
           bullets: [
@@ -56,8 +56,8 @@ export const TERMS: LegalDocument = {
           bullets: [
             "Do not mislead, threaten or harass anyone.",
             "Do not post anything unlawful, or other people's private details.",
-            "Do not send bank details, passwords or identity documents through Cosignal.",
-            "Do not promise returns, or use Cosignal to advertise an investment to the public.",
+            "Do not send bank details, passwords or identity documents through Gablevest.",
+            "Do not promise returns, or use Gablevest to advertise an investment to the public.",
             "Write reviews only about a loan you were part of, and keep them honest.",
           ],
         },
@@ -66,7 +66,7 @@ export const TERMS: LegalDocument = {
     },
     {
       title: "Disputes between members",
-      body: ["If you and the other side disagree, you can each say so on the record and ask our staff for help. We can explain what the record shows. We do not decide who is right, and we cannot recover money. Using Cosignal does not take away your right to go to court."],
+      body: ["If you and the other side disagree, you can each say so on the record and ask our staff for help. We can explain what the record shows. We do not decide who is right, and we cannot recover money. Using Gablevest does not take away your right to go to court."],
     },
     {
       title: "Suspending or closing an account",
@@ -76,7 +76,7 @@ export const TERMS: LegalDocument = {
       ],
     },
     { title: "Price", body: ["[Whether the private beta is free, and the price, billing and cancellation terms before anyone is charged]"] },
-    { title: "If something goes wrong", body: ["We aim to keep Cosignal working and accurate, but it is a beta and may be unavailable at times. Keep your own copies of anything important.", "[What we are and are not responsible for, to be written by the solicitor. Nothing here may limit rights that the law says cannot be limited]"] },
+    { title: "If something goes wrong", body: ["We aim to keep Gablevest working and accurate, but it is a beta and may be unavailable at times. Keep your own copies of anything important.", "[What we are and are not responsible for, to be written by the solicitor. Nothing here may limit rights that the law says cannot be limited]"] },
     { title: "Complaints", body: ["Use Help and complaints in your account, or the Contact page. [Response times and any outside complaints body]"] },
     { title: "Changes and the law", body: ["We will tell you before we change these terms in a way that matters, and you can close your account if you do not agree. These terms are under the law of [England and Wales, to be confirmed]. This version is dated [date]."] },
   ],
