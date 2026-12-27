@@ -1047,6 +1047,7 @@ export type Database = {
       // Server code only (service role).
       take_emails: { Args: { p_limit?: number }; Returns: { id: string; kind: string; to_email: string | null; first_name: string; details: Record<string, string | number> }[] };
       finish_email: { Args: { p_id: string; p_sent: boolean; p_problem?: string | null; p_give_up?: boolean }; Returns: undefined };
+      hold_email: { Args: { p_id: string; p_problem: string }; Returns: undefined };
       queue_summaries: { Args: Record<string, never>; Returns: number };
       drop_unconfirmed: { Args: Record<string, never>; Returns: number };
       revoke_beta_invite: { Args: { p_invite_id: string }; Returns: undefined };

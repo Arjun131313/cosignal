@@ -57,12 +57,22 @@ describe("sending", () => {
     expect(rpc).toHaveBeenLastCalledWith("finish_email", { p_id: "id-1", p_sent: true, p_problem: null, p_give_up: false });
   });
   it("tries again after a busy answer, gives up on a refused address, and never logs it", async () => {
-    for (const [status, giveUp] of [[429, false], [500, false], [422, true]] as const) {
+    for (const [status, giveUp] of [[500, false], [422, true]] as const) {
       const { rpc, client } = admin([waiting]);
       const r = await sendWaitingEmails(client, settings, (async () => new Response("b@example.test is bad", { status })) as never);
       expect(r.failed).toBe(1);
       expect(r.problems.join()).not.toContain("@");
       expect(rpc).toHaveBeenLastCalledWith("finish_email", { p_id: "id-1", p_sent: false, p_problem: `email service answered ${status}`, p_give_up: giveUp });
+    }
+  });
+  it("keeps every email for later when our key, domain or daily limit is refused", async () => {
+    for (const status of [401, 403, 429]) {
+      const { rpc, client } = admin([waiting, { ...waiting, id: "id-2" }]);
+      const post = vi.fn(async () => new Response("no", { status }));
+      const problem = `email service answered ${status}`;
+      expect(await sendWaitingEmails(client, settings, post as never)).toEqual({ sent: 0, failed: 2, problems: [problem] });
+      expect(post).toHaveBeenCalledTimes(1);
+      expect(rpc.mock.calls.slice(1)).toEqual([["hold_email", { p_id: "id-1", p_problem: problem }], ["hold_email", { p_id: "id-2", p_problem: problem }]]);
     }
   });
   it("gives up on a kind it does not know", async () => {
