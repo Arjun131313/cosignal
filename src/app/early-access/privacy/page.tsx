@@ -34,6 +34,7 @@ export default function ListPrivacyPage() {
         <Suspense fallback={<div className="h-64 max-w-[44rem] animate-pulse rounded-[var(--radius-card)] bg-ink-100" role="status" aria-label="Loading" />}>
           <Notice />
         </Suspense>
+        <p className="mt-9 font-semibold text-ink-900">Capital at risk</p>
       </div>
     </PublicPage>
   );

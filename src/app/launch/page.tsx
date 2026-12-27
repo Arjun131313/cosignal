@@ -281,7 +281,7 @@ function SharedRecord() {
               </li>
             ))}
           </ul>
-          <p className="mx-auto mt-5 max-w-[34rem] text-center text-ink-700">Each tick is one person confirming that step. We have not checked it ourselves. This loan was repaid on time. Not every loan is, and investors can lose money.</p>
+          <p className="mx-auto mt-5 max-w-[34rem] text-center text-ink-700">Each tick is one person confirming that step. We have not checked it ourselves. This loan was repaid on time. Not every loan is.</p>
         </div>
         <Side door="door-yellow" who="The investor" does="Lent the money" />
       </div>
@@ -392,11 +392,6 @@ export default function LaunchPage({ searchParams }: PageProps<"/launch">) {
           </div>
         </div>
       </section>
-
-      {/* The page's one "Capital at risk" line, at the end only (founder, 27 December 2026). The footer's notice follows it. */}
-      <p className="wrap py-8 text-ink-700">
-        <strong className="font-semibold text-ink-900">Capital at risk.</strong> Investors can lose some or all of the money they lend.
-      </p>
     </AdvertPage>
   );
 }
