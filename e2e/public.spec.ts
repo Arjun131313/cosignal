@@ -337,7 +337,9 @@ test("the advert page says what it is, asks one question, and takes no address u
     await page.goto(path);
     await expect(page.getByRole("heading", { level: 1, name: "Property expertise meets private capital." })).toBeVisible();
     await expect(page.getByText("Launching early 2027")).toBeVisible();
-    await expect(page.getByText("Capital at risk. Investors can lose some or all of the money they lend.")).toBeVisible();
+    // The founder moved the short warning to the end of the page on 27 December 2026.
+    await expect(page.getByText("Capital at risk", { exact: true })).toBeVisible();
+    await expect(page.getByText(/^Investors can lose some or all of the money they lend/)).toBeVisible();
     // The fixed return wording waits for a solicitor, and no figure is ever given.
     await expect(page.getByRole("main")).not.toContainText(/%|fixed return/i);
     const join = page.locator("#join");

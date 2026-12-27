@@ -64,7 +64,7 @@ const DEMO = { lender: PAGES.lender.demo, operator: PAGES.operator.demo } as con
 
 const LATE = EXAMPLE_LOANS.find((l) => l.ref === "L11")!;
 
-export async function Join({ side, risk = side !== "operator" }: { side: ListSide; /** Off where the page says it right beside the form. */ risk?: boolean }) {
+export async function Join({ side, risk = side !== "operator" }: { side: ListSide; /** Off where the page carries the warning itself. */ risk?: boolean }) {
   const owner = await openList();
   const demo = DEMO[side];
   if (!owner) {

@@ -35,13 +35,6 @@ const JOIN = {
 const H2 = "font-display text-[2rem] leading-[1.08] text-ink-900 sm:text-[2.6rem]";
 const LINK = "font-semibold text-ink-900 underline decoration-ink-300 underline-offset-4 hover:decoration-ink-900";
 
-/** The same words whichever side they are on, so the warning is never missing or softened. */
-const Risk = () => (
-  <p className="mt-4 text-sm text-ink-700">
-    <strong className="font-semibold text-ink-900">Capital at risk.</strong> Investors can lose some or all of the money they lend.
-  </p>
-);
-
 function JoinButtons({ className }: { className?: string }) {
   return (
     <div className={cx("flex flex-col gap-3 sm:flex-row sm:flex-wrap", className)}>
@@ -63,7 +56,6 @@ async function JoinHere({ searchParams }: { searchParams: Search }) {
       <>
         <JoinButtons />
         <p className="mt-4 text-ink-700">Join the list and we will email you when we open. It is free for investors, and we never hold or move money.</p>
-        <Risk />
       </>
     );
   }
@@ -78,8 +70,7 @@ async function JoinHere({ searchParams }: { searchParams: Search }) {
       <Suspense key={side} fallback={<JoinLoading />}>
         <Join side={side} risk={false} />
       </Suspense>
-      <Risk />
-      <p className="mt-1.5 text-sm text-ink-700">We never hold or move money.</p>
+      <p className="mt-4 text-sm text-ink-700">We never hold or move money.</p>
     </div>
   );
 }
@@ -394,7 +385,8 @@ export default function LaunchPage({ searchParams }: PageProps<"/launch">) {
             <JoinButtons className="mt-6" />
           </div>
           <div>
-            <p className="text-ink-700">Capital at risk. Investors can lose some or all of the money they lend, and a good record does not mean the next loan will be repaid. Get independent legal and financial advice first.</p>
+            <p className="font-display text-xl text-ink-900">Capital at risk</p>
+            <p className="mt-2 text-ink-700">Investors can lose some or all of the money they lend, and a good record does not mean the next loan will be repaid. Get independent legal and financial advice first.</p>
             <Link href="/demo" className={cx(LINK, "mt-4 inline-flex items-center gap-2")}>
               Try it with made-up people <ArrowRight size={18} aria-hidden="true" />
             </Link>
