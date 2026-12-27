@@ -338,8 +338,10 @@ test("the advert page says what it is, asks one question, and takes no address u
     await page.goto(path, { waitUntil: "networkidle" });
     await expect(page.getByRole("heading", { level: 1, name: "Property expertise meets private capital." })).toBeVisible();
     await expect(page.getByText("Launching early 2027")).toBeVisible();
-    // The founder took the risk wording off this page on 27 December 2026. The link to the risks stays.
-    await expect(page.locator("body")).not.toContainText(/capital (is )?at risk|lose (some|money)|money lent\./i);
+    // The founder cut the risk wording here to three words in the footer on 27 December 2026. The link to the risks stays.
+    await expect(page.getByText(/capital (is )?at risk/i)).toHaveCount(1);
+    await expect(page.getByRole("contentinfo").getByText("Capital at risk", { exact: true })).toBeVisible();
+    await expect(page.locator("body")).not.toContainText(/lose (some|money)|money lent\./i);
     await expect(page.getByRole("contentinfo").getByRole("link", { name: "The risks of lending" })).toBeVisible();
     // The fixed return wording waits for a solicitor, and no figure is ever given.
     await expect(page.getByRole("main")).not.toContainText(/%|fixed return/i);
