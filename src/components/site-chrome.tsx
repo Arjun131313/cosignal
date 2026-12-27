@@ -10,7 +10,7 @@ import { PhoneFold } from "./market/phone-fold";
 import { QuickSearch } from "./quick-search";
 
 /**
- * Shown on every public page. The marketplace runs on fictional data with
+ * Shown on every public page but the one for adverts (founder, 27 December 2026). The marketplace runs on fictional data with
  * introductions and investment switched off until specialist regulatory
  * advice says otherwise. This banner must stay prominent.
  */
@@ -78,11 +78,11 @@ export function PublicPage({ children, phoneBar = <BottomNav /> }: { children: R
   );
 }
 
-/** For a page people reach from an advert: the same banner and warnings, and one thing to do instead of a menu. */
+/** For a page people reach from an advert: no menu and no demonstration banner (founder, 27 December 2026),
+ * so nothing on it may be made up without saying so beside it. The legal notice stays. */
 export function AdvertPage({ note, children }: { note: string; children: React.ReactNode }) {
   return (
     <div className="flex min-h-screen flex-col bg-white">
-      <DemoBanner />
       <header className="border-b border-line">
         <div className="wrap flex h-14 items-center justify-between gap-4 sm:h-16">
           <Link href="/" className="flex items-center gap-2 text-ink-900">
@@ -109,7 +109,6 @@ export function AdvertPage({ note, children }: { note: string; children: React.R
             </ul>
           </nav>
           <Disclaimer />
-          <p>Working name &ldquo;{BRAND}&rdquo; is a placeholder pending trade mark checks.</p>
         </div>
       </footer>
     </div>

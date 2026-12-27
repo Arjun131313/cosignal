@@ -350,7 +350,11 @@ test("the advert page says what it is, asks one question, and takes no address u
       await expect(join.getByRole("link")).toHaveText(["Join as an investor", "Join as a property operator"]);
     }
     await expect(page.getByRole("textbox")).toHaveCount(0);
-    await expect(page.getByTestId("demo-banner")).toBeVisible();
+    // The founder took the banner and the placeholder line off this page only. What is made up still says so, and the legal notice stays.
+    await expect(page.getByTestId("demo-banner")).toHaveCount(0);
+    await expect(page.getByText("placeholder pending")).toHaveCount(0);
+    await expect(page.getByText("A made-up loan to Fernhollow Homes Ltd, a fictional company.")).toBeVisible();
+    await expect(page.getByTestId("disclaimer")).toContainText("introductions and investment are switched off");
     await expect(page.getByTestId("disclaimer")).toBeVisible();
   }
 });
