@@ -23,7 +23,7 @@ describe("emails", () => {
 
   it("names the role, and says finding members is a demonstration", () => {
     const { text, subject } = renderEmail(job("invitation", { code: CODE, side: "operator" }), SITE)!;
-    expect(subject).toBe("Your invitation to Domarity");
+    expect(subject).toBe("Your invitation to Gablevest");
     expect(text).toMatch(/as (a|an) .*operator/);
     expect(text).toContain("Finding other members is a demonstration");
   });

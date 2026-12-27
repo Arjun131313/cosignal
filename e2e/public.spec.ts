@@ -474,12 +474,12 @@ test("no public page scrolls sideways or shows the old name", async ({ page }) =
     await page.goto(path);
     const extra = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     expect(extra, `${path} is wider than the screen`).toBeLessThanOrEqual(0);
-    expect(await page.locator("body").innerText(), `${path} shows the old name`).not.toMatch(/cosignal/i);
+    expect(await page.locator("body").innerText(), `${path} shows the old name`).not.toMatch(/cosignal|domarity/i);
   }
 });
 
 test("the standard pages exist and are linked from the footer", async ({ page }) => {
-  for (const [path, h1, label] of [["/about", "About Domarity", "About"], ["/trust", "Trust Centre"], ["/support", "Help centre"], ["/contact", "Contact us", "Contact"], ["/how-it-works", "How it works"], ["/verification", "What we check"], ["/guides/investors", "Investor guide"], ["/guides/operators", "Operator guide"], ["/risks", "The risks of lending"], ["/complaints", "Complaints"], ["/cookies", "Cookies and storage", "Cookies"], ["/accessibility", "Accessibility"], ["/account-recovery", "Getting back into your account", "Account recovery"], ["/status", "Service status"]] as const) {
+  for (const [path, h1, label] of [["/about", "About Gablevest", "About"], ["/trust", "Trust Centre"], ["/support", "Help centre"], ["/contact", "Contact us", "Contact"], ["/how-it-works", "How it works"], ["/verification", "What we check"], ["/guides/investors", "Investor guide"], ["/guides/operators", "Operator guide"], ["/risks", "The risks of lending"], ["/complaints", "Complaints"], ["/cookies", "Cookies and storage", "Cookies"], ["/accessibility", "Accessibility"], ["/account-recovery", "Getting back into your account", "Account recovery"], ["/status", "Service status"]] as const) {
     await page.goto(path);
     await expect(page.getByRole("heading", { level: 1, name: h1 })).toBeVisible();
     await expect(page.getByTestId("demo-banner")).toBeVisible();

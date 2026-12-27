@@ -118,7 +118,7 @@ export function averageRating(o: Operator): number | null {
   return o.reviews.reduce((s, r) => s + r.rating, 0) / o.reviews.length;
 }
 
-/** Companies House charges that are also recorded on Domarity. Below 1 means some borrowing is not shown. */
+/** Companies House charges that are also recorded on Gablevest. Below 1 means some borrowing is not shown. */
 export function disclosureScore(o: Operator): number | null {
   return o.chargesRegistered === 0 ? null : Math.min(1, o.chargesRecorded / o.chargesRegistered);
 }

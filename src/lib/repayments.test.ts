@@ -62,7 +62,7 @@ describe("reportSections", () => {
 
 describe("repaymentCalendar", () => {
   it("has one all-day entry per open loan with a 14-day reminder, and escapes text", () => {
-    const ics = repaymentCalendar([row({ deal_id: "x", title: "Flats, Block A; ZZ1", due_on: "2027-02-01" }), row({ outcome: "repaid_on_time" })], "Domarity", new Date("2026-12-18T09:00:00Z"));
+    const ics = repaymentCalendar([row({ deal_id: "x", title: "Flats, Block A; ZZ1", due_on: "2027-02-01" }), row({ outcome: "repaid_on_time" })], "Gablevest", new Date("2026-12-18T09:00:00Z"));
     expect(ics.match(/BEGIN:VEVENT/g)).toHaveLength(1);
     expect(ics).toContain("DTSTART;VALUE=DATE:20270201");
     expect(ics).toContain("DTEND;VALUE=DATE:20270202");

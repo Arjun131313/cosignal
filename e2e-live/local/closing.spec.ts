@@ -68,7 +68,7 @@ test("a member downloads a copy to read and one for another service", async () =
   await cleo.goto("/app/account/data", { waitUntil: "networkidle" });
   await noA11yProblems(cleo);
   const [page] = await Promise.all([cleo.waitForEvent("download"), cleo.getByRole("link", { name: "Download to read" }).click()]);
-  expect(page.suggestedFilename()).toMatch(/^domarity-my-data-\d{4}-\d\d-\d\d\.html$/);
+  expect(page.suggestedFilename()).toMatch(/^gablevest-my-data-\d{4}-\d\d-\d\d\.html$/);
   const html = await readFile(await page.path(), "utf8");
   for (const words of [cleoEmail, "Bridging loan for the closing test", "The survey is booked for Tuesday.", TITLE, "valuation.pdf", "ZZ000004"]) expect(html).toContain(words);
   // Not accepted yet, so the investor is still only a reference in the introduction.

@@ -89,7 +89,7 @@ test("the bar at the bottom of a phone leads round the marketplace and counts th
   await expect(bar.getByRole("link", { name: "Developments" })).toHaveAttribute("aria-current", "page");
   // Nothing is hidden behind the bar at the end of the page.
   await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
-  const last = (await page.getByText("placeholder pending trade mark checks").last().boundingBox())!;
+  const last = (await page.getByText("Property photographs are from Unsplash").last().boundingBox())!;
   expect(last.y + last.height).toBeLessThan((await bar.boundingBox())!.y);
 });
 

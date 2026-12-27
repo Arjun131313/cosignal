@@ -191,7 +191,7 @@ export function SiteFooter() {
       <div className="wrap">
         <div className="space-y-4 border-t border-line py-6 text-xs sm:py-8 leading-relaxed">
           <Disclaimer />
-          <p>Working name &ldquo;{BRAND}&rdquo; is a placeholder pending trade mark checks. Property photographs are from Unsplash. The portraits are computer-generated and show nobody real.</p>
+          <p>Property photographs are from Unsplash. The portraits are computer-generated and show nobody real.</p>
         </div>
       </div>
     </footer>

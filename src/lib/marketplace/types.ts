@@ -34,7 +34,7 @@ export type Region = (typeof REGIONS)[number];
 /**
  * How much weight a fact can bear. Shown beside every figure on a profile.
  * - self: typed in by the operator, not checked
- * - both: confirmed by both parties to a loan on Domarity (two keys)
+ * - both: confirmed by both parties to a loan on Gablevest (two keys)
  * - verified: checked against an independent source (registry, document, provider)
  */
 export type Evidence = "self" | "both" | "verified";
@@ -116,7 +116,7 @@ export type Operator = {
   history: YearPoint[];
   directorHistory: DirectorRecord[];
   checks: VerificationCheck[];
-  /** Companies House charges registered vs loans recorded on Domarity: stops selective disclosure. */
+  /** Companies House charges registered vs loans recorded on Gablevest: stops selective disclosure. */
   chargesRegistered: number;
   chargesRecorded: number;
   reviews: Review[];
