@@ -334,12 +334,14 @@ test("the email list asks for no address until it is open", async ({ page }) => 
 
 test("the advert page says what it is, asks one question, and takes no address until the list is open", async ({ page }) => {
   for (const [path, heading] of [["/launch", null], ["/launch?as=nonsense", null], ["/launch?as=investor", "Join as an investor"], ["/launch?as=operator", "Join as a property operator"]] as const) {
-    await page.goto(path);
+    // The page arrives in two pieces, and for a moment both are there.
+    await page.goto(path, { waitUntil: "networkidle" });
     await expect(page.getByRole("heading", { level: 1, name: "Property expertise meets private capital." })).toBeVisible();
     await expect(page.getByText("Launching early 2027")).toBeVisible();
-    // The founder moved the short warning to the end of the page on 27 December 2026.
-    await expect(page.getByText("Capital at risk", { exact: true })).toBeVisible();
-    await expect(page.getByText(/^Investors can lose some or all of the money they lend/)).toBeVisible();
+    // One risk line, at the end of the page only (founder, 27 December 2026), then the notice in the footer.
+    await expect(page.getByText(/capital (is )?at risk/i)).toHaveCount(1);
+    await expect(page.getByRole("main").locator("p").last()).toHaveText("Capital at risk. Investors can lose some or all of the money they lend.");
+    await expect(page.getByTestId("disclaimer")).toContainText("can lose some or all of the money lent");
     // The fixed return wording waits for a solicitor, and no figure is ever given.
     await expect(page.getByRole("main")).not.toContainText(/%|fixed return/i);
     const join = page.locator("#join");

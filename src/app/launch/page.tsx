@@ -131,9 +131,7 @@ function Benefits({ side = "lender" }: { side?: ListSide }) {
               <Link href={JOIN[p.side].href} className={buttonClass("primary", "lg", "max-sm:w-full")}>
                 {JOIN[p.side].label}
               </Link>
-              <p className="max-w-[38rem] text-sm text-ink-700">
-                {p.side === "lender" ? "Capital at risk. You can lose some or all of the money you lend, and no check or track record changes that." : `Planned price: £40 a month before any VAT for the first ${FOUNDING_PLACES} operators. Investors' capital is at risk.`}
-              </p>
+              {p.side === "operator" && <p className="max-w-[38rem] text-sm text-ink-700">Planned price: £40 a month before any VAT for the first {FOUNDING_PLACES} operators.</p>}
             </div>
           </div>
         );
@@ -233,10 +231,9 @@ const DIFFERENT = [
 ] as const;
 
 const QUESTIONS = [
-  { q: "What can I do today?", a: `Join the email list, read the guides and try the site with made-up people and projects. We plan to open ${BRAND} in early 2027. Finding and contacting real people stays switched off until we have specialist regulatory advice in writing, so that part may open later.` },
+  { q: "What can I do today?", a: `Join the email list, read the guides and try the site with made-up people and projects. We plan to open ${BRAND} in early 2027. Finding and contacting real people stays switched off until we have specialist regulatory advice in writing, so that part may open later.`, demo: true },
   { q: "Does passing the checks mean somebody is safe to lend to?", a: "No. A check shows who somebody is and what we looked at on the day. It is not a credit check or a guarantee, and it cannot tell you whether a loan will be repaid." },
   { q: "What will you check about operators?", a: "Their identity, email address and phone number, the public record of their company, their authority to act for it, and public records for some of their past projects. We do not check credit or criminal records." },
-  { q: "Could I lose money?", a: "Yes. You can lose some or all of the money you lend. These loans are not covered by the Financial Services Compensation Scheme, and it can be hard to get your money back early. Get independent legal and financial advice first." },
   { q: "What will it cost?", a: `Nothing for investors. Operators will pay one monthly fee, planned at £40 before any VAT for the first ${FOUNDING_PLACES}, and £59, £99 or £149 for plans after that. There is no commission, introduction fee or success fee.` },
 ] as const;
 
@@ -382,24 +379,24 @@ export default function LaunchPage({ searchParams }: PageProps<"/launch">) {
                   <span className="flex-1">{x.q}</span>
                   <Plus size={20} aria-hidden="true" className="shrink-0 text-ink-500 transition-transform duration-200 group-open:rotate-45" />
                 </summary>
-                <p className="max-w-[62ch] pb-5 leading-relaxed text-ink-700">{x.a}</p>
+                <div className="max-w-[62ch] pb-5 leading-relaxed text-ink-700">
+                  <p>{x.a}</p>
+                  {"demo" in x && (
+                    <Link href="/demo" className={cx(LINK, "mt-3 inline-flex items-center gap-2")}>
+                      Try it with made-up people <ArrowRight size={18} aria-hidden="true" />
+                    </Link>
+                  )}
+                </div>
               </details>
             ))}
           </div>
         </div>
       </section>
 
-      <section aria-labelledby="h-risk" className="py-12 lg:py-16">
-        <div className="wrap">
-          <h2 id="h-risk" className="font-display text-xl text-ink-900">
-            Capital at risk
-          </h2>
-          <p className="mt-2 max-w-[44rem] text-ink-700">Investors can lose some or all of the money they lend, and a good record does not mean the next loan will be repaid. Get independent legal and financial advice first.</p>
-          <Link href="/demo" className={cx(LINK, "mt-4 inline-flex items-center gap-2")}>
-            Try it with made-up people <ArrowRight size={18} aria-hidden="true" />
-          </Link>
-        </div>
-      </section>
+      {/* The page's one "Capital at risk" line, at the end only (founder, 27 December 2026). The footer's notice follows it. */}
+      <p className="wrap py-8 text-ink-700">
+        <strong className="font-semibold text-ink-900">Capital at risk.</strong> Investors can lose some or all of the money they lend.
+      </p>
     </AdvertPage>
   );
 }
