@@ -4,7 +4,7 @@ import { describeNotification } from "../listings";
 import { ROLE_LABELS, isMemberRole } from "../roles";
 
 /** One email, before it is laid out. No amounts, names of other people or message text: an email can be read over a shoulder. */
-type Letter = { subject: string; heading: string; body: string[]; button?: { label: string; path: string }; choices?: boolean };
+type Letter = { subject: string; heading: string; body: string[]; button?: { label: string; path: string }; /** A quieter link under the button. */ leave?: { label: string; path: string }; choices?: boolean };
 export type EmailJob = { kind: string; first_name: string; details: Record<string, string | number> };
 /** Who is answerable for the news list, from the server settings. */
 export type ListOwner = { name: string; contact: string };
@@ -52,12 +52,13 @@ export function letterFor({ kind, details }: Pick<EmailJob, "kind" | "details">)
         button: { label: "Accept my invitation", path: `/join#${code}` },
       };
     }
-    case "confirm_list":
+    case "list_welcome":
       return {
-        subject: `Confirm you want news from ${BRAND}`,
-        heading: "Do you want our news?",
-        body: ["Someone asked us to email this address, at most once a month. If it was you, open the link and press Confirm.", "If it was not you, ignore this. We delete addresses that nobody confirms after 7 days."],
-        button: { label: "Confirm or leave", path: `/early-access/confirm#${code}` },
+        subject: `You are on the ${BRAND} email list`,
+        heading: "You are on the list",
+        body: ["We will email you when we open, with other news in between. Never more than once a month, and never loans to invest in.", "If somebody else typed in your address, or you change your mind, use the link below and press the button. That takes your address off the list."],
+        button: { label: "See what we are building", path: "/launch" },
+        leave: { label: "Take me off the list", path: `/early-access/leave#${code}` },
       };
     case "enquiry_received":
       return { subject: `We have your message (${reference})`, heading: "We have your message", body: [`Your reference is ${reference}. A person will read it and reply by email. Quote the reference if you write to us again about the same thing.`] };
@@ -82,7 +83,8 @@ export function renderEmail(job: EmailJob, site: string, list?: ListOwner): Sent
   if (!letter) return null;
   const hello = job.first_name ? `Hello ${job.first_name},` : "Hello,";
   const link = letter.button && `${site}${letter.button.path}`;
-  const footer = [...(job.kind === "confirm_list" && list ? [`${list.name} is answerable for this list. Write to ${list.contact}.`] : []), `${BRAND} never holds or moves money, and will never ask for your password or bank details by email.`, `Need help? ${site}/contact`, ...(letter.choices ? [`Choose which emails you get: ${site}/app/account/emails`] : [])];
+  const leave = letter.leave && `${site}${letter.leave.path}`;
+  const footer = [...(job.kind === "list_welcome" && list ? [`${list.name} is answerable for this list. Write to ${list.contact}.`] : []), `${BRAND} never holds or moves money, and will never ask for your password or bank details by email.`, `Need help? ${site}/contact`, ...(letter.choices ? [`Choose which emails you get: ${site}/app/account/emails`] : [])];
   const p = (s: string, style = "margin:0 0 16px;font-size:16px;line-height:1.55;color:#33415c") => `<p style="${style}">${escape(s)}</p>`;
   const html = `<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escape(letter.subject)}</title></head>
 <body style="margin:0;background:#f4f6f9;font-family:Arial,Helvetica,sans-serif"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:24px 12px">
@@ -90,8 +92,8 @@ export function renderEmail(job: EmailJob, site: string, list?: ListOwner): Sent
 <p style="margin:0 0 24px;font-size:18px;font-weight:bold;color:#10213d">${escape(BRAND)}</p>
 <h1 style="margin:0 0 16px;font-size:24px;line-height:1.25;color:#10213d">${escape(letter.heading)}</h1>
 ${p(hello)}${letter.body.map((b) => p(b)).join("")}
-${letter.button ? `<p style="margin:24px 0"><a href="${escape(link!)}" style="display:inline-block;background:#087f73;color:#ffffff;text-decoration:none;font-weight:bold;font-size:16px;padding:14px 22px;border-radius:8px">${escape(letter.button.label)}</a></p>` : ""}
+${letter.button ? `<p style="margin:24px 0"><a href="${escape(link!)}" style="display:inline-block;background:#087f73;color:#ffffff;text-decoration:none;font-weight:bold;font-size:16px;padding:14px 22px;border-radius:8px">${escape(letter.button.label)}</a></p>` : ""}${letter.leave ? `<p style="margin:0 0 16px;font-size:16px"><a href="${escape(leave!)}" style="color:#10213d">${escape(letter.leave.label)}</a></p>` : ""}
 </td></tr><tr><td style="padding:16px 28px 28px;border-top:1px solid #e3e8ef">${footer.map((f) => p(f, "margin:0 0 8px;font-size:13px;line-height:1.5;color:#5b6880")).join("")}</td></tr></table></td></tr></table></body></html>`;
-  const text = [hello, "", ...letter.body.flatMap((b) => [b, ""]), ...(letter.button ? [`${letter.button.label}: ${link}`, ""] : []), ...footer].join("\n");
+  const text = [hello, "", ...letter.body.flatMap((b) => [b, ""]), ...(letter.button ? [`${letter.button.label}: ${link}`, ""] : []), ...(letter.leave ? [`${letter.leave.label}: ${leave}`, ""] : []), ...footer].join("\n");
   return { subject: letter.subject, html, text };
 }

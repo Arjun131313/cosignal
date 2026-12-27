@@ -332,6 +332,68 @@ test("the email list asks for no address until it is open", async ({ page }) => 
   }
 });
 
+test("the advert page says what it is, asks one question, and takes no address until the list is open", async ({ page }) => {
+  for (const [path, heading] of [["/launch", null], ["/launch?as=nonsense", null], ["/launch?as=investor", "Join as an investor"], ["/launch?as=operator", "Join as a property operator"]] as const) {
+    await page.goto(path);
+    await expect(page.getByRole("heading", { level: 1, name: "Property expertise meets private capital." })).toBeVisible();
+    await expect(page.getByText("Launching early 2027")).toBeVisible();
+    // The founder moved the short warning to the end of the page on 27 December 2026.
+    await expect(page.getByText("Capital at risk", { exact: true })).toBeVisible();
+    await expect(page.getByText(/^Investors can lose some or all of the money they lend/)).toBeVisible();
+    // The fixed return wording waits for a solicitor, and no figure is ever given.
+    await expect(page.getByRole("main")).not.toContainText(/%|fixed return/i);
+    const join = page.locator("#join");
+    if (heading) {
+      await expect(join.getByRole("heading", { name: heading })).toBeVisible();
+      await expect(join.getByRole("heading", { name: "The email list is not open yet" })).toBeVisible();
+    } else {
+      await expect(join.getByRole("link")).toHaveText(["Join as an investor", "Join as a property operator"]);
+    }
+    await expect(page.getByRole("textbox")).toHaveCount(0);
+    // The founder took the banner and the placeholder line off this page only. What is made up still says so, and the legal notice stays.
+    await expect(page.getByTestId("demo-banner")).toHaveCount(0);
+    await expect(page.getByText("placeholder pending")).toHaveCount(0);
+    await expect(page.getByText("A made-up loan to Fernhollow Homes Ltd, a fictional company.")).toBeVisible();
+    await expect(page.getByTestId("disclaimer")).toContainText("introductions and investment are switched off");
+    await expect(page.getByTestId("disclaimer")).toBeVisible();
+  }
+});
+
+test("the advert page shows one side's benefits at a time, starting with the visitor's own", async ({ page }) => {
+  const investors = page.locator("#for-investors");
+  const operators = page.locator("#for-operators");
+  // The page arrives in two pieces, and for a moment both are there.
+  await page.goto("/launch?as=operator", { waitUntil: "networkidle" });
+  await expect(operators).toBeVisible();
+  await expect(investors).toBeHidden();
+  await page.goto("/launch", { waitUntil: "networkidle" });
+  await expect(investors).toBeVisible();
+  await expect(operators).toBeHidden();
+  await expect(investors.locator("li:visible")).toHaveCount(6);
+  await investors.getByText("7 more reasons to join").click();
+  await expect(investors.locator("li:visible")).toHaveCount(13);
+  await page.getByRole("radio", { name: "For investors" }).press("ArrowRight");
+  await expect(operators).toBeVisible();
+  await expect(investors).toBeHidden();
+  await operators.getByText("8 more reasons to join").click();
+  await expect(operators.locator("li:visible")).toHaveCount(14);
+  await operators.getByRole("link", { name: "Join as a property operator" }).click();
+  await expect(page).toHaveURL(/as=operator#join/);
+  await expect(page.locator("#join").getByRole("heading", { name: "Join as a property operator" })).toBeInViewport();
+  await page.locator("#join").getByRole("link", { name: "I am an investor" }).click();
+  await expect(page.locator("#join").getByRole("heading", { name: "Join as an investor" })).toBeVisible();
+});
+
+test("the investor and operator pages carry every benefit, split by what works today", async ({ page }) => {
+  for (const [path, count] of [["/for-lenders", 13], ["/for-operators", 14]] as const) {
+    await page.goto(path);
+    const all = page.getByTestId("all-benefits");
+    await expect(all.getByRole("listitem")).toHaveCount(count);
+    await expect(all.getByRole("heading", { name: "When we launch" })).toBeVisible();
+    await expect(all.getByRole("heading", { name: "Already works" })).toBeVisible();
+  }
+});
+
 test("the contact page offers no form when messages cannot be saved", async ({ page }) => {
   await page.goto("/contact");
   await expect(page.getByText("Messages are not set up on this site yet")).toBeVisible();
@@ -405,7 +467,7 @@ test("comparison keeps a place to add the next operator, up to four", async ({ p
   await expect(page.getByLabel("Add operator")).toHaveCount(1);
 });
 
-const ALL_PUBLIC = ["/", "/marketplace", "/marketplace?view=map", "/marketplace?tab=developments", "/marketplace/operators/fernhollow", "/marketplace/developments/sneinton-seven-bed-hmo", "/for-lenders", "/for-operators", "/pricing", "/demo", "/demo/loan", "/demo/investor", "/demo/operator", "/sample-profile", "/how-it-works", "/verification", "/guides/investors", "/guides/operators", "/risks", "/complaints", "/cookies", "/accessibility", "/account-recovery", "/status", "/unavailable", "/about", "/trust", "/support", "/account-closed", "/contact", "/sign-up", "/request-invitation", "/early-access", "/early-access/operators", "/invitation", "/invitation/past-loans", "/demo/join", "/demo/list", "/marketplace/investors", "/demo/introductions", "/demo/admin"];
+const ALL_PUBLIC = ["/", "/marketplace", "/marketplace?view=map", "/marketplace?tab=developments", "/marketplace/operators/fernhollow", "/marketplace/developments/sneinton-seven-bed-hmo", "/for-lenders", "/for-operators", "/pricing", "/demo", "/demo/loan", "/demo/investor", "/demo/operator", "/sample-profile", "/how-it-works", "/verification", "/guides/investors", "/guides/operators", "/risks", "/complaints", "/cookies", "/accessibility", "/account-recovery", "/status", "/unavailable", "/about", "/trust", "/support", "/account-closed", "/contact", "/sign-up", "/request-invitation", "/launch", "/early-access", "/early-access/operators", "/invitation", "/invitation/past-loans", "/demo/join", "/demo/list", "/marketplace/investors", "/demo/introductions", "/demo/admin"];
 
 test("no public page scrolls sideways", async ({ page }) => {
   for (const path of ALL_PUBLIC) {

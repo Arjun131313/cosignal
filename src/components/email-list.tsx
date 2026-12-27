@@ -60,17 +60,27 @@ const PAGES = {
   },
 } as const;
 
+const DEMO = { lender: PAGES.lender.demo, operator: PAGES.operator.demo } as const;
+
 const LATE = EXAMPLE_LOANS.find((l) => l.ref === "L11")!;
 
-async function Join({ side }: { side: ListSide }) {
+type JoinProps = {
+  side?: ListSide;
+  /** Ask which side they are on inside the form, for a page that speaks to both. */
+  choose?: boolean;
+  /** Off where the page carries the warning itself. */
+  risk?: boolean;
+};
+
+export async function Join({ side, choose, risk = side !== "operator" }: JoinProps) {
   const owner = await openList();
-  const page = PAGES[side];
+  const demo = side ? DEMO[side] : "/demo";
   if (!owner) {
     return (
       <div>
         <h2 className="text-lg font-semibold text-ink-900">The email list is not open yet</h2>
         <p className="mt-2 text-ink-600">We are not collecting email addresses at the moment. You can try the whole site with example people, without giving us yours.</p>
-        <Link href={page.demo} className={buttonClass("primary", "lg", "mt-5")}>
+        <Link href={demo} className={buttonClass("primary", "lg", "mt-5")}>
           Try the demo
         </Link>
       </div>
@@ -78,10 +88,10 @@ async function Join({ side }: { side: ListSide }) {
   }
   return (
     <>
-      <EmailListForm side={side} demo={page.demo} />
-      {side === "lender" && <p className="mt-4 text-sm text-ink-700">Lending is risky: you can lose some or all of the money.</p>}
+      <EmailListForm side={side} choose={choose} demo={demo} />
+      {risk && <p className="mt-4 text-sm text-ink-700">Capital at risk. You can lose some or all of the money you lend.</p>}
       <details className="fold mt-4 text-sm">
-        <summary>How we use your email address</summary>
+        <summary>Who holds your email address, and how we use it</summary>
         <dl className="mt-2 grid gap-3 border-t border-line pt-4 text-ink-700">
           {listNotice(owner).map((n) => (
             <div key={n.t}>
@@ -94,6 +104,8 @@ async function Join({ side }: { side: ListSide }) {
     </>
   );
 }
+
+export const JoinLoading = () => <div className="h-44 animate-pulse rounded-[var(--radius-card)] bg-ink-100" role="status" aria-label="Loading the form" />;
 
 /** One line from the fictional loan book: the late one, since that is the one people hide. */
 function LateLoan() {
@@ -119,7 +131,7 @@ function LateLoan() {
             </div>
           ))}
         </dl>
-        <p className="mt-5 text-ink-700">Both sides confirmed it, so it stays on the operator&rsquo;s record. Neither of them can take it off.</p>
+        <p className="mt-5 text-ink-700">Both sides confirmed it was late. It stays on the operator&rsquo;s record, and neither of them can take it off.</p>
       </div>
       <figcaption className="mt-3 text-sm text-ink-600">Demonstration loan to {EXAMPLE_OPERATOR.name}, a fictional operator.</figcaption>
     </figure>
@@ -136,7 +148,7 @@ export function EarlyAccess({ side }: { side: ListSide }) {
           <h1 className="max-w-[15ch] font-display text-[2.4rem] leading-[1.03] text-ink-900 sm:text-[3.4rem]">{page.title}</h1>
           <p className="mt-5 max-w-[34rem] text-lg leading-relaxed text-ink-600">{page.lede}</p>
           <div className="mt-7 max-w-[28rem]">
-            <Suspense fallback={<div className="h-44 animate-pulse rounded-[var(--radius-card)] bg-ink-100" role="status" aria-label="Loading the form" />}>
+            <Suspense fallback={<JoinLoading />}>
               <Join side={side} />
             </Suspense>
           </div>
@@ -156,7 +168,7 @@ export function EarlyAccess({ side }: { side: ListSide }) {
           </PageH2>
           <Rows items={QUESTIONS.map((q) => ({ t: q.t, d: q[side] }))} />
           <p className="mt-8 max-w-3xl text-ink-700">
-            This is general information, not advice. {side === "lender" ? "You can lose some or all of the money you lend, and a good record does not mean the next loan will be repaid. Get" : "Investors can lose some or all of the money they lend. Get"} independent legal and financial advice before {side === "lender" ? "lending" : "borrowing"}. We never hold or move money, and we do not introduce people to each other.
+            This is general information, not advice. {side === "lender" ? "You can lose some or all of the money you lend, and a good record does not mean the next loan will be repaid. Get" : "Investors can lose some or all of the money they lend. Get"} independent legal and financial advice before {side === "lender" ? "lending" : "borrowing"}. We never hold or move money, and we do not introduce people to each other yet: that waits for specialist regulatory advice.
           </p>
         </div>
       </section>

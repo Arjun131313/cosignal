@@ -35,7 +35,7 @@ async function Form() {
     <Card>
       <h2 className="text-lg font-semibold text-ink-900">Applications are not open yet</h2>
       <p className="mt-2 text-sm text-ink-700">
-        We do not collect email addresses from visitors until our privacy notice is published. If you have lent to an operator who is already a member, they can send you a code.
+        Applications open once our privacy notice is published. If you have lent to an operator who is already a member, they can send you a code.
       </p>
       <Link href="/sign-up" className={buttonClass("primary", "md", "mt-4")}>
         I have a code

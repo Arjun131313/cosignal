@@ -23,9 +23,6 @@ export async function confirmApplicationAction(code: string) {
 export async function withdrawApplicationAction(code: string) {
   return call<boolean>(code, (s, p_code) => s.rpc("withdraw_early_access", { p_code }));
 }
-export async function confirmListAction(code: string) {
-  return call<boolean>(code, (s, p_code) => s.rpc("confirm_list", { p_code }));
-}
 export async function leaveListAction(code: string) {
   return call<boolean>(code, (s, p_code) => s.rpc("leave_list", { p_code }));
 }

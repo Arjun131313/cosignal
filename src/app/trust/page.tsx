@@ -62,11 +62,10 @@ export default function TrustPage() {
           <p>
             Each check shows what was checked, when, from where, and its limits. The check built so far reads an operator&rsquo;s Companies House
             record, and it has been tested with fictional companies. Companies House data is registry data, and small company accounts are not audited. To show they run the company, an operator can enter a code that we post to its registered office. That shows they received our letter, not who they are or what they own.
-            Identity, project, repayment and reference checks are planned, and simulated in the demonstration. None of our checks is a credit check or a guarantee.
+            Checks on identity, business and past projects are built but not open yet. Repayment document and reference checks are planned. All of them are simulated in the demonstration. None of our checks is a credit check or a guarantee.
           </p>
           <p>
-            Proof of funds is planned for investors before any live introduction, through a specialist provider, subject to legal and privacy
-            assessment. In the demonstration it is simulated.
+            Proof of funds will be compulsory for investors before any live introduction, on a video call or through a specialist provider. That check is built but not open yet, and depends on legal and privacy assessment. In the demonstration it is simulated.
           </p>
           <p>Nobody can pay for a better result.</p>
           <div className="pt-4">

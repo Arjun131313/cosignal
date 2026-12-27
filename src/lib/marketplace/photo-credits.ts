@@ -6,6 +6,8 @@ export const PHOTO_CREDITS: { file: string; unsplashId: string; photographer: st
   { file: "cowes-street", unsplashId: "1659647475972-22674b51e9aa", photographer: "Ben Elliott" },
   { file: "derbyshire-street", unsplashId: "1784641337755-52a47cb15214", photographer: "James Read" },
   { file: "grey-house", unsplashId: "1618660920685-4505debb785a", photographer: "Gonzalo Facello" },
+  { file: "door-blue", unsplashId: "1618660920685-4505debb785a", photographer: "Gonzalo Facello" },
+  { file: "door-yellow", unsplashId: "1618660920685-4505debb785a", photographer: "Gonzalo Facello" },
   { file: "terrace-walk", unsplashId: "1729897671630-b335eca8045f", photographer: "Joylynn Goh" },
   { file: "newbuild-flats", unsplashId: "1622374634302-b15fb01fcfde", photographer: "Vitalijs Barilo" },
   { file: "newbuild-wave", unsplashId: "1741773749051-dc11f84b87a6", photographer: "Lex Brogan" },

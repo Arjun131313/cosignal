@@ -29,7 +29,7 @@ async function Form() {
   return (
     <Card>
       <h2 className="text-lg font-semibold text-ink-900">Members can write to us now</h2>
-      <p className="mt-2 text-sm text-ink-700">Sign in and the form appears here. We will open it to everyone once our privacy notice is published, because until then we do not collect email addresses from visitors.</p>
+      <p className="mt-2 text-sm text-ink-700">Sign in and the form appears here. We will open it to everyone once our privacy notice is published.</p>
       <Link href="/sign-in?next=/contact" className={buttonClass("primary", "md", "mt-4")}>
         Sign in to write to us
       </Link>

@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
-import { api, codeEmailedTo, emailsOn, isLocal, person } from "./people";
+import { api, codeEmailedTo, emailsOn, isLocal, listSide, person } from "./people";
 
 test.skip(!isLocal || !process.env.EMAIL_LIST_OWNER, "local copy not running, or EMAIL_LIST_OWNER and EMAIL_LIST_CONTACT not set");
 
@@ -10,6 +10,51 @@ async function open(enabled: boolean) {
   await api("/rest/v1/retention_periods?kind=eq.pilot_list", { enabled }, "PATCH");
 }
 test.afterEach(() => open(false));
+
+test("somebody from an advert says which side they are on, and joins", async ({ browser }) => {
+  await emailsOn();
+  await open(true);
+  const visitor = await (await browser.newContext()).newPage();
+  await visitor.goto("/launch", { waitUntil: "networkidle" });
+  // The email box is on the page itself, at the top and at the bottom.
+  await expect(visitor.getByLabel("Your email")).toHaveCount(2);
+  const top = visitor.locator("#join");
+  const email = `ada.${Date.now()}@example.test`;
+  await top.getByLabel("Your email").fill(email);
+  await top.getByRole("checkbox").check();
+  await top.getByRole("button", { name: "Join the email list" }).click();
+  await expect(top.getByText("Choose whether you are an investor or an operator.")).toBeVisible();
+  // What they typed is still there.
+  await expect(top.getByLabel("Your email")).toHaveValue(email);
+  await top.getByRole("radio", { name: "An investor" }).check();
+  const results = await new AxeBuilder({ page: visitor }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
+  expect(results.violations.map((v) => v.id)).toEqual([]);
+  await top.getByRole("button", { name: "Join the email list" }).click();
+  await expect(top.getByRole("heading", { name: "You are on the list as an investor" })).toBeFocused();
+  // Kept as the side they chose, so later emails can go to the right people.
+  expect(listSide(email)).toBe("lender");
+
+  // Somebody whose address was typed in by another person is off in one press.
+  await visitor.goto(`/early-access/leave#${codeEmailedTo(email, "list_welcome")}`, { waitUntil: "networkidle" });
+  await visitor.getByRole("button", { name: "Take me off the list" }).click();
+  await expect(visitor.getByText("Done. Your address is off our list.")).toBeVisible();
+  expect(listSide(email)).toBe("");
+
+  // The button under the operator benefits fills in the choice, and the form at the end works too.
+  await visitor.goto("/launch", { waitUntil: "networkidle" });
+  await visitor.locator("label", { hasText: "For operators" }).click();
+  await visitor.locator("#for-operators").getByRole("link", { name: "Join as a property operator" }).click();
+  await expect(top.getByRole("radio", { name: "A property operator" })).toBeChecked();
+  await expect(top.getByLabel("Your email")).toBeInViewport();
+  const end = visitor.getByRole("region", { name: "Be there when we open" });
+  await expect(end.getByRole("radio", { name: "A property operator" })).toBeChecked();
+  const second = `olu.${Date.now()}@example.test`;
+  await end.getByLabel("Your email").fill(second);
+  await end.getByRole("checkbox").check();
+  await end.getByRole("button", { name: "Join the email list" }).click();
+  await expect(end.getByRole("heading", { name: "You are on the list as a property operator" })).toBeFocused();
+  expect(listSide(second)).toBe("operator");
+});
 
 test("investors and operators join the email list, and staff copy it and take somebody off", async ({ browser }) => {
   test.setTimeout(120_000);
@@ -27,7 +72,7 @@ test("investors and operators join the email list, and staff copy it and take so
     await visitor.getByRole("link", { name: "Join the email list" }).click();
     await expect(visitor).toHaveURL(/early-access/);
     await visitor.waitForLoadState("networkidle");
-    await visitor.getByText("How we use your email address").click();
+    await visitor.getByText("Who holds your email address, and how we use it").click();
     await expect(visitor.getByText(process.env.EMAIL_LIST_OWNER!)).toBeVisible();
     await visitor.getByLabel("Your email").fill(email);
     await visitor.getByRole("button", { name: "Join the email list" }).click();
@@ -38,7 +83,7 @@ test("investors and operators join the email list, and staff copy it and take so
     expect(results.violations.map((v) => v.id)).toEqual([]);
     await visitor.getByRole("checkbox").check();
     await visitor.getByRole("button", { name: "Join the email list" }).click();
-    await expect(visitor.getByRole("heading", { name: "Check your email" })).toBeFocused();
+    await expect(visitor.getByRole("heading", { name: /^You are on the list as/ })).toBeFocused();
   };
   await join("/for-lenders", `ivy.${stamp}@example.test`);
   await join("/for-operators", `owen.${stamp}@example.test`);
@@ -46,13 +91,6 @@ test("investors and operators join the email list, and staff copy it and take so
   // application form instead while that is open, and another journey opens it.
   await join("/for-lenders", `ivy.${stamp}@example.test`);
 
-  // Nobody is on the list until they press Confirm.
-  for (const who of ["ivy", "owen"]) {
-    await visitor.goto(`/early-access/confirm#${codeEmailedTo(`${who}.${stamp}@example.test`, "confirm_list")}`, { waitUntil: "networkidle" });
-    await visitor.getByRole("button", { name: "Confirm" }).click();
-    await expect(visitor.getByText("Confirmed. You are on the list.")).toBeVisible();
-    await visitor.goto("about:blank");
-  }
   const sam = await person(browser, "Sam Lists", { staff: "admin" });
   await sam.goto("/admin/email-list", { waitUntil: "networkidle" });
   const copy = async () => {
