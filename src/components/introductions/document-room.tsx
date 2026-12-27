@@ -84,7 +84,7 @@ function DocRow({ intro, side, d }: { intro: Introduction; side: Side; d: DevDoc
     const r = downloadDocument(intro, side, d.name, today());
     if (!r.ok) return;
     replaceIntro(r.intro);
-    const text = `${d.name}, version ${s.version}\nCopy for ${side === "investor" ? "the investor" : "the operator"} in ${intro.id}, ${formatDate(today())}\n\nThis is a fictional document from the Cosignal demonstration. It has no real contents.\n`;
+    const text = `${d.name}, version ${s.version}\nCopy for ${side === "investor" ? "the investor" : "the operator"} in ${intro.id}, ${formatDate(today())}\n\nThis is a fictional document from the Domarity demonstration. It has no real contents.\n`;
     const url = URL.createObjectURL(new Blob([text], { type: "text/plain" }));
     const a = document.createElement("a");
     a.href = url;

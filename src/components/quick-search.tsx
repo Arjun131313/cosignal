@@ -77,7 +77,7 @@ export function QuickSearch() {
       </button>
       <dialog
         ref={dialog}
-        aria-label="Search Cosignal"
+        aria-label="Search Domarity"
         onClose={() => setOpen(false)}
         onClick={(e) => e.target === e.currentTarget && close()}
         className="mx-auto mt-[12vh] w-[min(38rem,calc(100vw-2rem))] overflow-hidden rounded-xl bg-white p-0 text-ink-900 shadow-[var(--shadow-window)] panel-in"

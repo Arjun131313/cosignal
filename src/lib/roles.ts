@@ -18,7 +18,7 @@ export const ROLE_LABELS: Record<MemberRole, { label: string; description: strin
   },
 };
 
-export const ACTIVE_ROLE_COOKIE = "cosignal_active_role";
+export const ACTIVE_ROLE_COOKIE = "active_role";
 
 export function isMemberRole(value: unknown): value is MemberRole {
   return typeof value === "string" && (MEMBER_ROLES as readonly string[]).includes(value);

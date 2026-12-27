@@ -1,8 +1,8 @@
-# Cosignal MVP: rules for Claude
+# Domarity MVP: rules for Claude
 
 @AGENTS.md
 
-Working name "Cosignal" is a placeholder (see src/lib/brand.ts). The founder is not a developer: explain changes in plain British English (dates like 3 March 2027, amounts in £).
+Working name "Domarity" is a placeholder until its trade mark check is clear (see src/lib/brand.ts). It was called Cosignal until 27 December 2026: the repository, the hosting and database projects, browser storage keys and database settings keep the old name on purpose. The founder is not a developer: explain changes in plain British English (dates like 3 March 2027, amounts in £).
 
 ## Non-negotiable product rules
 - Record, never execute: no code that moves money, signs agreements, sets rates, scores credit or decides eligibility. Copy must say "we never hold or move money".

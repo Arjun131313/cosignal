@@ -1,4 +1,4 @@
-# Cosignal MVP (stages 1 and 2)
+# Domarity MVP (stages 1 and 2)
 
 Next.js 16 app for recording privately agreed UK property loans. Stage 1 covers accounts, two-step sign-in, roles, profiles and the Companies House company check. Stage 2 adds loan records with two-key milestones (both sides must confirm), an append-only history and private messages between the two parties. Rules for contributors (human or AI) are in CLAUDE.md.
 

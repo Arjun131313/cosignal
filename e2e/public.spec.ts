@@ -469,16 +469,17 @@ test("comparison keeps a place to add the next operator, up to four", async ({ p
 
 const ALL_PUBLIC = ["/", "/marketplace", "/marketplace?view=map", "/marketplace?tab=developments", "/marketplace/operators/fernhollow", "/marketplace/developments/sneinton-seven-bed-hmo", "/for-lenders", "/for-operators", "/pricing", "/demo", "/demo/loan", "/demo/investor", "/demo/operator", "/sample-profile", "/how-it-works", "/verification", "/guides/investors", "/guides/operators", "/risks", "/complaints", "/cookies", "/accessibility", "/account-recovery", "/status", "/unavailable", "/about", "/trust", "/support", "/account-closed", "/contact", "/sign-up", "/request-invitation", "/launch", "/early-access", "/early-access/operators", "/invitation", "/invitation/past-loans", "/demo/join", "/demo/list", "/marketplace/investors", "/demo/introductions", "/demo/admin"];
 
-test("no public page scrolls sideways", async ({ page }) => {
+test("no public page scrolls sideways or shows the old name", async ({ page }) => {
   for (const path of ALL_PUBLIC) {
     await page.goto(path);
     const extra = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     expect(extra, `${path} is wider than the screen`).toBeLessThanOrEqual(0);
+    expect(await page.locator("body").innerText(), `${path} shows the old name`).not.toMatch(/cosignal/i);
   }
 });
 
 test("the standard pages exist and are linked from the footer", async ({ page }) => {
-  for (const [path, h1, label] of [["/about", "About Cosignal", "About"], ["/trust", "Trust Centre"], ["/support", "Help centre"], ["/contact", "Contact us", "Contact"], ["/how-it-works", "How it works"], ["/verification", "What we check"], ["/guides/investors", "Investor guide"], ["/guides/operators", "Operator guide"], ["/risks", "The risks of lending"], ["/complaints", "Complaints"], ["/cookies", "Cookies and storage", "Cookies"], ["/accessibility", "Accessibility"], ["/account-recovery", "Getting back into your account", "Account recovery"], ["/status", "Service status"]] as const) {
+  for (const [path, h1, label] of [["/about", "About Domarity", "About"], ["/trust", "Trust Centre"], ["/support", "Help centre"], ["/contact", "Contact us", "Contact"], ["/how-it-works", "How it works"], ["/verification", "What we check"], ["/guides/investors", "Investor guide"], ["/guides/operators", "Operator guide"], ["/risks", "The risks of lending"], ["/complaints", "Complaints"], ["/cookies", "Cookies and storage", "Cookies"], ["/accessibility", "Accessibility"], ["/account-recovery", "Getting back into your account", "Account recovery"], ["/status", "Service status"]] as const) {
     await page.goto(path);
     await expect(page.getByRole("heading", { level: 1, name: h1 })).toBeVisible();
     await expect(page.getByTestId("demo-banner")).toBeVisible();

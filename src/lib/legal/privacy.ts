@@ -7,8 +7,8 @@ export const PRIVACY: LegalDocument = {
     {
       title: "Who we are",
       body: [
-        "Cosignal is run by [legal name of the company or person], [postal address]. We decide how your information is used, which makes us the controller in data protection law. Contact us about your information at [privacy email address]. Our registration number with the Information Commission (the ICO) is [number].",
-        "Cosignal records what members tell us and what they confirm. We never hold money, set interest rates or sign agreements for anyone.",
+        "Domarity is run by [legal name of the company or person], [postal address]. We decide how your information is used, which makes us the controller in data protection law. Contact us about your information at [privacy email address]. Our registration number with the Information Commission (the ICO) is [number].",
+        "Domarity records what members tell us and what they confirm. We never hold money, set interest rates or sign agreements for anyone.",
       ],
     },
     {
@@ -20,7 +20,7 @@ export const PRIVACY: LegalDocument = {
             ["Your email address, password (kept only in scrambled form), two-step sign-in set-up and backup codes (scrambled)", "To open your account and keep it secure", "Our contract with you"],
             ["Your name, country, town, short bio and whether you are an investor, operator or builder. If you change your name while you have a loan record, the earlier one", "To run your profile, and so the other side of a loan knows who they are dealing with", "Our contract with you, and our and other members' legitimate interest in an accurate record"],
             ["If you ask for an invitation: your email address, whether you borrow or lend, and what you tell us", "To decide whether to invite you and to send you a code", "Our legitimate interest in answering people who ask to join"],
-            ["If you join our email list: your email address, whether you joined as an investor or an operator, when you agreed and to which wording", "To send you news about Cosignal, at most once a month", "Your consent, which you can take back at any time"],
+            ["If you join our email list: your email address, whether you joined as an investor or an operator, when you agreed and to which wording", "To send you news about Domarity, at most once a month", "Your consent, which you can take back at any time"],
             ["The invitation you used, and who sent it", "To keep the beta to invited people and to spot made-up accounts", "Our legitimate interest in preventing fraud"],
             ["If you are an operator: your company's details, officers and filing history from Companies House, or your trading name, business address and the year you started", "To show members facts about your business", "Our legitimate interest in giving members reliable facts"],
             ["If you ask us to write to your company: its registered office, a scrambled copy of the code we post, and when you entered it. The letter gives your name to whoever opens the company's post", "To show members that you received our letter at the company", "Our legitimate interest in giving members reliable facts"],
