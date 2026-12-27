@@ -19,13 +19,12 @@ test("somebody from an advert says which side they are on, and joins", async ({ 
   // The email box is on the page itself, once, at the top.
   await expect(visitor.getByLabel("Your email")).toHaveCount(1);
   const top = visitor.locator("#join");
-  // Who holds the address is the last thing on the page, and a link beside the form opens it.
-  const notice = visitor.getByText("Example Person", { exact: false }).first();
-  await expect(visitor.getByRole("main").locator("details").last().locator("summary")).toHaveText("Who holds your email address, and how we use it");
-  await expect(top.getByText("Who holds your email address")).toHaveCount(0);
-  await expect(notice).toBeHidden();
-  await top.getByRole("link", { name: "How we use your email" }).click();
-  await expect(notice).toBeInViewport();
+  // Who holds the address has its own page, one press away from the form.
+  await expect(visitor.getByText("Who holds your email address")).toHaveCount(0);
+  await top.getByRole("link", { name: "Privacy" }).click();
+  await expect(visitor.getByText("Example Person", { exact: false })).toBeVisible();
+  await visitor.getByRole("link", { name: "Back to the email list" }).click();
+  await expect(top.getByLabel("Your email")).toBeInViewport();
   const email = `ada.${Date.now()}@example.test`;
   await top.getByLabel("Your email").fill(email);
   await top.getByRole("checkbox").check();

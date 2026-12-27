@@ -42,7 +42,7 @@ export default function AboutPage() {
         </InfoSection>
         <InfoSection id="who" title="Who runs it">
           <p>We have not published the name and address of the business yet. We will do that before accounts open to the public, so please treat this site as a test until then.</p>
-          <p>The one exception is our email list. When it is open, joining it is real, and the page where you join says who is answerable for your address and how to reach them.</p>
+          <p>The one exception is our email list. When it is open, joining it is real, and before you join you can read <Link href="/early-access/privacy" className="underline">who is answerable for your address and how to reach them</Link>.</p>
           <div className="flex flex-wrap gap-3 pt-2">
             <Link href="/verification" className={buttonClass("secondary")}>
               What we check

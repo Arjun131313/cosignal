@@ -10,9 +10,8 @@ import { EXAMPLE_LOANS, EXAMPLE_OPERATOR, OUTCOME_LABELS } from "@/lib/demo-data
 import { formatDate, formatPounds } from "@/lib/format";
 import { FOUNDING_PLACES } from "@/lib/pricing";
 import { BenefitList } from "@/components/benefits";
-import { EmailNotice, Join, JoinLoading } from "@/components/email-list";
+import { Join, JoinLoading } from "@/components/email-list";
 import { Photo } from "@/components/market/primitives";
-import { NoticeLink } from "@/components/notice-link";
 import { AdvertPage } from "@/components/site-chrome";
 import { buttonClass, cx } from "@/components/ui";
 
@@ -57,9 +56,12 @@ async function JoinHere({ searchParams }: { searchParams: Search }) {
     return (
       <div className="max-w-[31rem]">
         <Join key={side} side={side} choose risk={false} notice={false} />
-        <p className="mt-4 text-sm text-ink-700">
+        {/* Who holds the address has its own page (founder, 27 December 2026). This link has to stay beside the form. */}
+        <p className="mt-4 text-xs text-ink-600 sm:text-sm">
           Free for investors. We never hold or move money.{" "}
-          <NoticeLink className="inline-block underline underline-offset-4 hover:text-ink-900">How we use your email</NoticeLink>
+          <Link href="/early-access/privacy" className="underline decoration-ink-300 underline-offset-2 hover:text-ink-900">
+            Privacy
+          </Link>
         </p>
       </div>
     );
@@ -387,7 +389,7 @@ export default function LaunchPage({ searchParams }: PageProps<"/launch">) {
         </div>
       </section>
 
-      <section aria-labelledby="h-risk" className="pb-8 pt-12 lg:pt-16">
+      <section aria-labelledby="h-risk" className="py-12 lg:py-16">
         <div className="wrap">
           <h2 id="h-risk" className="font-display text-xl text-ink-900">
             Capital at risk
@@ -398,11 +400,6 @@ export default function LaunchPage({ searchParams }: PageProps<"/launch">) {
           </Link>
         </div>
       </section>
-
-      {/* The founder moved this from under the form to the end of the page on 27 December 2026. The form links to it. */}
-      <Suspense fallback={null}>
-        <EmailNotice className="wrap pb-10" />
-      </Suspense>
     </AdvertPage>
   );
 }

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { EmailListForm } from "@/app/early-access/form";
 import { BRAND } from "@/lib/brand";
-import { listNotice, type ListSide } from "@/lib/email-list";
+import { listNotice, type ListOwner, type ListSide } from "@/lib/email-list";
 import { openList } from "@/lib/email-list-open";
 import { EXAMPLE_LOANS, EXAMPLE_OPERATOR } from "@/lib/demo-data";
 import { formatDate, formatPounds } from "@/lib/format";
@@ -10,7 +10,6 @@ import { PageH2 } from "./audience";
 import { Rows } from "./proposition";
 import { PublicPage } from "./site-chrome";
 import { TwoKeys } from "./two-keys";
-import { NOTICE_ID } from "./notice-id";
 import { buttonClass, cx } from "./ui";
 
 /** One set of questions, seen from each side of the table. */
@@ -71,28 +70,21 @@ type JoinProps = {
   choose?: boolean;
   /** Off where the page carries the warning itself. */
   risk?: boolean;
-  /** Off where the page shows EmailNotice itself. That page must link to it from beside the form. */
+  /** Off where the page links to /early-access/privacy from beside the form instead. */
   notice?: boolean;
 };
 
-/** Who is answerable for the address and what happens to it. Shown only while the list is open. */
-export async function EmailNotice({ className }: { className?: string }) {
-  const owner = await openList();
-  if (!owner) return null;
-  return (
-    <details id={NOTICE_ID} className={cx("fold scroll-mt-6 text-sm", className)}>
-      <summary>Who holds your email address, and how we use it</summary>
-      <dl className="mt-2 grid max-w-[44rem] gap-3 border-t border-line pt-4 text-ink-700">
-        {listNotice(owner).map((n) => (
-          <div key={n.t}>
-            <dt className="font-semibold text-ink-900">{n.t}</dt>
-            <dd className="mt-0.5 break-words">{n.d}</dd>
-          </div>
-        ))}
-      </dl>
-    </details>
-  );
-}
+/** Who is answerable for the address and what happens to it. */
+export const NoticeDetails = ({ owner, className }: { owner: ListOwner; className?: string }) => (
+  <dl className={cx("grid gap-3 text-ink-700", className)}>
+    {listNotice(owner).map((n) => (
+      <div key={n.t}>
+        <dt className="font-semibold text-ink-900">{n.t}</dt>
+        <dd className="mt-0.5 break-words">{n.d}</dd>
+      </div>
+    ))}
+  </dl>
+);
 
 export async function Join({ side, choose, risk = side !== "operator", notice = true }: JoinProps) {
   const owner = await openList();
@@ -112,7 +104,12 @@ export async function Join({ side, choose, risk = side !== "operator", notice = 
     <>
       <EmailListForm side={side} choose={choose} demo={demo} />
       {risk && <p className="mt-4 text-sm text-ink-700">Capital at risk. You can lose some or all of the money you lend.</p>}
-      {notice && <EmailNotice className="mt-4" />}
+      {notice && (
+        <details className="fold mt-4 text-sm">
+          <summary>Who holds your email address, and how we use it</summary>
+          <NoticeDetails owner={owner} className="mt-2 border-t border-line pt-4" />
+        </details>
+      )}
     </>
   );
 }

@@ -18,6 +18,7 @@ const PAGES = [
   "/launch",
   "/early-access",
   "/early-access/operators",
+  "/early-access/privacy",
 ];
 
 for (const width of [320, 375, 390, 430, 768, 1024, 1440, 1920]) {

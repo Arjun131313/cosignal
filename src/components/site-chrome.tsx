@@ -119,6 +119,7 @@ const ADVERT_LINKS = [
   { href: "/risks", label: "The risks of lending" },
   { href: "/about", label: "About" },
   { href: "/contact", label: "Contact" },
+  { href: "/early-access/privacy", label: "Privacy" },
   { href: "/cookies", label: "Cookies" },
   { href: "/accessibility", label: "Accessibility" },
   { href: "/credits", label: "Photo credits" },
