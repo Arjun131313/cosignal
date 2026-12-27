@@ -16,9 +16,16 @@ test("somebody from an advert says which side they are on, and joins", async ({ 
   await open(true);
   const visitor = await (await browser.newContext()).newPage();
   await visitor.goto("/launch", { waitUntil: "networkidle" });
-  // The email box is on the page itself, at the top and at the bottom.
-  await expect(visitor.getByLabel("Your email")).toHaveCount(2);
+  // The email box is on the page itself, once, at the top.
+  await expect(visitor.getByLabel("Your email")).toHaveCount(1);
   const top = visitor.locator("#join");
+  // Who holds the address is the last thing on the page, and a link beside the form opens it.
+  const notice = visitor.getByText("Example Person", { exact: false }).first();
+  await expect(visitor.getByRole("main").locator("details").last().locator("summary")).toHaveText("Who holds your email address, and how we use it");
+  await expect(top.getByText("Who holds your email address")).toHaveCount(0);
+  await expect(notice).toBeHidden();
+  await top.getByRole("link", { name: "How we use your email" }).click();
+  await expect(notice).toBeInViewport();
   const email = `ada.${Date.now()}@example.test`;
   await top.getByLabel("Your email").fill(email);
   await top.getByRole("checkbox").check();
@@ -40,19 +47,17 @@ test("somebody from an advert says which side they are on, and joins", async ({ 
   await expect(visitor.getByText("Done. Your address is off our list.")).toBeVisible();
   expect(listSide(email)).toBe("");
 
-  // The button under the operator benefits fills in the choice, and the form at the end works too.
+  // The button under the operator benefits goes back up to the form and fills in the choice.
   await visitor.goto("/launch", { waitUntil: "networkidle" });
   await visitor.locator("label", { hasText: "For operators" }).click();
   await visitor.locator("#for-operators").getByRole("link", { name: "Join as a property operator" }).click();
   await expect(top.getByRole("radio", { name: "A property operator" })).toBeChecked();
   await expect(top.getByLabel("Your email")).toBeInViewport();
-  const end = visitor.getByRole("region", { name: "Be there when we open" });
-  await expect(end.getByRole("radio", { name: "A property operator" })).toBeChecked();
   const second = `olu.${Date.now()}@example.test`;
-  await end.getByLabel("Your email").fill(second);
-  await end.getByRole("checkbox").check();
-  await end.getByRole("button", { name: "Join the email list" }).click();
-  await expect(end.getByRole("heading", { name: "You are on the list as a property operator" })).toBeFocused();
+  await top.getByLabel("Your email").fill(second);
+  await top.getByRole("checkbox").check();
+  await top.getByRole("button", { name: "Join the email list" }).click();
+  await expect(top.getByRole("heading", { name: "You are on the list as a property operator" })).toBeFocused();
   expect(listSide(second)).toBe("operator");
 });
 

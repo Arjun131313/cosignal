@@ -10,7 +10,8 @@ import { PageH2 } from "./audience";
 import { Rows } from "./proposition";
 import { PublicPage } from "./site-chrome";
 import { TwoKeys } from "./two-keys";
-import { buttonClass } from "./ui";
+import { NOTICE_ID } from "./notice-id";
+import { buttonClass, cx } from "./ui";
 
 /** One set of questions, seen from each side of the table. */
 const QUESTIONS = [
@@ -70,9 +71,30 @@ type JoinProps = {
   choose?: boolean;
   /** Off where the page carries the warning itself. */
   risk?: boolean;
+  /** Off where the page shows EmailNotice itself. That page must link to it from beside the form. */
+  notice?: boolean;
 };
 
-export async function Join({ side, choose, risk = side !== "operator" }: JoinProps) {
+/** Who is answerable for the address and what happens to it. Shown only while the list is open. */
+export async function EmailNotice({ className }: { className?: string }) {
+  const owner = await openList();
+  if (!owner) return null;
+  return (
+    <details id={NOTICE_ID} className={cx("fold scroll-mt-6 text-sm", className)}>
+      <summary>Who holds your email address, and how we use it</summary>
+      <dl className="mt-2 grid max-w-[44rem] gap-3 border-t border-line pt-4 text-ink-700">
+        {listNotice(owner).map((n) => (
+          <div key={n.t}>
+            <dt className="font-semibold text-ink-900">{n.t}</dt>
+            <dd className="mt-0.5 break-words">{n.d}</dd>
+          </div>
+        ))}
+      </dl>
+    </details>
+  );
+}
+
+export async function Join({ side, choose, risk = side !== "operator", notice = true }: JoinProps) {
   const owner = await openList();
   const demo = side ? DEMO[side] : "/demo";
   if (!owner) {
@@ -90,17 +112,7 @@ export async function Join({ side, choose, risk = side !== "operator" }: JoinPro
     <>
       <EmailListForm side={side} choose={choose} demo={demo} />
       {risk && <p className="mt-4 text-sm text-ink-700">Capital at risk. You can lose some or all of the money you lend.</p>}
-      <details className="fold mt-4 text-sm">
-        <summary>Who holds your email address, and how we use it</summary>
-        <dl className="mt-2 grid gap-3 border-t border-line pt-4 text-ink-700">
-          {listNotice(owner).map((n) => (
-            <div key={n.t}>
-              <dt className="font-semibold text-ink-900">{n.t}</dt>
-              <dd className="mt-0.5 break-words">{n.d}</dd>
-            </div>
-          ))}
-        </dl>
-      </details>
+      {notice && <EmailNotice className="mt-4" />}
     </>
   );
 }

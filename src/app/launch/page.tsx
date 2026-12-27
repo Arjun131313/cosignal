@@ -10,8 +10,9 @@ import { EXAMPLE_LOANS, EXAMPLE_OPERATOR, OUTCOME_LABELS } from "@/lib/demo-data
 import { formatDate, formatPounds } from "@/lib/format";
 import { FOUNDING_PLACES } from "@/lib/pricing";
 import { BenefitList } from "@/components/benefits";
-import { Join, JoinLoading } from "@/components/email-list";
+import { EmailNotice, Join, JoinLoading } from "@/components/email-list";
 import { Photo } from "@/components/market/primitives";
+import { NoticeLink } from "@/components/notice-link";
 import { AdvertPage } from "@/components/site-chrome";
 import { buttonClass, cx } from "@/components/ui";
 
@@ -55,8 +56,11 @@ async function JoinHere({ searchParams }: { searchParams: Search }) {
   if (open) {
     return (
       <div className="max-w-[31rem]">
-        <Join key={side} side={side} choose risk={false} />
-        <p className="mt-4 text-sm text-ink-700">Free for investors. We never hold or move money.</p>
+        <Join key={side} side={side} choose risk={false} notice={false} />
+        <p className="mt-4 text-sm text-ink-700">
+          Free for investors. We never hold or move money.{" "}
+          <NoticeLink className="inline-block underline underline-offset-4 hover:text-ink-900">How we use your email</NoticeLink>
+        </p>
       </div>
     );
   }
@@ -80,12 +84,6 @@ async function JoinHere({ searchParams }: { searchParams: Search }) {
       <p className="mt-4 text-sm text-ink-700">We never hold or move money.</p>
     </div>
   );
-}
-
-/** The same form again for somebody who has read to the end. */
-async function JoinAgain({ searchParams }: { searchParams: Search }) {
-  const [side, open] = await Promise.all([sideFrom(searchParams), openList()]);
-  return open ? <Join key={side} side={side} choose risk={false} /> : <JoinButtons />;
 }
 
 const PANELS = [
@@ -389,27 +387,22 @@ export default function LaunchPage({ searchParams }: PageProps<"/launch">) {
         </div>
       </section>
 
-      <section aria-labelledby="h-join" className="py-14 lg:py-20">
-        <div className="wrap grid gap-x-14 gap-y-7 lg:grid-cols-[1.2fr_1fr] lg:items-start">
-          <div>
-            <h2 id="h-join" className={H2}>
-              Be there when we open
-            </h2>
-            <div className="mt-6 max-w-[31rem]">
-              <Suspense fallback={<JoinLoading />}>
-                <JoinAgain searchParams={searchParams} />
-              </Suspense>
-            </div>
-          </div>
-          <div>
-            <p className="font-display text-xl text-ink-900">Capital at risk</p>
-            <p className="mt-2 text-ink-700">Investors can lose some or all of the money they lend, and a good record does not mean the next loan will be repaid. Get independent legal and financial advice first.</p>
-            <Link href="/demo" className={cx(LINK, "mt-4 inline-flex items-center gap-2")}>
-              Try it with made-up people <ArrowRight size={18} aria-hidden="true" />
-            </Link>
-          </div>
+      <section aria-labelledby="h-risk" className="pb-8 pt-12 lg:pt-16">
+        <div className="wrap">
+          <h2 id="h-risk" className="font-display text-xl text-ink-900">
+            Capital at risk
+          </h2>
+          <p className="mt-2 max-w-[44rem] text-ink-700">Investors can lose some or all of the money they lend, and a good record does not mean the next loan will be repaid. Get independent legal and financial advice first.</p>
+          <Link href="/demo" className={cx(LINK, "mt-4 inline-flex items-center gap-2")}>
+            Try it with made-up people <ArrowRight size={18} aria-hidden="true" />
+          </Link>
         </div>
       </section>
+
+      {/* The founder moved this from under the form to the end of the page on 27 December 2026. The form links to it. */}
+      <Suspense fallback={null}>
+        <EmailNotice className="wrap pb-10" />
+      </Suspense>
     </AdvertPage>
   );
 }
