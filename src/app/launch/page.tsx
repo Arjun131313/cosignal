@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { BENEFITS, INVESTOR_CHECKS } from "@/lib/benefits";
 import { BRAND } from "@/lib/brand";
 import type { ListSide } from "@/lib/email-list";
+import { openList } from "@/lib/email-list-open";
 import { EXAMPLE_LOANS, EXAMPLE_OPERATOR, OUTCOME_LABELS } from "@/lib/demo-data";
 import { formatDate, formatPounds } from "@/lib/format";
 import { FOUNDING_PLACES } from "@/lib/pricing";
@@ -48,9 +49,17 @@ function JoinButtons({ className }: { className?: string }) {
   );
 }
 
-/** Two buttons, then only an email box: the button already said which side they are on. */
+/** The email box itself, with the investor or operator choice inside it. While the list is closed: two buttons, and an honest answer when one is pressed. */
 async function JoinHere({ searchParams }: { searchParams: Search }) {
-  const side = await sideFrom(searchParams);
+  const [side, open] = await Promise.all([sideFrom(searchParams), openList()]);
+  if (open) {
+    return (
+      <div className="max-w-[31rem]">
+        <Join key={side} side={side} choose risk={false} />
+        <p className="mt-4 text-sm text-ink-700">Free for investors. We never hold or move money.</p>
+      </div>
+    );
+  }
   if (!side) {
     return (
       <>
@@ -67,12 +76,16 @@ async function JoinHere({ searchParams }: { searchParams: Search }) {
           {JOIN[side].other}
         </Link>
       </div>
-      <Suspense key={side} fallback={<JoinLoading />}>
-        <Join side={side} risk={false} />
-      </Suspense>
+      <Join side={side} risk={false} />
       <p className="mt-4 text-sm text-ink-700">We never hold or move money.</p>
     </div>
   );
+}
+
+/** The same form again for somebody who has read to the end. */
+async function JoinAgain({ searchParams }: { searchParams: Search }) {
+  const [side, open] = await Promise.all([sideFrom(searchParams), openList()]);
+  return open ? <Join key={side} side={side} choose risk={false} /> : <JoinButtons />;
 }
 
 const PANELS = [
@@ -286,7 +299,7 @@ export default function LaunchPage({ searchParams }: PageProps<"/launch">) {
   return (
     <AdvertPage note="Launching early 2027">
       <section className="relative">
-        <div className="h-44 bg-paper-2 sm:h-64 lg:absolute lg:inset-y-0 lg:right-0 lg:h-auto lg:w-1/2">
+        <div className="h-32 bg-paper-2 sm:h-64 lg:absolute lg:inset-y-0 lg:right-0 lg:h-auto lg:w-1/2">
           <Photo stem="grey-house" alt="" size="lg" priority sizes="(min-width: 1024px) 50vw, 100vw" className="object-[72%_88%]" />
         </div>
         <div className="wrap">
@@ -296,7 +309,7 @@ export default function LaunchPage({ searchParams }: PageProps<"/launch">) {
               {BRAND} will connect vetted investors with credible property operators through transparent track records, evidence-backed profiles and meaningful introductions.
             </p>
             <div id="join" className="mt-7 scroll-mt-6">
-              <Suspense fallback={<JoinButtons />}>
+              <Suspense fallback={<JoinLoading />}>
                 <JoinHere searchParams={searchParams} />
               </Suspense>
             </div>
@@ -377,12 +390,16 @@ export default function LaunchPage({ searchParams }: PageProps<"/launch">) {
       </section>
 
       <section aria-labelledby="h-join" className="py-14 lg:py-20">
-        <div className="wrap grid gap-x-14 gap-y-7 lg:grid-cols-[1.2fr_1fr] lg:items-end">
+        <div className="wrap grid gap-x-14 gap-y-7 lg:grid-cols-[1.2fr_1fr] lg:items-start">
           <div>
             <h2 id="h-join" className={H2}>
               Be there when we open
             </h2>
-            <JoinButtons className="mt-6" />
+            <div className="mt-6 max-w-[31rem]">
+              <Suspense fallback={<JoinLoading />}>
+                <JoinAgain searchParams={searchParams} />
+              </Suspense>
+            </div>
           </div>
           <div>
             <p className="font-display text-xl text-ink-900">Capital at risk</p>

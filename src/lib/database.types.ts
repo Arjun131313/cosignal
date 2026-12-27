@@ -1039,7 +1039,6 @@ export type Database = {
       my_early_access: { Args: { p_code: string }; Returns: { reference: string; side: "investor" | "operator"; applied_at: string; state: "unconfirmed" | "waiting" | "invited" } | null };
       confirm_early_access: { Args: { p_code: string }; Returns: boolean };
       withdraw_early_access: { Args: { p_code: string }; Returns: boolean };
-      confirm_list: { Args: { p_code: string }; Returns: boolean };
       leave_list: { Args: { p_code: string }; Returns: boolean };
       assign_contact_message: { Args: { p_message_id: string; p_assigned_to: string | null }; Returns: undefined };
       save_email_choices: { Args: { p_how_often: string; p_introductions: boolean; p_messages: boolean; p_loans: boolean; p_discovery: boolean }; Returns: undefined };

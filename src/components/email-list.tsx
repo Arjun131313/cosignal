@@ -64,9 +64,17 @@ const DEMO = { lender: PAGES.lender.demo, operator: PAGES.operator.demo } as con
 
 const LATE = EXAMPLE_LOANS.find((l) => l.ref === "L11")!;
 
-export async function Join({ side, risk = side !== "operator" }: { side: ListSide; /** Off where the page carries the warning itself. */ risk?: boolean }) {
+type JoinProps = {
+  side?: ListSide;
+  /** Ask which side they are on inside the form, for a page that speaks to both. */
+  choose?: boolean;
+  /** Off where the page carries the warning itself. */
+  risk?: boolean;
+};
+
+export async function Join({ side, choose, risk = side !== "operator" }: JoinProps) {
   const owner = await openList();
-  const demo = DEMO[side];
+  const demo = side ? DEMO[side] : "/demo";
   if (!owner) {
     return (
       <div>
@@ -80,7 +88,7 @@ export async function Join({ side, risk = side !== "operator" }: { side: ListSid
   }
   return (
     <>
-      <EmailListForm side={side} demo={demo} />
+      <EmailListForm side={side} choose={choose} demo={demo} />
       {risk && <p className="mt-4 text-sm text-ink-700">Capital at risk. You can lose some or all of the money you lend.</p>}
       <details className="fold mt-4 text-sm">
         <summary>Who holds your email address, and how we use it</summary>

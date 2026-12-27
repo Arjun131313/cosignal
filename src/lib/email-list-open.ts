@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
 import type { ListOwner } from "./email-list";
 
@@ -13,11 +14,11 @@ export function listOwner(): ListOwner | null {
 }
 
 /** The owner to name beside the form, or null while the list is closed. Any failure counts as closed. */
-export async function openList(): Promise<ListOwner | null> {
+export const openList = cache(async (): Promise<ListOwner | null> => {
   // First, so that a page using this is never built ahead of time.
   const supabase = await createClient();
   const owner = listOwner();
   if (!supabase || !owner) return null;
   const { data } = await supabase.rpc("pilot_list_open");
   return data === true ? owner : null;
-}
+});

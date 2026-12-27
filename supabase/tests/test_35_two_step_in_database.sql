@@ -68,7 +68,7 @@ select tests.ok(not exists (
       'use_two_step_backup_code',         -- for someone whose phone is lost; only says whether the code was right
       'my_suspension',                    -- a suspended member has no strong session
       'join_discovery_waitlist', 'pilot_list_open', -- public form
-      'my_early_access', 'confirm_early_access', 'withdraw_early_access', 'confirm_list', 'leave_list', 'invitation_state', -- for whoever holds a private link, signed in or not
+      'my_early_access', 'confirm_early_access', 'withdraw_early_access', 'leave_list', 'invitation_state', -- for whoever holds a private link, signed in or not
       'count_visit',                      -- adds one to a total, and never learns who
       'contact_form_open', 'send_contact_message')), -- for someone who lost their authenticator app
   'every member-callable function checks two-step sign-in: ' || coalesce((

@@ -6,7 +6,7 @@ import { siteIsPublic } from "@/lib/public-pages";
 export default function robots(): MetadataRoute.Robots {
   if (!siteIsPublic()) return { rules: { userAgent: "*", disallow: "/" } };
   return {
-    rules: { userAgent: "*", allow: "/", disallow: ["/app/", "/admin/", "/auth/", "/shared/", "/join", "/invitation", "/early-access/application", "/early-access/confirm", "/demo/"] },
+    rules: { userAgent: "*", allow: "/", disallow: ["/app/", "/admin/", "/auth/", "/shared/", "/join", "/invitation", "/early-access/application", "/early-access/leave", "/demo/"] },
     sitemap: `${siteUrl()}/sitemap.xml`,
   };
 }

@@ -137,9 +137,12 @@ export function Field({
   as,
   rows,
   inputMode,
+  id = `f-${name}`,
 }: {
   label: string;
   name: string;
+  /** Only where the same form is on a page twice. */
+  id?: string;
   type?: string;
   defaultValue?: string | null;
   errors?: string[];
@@ -150,7 +153,6 @@ export function Field({
   rows?: number;
   inputMode?: "numeric" | "text" | "email";
 }) {
-  const id = `f-${name}`;
   const errId = `${id}-error`;
   const hintId = `${id}-hint`;
   const describedBy = [hint ? hintId : null, errors?.length ? errId : null].filter(Boolean).join(" ") || undefined;

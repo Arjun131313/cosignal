@@ -8,7 +8,7 @@ const job = (kind: string, details: Record<string, string | number> = {}, first_
 
 describe("emails", () => {
   it("puts private codes after the #, where web logs never see them", () => {
-    for (const kind of ["confirm_application", "application_received", "application_link", "invitation", "confirm_list"]) {
+    for (const kind of ["confirm_application", "application_received", "application_link", "invitation", "list_welcome"]) {
       const { html, text } = renderEmail(job(kind, { code: CODE, reference: "APP-22222222", side: "operator" }), SITE)!;
       expect(text).toMatch(/https:\/\/example\.test\/[a-z/-]+#1A2B-3C4D-5E6F-7A8B/);
       expect(html).not.toMatch(/\?[^"]*1A2B/);
@@ -17,7 +17,7 @@ describe("emails", () => {
   it("says who is answerable for the news list, and only there", () => {
     const list = { name: "Fictional Person", contact: "hello@example.test" };
     const job = (kind: string) => ({ kind, first_name: "", details: { code: "A".repeat(16), reference: "APP-1" } });
-    expect(renderEmail(job("confirm_list"), "https://x.test", list)!.text).toContain("Fictional Person is answerable for this list. Write to hello@example.test.");
+    expect(renderEmail(job("list_welcome"), "https://x.test", list)!.text).toContain("Fictional Person is answerable for this list. Write to hello@example.test.");
     expect(renderEmail(job("confirm_application"), "https://x.test", list)!.text).not.toContain("Fictional Person");
   });
 

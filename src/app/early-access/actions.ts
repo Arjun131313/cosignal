@@ -16,5 +16,5 @@ export async function joinEmailListAction(_prev: FormState, formData: FormData):
   const parsed = emailListSchema.safeParse({ email: values.email, side: formData.get("side"), consent: formData.get("consent") ?? undefined });
   if (!parsed.success) return { ok: false, message: "You are not on the list yet. Please fix the highlighted part.", fieldErrors: fieldErrorsFrom(parsed.error), values };
   const { error } = await supabase.rpc("join_discovery_waitlist", { p_email: parsed.data.email, p_side: parsed.data.side, p_consent: true, p_consent_version: LIST_CONSENT_VERSION });
-  return error ? { ok: false, message: dbErrorMessage(error), values } : { ok: true };
+  return error ? { ok: false, message: dbErrorMessage(error), values } : { ok: true, values: { side: parsed.data.side } };
 }
