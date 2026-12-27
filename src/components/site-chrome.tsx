@@ -108,7 +108,8 @@ export function AdvertPage({ note, children }: { note: string; children: React.R
               ))}
             </ul>
           </nav>
-          <Disclaimer />
+          <Disclaimer risks={false} />
+          <p>Capital at risk</p>
         </div>
       </footer>
     </div>
@@ -119,6 +120,7 @@ const ADVERT_LINKS = [
   { href: "/risks", label: "The risks of lending" },
   { href: "/about", label: "About" },
   { href: "/contact", label: "Contact" },
+  { href: "/early-access/privacy", label: "Privacy" },
   { href: "/cookies", label: "Cookies" },
   { href: "/accessibility", label: "Accessibility" },
   { href: "/credits", label: "Photo credits" },
@@ -137,14 +139,15 @@ export function PublicHero({ title, children, aside }: { title: string; children
   );
 }
 
-export function Disclaimer() {
+/** `risks` is off on the advert page only, which says "Capital at risk" instead (founder, 27 December 2026). Every other page keeps the warnings. */
+export function Disclaimer({ risks = true }: { risks?: boolean }) {
   return (
     <p data-testid="disclaimer" className="gap-12 lg:columns-2">
       <strong>Important:</strong> {BRAND} is a software and record-keeping service. It is not a lender, broker, fund or bank, we never hold or
       move money, and we do not give financial advice. The marketplace is a demonstration: every operator, development and figure in it is
-      fictional, and introductions and investment are switched off until we have specialist regulatory advice. Lending to property projects can
-      lose some or all of the money lent. Interest set out in a loan agreement is not guaranteed. Past performance is not a reliable guide to
-      the future. Get independent legal and financial advice before lending.
+      fictional, and introductions and investment are switched off until we have specialist regulatory advice.
+      {risks &&
+        " Lending to property projects can lose some or all of the money lent. Interest set out in a loan agreement is not guaranteed. Past performance is not a reliable guide to the future. Get independent legal and financial advice before lending."}
     </p>
   );
 }

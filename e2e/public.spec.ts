@@ -334,12 +334,15 @@ test("the email list asks for no address until it is open", async ({ page }) => 
 
 test("the advert page says what it is, asks one question, and takes no address until the list is open", async ({ page }) => {
   for (const [path, heading] of [["/launch", null], ["/launch?as=nonsense", null], ["/launch?as=investor", "Join as an investor"], ["/launch?as=operator", "Join as a property operator"]] as const) {
-    await page.goto(path);
+    // The page arrives in two pieces, and for a moment both are there.
+    await page.goto(path, { waitUntil: "networkidle" });
     await expect(page.getByRole("heading", { level: 1, name: "Property expertise meets private capital." })).toBeVisible();
     await expect(page.getByText("Launching early 2027")).toBeVisible();
-    // The founder moved the short warning to the end of the page on 27 December 2026.
-    await expect(page.getByText("Capital at risk", { exact: true })).toBeVisible();
-    await expect(page.getByText(/^Investors can lose some or all of the money they lend/)).toBeVisible();
+    // The founder cut the risk wording here to three words in the footer on 27 December 2026. The link to the risks stays.
+    await expect(page.getByText(/capital (is )?at risk/i)).toHaveCount(1);
+    await expect(page.getByRole("contentinfo").getByText("Capital at risk", { exact: true })).toBeVisible();
+    await expect(page.locator("body")).not.toContainText(/lose (some|money)|money lent\./i);
+    await expect(page.getByRole("contentinfo").getByRole("link", { name: "The risks of lending" })).toBeVisible();
     // The fixed return wording waits for a solicitor, and no figure is ever given.
     await expect(page.getByRole("main")).not.toContainText(/%|fixed return/i);
     const join = page.locator("#join");
@@ -357,6 +360,21 @@ test("the advert page says what it is, asks one question, and takes no address u
     await expect(page.getByTestId("disclaimer")).toContainText("introductions and investment are switched off");
     await expect(page.getByTestId("disclaimer")).toBeVisible();
   }
+});
+
+test("the privacy and about pages say capital is at risk, and keep the full notice", async ({ page }) => {
+  for (const path of ["/early-access/privacy", "/about"]) {
+    await page.goto(path);
+    await expect(page.getByRole("main").getByText("Capital at risk", { exact: true })).toBeVisible();
+    await expect(page.getByTestId("disclaimer")).toContainText("can lose some or all of the money lent");
+  }
+});
+
+test("the advert page's footer goes to who holds an email address, which names nobody while the list is closed", async ({ page }) => {
+  await page.goto("/launch");
+  await page.getByRole("contentinfo").getByRole("link", { name: "Privacy", exact: true }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Privacy and the email list" })).toBeVisible();
+  await expect(page.getByText("The email list is not open, and we are not adding anybody to it at the moment.")).toBeVisible();
 });
 
 test("the advert page shows one side's benefits at a time, starting with the visitor's own", async ({ page }) => {
@@ -467,7 +485,7 @@ test("comparison keeps a place to add the next operator, up to four", async ({ p
   await expect(page.getByLabel("Add operator")).toHaveCount(1);
 });
 
-const ALL_PUBLIC = ["/", "/marketplace", "/marketplace?view=map", "/marketplace?tab=developments", "/marketplace/operators/fernhollow", "/marketplace/developments/sneinton-seven-bed-hmo", "/for-lenders", "/for-operators", "/pricing", "/demo", "/demo/loan", "/demo/investor", "/demo/operator", "/sample-profile", "/how-it-works", "/verification", "/guides/investors", "/guides/operators", "/risks", "/complaints", "/cookies", "/accessibility", "/account-recovery", "/status", "/unavailable", "/about", "/trust", "/support", "/account-closed", "/contact", "/sign-up", "/request-invitation", "/launch", "/early-access", "/early-access/operators", "/invitation", "/invitation/past-loans", "/demo/join", "/demo/list", "/marketplace/investors", "/demo/introductions", "/demo/admin"];
+const ALL_PUBLIC = ["/", "/marketplace", "/marketplace?view=map", "/marketplace?tab=developments", "/marketplace/operators/fernhollow", "/marketplace/developments/sneinton-seven-bed-hmo", "/for-lenders", "/for-operators", "/pricing", "/demo", "/demo/loan", "/demo/investor", "/demo/operator", "/sample-profile", "/how-it-works", "/verification", "/guides/investors", "/guides/operators", "/risks", "/complaints", "/cookies", "/accessibility", "/account-recovery", "/status", "/unavailable", "/about", "/trust", "/support", "/account-closed", "/contact", "/sign-up", "/request-invitation", "/launch", "/early-access", "/early-access/operators", "/early-access/privacy", "/invitation", "/invitation/past-loans", "/demo/join", "/demo/list", "/marketplace/investors", "/demo/introductions", "/demo/admin"];
 
 test("no public page scrolls sideways or shows the old name", async ({ page }) => {
   for (const path of ALL_PUBLIC) {
