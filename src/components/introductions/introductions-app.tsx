@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { ChevronLeft, Plus, Search, UserRound } from "lucide-react";
 import { ExplainButton } from "@/components/explain-button";
 import { buttonClass, cx } from "@/components/ui";
 import { formatDate, formatPounds } from "@/lib/format";
@@ -47,8 +48,11 @@ import {
   type Result,
   type Side,
 } from "@/lib/introductions";
-import { DEVELOPMENTS, fundingLedger, operatorBySlug, securityShort, type Development } from "@/lib/marketplace";
+import { DEVELOPMENTS, compactPounds, fundingLedger, operatorBySlug, placeLabel, securityShort, type Development } from "@/lib/marketplace";
 import { INVESTOR_PROFILES } from "@/lib/marketplace/investors";
+import { INBOX_VIEWS, PROMPTS, inbox, inboxCount, lastWord, otherParty, withPrompt, type InboxView } from "@/lib/introductions/inbox";
+import { CompanyMark, Photo } from "@/components/market/primitives";
+import { Parts } from "@/components/tabs";
 import { DocumentRoom } from "./document-room";
 import { replaceIntro, resetIntros, setIntros, today, useIntros } from "./store";
 
@@ -79,65 +83,48 @@ export function IntroductionsApp() {
 
   const go = (next: string | null) => router.replace(next ? `/demo/introductions?id=${next}` : "/demo/introductions", { scroll: false });
 
+  const writing = !current && (start ? "start" : invite ? "invite" : null);
+  const busy = !!current || !!writing;
+
   return (
-    <div className="grid gap-8">
+    <div className="grid gap-5">
       <SideSwitch side={side} />
-
-      {start && <StartAsInvestor key={start} slug={start} onDone={go} />}
-      {invite && <StartAsOperator key={invite} investorRef={invite} onDone={go} />}
-
-      <div className="grid gap-8 lg:grid-cols-[18rem_minmax(0,1fr)]">
-        <nav aria-label="Introductions" className="min-w-0">
-          <h2 className="font-semibold text-ink-900">{side === "investor" ? "Your introductions" : "Introductions for your listings"}</h2>
-          {visible.length === 0 ? (
-            <p className="mt-3 text-sm text-ink-600">
-              None yet.{" "}
-              <Link href="/marketplace" className="font-semibold text-ink-900 underline underline-offset-2">
-                Find a development
-              </Link>{" "}
-              and choose Express interest.
-            </p>
-          ) : (
-            <ul className="mt-3 border-b border-line">
-              {visible.map((i) => {
-                const d = developmentFor(i);
-                return (
-                  <li key={i.id} className="border-t border-line">
-                    <Link
-                      href={`/demo/introductions?id=${i.id}`}
-                      scroll={false}
-                      aria-current={i.id === id ? "page" : undefined}
-                      className={cx("block py-3 pl-3 pr-2 text-sm", i.id === id ? "border-l-2 border-ink-900 bg-white" : "border-l-2 border-transparent hover:bg-white")}
-                    >
-                      <span className="block font-medium text-ink-900">{d?.title ?? i.developmentSlug}</span>
-                      <span className="block text-ink-600">
-                        {i.id}, {statusText(i).toLowerCase()}
-                      </span>
-                      {waitingOn(i) === side && <span className="block font-medium text-amber-700">Your turn</span>}
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
-          )}
-          <button type="button" onClick={() => { resetIntros(); go(null); }} className="mt-4 text-sm text-ink-600 underline underline-offset-2 hover:text-ink-900">
+      <div className="grid rounded-2xl border border-line bg-white shadow-[var(--shadow-card)] lg:min-h-[40rem] lg:grid-cols-[20rem_minmax(0,1fr)]">
+        {/* A phone shows the list or one introduction, never both. */}
+        <nav aria-label="Introductions" className={cx("min-w-0 border-line lg:border-r", busy && "max-lg:hidden")}>
+          <InboxList list={visible} side={side} current={current?.id ?? null} />
+          <button type="button" onClick={() => { resetIntros(); go(null); }} className="mx-4 my-4 text-sm text-ink-600 underline underline-offset-2 hover:text-ink-900">
             Reset the simulation
           </button>
         </nav>
 
-        <div className="min-w-0">
+        <div className={cx("min-w-0 p-5 sm:p-7", !busy && "max-lg:border-t max-lg:border-line")}>
+          {busy && (
+            <Link href="/demo/introductions" scroll={false} className="-ml-1 mb-4 inline-flex min-h-9 items-center gap-1 font-medium text-ink-700 hover:text-ink-900 lg:hidden">
+              <ChevronLeft size={18} aria-hidden="true" /> All introductions
+            </Link>
+          )}
           {current ? (
             <Room key={current.id} intro={current} side={side} />
+          ) : writing === "start" ? (
+            <StartAsInvestor key={start} slug={start!} onDone={go} />
+          ) : writing === "invite" ? (
+            <StartAsOperator key={invite} investorRef={invite!} onDone={go} />
           ) : (
-            <div className="border border-dashed border-ink-300 bg-white p-6 text-sm text-ink-700">
-              <p className="font-semibold text-ink-900">Choose an introduction, or start one.</p>
-              <p className="mt-2 max-w-[60ch]">
+            <div className="max-w-[58ch] text-ink-700 lg:py-16 lg:pl-8">
+              <h2 className="font-display text-xl text-ink-900">Choose an introduction, or start one</h2>
+              <p className="mt-2">
                 As an investor, open any development seeking capital and press Express interest. As an operator, browse the{" "}
                 <Link href="/marketplace/investors" className="font-semibold text-ink-900 underline underline-offset-2">
                   investor profiles
                 </Link>{" "}
                 and invite one. A fictional investor has already asked about one of your listings: switch to the operator side to answer.
               </p>
+              {side === "investor" && (
+                <Link href="/marketplace?tab=developments&open=1" className={cx(buttonClass("primary"), "mt-5")}>
+                  Find a development
+                </Link>
+              )}
             </div>
           )}
         </div>
@@ -146,26 +133,159 @@ export function IntroductionsApp() {
   );
 }
 
+/** Every introduction on this side, with what was last said and whose turn it is. */
+function InboxList({ list, side, current }: { list: Introduction[]; side: Side; current: string | null }) {
+  const [view, setView] = useState<InboxView>("all");
+  const [q, setQ] = useState("");
+  const shown = inbox(list, side, view, q);
+  return (
+    <>
+      <div className="border-b border-line p-4">
+        <h2 className="font-display text-lg text-ink-900">{side === "investor" ? "Your introductions" : "Introductions for your listings"}</h2>
+        {list.length > 0 && (
+          <>
+            <div className="relative mt-3">
+              <Search size={17} aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink-500" />
+              <input type="search" aria-label="Search your introductions" placeholder="Project, company or message" value={q} onChange={(e) => setQ(e.target.value)} className="control !pl-9" />
+            </div>
+            <div role="group" aria-label="Which introductions" className="mt-3 flex gap-1.5">
+              {(Object.keys(INBOX_VIEWS) as InboxView[]).map((v) => (
+                <button
+                  key={v}
+                  type="button"
+                  aria-pressed={view === v}
+                  onClick={() => setView(v)}
+                  className={cx("h-9 rounded-lg px-2.5 text-sm font-medium transition-colors", view === v ? "bg-ink-900 text-white" : "text-ink-700 hover:bg-ink-100")}
+                >
+                  {INBOX_VIEWS[v]} <span className="num font-normal">{inboxCount(list, side, v)}</span>
+                </button>
+              ))}
+            </div>
+          </>
+        )}
+      </div>
+      {shown.length === 0 ? (
+        <p className="p-4 text-ink-600" role="status">
+          {list.length === 0 ? "None yet. Anything you ask for shows up here." : q.trim() ? `Nothing here matches “${q.trim()}”.` : view === "turn" ? "Nothing is waiting for you." : "None have ended."}
+        </p>
+      ) : (
+        <ul>
+          {shown.map((i) => {
+            const on = i.id === current;
+            const last = lastWord(i, side);
+            return (
+              <li key={i.id} className="border-b border-line">
+                <Link href={`/demo/introductions?id=${i.id}`} scroll={false} aria-current={on ? "page" : undefined} className={cx("flex gap-3 p-4", on ? "bg-ink-100" : "hover:bg-paper")}>
+                  <Face intro={i} side={side} />
+                  <span className="min-w-0 flex-1">
+                    <span className="flex items-baseline justify-between gap-2">
+                      <span className="truncate font-semibold text-ink-900">{otherParty(i, side)}</span>
+                      <span className="shrink-0 text-sm text-ink-600">{shortDate(last.at)}</span>
+                    </span>
+                    <span className="block truncate text-sm text-ink-900">{developmentFor(i)?.title ?? i.developmentSlug}</span>
+                    <span className="block truncate text-sm text-ink-600">{last.text}</span>
+                    <span className="mt-1.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-sm">
+                      {waitingOn(i) === side && <span className="rounded-md bg-amber-50 px-2 py-0.5 font-medium text-amber-700 ring-1 ring-inset ring-amber-600/30">Your turn</span>}
+                      <span className="text-ink-600">
+                        {i.id}, {statusText(i).toLowerCase()}
+                      </span>
+                    </span>
+                  </span>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </>
+  );
+}
+
+const shortDate = (d: string) => formatDate(d).replace(/^(\d+ \w{3})\w*( \d{4})$/, "$1");
+
+/** A company's mark, or a plain figure for an investor, who is never named. */
+function Face({ intro, side, size = 42 }: { intro: Introduction; side: Side; size?: number }) {
+  const op = side === "investor" ? operatorBySlug(intro.operatorSlug) : undefined;
+  if (op) return <CompanyMark operator={op} size={size} />;
+  return (
+    <span aria-hidden="true" style={{ width: size, height: size }} className="grid shrink-0 place-items-center rounded-full bg-ink-100 text-ink-700">
+      <UserRound size={size * 0.5} />
+    </span>
+  );
+}
+
+/** Offers a question. Pressing it adds the words, which can still be changed before anything is sent. */
+function Prompts({ side, text, said = "", onAdd }: { side: Side; text: string; /** Already sent, so not offered again. */ said?: string; onAdd: (text: string) => void }) {
+  const left = PROMPTS[side].filter((p) => !text.includes(p) && !said.includes(p));
+  if (!left.length) return null;
+  return (
+    <div role="group" aria-label="Questions you could add" className="mt-2.5 flex flex-wrap gap-2">
+      {left.map((p) => (
+        <button key={p} type="button" onClick={() => onAdd(withPrompt(text, p))} className="inline-flex min-h-9 items-center gap-1.5 rounded-full px-3 py-1 text-left text-sm text-ink-800 ring-1 ring-inset ring-ink-200 hover:ring-ink-400">
+          <Plus size={15} aria-hidden="true" className="shrink-0 text-ink-500" /> {p}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/** What is being talked about, beside the conversation. Everything on it is what the operator says. */
+function ProjectCard({ dev }: { dev: Development }) {
+  return (
+    <div className="overflow-hidden rounded-xl border border-line">
+      <div className="aspect-[16/10] bg-paper-2">
+        <Photo stem={dev.photos[0]} alt="" />
+      </div>
+      <div className="p-4">
+        <p className="font-semibold leading-snug text-ink-900">{dev.title}</p>
+        <p className="text-sm text-ink-600">{placeLabel(dev.place)}</p>
+        <dl className="mt-3 space-y-1.5 border-t border-line pt-3 text-sm">
+          {(
+            [
+              ["Still sought", compactPounds(fundingLedger(dev).stillSought ?? dev.fundingRequired)],
+              ["Smallest loan", compactPounds(dev.minimumParticipation)],
+              ["Duration", `${dev.durationMonths} months`],
+              ["Security offered", securityShort(dev.security)],
+              ["Plans to repay by", dev.exit.route],
+            ] as const
+          ).map(([k, v]) => (
+            <div key={k} className="flex justify-between gap-3">
+              <dt className="text-ink-600">{k}</dt>
+              <dd className="num text-right font-medium text-ink-900">{v}</dd>
+            </div>
+          ))}
+        </dl>
+        <p className="mt-3 text-sm text-ink-600">Self-reported by the operator. Capital at risk.</p>
+        <Link href={`/marketplace/developments/${dev.slug}`} className="mt-2 inline-block text-sm font-medium text-ink-900 underline decoration-ink-300 underline-offset-4 hover:decoration-ink-900">
+          See the project
+        </Link>
+      </div>
+    </div>
+  );
+}
+
+const BESIDE = "grid grid-cols-1 gap-8 xl:grid-cols-[minmax(0,1fr)_17rem]";
+
 function SideSwitch({ side }: { side: Side }) {
   return (
-    <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-y border-line py-3">
+    <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
       <p className="text-sm text-ink-700" id="side-label">
         You are acting as
       </p>
-      <div role="group" aria-labelledby="side-label" className="flex rounded-md bg-white p-1 ring-1 ring-line">
+      <div role="group" aria-labelledby="side-label" className="flex rounded-xl bg-ink-100 p-1">
         {(["investor", "operator"] as Side[]).map((s) => (
           <button
             key={s}
             type="button"
             aria-pressed={side === s}
             onClick={() => setIntros((x) => ({ ...x, side: s }))}
-            className={cx("rounded px-3 py-1.5 text-sm font-semibold", side === s ? "bg-ink-900 text-white" : "text-ink-700 hover:text-ink-900")}
+            className={cx("min-h-9 rounded-lg px-3.5 text-sm font-semibold transition-colors", side === s ? "bg-white text-ink-900 shadow-[var(--shadow-card)]" : "text-ink-700 hover:text-ink-900")}
           >
             {s === "investor" ? "Capital investor" : "Operator of the listing"}
           </button>
         ))}
       </div>
-      <p className="text-sm text-ink-600">Switch to play the other side. As the operator you answer for each listing; Fernhollow Homes is your own company. Everything stays in this browser.</p>
+      <p className="min-w-60 flex-1 text-sm text-ink-600">Switch to play the other side. As the operator you answer for each listing; Fernhollow Homes is your own company. Everything stays in this browser.</p>
     </div>
   );
 }
@@ -185,8 +305,9 @@ function StartAsInvestor({ slug: first, onDone }: { slug: string; onDone: (id: s
   const id = `INT-${next}`;
   const attempt = startIntroduction({ id, dev, investorRef: "YOU", startedBy: "investor", note, now: today(), existing: intros });
   return (
-    <section aria-labelledby="h-start" className="border border-ink-900 bg-white p-5">
-      <h2 id="h-start" className="font-display text-xl text-ink-900">
+    <div className={BESIDE}>
+    <section aria-labelledby="h-start" className="min-w-0">
+      <h2 id="h-start" className="font-display text-2xl text-ink-900">
         Ask {op?.company ?? "the operator"} for an introduction
       </h2>
       <p className="mt-1 text-sm text-ink-700">
@@ -218,7 +339,8 @@ function StartAsInvestor({ slug: first, onDone }: { slug: string; onDone: (id: s
       <label htmlFor="intro-note" className="mt-4 block text-sm font-medium text-ink-900">
         Your note to the operator
       </label>
-      <textarea id="intro-note" value={note} onChange={(e) => setNote(e.target.value)} rows={3} className="mt-1 w-full max-w-[65ch] rounded-md border border-line p-3 text-sm" />
+      <textarea id="intro-note" value={note} onChange={(e) => setNote(e.target.value)} rows={5} className="mt-1 w-full max-w-[65ch] rounded-lg border border-ink-300 p-3 leading-relaxed" />
+      <Prompts side="investor" text={note} onAdd={setNote} />
       <p className="mt-2 max-w-[65ch] text-xs text-ink-600">
         The operator sees your note and which of your checks passed. They never see your documents, balances or proof of funds. Asking commits you to
         nothing.
@@ -236,6 +358,10 @@ function StartAsInvestor({ slug: first, onDone }: { slug: string; onDone: (id: s
         </ExplainButton>
       </div>
     </section>
+    <aside aria-label="The project">
+      <ProjectCard dev={dev} />
+    </aside>
+    </div>
   );
 }
 
@@ -252,8 +378,9 @@ function StartAsOperator({ investorRef, onDone }: { investorRef: string; onDone:
     ? startIntroduction({ id, dev, investorRef, startedBy: "operator", note, now: today(), existing: intros })
     : { ok: false, reason: "Choose one of your listings first." };
   return (
-    <section aria-labelledby="h-invite" className="border border-ink-900 bg-white p-5">
-      <h2 id="h-invite" className="font-display text-xl text-ink-900">
+    <div className={BESIDE}>
+    <section aria-labelledby="h-invite" className="min-w-0">
+      <h2 id="h-invite" className="font-display text-2xl text-ink-900">
         Invite investor {profile.ref} to an introduction
       </h2>
       <p className="mt-1 text-sm text-ink-700">
@@ -275,7 +402,8 @@ function StartAsOperator({ investorRef, onDone }: { investorRef: string; onDone:
       <label htmlFor="invite-note" className="mt-4 block text-sm font-medium text-ink-900">
         Your note to the investor
       </label>
-      <textarea id="invite-note" value={note} onChange={(e) => setNote(e.target.value)} rows={3} className="mt-1 w-full max-w-[65ch] rounded-md border border-line p-3 text-sm" />
+      <textarea id="invite-note" value={note} onChange={(e) => setNote(e.target.value)} rows={5} className="mt-1 w-full max-w-[65ch] rounded-lg border border-ink-300 p-3 leading-relaxed" />
+      <Prompts side="operator" text={note} onAdd={setNote} />
       <p className="mt-2 max-w-[65ch] text-xs text-ink-600">Do not mention rates or returns here. Terms are agreed privately, after both sides accept.</p>
       <div className="mt-4">
         <ExplainButton
@@ -290,6 +418,12 @@ function StartAsOperator({ investorRef, onDone }: { investorRef: string; onDone:
         </ExplainButton>
       </div>
     </section>
+    {dev && (
+      <aside aria-label="The project">
+        <ProjectCard dev={dev} />
+      </aside>
+    )}
+    </div>
   );
 }
 
@@ -300,43 +434,33 @@ function Room({ intro, side }: { intro: Introduction; side: Side }) {
   const inv = investorShownToOperator(intro.investorRef);
   const steps = stepsFor(intro);
   return (
-    <article aria-labelledby="h-room" className="grid gap-8">
-      <header className="border-b border-line pb-5">
-        <p className="text-sm text-ink-600">
-          {intro.id}. Started by {intro.startedBy === "investor" ? "the investor" : "the operator"} on {formatDate(intro.requestedOn)}. Fictional.
-        </p>
-        <h2 id="h-room" className="mt-1 font-display text-[1.8rem] leading-tight text-ink-900">
-          <Link href={`/marketplace/developments/${dev.slug}`} className="hover:underline">
-            {dev.title}
-          </Link>
-        </h2>
-        <dl className="mt-3 grid gap-x-8 gap-y-2 text-sm sm:grid-cols-3">
-          <div>
-            <dt className="text-ink-500">Operator</dt>
-            <dd className="text-ink-900">{op?.company}</dd>
+    <article aria-labelledby="h-room" className="grid grid-cols-1 gap-7">
+      <header>
+        <div className="flex items-start gap-4">
+          <Face intro={intro} side={side} size={52} />
+          <div className="min-w-0 flex-1">
+            <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-1.5">
+              <h2 id="h-room" className="min-w-0 font-display text-2xl leading-tight text-ink-900">
+                <Link href={`/marketplace/developments/${dev.slug}`} className="hover:underline">
+                  {dev.title}
+                </Link>
+              </h2>
+              <span data-testid="intro-status" className="rounded-md bg-ink-100 px-2.5 py-1 text-sm font-semibold text-ink-900">
+                {statusText(intro)}
+              </span>
+            </div>
+            <p className="mt-1 text-ink-700">
+              {op?.company} and {inv.ref.replace(/^Your/, "your")}
+            </p>
+            <p className="mt-1 text-sm text-ink-600">
+              {intro.id}. Started by {intro.startedBy === "investor" ? "the investor" : "the operator"} on {formatDate(intro.requestedOn)}. Fictional.
+              {inv.checks.length > 0 && <> {inv.checks.map((c, n) => (n ? c.toLowerCase() : c)).join(" and ")} of the investor checked by a provider (simulated). Not a credit check; no amounts are shared.</>}
+            </p>
           </div>
-          <div>
-            <dt className="text-ink-500">Investor</dt>
-            <dd className="text-ink-900">
-              {inv.ref}
-              {inv.checks.length > 0 && (
-                <span className="block text-ink-600">
-                  {inv.checks.map((c, n) => (n ? c.toLowerCase() : c)).join(" and ")} checked by a provider (simulated). Not a credit check; no amounts are shared.
-                </span>
-              )}
-            </dd>
-          </div>
-          <div>
-            <dt className="text-ink-500">Status</dt>
-            <dd data-testid="intro-status" className="font-semibold text-ink-900">
-              {statusText(intro)}
-            </dd>
-          </div>
-        </dl>
-        <ol className="mt-5 grid gap-2 text-sm sm:grid-cols-5" aria-label="Progress">
-          {steps.map((s, n) => (
-            <li key={s.label} className={cx("border-t-2 pt-2", s.done ? "border-signal-600 text-ink-900" : "border-line text-ink-500")}>
-              <span className="num mr-1">{n + 1}.</span>
+        </div>
+        <ol className="mt-5 grid gap-x-2 gap-y-2 text-sm sm:grid-cols-5" aria-label="Progress">
+          {steps.map((s) => (
+            <li key={s.label} className={cx("border-t-[3px] pt-2 leading-snug", s.done ? "border-ink-900 text-ink-900" : "border-line text-ink-600")}>
               {s.label}
               <span className="sr-only">{s.done ? " (done)" : " (not yet)"}</span>
             </li>
@@ -352,7 +476,7 @@ function Room({ intro, side }: { intro: Introduction; side: Side }) {
         </p>
       )}
       {intro.blockedBy && (
-        <section aria-labelledby="h-blocked" className="border border-ink-900 bg-white p-5">
+        <section aria-labelledby="h-blocked" className="rounded-xl border border-ink-300 bg-paper p-5">
           <h3 id="h-blocked" className="font-semibold text-ink-900">
             {intro.blockedBy === side ? "You have blocked the other side" : "The other side has blocked this conversation"}
           </h3>
@@ -375,7 +499,7 @@ function Room({ intro, side }: { intro: Introduction; side: Side }) {
         </section>
       )}
       {intro.status === "paused" && !intro.blockedBy && (
-        <section aria-labelledby="h-paused" className="border border-ink-900 bg-white p-5">
+        <section aria-labelledby="h-paused" className="rounded-xl border border-ink-300 bg-paper p-5">
           <h3 id="h-paused" className="font-semibold text-ink-900">
             This introduction is paused
           </h3>
@@ -389,15 +513,27 @@ function Room({ intro, side }: { intro: Introduction; side: Side }) {
         <p className="border-l-2 border-ink-300 pl-4 text-ink-700">This introduction is closed. The record stays here, and either side can start a new one later.</p>
       )}
       {isOpen(intro) && (
-        <>
-          <MeetingPanel intro={intro} side={side} />
-          <div className="grid gap-8 xl:grid-cols-2">
-            <Messages intro={intro} side={side} />
-            <DocumentRoom intro={intro} side={side} />
-          </div>
-          <Diligence key={side} intro={intro} side={side} />
-          <Terms intro={intro} side={side} dev={dev} />
-        </>
+        <Parts
+          label="Parts of this introduction"
+          parts={[
+            {
+              id: "conversation",
+              label: "Conversation",
+              content: (
+                <div className={BESIDE}>
+                  <Messages intro={intro} side={side} />
+                  <div className="space-y-6">
+                    <MeetingPanel intro={intro} side={side} />
+                    <ProjectCard dev={dev} />
+                  </div>
+                </div>
+              ),
+            },
+            { id: "documents", label: "Documents", content: <DocumentRoom intro={intro} side={side} /> },
+            { id: "diligence", label: "Due diligence", content: <Diligence key={side} intro={intro} side={side} /> },
+            { id: "terms", label: "Terms", content: <Terms intro={intro} side={side} dev={dev} /> },
+          ]}
+        />
       )}
       {!isOpen(intro) && <MessageList intro={intro} side={side} messages={intro.messages} />}
       {intro.events.length > 0 && (
@@ -425,7 +561,7 @@ function MeetingPanel({ intro, side }: { intro: Introduction; side: Side }) {
   const attempt = suggestMeeting(intro, side, kind, date, today());
   const m = intro.meeting;
   return (
-    <section aria-labelledby="h-meet" data-testid="meeting" className="border-b border-line pb-6">
+    <section aria-labelledby="h-meet" data-testid="meeting">
       <h3 id="h-meet" className="font-display text-xl text-ink-900">
         Meet or visit
       </h3>
@@ -441,7 +577,7 @@ function MeetingPanel({ intro, side }: { intro: Introduction; side: Side }) {
       )}
       <details className="fold mt-2">
         <summary>{m ? "Suggest a different date" : "Suggest a date"}</summary>
-        <div className="mt-3 grid gap-4 sm:grid-cols-[14rem_12rem_auto] sm:items-end">
+        <div className="mt-3 grid gap-3">
           <div>
             <label htmlFor="m-kind" className="block text-sm font-medium text-ink-900">
               What kind
@@ -553,7 +689,7 @@ function Answer({ intro, side }: { intro: Introduction; side: Side }) {
   const asked = side !== intro.startedBy;
   if (asked) {
     return (
-      <section aria-labelledby="h-answer" className="border border-ink-900 bg-white p-5">
+      <section aria-labelledby="h-answer" className="rounded-xl border border-ink-300 bg-paper p-5">
         <h3 id="h-answer" className="font-semibold text-ink-900">
           {side === "operator" ? "An investor would like an introduction" : "An operator has invited you to an introduction"}
         </h3>
@@ -574,7 +710,7 @@ function Answer({ intro, side }: { intro: Introduction; side: Side }) {
     );
   }
   return (
-    <section aria-labelledby="h-wait" className="border border-line bg-white p-5">
+    <section aria-labelledby="h-wait" className="rounded-xl border border-line bg-paper p-5">
       <h3 id="h-wait" className="font-semibold text-ink-900">
         Waiting for {side === "investor" ? "the operator" : "the investor"} to answer
       </h3>
@@ -596,15 +732,15 @@ function Answer({ intro, side }: { intro: Introduction; side: Side }) {
 
 function MessageList({ intro, side, messages }: { intro: Introduction; side: Side; messages: Introduction["messages"] }) {
   return (
-    <ul className="space-y-3" aria-label="Messages">
+    <ul className="flex flex-col gap-4" aria-label="Messages">
       {messages.map((m) => (
-        <li key={m.id} className={cx("max-w-[60ch] border-l-2 pl-3", m.from === "investor" ? "border-sky-600" : "border-ink-900")}>
-          <p className="text-xs text-ink-500">
-            {m.from === "investor" ? "Investor" : "Operator"}, {formatDate(m.at)}
+        <li key={m.id} className={cx("w-fit min-w-0 max-w-[min(60ch,88%)]", m.from === side && "self-end")}>
+          <p className={cx("mb-1 text-sm text-ink-600", m.from === side && "text-right")}>
+            {m.from === side ? "You, as the " + m.from : m.from === "investor" ? "Investor" : "Operator"}, {formatDate(m.at)}
             {m.scripted ? ". Fictional reply" : ""}
           </p>
-          <p className="mt-0.5 text-sm text-ink-900">{m.text}</p>
-          {m.doc && <p className="mt-1 text-xs text-ink-700">About a document in the room: {m.doc}</p>}
+          <p className={cx("whitespace-pre-line rounded-2xl px-4 py-3 leading-relaxed text-ink-900 [overflow-wrap:anywhere]", m.from === side ? "rounded-tr-md bg-ink-100" : "rounded-tl-md border border-line bg-white")}>{m.text}</p>
+          {m.doc && <p className="mt-1 text-sm text-ink-700">About a document in the room: {m.doc}</p>}
           {m.report?.by === side ? (
             <p className="mt-1 text-xs text-ink-700">
               You reported this on {formatDate(m.report.at)}: {m.report.why.toLowerCase()}. This is a demonstration, so nobody has been told.
@@ -668,20 +804,25 @@ function Messages({ intro, side }: { intro: Introduction; side: Side }) {
         <MessageList intro={intro} side={side} messages={found} />
         {found.length === 0 && <p className="text-sm text-ink-700">No message contains “{find.trim()}”.</p>}
       </div>
-      <label htmlFor="msg" className="mt-4 block text-sm font-medium text-ink-900">
-        Write to {side === "investor" ? "the operator" : "the investor"}
-      </label>
-      <textarea id="msg" value={text} onChange={(e) => setText(e.target.value)} rows={3} className="mt-1 w-full rounded-md border border-line p-3 text-sm" />
-      <label htmlFor="msg-doc" className="mt-2 block text-sm font-medium text-ink-900">
-        Point to a document (optional)
-      </label>
-      <select id="msg-doc" className="control mt-1" value={doc} onChange={(e) => setDoc(e.target.value)}>
-        <option value="">None</option>
-        {documentsFor(intro).map((d) => (
-          <option key={d.name}>{d.name}</option>
-        ))}
-      </select>
-      <div className="mt-3">
+      <div className="mt-6 border-t border-line pt-5">
+        <label htmlFor="msg" className="block font-semibold text-ink-900">
+          Write to {side === "investor" ? "the operator" : "the investor"}
+        </label>
+        <textarea id="msg" value={text} onChange={(e) => setText(e.target.value)} rows={3} className="mt-1.5 w-full rounded-lg border border-ink-300 p-3 leading-relaxed" />
+        <Prompts side={side} text={text} said={intro.messages.map((m) => m.text).join("\n")} onAdd={setText} />
+      </div>
+      <div className="mt-4 flex flex-wrap items-end justify-between gap-3">
+        <div className="min-w-0 flex-1 basis-56">
+          <label htmlFor="msg-doc" className="block text-sm font-medium text-ink-900">
+            Point to a document (optional)
+          </label>
+          <select id="msg-doc" className="control mt-1" value={doc} onChange={(e) => setDoc(e.target.value)}>
+            <option value="">None</option>
+            {documentsFor(intro).map((d) => (
+              <option key={d.name}>{d.name}</option>
+            ))}
+          </select>
+        </div>
         <ExplainButton
           missing={reason(attempt)}
           onClick={() => {
@@ -706,7 +847,7 @@ function Diligence({ intro, side }: { intro: Introduction; side: Side }) {
   const [blocked, setBlocked] = useState<string | null>(null);
   const docs = docSummary(intro);
   return (
-    <section aria-labelledby="h-dd" className="border-t border-line pt-6">
+    <section aria-labelledby="h-dd">
       <h3 id="h-dd" className="font-display text-xl text-ink-900">
         Investor&rsquo;s due diligence
       </h3>
@@ -721,7 +862,7 @@ function Diligence({ intro, side }: { intro: Introduction; side: Side }) {
               {d.label}
               {d.key === "documents" && intro.diligence.documents === "done" && docs.reviewed < docs.total && (
                 <span className="mt-0.5 block text-xs text-amber-700">
-                  Only {docs.reviewed} of {docs.total} documents are marked as reviewed above.
+                  Only {docs.reviewed} of {docs.total} documents are marked as reviewed in Documents.
                 </span>
               )}
             </label>
@@ -769,7 +910,7 @@ function Terms({ intro, side, dev }: { intro: Introduction; side: Side; dev: Dev
   const done = intro.status === "terms_recorded";
   const changed = !!intro.terms && (intro.terms.amount !== pounds || intro.terms.months !== Number(months));
   return (
-    <section aria-labelledby="h-terms" className="border-t border-line pt-6">
+    <section aria-labelledby="h-terms">
       <h3 id="h-terms" className="font-display text-xl text-ink-900">
         Terms agreed privately
       </h3>

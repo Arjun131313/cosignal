@@ -9,3 +9,7 @@ export * from "./sensitivity";
 export * from "./matching";
 export * from "./search";
 export * from "./categories";
+export * from "./words";
+export * from "./facets";
+export * from "./suggest";
+export * from "./similar";

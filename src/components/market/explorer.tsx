@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { ChevronDown, LayoutGrid, List, Map as MapIcon, Search, SlidersHorizontal, X } from "lucide-react";
 import {
   DEVELOPMENTS,
@@ -26,6 +26,9 @@ import {
   filterChips,
   searchQuery,
   suggestions,
+  countResults,
+  facetCounts,
+  spellingUsed,
   tabFromParams,
   mustHaveFilters,
   CATEGORIES,
@@ -40,6 +43,7 @@ import {
 } from "@/lib/marketplace";
 import { DevelopmentCard, OperatorCard } from "./cards";
 import { MapRow } from "./map-row";
+import { SearchBox } from "./search-box";
 import { UkMap } from "./uk-map";
 import { usePreferences } from "../dashboards/preferences-store";
 import { CompareTray } from "./actions";
@@ -49,6 +53,13 @@ import { buttonClass, cx } from "../ui";
 
 export type Tab = "developments" | "operators";
 export type View = "grid" | "list" | "map";
+
+/** Adds a suggestion to the filters already on, in place of whatever was typed. */
+function addFilters(f: Filters, more: Partial<Filters>): Filters {
+  const next: Filters = { ...f, q: "", ...more };
+  for (const k of MULTI) if (more[k]) (next[k] as string[]) = Array.from(new Set([...(f[k] as string[]), ...(more[k] as string[])]));
+  return next;
+}
 
 /** How many results a phone shows before "Show all". */
 const PHONE_FIRST = 6;
@@ -72,6 +83,7 @@ export function MarketplaceExplorer({ initialTab, initialView, initialSort, init
   const [f, setF] = useState<Filters>(initialFilters);
   const [panel, setPanel] = useState(false);
   const [near, setNear] = useState<string | null>(null);
+  const router = useRouter();
   const preferences = usePreferences();
   // Phones start with the first few results. Larger screens always show them all.
   const [allOnPhone, setAllOnPhone] = useState(false);
@@ -104,6 +116,19 @@ export function MarketplaceExplorer({ initialTab, initialView, initialSort, init
   const chips = filterChips(f, tab);
   const n = chips.length;
   const count = tab === "developments" ? devs.length : ops.length;
+  const counts = useMemo(
+    () => ({
+      strategies: facetCounts(f, tab, "strategies", STRATEGIES),
+      regions: facetCounts(f, tab, "regions", REGIONS),
+      propertyTypes: facetCounts(f, tab, "propertyTypes", PROPERTY_TYPES),
+      stages: facetCounts(f, tab, "stages", STAGES),
+      security: facetCounts(f, tab, "security", SECURITY),
+      exits: facetCounts(f, tab, "exits", EXIT_ROUTES),
+    }),
+    [f, tab],
+  );
+  const spelling = spellingUsed(f.q);
+  const other: Tab = tab === "operators" ? "developments" : "operators";
   const phoneHidden = (i: number) => (i >= PHONE_FIRST && !allOnPhone ? "max-sm:hidden" : undefined);
 
   useEffect(() => {
@@ -152,25 +177,31 @@ export function MarketplaceExplorer({ initialTab, initialView, initialSort, init
               ))}
             </div>
             <div className="relative flex-1">
-              <Search size={20} aria-hidden="true" className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-ink-500" />
+              <Search size={20} aria-hidden="true" className="pointer-events-none absolute left-4 top-1/2 z-[1] -translate-y-1/2 text-ink-500" />
               <label htmlFor="q" className="sr-only">
                 Search by town, postcode, operator or strategy
               </label>
-              <input
+              <SearchBox
                 id="q"
-                type="search"
                 value={f.q}
-                maxLength={80}
-                onChange={(e) => set("q", e.target.value)}
-                placeholder="Town, postcode or operator"
-                className="h-14 w-full rounded-xl border border-ink-300 bg-white pl-12 pr-4 text-lg text-ink-900 shadow-[var(--shadow-card)] placeholder:text-ink-500 hover:border-ink-400"
+                tab={tab}
+                onType={(q) => set("q", q)}
+                onClear={() => set("q", "")}
+                onPick={(s) => {
+                  // A name opens its page. A kind or a place joins the filters already on.
+                  if (s.words) set("q", s.words);
+                  else if (s.filters) setF((p) => addFilters(p, s.filters!));
+                  else router.push(s.href);
+                }}
+                placeholder="Try “HMO Nottingham”"
+                inputClass="h-14 w-full rounded-xl border border-ink-300 bg-white pl-12 pr-12 text-lg text-ink-900 shadow-[var(--shadow-card)] placeholder:text-ink-500 hover:border-ink-400"
               />
             </div>
           </div>
           <div role="group" aria-label="Quick categories" className="no-scrollbar -mx-5 mt-4 flex gap-2 overflow-x-auto px-5 py-0.5 sm:-mx-8 sm:px-8 lg:mx-0 lg:flex-wrap lg:px-0">
             {CATEGORIES.map((c) => (
-              <Quick key={c.key} on={categoryOn(c, tab, f, tab === "developments" ? devSort : opSort)} onClick={() => pick(c)}>
-                {c.label}
+              <Quick key={c.key} on={categoryOn(c, tab, f, tab === "developments" ? devSort : opSort)} label={c.label} onClick={() => pick(c)}>
+                {c.short}
               </Quick>
             ))}
             <Quick
@@ -266,10 +297,10 @@ export function MarketplaceExplorer({ initialTab, initialView, initialSort, init
               </div>
               <div className={cx("min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pb-6", beside && "lg:px-0 lg:pr-3")}>
             <Group title="Strategy" n={chosen("strategies")} start>
-              <Chips options={STRATEGIES} selected={f.strategies} onToggle={(v) => toggle("strategies", v)} />
+              <Chips options={STRATEGIES} selected={f.strategies} counts={counts.strategies} onToggle={(v) => toggle("strategies", v)} />
             </Group>
             <Group title="Location" n={chosen("regions")} start>
-              <Checks options={REGIONS} selected={f.regions} onToggle={(v) => toggle("regions", v)} name="region" />
+              <Checks options={REGIONS} selected={f.regions} counts={counts.regions} onToggle={(v) => toggle("regions", v)} name="region" />
             </Group>
             {tab === "developments" && (
               <>
@@ -313,7 +344,7 @@ export function MarketplaceExplorer({ initialTab, initialView, initialSort, init
                   </label>
                 </Group>
                 <Group title="Development stage" n={chosen("stages")}>
-                  <Chips options={STAGES} selected={f.stages} onToggle={(v) => toggle("stages", v)} />
+                  <Chips options={STAGES} selected={f.stages} counts={counts.stages} onToggle={(v) => toggle("stages", v)} />
                 </Group>
                 <Group title="Borrowing and repayment" n={chosen("exits") + (f.maxLtgdv ? 1 : 0)}>
                   <Select
@@ -328,15 +359,15 @@ export function MarketplaceExplorer({ initialTab, initialView, initialSort, init
                     ]}
                   />
                   <p className="text-sm text-ink-700">Plans to repay by</p>
-                  <Chips options={EXIT_ROUTES} selected={f.exits} onToggle={(v) => toggle("exits", v)} />
+                  <Chips options={EXIT_ROUTES} selected={f.exits} counts={counts.exits} onToggle={(v) => toggle("exits", v)} />
                 </Group>
                 <Group title="Security offered" n={chosen("security")}>
-                  <Checks options={SECURITY} selected={f.security} onToggle={(v) => toggle("security", v)} name="security" />
+                  <Checks options={SECURITY} selected={f.security} counts={counts.security} onToggle={(v) => toggle("security", v)} name="security" />
                 </Group>
               </>
             )}
             <Group title="Property type" n={chosen("propertyTypes")}>
-              <Checks options={PROPERTY_TYPES} selected={f.propertyTypes} onToggle={(v) => toggle("propertyTypes", v)} name="ptype" />
+              <Checks options={PROPERTY_TYPES} selected={f.propertyTypes} counts={counts.propertyTypes} onToggle={(v) => toggle("propertyTypes", v)} name="ptype" />
             </Group>
             <Group title="Operator track record" n={[f.minCompleted, f.minYears, f.minRating, f.repayment !== "any", f.verification !== "any"].filter(Boolean).length} start={tab === "operators"}>
               <Select
@@ -430,8 +461,13 @@ export function MarketplaceExplorer({ initialTab, initialView, initialSort, init
               </li>
             </ul>
           )}
+          {spelling && count > 0 && (
+            <p data-testid="spelling" className="mb-5 text-ink-700">
+              Nothing here is spelt &ldquo;{f.q.trim()}&rdquo;, so these are the results for <span className="font-semibold text-ink-900">{spelling}</span>.
+            </p>
+          )}
           {count === 0 ? (
-            <Nothing f={f} tab={tab} district={district} onPick={setF} />
+            <Nothing f={f} tab={tab} district={district} onPick={setF} other={{ tab: other, count: countResults(f, other), go: () => setTab(other) }} />
           ) : view === "map" ? (
             <SplitMap tab={tab} ops={ops} devs={mapDevs} near={near} onNear={setNear} />
           ) : tab === "developments" ? (
@@ -508,11 +544,12 @@ function useSheet(open: boolean, close: () => void) {
   return ref;
 }
 
-function Quick({ on, onClick, children }: { on: boolean; onClick: () => void; children: React.ReactNode }) {
+function Quick({ on, label, onClick, children }: { on: boolean; label?: string; onClick: () => void; children: React.ReactNode }) {
   return (
     <button
       type="button"
       aria-pressed={on}
+      aria-label={label}
       onClick={onClick}
       className={cx("h-10 shrink-0 whitespace-nowrap rounded-full px-4 text-[0.9375rem] font-medium ring-1 ring-inset transition-colors", on ? "bg-ink-900 text-white ring-ink-900" : "bg-white text-ink-800 ring-ink-200 hover:ring-ink-400")}
     >
@@ -538,7 +575,7 @@ function SplitMap({ tab, ops, devs, near, onNear }: { tab: Tab; ops: Operator[];
 }
 
 /** Nothing matched. Offers what each single change would bring back, and changes nothing itself. */
-function Nothing({ f, tab, district, onPick }: { f: Filters; tab: Tab; district: string | null; onPick: (f: Filters) => void }) {
+function Nothing({ f, tab, district, onPick, other }: { f: Filters; tab: Tab; district: string | null; onPick: (f: Filters) => void; other: { tab: Tab; count: number; go: () => void } }) {
   const ideas = suggestions(f, tab);
   return (
     <div className="rounded-[var(--radius-card)] border border-line bg-white p-6">
@@ -560,6 +597,15 @@ function Nothing({ f, tab, district, onPick }: { f: Filters; tab: Tab; district:
             </li>
           ))}
         </ul>
+      )}
+      {other.count > 0 && (
+        <p className="mt-4 text-ink-700">
+          The same search finds{" "}
+          <button type="button" onClick={other.go} className="min-h-9 font-semibold text-ink-900 underline underline-offset-4">
+            {other.count} {other.count === 1 ? other.tab.slice(0, -1) : other.tab}
+          </button>
+          .
+        </p>
       )}
     </div>
   );
@@ -608,7 +654,18 @@ function Group({ title, n, start = false, children }: { title: string; n: number
   );
 }
 
-function Chips({ options, selected, onToggle }: { options: readonly string[]; selected: string[]; onToggle: (v: string) => void }) {
+/** What a choice would leave. Read out after its name, and never a reason to disable it. */
+function Count({ id, n, on }: { id: string; n: number; on?: boolean }) {
+  return (
+    <span id={id} aria-hidden="true" className={cx("num font-normal", on ? "text-white/80" : "text-ink-600")}>
+      {n}
+      <span className="sr-only">{n === 1 ? " result" : " results"}</span>
+    </span>
+  );
+}
+
+function Chips({ options, selected, counts, onToggle }: { options: readonly string[]; selected: string[]; counts: Record<string, number>; onToggle: (v: string) => void }) {
+  const base = useId();
   return (
     <div className="flex flex-wrap gap-1.5">
       {options.map((o) => {
@@ -618,10 +675,12 @@ function Chips({ options, selected, onToggle }: { options: readonly string[]; se
             key={o}
             type="button"
             aria-pressed={on}
+            aria-describedby={`${base}-${o}`.replace(/\s+/g, "-")}
             onClick={() => onToggle(o)}
-            className={cx("min-h-9 rounded-lg px-3 text-sm font-medium ring-1 ring-inset transition", on ? "bg-ink-900 text-white ring-ink-900" : "bg-white text-ink-800 ring-line hover:ring-ink-300")}
+            className={cx("inline-flex min-h-9 items-center gap-1.5 rounded-lg px-3 text-sm font-medium ring-1 ring-inset transition", on ? "bg-ink-900 text-white ring-ink-900" : counts[o] ? "bg-white text-ink-800 ring-line hover:ring-ink-300" : "bg-white text-ink-600 ring-line hover:ring-ink-300")}
           >
             {o}
+            <Count id={`${base}-${o}`.replace(/\s+/g, "-")} n={counts[o]} on={on} />
           </button>
         );
       })}
@@ -629,13 +688,15 @@ function Chips({ options, selected, onToggle }: { options: readonly string[]; se
   );
 }
 
-function Checks({ options, selected, onToggle, name }: { options: readonly string[]; selected: string[]; onToggle: (v: string) => void; name: string }) {
+function Checks({ options, selected, counts, onToggle, name }: { options: readonly string[]; selected: string[]; counts: Record<string, number>; onToggle: (v: string) => void; name: string }) {
+  const base = useId();
   return (
     <div className="grid gap-1.5">
       {options.map((o) => (
         <label key={o} className="flex min-h-7 items-center gap-2 text-sm text-ink-800">
-          <input type="checkbox" name={name} checked={selected.includes(o)} onChange={() => onToggle(o)} className="accent-[var(--color-teal-600)]" />
-          {o}
+          <input type="checkbox" name={name} aria-describedby={`${base}-${o}`.replace(/\s+/g, "-")} checked={selected.includes(o)} onChange={() => onToggle(o)} className="accent-[var(--color-teal-600)]" />
+          <span className={cx("flex-1", !counts[o] && !selected.includes(o) && "text-ink-600")}>{o}</span>
+          <Count id={`${base}-${o}`.replace(/\s+/g, "-")} n={counts[o]} />
         </label>
       ))}
     </div>

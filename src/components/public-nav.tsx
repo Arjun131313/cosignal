@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { PUBLIC_NAV, isNavActive } from "@/lib/site-nav";
+import { BrowseMenu } from "./browse-menu";
 import { cx } from "./ui";
 
 /** Public site navigation. Small screens use MobileMenu instead. */
@@ -13,7 +14,7 @@ export function PublicNav({ className }: { className?: string }) {
       {PUBLIC_NAV.map((n) => {
         const active = isNavActive(n.href, pathname);
         return (
-          <li key={n.href} className="shrink-0">
+          <li key={n.href} className="flex shrink-0 items-center">
             <Link
               href={n.href}
               aria-current={active ? "page" : undefined}
@@ -25,6 +26,7 @@ export function PublicNav({ className }: { className?: string }) {
             >
               {n.label}
             </Link>
+            {n.href === "/marketplace" && <BrowseMenu />}
           </li>
         );
       })}

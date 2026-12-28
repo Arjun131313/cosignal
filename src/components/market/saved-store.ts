@@ -6,16 +6,16 @@ import { useSyncExternalStore } from "react";
  * Saved operators, favourite developments and the comparison list. Demo only:
  * kept in this browser's localStorage, never sent to our servers.
  */
-export type SavedKind = "operators" | "developments" | "compare" | "compareDevs" | "searches" | "viewed";
-const KINDS: SavedKind[] = ["operators", "developments", "compare", "compareDevs", "searches", "viewed"];
+export type SavedKind = "operators" | "developments" | "compare" | "compareDevs" | "searches" | "viewed" | "typed";
+const KINDS: SavedKind[] = ["operators", "developments", "compare", "compareDevs", "searches", "viewed", "typed"];
 /** How many of each we keep. Recently viewed drops the oldest; the others refuse and say so. */
-const LIMITS: Partial<Record<SavedKind, number>> = { compare: 4, compareDevs: 4, searches: 20, viewed: 12 };
+const LIMITS: Partial<Record<SavedKind, number>> = { compare: 4, compareDevs: 4, searches: 20, viewed: 12, typed: 5 };
 
 const KEY = "cosignal.market.v1";
 export const COMPARE_LIMIT = LIMITS.compare!;
 
 type State = Record<SavedKind, string[]>;
-const EMPTY: State = { operators: [], developments: [], compare: [], compareDevs: [], searches: [], viewed: [] };
+const EMPTY: State = { operators: [], developments: [], compare: [], compareDevs: [], searches: [], viewed: [], typed: [] };
 
 let state: State = EMPTY;
 let loaded = false;
@@ -99,4 +99,13 @@ export function recordViewed(item: string) {
   load();
   if (state.viewed[0] === item) return;
   emit({ ...state, viewed: [item, ...state.viewed.filter((x) => x !== item)].slice(0, LIMITS.viewed) });
+}
+
+/** The last few searches this browser made, newest first, offered again when the search box is opened. */
+export function recordTyped(q: string) {
+  const words = q.trim().replace(/\s+/g, " ").slice(0, 80);
+  if (words.length < 2) return;
+  load();
+  if (state.typed[0] === words) return;
+  emit({ ...state, typed: [words, ...state.typed.filter((x) => x.toLowerCase() !== words.toLowerCase())].slice(0, LIMITS.typed) });
 }

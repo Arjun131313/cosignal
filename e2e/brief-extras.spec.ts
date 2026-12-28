@@ -21,6 +21,7 @@ async function accepted(page: Page) {
 
 test("the operator controls each document, and the investor reads a new version again", async ({ page }) => {
   await accepted(page);
+  await page.getByRole("navigation", { name: "Parts of this introduction" }).getByRole("link", { name: "Documents", exact: true }).click();
   const first = page.locator('[data-testid^="doc-"][data-testid*="aluation"]').first();
   await as(page, "Capital investor");
   await first.getByRole("button", { name: /^Open/ }).click();

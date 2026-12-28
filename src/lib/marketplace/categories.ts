@@ -9,6 +9,8 @@ import type { SearchTab } from "./search";
 export type Category = {
   key: string;
   label: string;
+  /** What the button on the marketplace shows, so they fit in one row. Read out in full. */
+  short: string;
   /** Cover for the homepage tile. */
   photo: string;
   filters: Partial<Filters>;
@@ -18,13 +20,13 @@ export type Category = {
 };
 
 export const CATEGORIES: Category[] = [
-  { key: "hmo", label: "HMO specialists", photo: "grey-house", filters: { strategies: ["HMO"] }, tab: "operators" },
-  { key: "residential", label: "Residential developments", photo: "terrace-walk", filters: { propertyTypes: ["Terraced house", "Semi-detached house", "Detached house", "Flats"] }, tab: "developments" },
-  { key: "commercial", label: "Commercial conversions", photo: "brick-commercial", filters: { strategies: ["Commercial conversion"] } },
-  { key: "new-build", label: "New builds", photo: "newbuild-row", filters: { strategies: ["New build"] } },
-  { key: "refurbishment", label: "Refurbishments", photo: "redbrick-villa", filters: { strategies: ["Refurbishment"] } },
-  { key: "experienced", label: "Experienced operators", photo: "mill-building", filters: { minYears: 10 }, tab: "operators" },
-  { key: "recent", label: "Recently added", photo: "newbuild-wave", filters: {}, sort: { developments: "newest", operators: "joined" } },
+  { key: "hmo", label: "HMO specialists", short: "HMO", photo: "grey-house", filters: { strategies: ["HMO"] }, tab: "operators" },
+  { key: "residential", label: "Residential developments", short: "Residential", photo: "terrace-walk", filters: { propertyTypes: ["Terraced house", "Semi-detached house", "Detached house", "Flats"] }, tab: "developments" },
+  { key: "commercial", label: "Commercial conversions", short: "Commercial", photo: "brick-commercial", filters: { strategies: ["Commercial conversion"] } },
+  { key: "new-build", label: "New builds", short: "New builds", photo: "newbuild-row", filters: { strategies: ["New build"] } },
+  { key: "refurbishment", label: "Refurbishments", short: "Refurbishments", photo: "redbrick-villa", filters: { strategies: ["Refurbishment"] } },
+  { key: "experienced", label: "Experienced operators", short: "Experienced", photo: "mill-building", filters: { minYears: 10 }, tab: "operators" },
+  { key: "recent", label: "Recently added", short: "Recently added", photo: "newbuild-wave", filters: {}, sort: { developments: "newest", operators: "joined" } },
 ];
 
 export const categoryFilters = (c: Category): Filters => ({ ...EMPTY_FILTERS, ...c.filters });

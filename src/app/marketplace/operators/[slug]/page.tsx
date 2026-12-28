@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { AlertTriangle, BadgeCheck, CheckCircle2, ChevronLeft, Clock, MapPin, MessageSquareQuote, ShieldCheck } from "lucide-react";
+import { AlertTriangle, BadgeCheck, CheckCircle2, ChevronLeft, Clock, MapPin, ShieldCheck } from "lucide-react";
 import { PublicPage } from "@/components/site-chrome";
 import { PageSkeleton, buttonClass, cx } from "@/components/ui";
 import { formatDate } from "@/lib/format";
@@ -16,6 +16,7 @@ import {
   onTimeRate,
   operatorBySlug,
   percent,
+  similarOperators,
   sumEvidence,
   verificationLevel,
   type CheckState,
@@ -23,7 +24,7 @@ import {
   type Operator,
 } from "@/lib/marketplace";
 import { Avatar, CompanyMark, DemoLabel, EVIDENCE, EvidenceLegend, Photo, Portrait, RepaymentStrip, Stars, Tag } from "@/components/market/primitives";
-import { DevelopmentCard } from "@/components/market/cards";
+import { DevelopmentCard, OperatorCard } from "@/components/market/cards";
 import { exceptionsFor } from "@/components/market/operator-facts";
 import { CompareButton, CompareTray, DemoActionButton, SaveButton } from "@/components/market/actions";
 import { ActionBar } from "@/components/market/phone-bar";
@@ -32,7 +33,8 @@ import { SectionNav } from "@/components/market/section-nav";
 import { LoanBreakdown } from "@/components/market/loan-breakdown";
 import { ShareButton } from "@/components/market/share-button";
 import { MIN_SCORED, pointAverages } from "@/lib/review-points";
-import { ReviewChallenge } from "@/components/market/review-challenge";
+import { ReviewList } from "@/components/market/review-list";
+import { AskAbout } from "@/components/market/ask-about";
 import { TrackView } from "@/components/market/track-view";
 import { RaisedRepaidChart } from "@/components/market/charts";
 
@@ -106,6 +108,7 @@ async function Content({ params }: { params: PageProps<"/marketplace/operators/[
           </div>
           <Meet o={o} />
         </div>
+        <Similar o={o} />
       </div>
       <CompareTray />
       <ActionBar>
@@ -281,7 +284,7 @@ function Meet({ o }: { o: Operator }) {
       <div className="rounded-2xl border border-line bg-white p-6 shadow-[var(--shadow-lift)]">
         <p className="font-display text-xl text-ink-900">Meet {o.lead.name}</p>
         <p className="mt-1.5 text-ink-600">{o.lead.name.split(" ")[0]} would see which checks you have passed, never your documents or balances.</p>
-        <Introduce o={o} className="mt-5 w-full" />
+        <AskAbout projects={developmentsFor(o.slug).filter((d) => d.status === "Seeking capital")} />
         <div className="mt-3 grid grid-cols-2 gap-2">
           <SaveButton kind="operators" slug={o.slug} name={o.company} variant="full" />
           <CompareButton slug={o.slug} name={o.company} variant="full" />
@@ -293,6 +296,29 @@ function Meet({ o }: { o: Operator }) {
         Member since {formatDate(o.memberSince)}, {o.plan} plan. Profile data last refreshed 1 December 2026.
       </p>
     </aside>
+  );
+}
+
+/** Chosen by shared kinds of work and areas only. The reason is on each one, and the record plays no part. */
+function Similar({ o }: { o: Operator }) {
+  const list = similarOperators(o);
+  if (!list.length) return null;
+  return (
+    <section aria-labelledby="h-similar" className="mt-16 border-t border-line pt-10">
+      <H2 id="h-similar" sub="Picked because they do the same kind of work or build in the same area. Their record plays no part, and this is not a recommendation.">
+        Operators doing similar work
+      </H2>
+      <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        {list.map(({ operator, shared }) => (
+          <li key={operator.slug} className="flex flex-col">
+            <p className="mb-2 text-sm text-ink-700">{shared}</p>
+            <div className="flex-1">
+              <OperatorCard o={operator} />
+            </div>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
 
@@ -530,30 +556,7 @@ function Reviews({ o }: { o: Operator }) {
               <p className="mt-5 border-t border-line pt-4 text-xs text-ink-600">Averages for each point appear once there are {MIN_SCORED} reviews.</p>
             )}
           </div>
-          <ul className="space-y-4">
-            {o.reviews.map((r) => (
-              <li key={r.id} className="border-t border-line pt-4">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <Stars value={r.rating} size={13} />
-                  <span className="text-xs text-ink-500">{formatDate(r.date)}</span>
-                </div>
-                <p className="mt-2 max-w-[65ch] leading-relaxed text-ink-800">&ldquo;{r.text}&rdquo;</p>
-                <p className="mt-3 flex flex-wrap items-center gap-2 text-xs text-ink-500">
-                  <span>{r.author}</span>
-                  <span>Loan confirmed by both sides</span>
-                </p>
-                <ReviewChallenge id={r.id} />
-                {r.reply && (
-                  <div className="mt-3 border-l-2 border-line pl-3 text-sm text-ink-700">
-                    <p className="mb-1 flex items-center gap-1.5 text-xs font-semibold text-ink-900">
-                      <MessageSquareQuote size={13} aria-hidden="true" /> Reply from {o.lead.name}
-                    </p>
-                    {r.reply}
-                  </div>
-                )}
-              </li>
-            ))}
-          </ul>
+          <ReviewList reviews={o.reviews} replyFrom={o.lead.name} />
         </div>
       )}
     </section>
