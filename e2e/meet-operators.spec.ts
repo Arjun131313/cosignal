@@ -26,7 +26,7 @@ test("the homepage introduces an operator, problems included, and lets you meet 
 test("the homepage search opens the marketplace with what was typed", async ({ page }) => {
   await open(page, "/");
   const search = page.getByRole("search", { name: "Search the marketplace" });
-  await search.getByRole("searchbox").fill("Leeds");
+  await search.getByRole("combobox", { name: "Where or who" }).fill("Leeds");
   await search.getByRole("button", { name: "Search" }).click();
   await expect(page).toHaveURL(/q=Leeds/);
   await expect(page.locator("[data-testid=result-count]:visible")).toHaveText("1 operator");

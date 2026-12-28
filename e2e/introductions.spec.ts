@@ -14,6 +14,11 @@ async function noDisabledButtons(page: Page) {
   expect(await page.locator("button:visible[disabled]").count()).toBe(0);
 }
 
+/** One part of an open introduction at a time. */
+async function part(page: Page, name: "Conversation" | "Documents" | "Due diligence" | "Terms") {
+  await page.getByRole("navigation", { name: "Parts of this introduction" }).getByRole("link", { name, exact: true }).click();
+}
+
 async function actAs(page: Page, side: "investor" | "operator") {
   await page.getByRole("button", { name: side === "investor" ? "Capital investor" : "Operator of the listing" }).click();
 }
@@ -36,15 +41,18 @@ test("an investor and an operator go from interest to terms recorded by both, wi
   await expect(status(page)).toHaveText("Accepted by both");
 
   // The operator cannot tick the investor's due diligence.
+  await part(page, "Due diligence");
   await page.getByLabel("Visit the property").selectOption("done");
   await expect(alert(page, "belongs to the investor")).toBeVisible();
 
   await actAs(page, "investor");
+  await part(page, "Conversation");
   await page.getByLabel("Write to the operator").fill("What contingency is in the cost schedule?");
   await page.getByRole("button", { name: "Send message" }).click();
-  await expect(page.getByText("What contingency is in the cost schedule?")).toBeVisible();
+  await expect(page.getByRole("list", { name: "Messages" }).getByText("What contingency is in the cost schedule?")).toBeVisible();
   await expect(page.getByText(/Fictional reply/).first()).toBeVisible();
 
+  await part(page, "Documents");
   // Opening one document is not reviewing it, and never stands for the other five.
   await expect(page.getByTestId("doc-summary")).toHaveText("0 of 6 documents opened. 0 of 6 marked as reviewed. 0 outstanding questions.");
   await page.getByRole("button", { name: "Open Independent valuation report (RICS)" }).click();
@@ -61,13 +69,18 @@ test("an investor and an operator go from interest to terms recorded by both, wi
 
   // Terms wait for due diligence, and the reason is shown instead of a disabled button.
   await noDisabledButtons(page);
+  await part(page, "Terms");
   await page.getByRole("button", { name: "Confirm these terms as the investor" }).click();
   await expect(alert(page, "finish their due diligence")).toBeVisible();
+  await part(page, "Due diligence");
   for (const [label, answer] of [[/^Read the valuation/, "done"], [/^Visit the property/, "declined"], [/independent legal advice/, "more"], [/independent financial advice/, "declined"], [/lose some or all/, "done"]] as const)
     await page.getByLabel(label).selectOption(answer);
-  await expect(page.getByText("Only 1 of 6 documents are marked as reviewed above.")).toBeVisible();
+  await expect(page.getByText("Only 1 of 6 documents are marked as reviewed in Documents.")).toBeVisible();
+  await part(page, "Terms");
   await expect(alert(page, "finish their due diligence")).toBeVisible();
+  await part(page, "Due diligence");
   await page.getByLabel(/independent legal advice/).selectOption("done");
+  await part(page, "Terms");
 
   // Below the advertised smallest loan needs a reason, kept on the record.
   await page.getByLabel("Amount agreed (£)").fill("5000");
@@ -80,7 +93,9 @@ test("an investor and an operator go from interest to terms recorded by both, wi
   await expect(page.getByTestId("terms-record")).toContainText("Confirmed by the investor only");
 
   await actAs(page, "operator");
+  await part(page, "Documents");
   await expect(page.getByText("Marked as reviewed by the investor")).toBeVisible();
+  await part(page, "Terms");
   await page.getByRole("button", { name: "Confirm these terms as the operator" }).click();
   await expect(status(page)).toHaveText("Terms recorded by both");
   await expect(page.getByText("Both sides have recorded the same terms.")).toBeVisible();
@@ -126,7 +141,7 @@ test("an operator answers a waiting request and invites an investor from the dir
   await view(page, "enquiries");
   await page.getByRole("link", { name: "Answer introduction requests" }).click();
   await page.getByRole("link", { name: /INT-101/ }).click();
-  await expect(page.getByText("Investor INV-3K7")).toBeVisible();
+  await expect(page.locator("article").getByText("Investor INV-3K7")).toBeVisible();
   await expect(page.locator("article:visible")).not.toContainText(/balance|bank statement/i);
   await page.getByRole("button", { name: "Accept the introduction" }).click();
   await expect(status(page)).toHaveText("Accepted by both");

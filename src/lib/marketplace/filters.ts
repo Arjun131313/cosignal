@@ -1,6 +1,7 @@
 import { DEVELOPMENTS } from "./developments";
 import { OPERATORS, operatorBySlug } from "./operators";
 import type { Development, Evidence, ExitRoute, Operator, PropertyType, Region, Security, Stage, Strategy } from "./types";
+import { correctSpelling, matchesWords, wordsIn } from "./words";
 
 /* ------------------------------------------------------------------ */
 /* Derived figures. Pure functions so pages and tests agree.           */
@@ -240,15 +241,44 @@ function operatorPasses(o: Operator, f: Filters): boolean {
 }
 
 const has = <T,>(list: T[], v: T) => list.length === 0 || list.includes(v);
-const text = (...parts: string[]) => parts.join(" ").toLowerCase();
+
+/** Everything a typed search looks through. Only what the card or the page itself shows. */
+const developmentText = (d: Development, o: Operator) =>
+  [d.title, d.place.town, d.place.area, d.place.region, d.place.district, d.strategy, d.propertyType, o.company, o.lead.name].join(" ");
+
+const operatorText = (o: Operator) =>
+  [
+    o.company,
+    o.lead.name,
+    o.headline,
+    o.base.town,
+    o.base.region,
+    o.base.district,
+    ...o.areas,
+    ...o.strategies,
+    ...o.propertyTypes,
+    ...DEVELOPMENTS.filter((d) => d.operatorSlug === o.slug).flatMap((d) => [d.place.town, d.place.area, d.place.district]),
+  ].join(" ");
+
+let known: string[] | null = null;
+/** Every word used on either list, so both tabs put the same spelling right. */
+function vocabulary(): string[] {
+  known ??= Array.from(new Set(wordsIn([...OPERATORS.map(operatorText), ...DEVELOPMENTS.map((d) => developmentText(d, operatorBySlug(d.operatorSlug)!))].join(" "))));
+  return known;
+}
+
+/** What was really searched for, when a word was misspelt. Null when the search was used as typed. */
+export const spellingUsed = (q: string): string | null => (postcodeDistrict(q) ? null : correctSpelling(q, vocabulary()));
+
+/** A whole postcode is shortened to its district, and a misspelt word is put right. */
+const readable = (q: string) => postcodeDistrict(q) ?? spellingUsed(q) ?? q;
 
 export function filterDevelopments(f: Filters, list: Development[] = DEVELOPMENTS): Development[] {
-  const q = f.q.trim().toLowerCase();
-  const district = postcodeDistrict(q);
+  const q = readable(f.q);
   return list.filter((d) => {
     const o = operatorBySlug(d.operatorSlug);
     if (!o) return false;
-    if (q && d.place.district !== district && !text(d.title, d.place.town, d.place.area, d.place.region, d.strategy, o.company).includes(q)) return false;
+    if (!matchesWords(q, developmentText(d, o))) return false;
     if (!has(f.regions, d.place.region)) return false;
     if (!has(f.strategies, d.strategy)) return false;
     if (!has(f.propertyTypes, d.propertyType)) return false;
@@ -265,11 +295,9 @@ export function filterDevelopments(f: Filters, list: Development[] = DEVELOPMENT
 }
 
 export function filterOperators(f: Filters, list: Operator[] = OPERATORS): Operator[] {
-  const q = f.q.trim().toLowerCase();
-  const district = postcodeDistrict(q);
-  const near = (o: Operator) => o.base.district === district || DEVELOPMENTS.some((d) => d.operatorSlug === o.slug && d.place.district === district);
+  const q = readable(f.q);
   return list.filter((o) => {
-    if (q && !near(o) && !text(o.company, o.lead.name, o.base.town, o.base.region, o.strategies.join(" ")).includes(q)) return false;
+    if (!matchesWords(q, operatorText(o))) return false;
     if (f.regions.length && !f.regions.some((r) => o.areas.includes(r) || o.base.region === r)) return false;
     if (f.strategies.length && !f.strategies.some((s) => o.strategies.includes(s))) return false;
     if (f.propertyTypes.length && !f.propertyTypes.some((p) => o.propertyTypes.includes(p))) return false;

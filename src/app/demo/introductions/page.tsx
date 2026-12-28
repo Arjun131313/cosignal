@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { PublicHero, PublicPage } from "@/components/site-chrome";
+import { PublicPage } from "@/components/site-chrome";
 import { PageSkeleton } from "@/components/ui";
 import { IntroductionsApp } from "@/components/introductions/introductions-app";
 
@@ -12,13 +12,12 @@ export const metadata: Metadata = {
 export default function IntroductionsPage() {
   return (
     <PublicPage>
-      <PublicHero title="Introductions, simulated">
-        <p>
-          Ask for an introduction, accept one, message the other side, read the documents, do your own checks and record the terms you agreed. Every
-          person here is fictional and nothing leaves your browser.
+      <header className="wrap pb-6 pt-8 lg:pt-10">
+        <h1 className="font-display text-[2rem] leading-[1.1] text-ink-900 sm:text-[2.25rem]">Introductions, simulated</h1>
+        <p className="mt-2 max-w-[75ch] text-ink-600">
+          Ask, answer, talk, read the papers and record what you agreed. Everybody here is fictional and nothing leaves your browser. Real introductions are switched off until we have written specialist regulatory advice.
         </p>
-        <p>Real introductions are switched off until we have written specialist regulatory advice.</p>
-      </PublicHero>
+      </header>
       <div className="wrap pb-16">
         <Suspense fallback={<PageSkeleton label="Loading introductions" />}>
           <IntroductionsApp />
