@@ -270,6 +270,14 @@ p, li, dd, figcaption {
 }
 .key-land { animation: key-land 420ms cubic-bezier(.2,.8,.2,1); }
 
+/* On the shared loan record each side's ticks come in from that side, a line at a time (--i is the line). */
+@keyframes tick-in {
+  from { opacity: 0; transform: translateX(var(--from)) scale(.7); }
+}
+.tick-left, .tick-right { animation: tick-in 380ms cubic-bezier(.2,.8,.2,1) calc(var(--i, 0) * 90ms) backwards; }
+.tick-left { --from: -1.25rem; }
+.tick-right { --from: 1.25rem; }
+
 @keyframes panel-in {
   from { opacity: 0; transform: translateY(-6px) scale(.985); }
   to { opacity: 1; transform: none; }

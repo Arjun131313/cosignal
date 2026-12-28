@@ -13,7 +13,7 @@ type Audience = { title: string; top: readonly Benefit[]; more: readonly Benefit
 
 export const BENEFITS: Record<ListSide, Audience> = {
   lender: {
-    title: "Discover property operators you can assess for yourself.",
+    title: "See how an operator's past loans turned out.",
     top: [
       { key: "discover", t: "Discover vetted property operators", d: "We check who they are and the business behind them, and look into some of their past projects, before you can find them. It is not a credit check." },
       { key: "history", t: "Review repayment histories", d: "See which recorded loans came back on time, which ran late, and which the lender has confirmed." },
@@ -33,7 +33,7 @@ export const BENEFITS: Record<ListSide, Audience> = {
     ],
   },
   operator: {
-    title: "Build credibility. Expand your network. Grow your property business.",
+    title: "Let your past lenders speak for you.",
     top: [
       { key: "funds", t: "Meet investors with proof of funds", d: "Before they can find you, each one has shown us who they are and that the money was there on the day we looked." },
       { key: "record", t: "Build a track record people can check", d: "Your lenders confirm each repayment, so an investor has more than your word for it.", today: true },

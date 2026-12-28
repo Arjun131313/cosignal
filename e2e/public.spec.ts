@@ -336,7 +336,7 @@ test("the advert page says what it is, asks one question, and takes no address u
   for (const [path, heading] of [["/launch", null], ["/launch?as=nonsense", null], ["/launch?as=investor", "Join as an investor"], ["/launch?as=operator", "Join as a property operator"]] as const) {
     // The page arrives in two pieces, and for a moment both are there.
     await page.goto(path, { waitUntil: "networkidle" });
-    await expect(page.getByRole("heading", { level: 1, name: "Property expertise meets private capital." })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Anyone can say they repay their loans. We ask the person who lent the money." })).toBeVisible();
     await expect(page.getByText("Launching early 2027")).toBeVisible();
     // The founder cut the risk wording here to three words in the footer on 27 December 2026. The link to the risks stays.
     await expect(page.getByText(/capital (is )?at risk/i)).toHaveCount(1);
@@ -356,7 +356,8 @@ test("the advert page says what it is, asks one question, and takes no address u
     // The founder took the banner and the placeholder line off this page only. What is made up still says so, and the legal notice stays.
     await expect(page.getByTestId("demo-banner")).toHaveCount(0);
     await expect(page.getByText("placeholder pending")).toHaveCount(0);
-    await expect(page.getByText("A made-up loan to Fernhollow Homes Ltd, a fictional company.")).toBeVisible();
+    await expect(page.getByText("Made-up loans to Fernhollow Homes Ltd, a fictional company.")).toBeVisible();
+    await expect(page.getByText(/^Made-up project, /)).toHaveCount(4);
     await expect(page.getByTestId("disclaimer")).toContainText("introductions and investment are switched off");
     await expect(page.getByTestId("disclaimer")).toBeVisible();
   }
@@ -375,6 +376,31 @@ test("the advert page's footer goes to who holds an email address, which names n
   await page.getByRole("contentinfo").getByRole("link", { name: "Privacy", exact: true }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Privacy and the email list" })).toBeVisible();
   await expect(page.getByText("The email list is not open, and we are not adding anybody to it at the moment.")).toBeVisible();
+});
+
+test("the advert page's example record shows an on-time loan, a late one and one nobody has backed up", async ({ page }) => {
+  await page.goto("/launch", { waitUntil: "networkidle" });
+  const shown = page.locator("[data-testid^=loan-]:visible");
+  await expect(shown).toHaveCount(1);
+  await expect(shown).toContainText("Both people say it came back on time.");
+  await page.getByRole("radio", { name: "On time" }).press("ArrowRight");
+  await expect(shown).toHaveCount(1);
+  await expect(shown).toContainText("A month late");
+  await expect(shown.getByText("Confirmed by both")).toHaveCount(4);
+  await page.getByRole("radio", { name: "Late" }).press("ArrowRight");
+  await expect(shown).toContainText("It stays marked as self-reported until the lender agrees.");
+  await expect(shown.getByText("Only the operator says so", { exact: true })).toHaveCount(4);
+  await expect(shown.getByText("Confirmed by both")).toHaveCount(0);
+});
+
+test("every way into the example marketplace from the advert page opens it, saying it is made up", async ({ page }) => {
+  await page.goto("/launch", { waitUntil: "networkidle" });
+  const links = await page.locator("main a[href^='/marketplace']").evaluateAll((as) => as.map((a) => a.getAttribute("href")!));
+  expect(links).toHaveLength(11);
+  for (const href of links) {
+    expect((await page.goto(href))?.status(), href).toBe(200);
+    await expect(page.getByTestId("demo-banner")).toBeVisible();
+  }
 });
 
 test("the advert page shows one side's benefits at a time, starting with the visitor's own", async ({ page }) => {
